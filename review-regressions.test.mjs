@@ -1,6 +1,30 @@
 // Regression checks for verified beginner-facing bugs from the ByteQuest 13.0 review.
 // Run with: npm run test:regressions
-// These checks are expected to FAIL before Phase 1 fixes are applied and PASS once fixed.
+import { createRequire } from "node:module";
+import { python } from "./basics.js";
+import { offerReplay } from "./replay13.js";
+import { checkProfile, completedDrafts, loadProfile } from "./profile.js";
+
+const require = createRequire(import.meta.url);
+function bundle(entry) {
+  return require("esbuild").buildSync({
+    entryPoints: [entry], bundle: true, platform: "node", write: false,
+  }).outputFiles[0].text;
+}
+const paths = {exports: {}};
+new Function("module", "exports", "require", bundle("paths26.js"))(paths, paths.exports, require);
+const lessons = new Map();
+python((title, ...args) => lessons.set(title, {options: args[3], spec: args[9]}));
+const worker = {};
+let result;
+new Function("self", "Sk", "postMessage", "require", bundle("sandbox.js"))(
+  worker, require("skulpt"), value => { result = value; }, require,
+);
+async function run(code, spec, lang = "Python") {
+  result = null;
+  await worker.onmessage({data: {code, spec, lang}});
+  return result;
+}
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -39,19 +63,20 @@ test("Bug 3: Python Lesson 1 does not display 'Hello' as 'What appears' while as
   );
 });
 
-test("Bug 4: Python Lesson 2 worked example matches its courses26.json explanation", () => {
-  const courses = JSON.parse(read("courses26.json"));
-  const py = courses.find((c) => c.id === "py" || c.id === "python" || c.name === "Python");
-  assert.ok(py, "Python course should exist in courses26.json");
-  const lesson2 = py.units?.[0]?.items?.[1];
-  const opening = read("opening-workshops.js");
-  const pyOpening = opening.match(/\bpy:\s*\[([^\]]+)\]/)?.[1] || "";
-  const courseMentionsHi = JSON.stringify(lesson2).includes('print(\\"Hi\\")') || JSON.stringify(lesson2).includes('"Hi"');
-  const openingUsesWind = pyOpening.includes('print("Wind")');
-  assert.ok(
-    !(courseMentionsHi && openingUsesWind),
-    "Lesson 2 mismatch: courses26.json describes print(\"Hi\") while opening-workshops.js runs print(\"Wind\"). Align both sources (and ensure Lesson 2 renders one consistent worked example).",
-  );
+test("Bug 4: the generated explanation and the opening demo teach the same example", () => {
+  const {example, meaning, tasks} = paths.exports.plan(0, 1);
+  const {guide} = tasks[0];
+  assert.equal(example, guide.sample);
+  const word = /^print\("([a-zA-Z]+)"\)$/.exec(example)[1];
+  for (const text of [meaning, guide.idea, guide.trace]) assert.ok(text.includes(word));
+});
+
+test("Bug 5: both first predictions use copyable quotes", async () => {
+  assert.deepEqual(lessons.get("Your first program").options, ["Hello", '"Hello"', "print"]);
+  const {prompt, choices, answer} = paths.exports.plan(0, 1).tasks[0];
+  assert.deepEqual([...choices].sort(), ['"Bay"', "Bay"]);
+  const code = prompt.match(/print\("Bay"\)/)[0];
+  assert.equal((await run(code)).output, answer);
 });
 
 test("Bug 6: Code font ligatures are disabled globally in CSS so != does not render as ≠", () => {
@@ -90,4 +115,52 @@ test("Accessibility: editor.js documents or handles keyboard escape from indentW
     !hasIndentWithTab || hasEscapeHandling,
     "editor.js uses indentWithTab without an Escape-to-leave-focus mechanism (WCAG 2.1.2 keyboard trap).",
   );
+});
+
+test("Replay only offers available evidence after a failed run", () => {
+  const button = {};
+  const offer = res => offerReplay(button, null, {lang:"Python"}, "", null, res);
+  offer({});
+  assert.equal(button.hidden, false);
+  offer({error:"ParseError"});
+  assert.equal(button.hidden, true);
+  offer({error:"Wrong answer", output:"× cost(2) → 0"});
+  assert.equal(button.textContent, "Inspect test runs");
+  assert.equal(button.hidden, false);
+});
+
+test("Legacy saves upgrade, damaged saves are backed up, and failed backups block writes", t => {
+  const legacy = {idx:0, language:"Python", done:[1], drafts:{}};
+  assert.deepEqual(checkProfile(legacy, 3), {...legacy, version:1});
+  assert.throws(() => checkProfile({...legacy, version:2}, 3));
+  const store = new Map([["key", "{broken"]]);
+  const storage = {getItem:key => store.get(key), setItem:(k,v) => store.set(k,v)};
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {configurable:true, value:storage});
+  t.after(() => original ? Object.defineProperty(globalThis, "localStorage", original) : delete globalThis.localStorage);
+  const notice = loadProfile("key", 3);
+  assert.ok(notice.message);
+  assert.equal(store.get([...store.keys()].find(k => k.startsWith("bytequest.save.corrupt."))), "{broken");
+  storage.setItem = () => {throw Error("QuotaExceededError")};
+  assert.equal(loadProfile("key", 3).blocked, true);
+  assert.equal(store.get("key"), "{broken");
+});
+
+test("Draft cleanup leaves open lessons, unfinished work and projects alone", () => {
+  const academy = {page:"lesson", recent:{py:1}, marks:{py0:7,py1:7,py2:1},
+    drafts:{"py0-2":"done","py1-1":"open","py2-0":"unfinished"}};
+  const voyage = {wins:{learn26_0_1:true}, drafts:{learn26_0_1_app1:"done",project:"keep"}};
+  assert.deepEqual(completedDrafts({academy,voyage}, "py1").map(([,slot]) => slot), ["py0-2", "learn26_0_1_app1"]);
+});
+
+test("Bug 10: valid variations pass the Python worker, hardcoded output still fails", async () => {
+  for (const [title, code] of [
+    ["Update a list", 'items = ["boots"]\nitem = "shield"\nitems.append(item)\nprint(len(items))'],
+    ["Lists and positions", 'supplies = ["food","torch","water","map"]\nprint(supplies[2])\nprint(len( supplies ))'],
+    ["Repeat with for", "weights = [4,1,7]\ntotal = 0\nfor i in range(len(weights)):\n    total += weights[i]\nprint(total)"],
+  ]) {
+    const {spec} = lessons.get(title);
+    assert.equal((await run(code, spec)).error, "", title);
+    assert.match((await run("print("+JSON.stringify(spec.output)+")", spec)).error, /technique/);
+  }
 });

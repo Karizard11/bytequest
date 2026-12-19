@@ -62,5 +62,5 @@ export function opening(id,title,idea,question) {
   if(!row)return;
   const [sample,trace,prompt,answer,other,why]=row;
   const guide={title,idea,sample,trace};
-  return {...question(prompt,answer,[other],why),guide};
+  return {...question(prompt,answer,[other],why),guide,codeChoices:id==="py"||id==="js"};
 }

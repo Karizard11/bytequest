@@ -7,7 +7,7 @@
     "check:unused": "node check-unused.cjs",
     "test:smoke": "node --test save-queue.test.mjs && node check-unused.cjs && node paths-test.cjs",
     "test:regressions": "node --test review-regressions.test.mjs",
-    "test": "node --test save-queue.test.mjs && node check-unused.cjs && node paths-test.cjs && node beacon-test.cjs && node eleven-audit.cjs && node education13.cjs && node project-test.cjs && node depth-test.cjs && node curriculum-audit.cjs && node application-test.cjs && node ai-tests.cjs",
+    "test": "node --test save-queue.test.mjs && node --test review-regressions.test.mjs && node check-unused.cjs && node paths-test.cjs && node beacon-test.cjs && node eleven-audit.cjs && node education13.cjs && node project-test.cjs && node depth-test.cjs && node curriculum-audit.cjs && node application-test.cjs && node ai-tests.cjs",
     "build:ferry": "node ferrybuild.cjs"
   },
   "dependencies": {

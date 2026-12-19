@@ -1,3 +1,4 @@
+import {checkProfile,completedDrafts} from './profile'
 import {library,earned} from './paths26'
 import {restoreVoyage} from './voyage'
 import {courses} from './catalog'
@@ -31,11 +32,9 @@ export function readProgress(bytes,levelCount){
  const isUE=new TextDecoder().decode(bytes.subarray(0,4))==='GVAS'
  const root=JSON.parse(isUE?unreal(bytes):new TextDecoder().decode(bytes))
  valid(record(root)&&(isUE||root.format==='ByteQuest-1'))
- const raw=isUE?root:root.progress
- valid(record(raw)&&within(raw.idx,levelCount)&&['Python','JavaScript'].includes(raw.language))
- valid(Array.isArray(raw.done)&&raw.done.every(i=>within(i,levelCount)))
+ const raw=checkProfile(isUE?root:root.progress,levelCount)
  const string=v=>typeof v==='string'&&v.length<=200000
- const result={idx:raw.idx,done:[...new Set(raw.done)],language:raw.language,
+ const result={version:raw.version,idx:raw.idx,done:[...new Set(raw.done)],language:raw.language,
    drafts:dict(raw.drafts,(k,v)=>/^\d{1,2}[a-zA-Z+#.]{1,16}$/.test(k)&&string(v)),
    speed:[.5,1,2].includes(raw.speed)?raw.speed:1,
    size:['14px','16px','18px','20px'].includes(raw.size)?raw.size:'',
@@ -59,6 +58,54 @@ export function readProgress(bytes,levelCount){
  }
  return result
 }
+function download(save,host,raw){
+ const content=raw??JSON.stringify({format:'ByteQuest-1',progress:save})
+ const link=document.createElement('a')
+ link.download='ByteQuest-'+new Date().toISOString().slice(0,10)+'.json'
+ link.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
+ host.append(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+export function saveNotice(save,{message,raw},retry){
+ const box=document.createElement('aside')
+ box.className='saveNotice'
+ box.setAttribute('role','alert')
+ const label=document.createElement('p')
+ label.textContent=message
+ box.append(label)
+ function action(title,fn){
+  const button=document.createElement('button')
+  button.className='subtle'
+  button.textContent=title
+  button.onclick=fn
+  box.append(button)
+  return button
+ }
+ if(raw!==undefined)action('Download original',()=>download(save,box,raw))
+ action('Export save',()=>download(save,box))
+ if(retry){
+  action('Retry save',retry)
+  const clear=action('Clear completed lesson drafts',()=>{
+   const a=save.academy,course=courses[a?.course]
+   const active=a?.page==='lesson'&&course?.lessons[a.recent[course.id]]?.key
+   const drafts=completedDrafts(save,active)
+   if(!drafts.length){
+    label.textContent='No completed lesson drafts to clear. Export your save and free up browser storage.'
+    return
+   }
+   label.textContent='Delete '+drafts.length+' saved drafts from completed lessons? Your XP and progress will stay. Export first to keep a copy.'
+   clear.textContent='Delete drafts'
+   clear.onclick=()=>{
+    for(const [dict,key] of drafts)delete dict[key]
+    box.remove()
+    retry()
+   }
+  })
+ }
+ action('Dismiss',()=>box.remove())
+ document.body.append(box)
+ return box
+}
 export function addTransfer({save,key,levelCount,discard}){
  const panel=document.createElement('section')
  panel.className='moveProgress'
@@ -66,14 +113,7 @@ export function addTransfer({save,key,levelCount,discard}){
  const el=id=>panel.querySelector('#'+id)
  const note=el('importNote'),apply=el('applyQuest'),pick=el('pickQuest')
  document.querySelector('#content .setting:last-of-type').after(panel)
- el('backupQuest').onclick=()=>{
-  const content=JSON.stringify({format:'ByteQuest-1',progress:save})
-  const link=document.createElement('a')
-  link.download='ByteQuest-'+new Date().toISOString().slice(0,10)+'.json'
-  link.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
-  panel.append(link);link.click();link.remove()
-  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
- }
+ el('backupQuest').onclick=()=>download(save,panel)
  let staged
  el('loadQuest').onclick=()=>{apply.hidden=true;note.textContent='';pick.value='';pick.click()}
  pick.onchange=async()=>{

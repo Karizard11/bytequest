@@ -74,7 +74,7 @@ export function lessonCoach({course,index,ed,fmt,icon,gridHTML}){
     if(field.type==='range')field.oninput=()=>{el('input13').querySelector('output').value=field.value}
     el('input13').onsubmit=e=>{e.preventDefault();if(/^[a-zA-Z0-9 ]{1,15}$/.test(field.value))tryIt(2,field.value)}
    }
-   tryIt(0)
+   tryIt(first && !el('predict').hidden ? 1 : 0)
    if(el('predict').hidden)el('next13').textContent='Run your version'
   }
  }

@@ -20,6 +20,8 @@ const esc = (x) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 const clean = (s) => String(s || "").replace(/~([^~\n]+)~/g, "$1");
+// Escape the full prompt before marking short calls such as print("Bay").
+const promptHTML = text => esc(clean(text)).replace(/\b[\w.]+!?\([^()\n]*\)/g, "<code>$&</code>");
 export function workshop({
   ci,
   p,
@@ -277,7 +279,7 @@ export function workshop({
       const [prompt, ...source] = t.prompt.split("\n");
       host.innerHTML =
         "<h2>" +
-        esc(clean(prompt)) +
+        promptHTML(prompt) +
         "</h2>" +
         (source.length ? "<pre>" + esc(clean(source.join("\n"))) + "</pre>" : "") +
         '<div class="options26">' +
@@ -289,7 +291,7 @@ export function workshop({
               '"><b>' +
               String.fromCharCode(65 + n) +
               "</b><span>" +
-              esc(a) +
+              (t.codeChoices ? "<code>" + esc(a) + "</code>" : esc(a)) +
               "</span></button>",
           )
           .join("") +

@@ -1,6 +1,7 @@
 import {installSources} from './lab-assets'
 import {saveQueue} from './save-queue'
-import {addTransfer} from './transfer'
+import {addTransfer,saveNotice} from './transfer'
+import {checkProfile,loadProfile,profileVersion} from './profile'
 import {createAcademy,schoolXP} from "./academy";
 installSources(PACK);
 let academy;
@@ -55,6 +56,7 @@ const langIcon = (l) =>
       )
     : icon(files[l][1], files[l][2]);
 let save = {
+  version: profileVersion,
   idx: 0,
   language: "Python",
   done: [],
@@ -65,9 +67,10 @@ let save = {
   size: "",
 };
 const key = "bytequest.save.v1";
-try {
-  if (!native) Object.assign(save, JSON.parse(localStorage.getItem(key)) || {});
-} catch {}
+const loaded = native ? {} : loadProfile(key, levels.length);
+if (loaded.progress) save = {...save, ...loaded.progress};
+if (loaded.message) saveNotice(save, loaded);
+let warning;
 let resetPending=false;
 const writes=saveQueue(writeProfile,() => {
   $("saved").textContent="Saving…";
@@ -80,18 +83,23 @@ document.addEventListener("visibilitychange", () => {
 });
 function writeProfile() {
   if(resetPending)return;
+  if(loaded.blocked)return window.saved(false);
   try {
     if (native) {
       $("saved").textContent = "Saving…";
       send("save", { state: JSON.stringify(save) });
     } else {
       localStorage.setItem(key, JSON.stringify(save));
+      warning?.remove();
       window.saved(true);
     }
   } catch {
     window.saved(false);
-    $("xp").title =
-      "Storage unavailable. Progress lasts until you close this page.";
+    if (!native && !warning?.isConnected) {
+      warning = saveNotice(save, {
+        message: "Progress could not be saved. Export a copy before leaving. If storage is full, clear drafts from completed lessons.",
+      }, persist);
+    }
   }
 }
 let level,
@@ -471,7 +479,7 @@ function settings() {
     $("keep23").focus();
     $("keep23").onclick=settings;
     $("confirm23").onclick=()=>{
-      const state=JSON.stringify({idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,size:save.size});
+      const state=JSON.stringify({version:profileVersion,idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,size:save.size});
       writes.flush();
       resetPending=true;
       $("keep23").disabled=$("confirm23").disabled=true;
@@ -909,15 +917,12 @@ window.startQuest = (data, test = false) => {
   started = true;
   if (data) {
     try {
-      Object.assign(
-        save,
-        JSON.parse(
-          new TextDecoder().decode(
-            Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
-          ),
-        ),
-      );
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      const progress = JSON.parse(new TextDecoder().decode(bytes));
+      save = {...save, ...checkProfile(progress, levels.length)};
     } catch (e) {
+      loaded.blocked = true;
+      saveNotice(save, {message: "This save could not be read. Saving is paused to protect the original."});
       console.error("Invalid save " + e);
     }
   }

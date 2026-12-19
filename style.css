@@ -1128,3 +1128,28 @@ body:has(#scene.big) .card,body:has(#scene.big) header{visibility:hidden}
 #watch{display:none}
 #scene.big #watch{display:flex;position:absolute;right:18px;bottom:18px;z-index:3}
 
+
+/* Keep syntax literal even where a nested font shorthand resets ligatures. */
+:where(code, pre, kbd, samp, output, textarea, .cm-editor, #printed, #predict button,
+       .replay13, .options26, #feedback, #feedback26, #log),
+:where(code, pre, .cm-editor, .replay13, .options26, #feedback, #feedback26, #log) * {
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+.saveNotice {
+  position: fixed;
+  z-index: 6100;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, 94vw);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 32px #0009;
+}
+.saveNotice p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.saveNotice button { margin: 3px; }

@@ -99,6 +99,7 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
       syntaxHighlighting(styles),
       EditorView.contentAttributes.of({
         "aria-label": lang + " code",
+        "aria-description": "Tab indents. Press Escape then Tab to leave the editor.",
         autocapitalize: "off",
         spellcheck: "false",
       }),

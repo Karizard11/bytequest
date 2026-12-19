@@ -444,7 +444,7 @@ function decision(course,n=0){
      <div class="actions"><button id="restore" title="Restore this stage’s starting code">${icon('rotate-ccw')} Reset</button><button id="walkthrough">${icon("list-ordered")} Walkthrough</button><button id="execute" class="primary">${icon("play")} Run ${step===0?'example':'code'} <kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'} ↵</kbd></button></div>
     </section>
     <section class="card results"><div class="resultHead">${icon(l.view?'panel-top':'terminal')} ${l.model?'3D preview · drag to orbit':l.view?'Live preview':l.lang==='SQL'?'Query results':c.id==='qa'&&step===2?'Test results':'Output'}<div class="stretch"></div><span id="statusText"></span></div>
-     <div id="predict" ${step?'hidden':''}><h3>What will the original example ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}">${esc(l.options[k])}</button>`).join('')}</div><p>Pick an answer to run it. It’s fine to guess.</p></div>
+     <div id="predict" ${step?'hidden':''}><h3>What will the original example ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}"><code>${esc(l.options[k])}</code></button>`).join('')}</div><p>Pick an answer to run it. It’s fine to guess.</p></div>
      <div id="previewPane"></div><div id="sqlOutput"></div><pre id="printed"></pre><div id="actual13"></div><button id="traceLab" hidden class="link">${icon("step-forward")} Follow the values</button>
      <div class="feedback" role="status" id="feedback">${step===1?'Edit the selected text, then choose Run code.':step===2?'Write your code, then run it to check your work.':''}</div>
      <div id="continuation"></div>
@@ -600,7 +600,9 @@ function explainExample(stop=0){
    return (step===1?l.practice:l.test).hint
   }
   if(/NameError|is not defined/.test(error))return 'A name was used before the program knew its value. Check capitalization. Put literal text in quotes.'
-  if(/Indentation|indent|bad input/i.test(error))return 'Check the preceding line and indentation. After a colon, indent the lines that belong to that block.'
+  if(/indent/i.test(error))return 'Check the preceding line and indentation. After a colon, indent the lines that belong to that block.'
+  if(l.lang==='Python'&&/bad input|SyntaxError|ParseError/i.test(error))
+   return 'Put quotation marks around text, as in print("Welcome"). Check that each opening parenthesis or bracket has a matching closing one.'
   if(/SyntaxError|unexpected token|unterminated/i.test(error))return 'The computer could not read that instruction. Compare matching quotes, brackets and punctuation with the example.'
   if(/TypeError|AttributeError/.test(error))return l.view?'Check that your selector finds an element and that its name matches the page.':'Check the type of each value. Numbers and strings have different operations.'
   if(/IndexError/.test(error))return 'Positions begin at zero. The last valid index is one less than the length.'
@@ -648,9 +650,16 @@ function explainExample(stop=0){
    $('statusText').textContent=(custom?'Experiment':step?'Passed':'Example ran')+(gain?'  ·  +'+gain+' XP':'')
    msg.className='feedback correct'
    msg.textContent=custom?'Your experiment ran. Compare its effect with the example, then try the practice task.':
-    step===0?(guess===undefined?'':guess===0?'Correct! ':'You predicted “'+l.options[guess]+'”. The program gives “'+l.options[0]+'”. ')+l.because:
+    step===0?(guess===0?'Correct! ':'')+l.because:
     step===1?(l.changed||'That change worked. Now try using the same idea in a new situation.'):
     marks()===7?'Portal open! You completed all three stages.':'Mission passed. Collect the other crystals to finish the lesson.'
+   if(!custom&&!step&&guess>0){
+    const predicted=document.createElement('code'),actual=document.createElement('code')
+    predicted.textContent=l.options[guess]
+    actual.textContent=l.options[0]
+    msg.className='feedback'
+    msg.prepend('Your prediction differed. You chose ',predicted,'. The result was ',actual,'. ')
+   }
    const full=marks()===7
    const next=full?index+1:nextStage(marks())
    const label=full?'Next lesson':stages[next]

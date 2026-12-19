@@ -5,7 +5,7 @@ export function python(a){
 a("Your first program",
 "A program is a set of instructions a computer follows. Python is one language for writing them. Our first job is to make Byte speak by displaying text.",
 "~print~ is a built-in function, a named action. The parentheses hold what you give it.|Quotes mark a piece of text, called a string. Python shows the characters between the quotes in the output panel.",
-'print("@Hello@Ready@")',["Hello","“Hello”","print"],"The quotes tell Python where the text begins and ends. They stay in the code. Only Hello appears.",'Ready',
+'print("@Hello@Ready@")',["Hello",'"Hello"',"print"],"The quotes tell Python where the text begins and ends. They stay in the code. Only Hello appears.",'Ready',
 'Write a line that displays ~Welcome Byte~. Keep the capital letters and the space.','', 'print("Welcome Byte")',out('Welcome Byte','print\\s*\\(','Put your message inside quotation marks, then pass it to print.'))
 a('Lines and comments','Python reads your file from the top down. Add a note to explain a decision to another person without making Python display it.',
 '~#~ starts a comment. Python ignores the rest of that line.|Each call to ~print~ starts its output on a fresh line. Order matters.',
@@ -22,31 +22,31 @@ a('Numbers and arithmetic','A number without quotes can take part in a calculati
 a('Text or number?','A value’s type tells Python which operations make sense. Text and numbers can look similar on screen yet behave differently.',
 '~"4" + "2"~ joins two strings to make 42.|~int("4")~ converts digit text to a whole number. With two numbers, + means addition.',
 'print(int("@4@7@") + 2)',['6','42','An error'],'The inner call converts the string first. The outer call displays the sum.',9,
-'The shop sends a cost as text. Convert ~cost~ to an integer, add a fee of 3 and print the total.','cost = "12"\n','cost = "12"\nprint(int(cost) + 3)',out(15,'int\\s*\\(\\s*cost','Wrap cost in int before adding a number.'))
+'The shop sends a cost as text. Convert ~cost~ to an integer, add a fee of 3 and print the total.','cost = "12"\n','cost = "12"\nprint(int(cost) + 3)',out(15,'\\bint\\s*\\(','Wrap cost in int before adding a number.'))
 a('Clean up a string','Names typed by people can include spaces or inconsistent case. String methods are actions you call on a string using a dot.',
 '~strip()~ removes spaces at both ends. It leaves interior spaces intact.|~upper()~ produces uppercase text. The second method acts on the first result. Neither changes the original string.',
 'signal = "  @go@wait@  "\nprint(signal.strip().upper())',['GO','go','  go  '],'The outer spaces disappear and the remaining letters become capitals.','WAIT',
-'Clean the callsign in ~tag~ and print it in lowercase. Use ~lower()~ for lowercase.','tag = "  ByTE  "\n','tag = "  ByTE  "\nprint(tag.strip().lower())',out('byte','strip\\s*\\(\\s*\\)\\s*\\.lower','Call strip first and lower on its result.'))
+'Clean the callsign in ~tag~ and print it in lowercase. Use ~lower()~ for lowercase.','tag = "  ByTE  "\n','tag = "  ByTE  "\nprint(tag.strip().lower())',out('byte','\\.strip\\s*\\([\\s\\S]*\\.lower\\s*\\(','Call strip first and lower on its result.'))
 a('Comparisons','A yes or no value is a boolean. Python spells the two possibilities True and False. A comparison produces one of them.',
 '~>=~ means greater than or equal to. ~>~ excludes equality.|~==~ checks whether values are equal. A single ~=~ assigns a value to a name.',
 'fuel = @3@2@\nprint(fuel >= 3)',['True','False','3'],'The threshold includes exactly three. Python prints the result of the comparison.','False',
-'Print whether ~keys~ is exactly 2. Use the equality operator.','keys = 2\n','keys = 2\nprint(keys == 2)',out('True','keys\\s*==','Compare keys and 2 with ==.'))
+'Print whether ~keys~ is exactly 2. Use the equality operator.','keys = 2\n','keys = 2\nprint(keys == 2)',out('True','==','Compare keys and 2 with ==.'))
 a('Choose a branch','A condition is a yes or no question. An if statement lets your program choose an action based on the answer.',
 'The colon ends the question. Indent the action by four spaces to show it belongs to that branch.|~else~ lines up with ~if~. Only the branch that matches the result runs.',
 'energy = @1@0@\nif energy > 0:\n    print("Go")\nelse:\n    print("Rest")',['Go','Rest','Both'],'One is above zero, so Python runs the first print and skips the other one.','Rest',
-'Print ~Open~ when there are at least 3 keys and ~Locked~ otherwise. Try changing keys to 2 after your first run.','keys = 3\nif keys > 3:\n    print("Open")\nelse:\n    print("Locked")','keys = 3\nif keys >= 3:\n    print("Open")\nelse:\n    print("Locked")',out('Open','keys\\s*>=\\s*3','At least includes the boundary. Compare with >=.'))
+'Print ~Open~ when there are at least 3 keys and ~Locked~ otherwise. Try changing keys to 2 after your first run.','keys = 3\nif keys > 3:\n    print("Open")\nelse:\n    print("Locked")','keys = 3\nif keys >= 3:\n    print("Open")\nelse:\n    print("Locked")',out('Open','\\bif\\b[\\s\\S]*(?:>=|<=|>|<)','At least includes the boundary. Compare with >=.'))
 a('Lists and positions','A list stores several values in order. Use one name for the whole collection and a position to retrieve one item.',
 'Commas separate items inside square brackets. The first position, or index, is 0.|~gear[1]~ reads the second item. ~len(gear)~ counts the items, which is one more than the last index.',
 'gear = ["rope", "map", "tent"]\nprint(gear[@1@0@])',['map','rope','tent'],'Counting from zero gives rope at 0, map at 1 and tent at 2.','rope',
-'Print the third supply, then print how many supplies are in the list.','supplies = ["food", "torch", "water", "map"]\n','supplies = ["food", "torch", "water", "map"]\nprint(supplies[2])\nprint(len(supplies))',out('water\n4','len\\s*\\(supplies','Use index 2, then count with len.'))
+'Print the third supply, then print how many supplies are in the list.','supplies = ["food", "torch", "water", "map"]\n','supplies = ["food", "torch", "water", "map"]\nprint(supplies[2])\nprint(len(supplies))',out('water\n4','\\blen\\s*\\(','Use index 2, then count with len.'))
 a('Update a list','You can change a list without creating a replacement. This is useful for an inventory that grows during play.',
 '~[]~ creates an empty list. ~append(item)~ puts one value at the end.|The list changes in place. Read it again to see the new contents. ~[-1]~ reads its last item.',
 'bag = []\nbag.append("key")\nbag.append("@gem@orb@")\nprint(bag[-1])',['gem','key','2'],'The gem was appended last, so the index -1 finds it.','orb',
-'Add ~shield~ to the existing list with append. Print the updated length.','items = ["boots"]\n','items = ["boots"]\nitems.append("shield")\nprint(len(items))',out(2,'items\\.append\\([\'"]shield','Append to items, then print len(items).'))
+'Add ~shield~ to the existing list with append. Print the updated length.','items = ["boots"]\n','items = ["boots"]\nitems.append("shield")\nprint(len(items))',out(2,'\\.append\\s*\\(','Append to items, then print len(items).'))
 a('Repeat with for','A loop repeats a block of instructions. A for loop takes the values in a collection one at a time.',
 'On each pass, ~n~ is the next item. The indented line runs once for that item.|~+=~ adds to the old value and stores the result. Keep the last print outside the loop to print once.',
 'total = 0\nfor n in [2, @3@6@]:\n    total += n\nprint(total)',['5','3','2 then 5'],'The total changes from 0 to 2 to 5. Only the final total gets printed.',8,
-'Use a for loop to total the weights. Print the result once after the loop.','weights = [4, 1, 7]\ntotal = 0\n','weights = [4, 1, 7]\ntotal = 0\nfor weight in weights:\n    total += weight\nprint(total)',out(12,'for\\s+\\w+\\s+in\\s+weights','Start at zero and add each weight to the running total.'))
+'Use a for loop to total the weights. Print the result once after the loop.','weights = [4, 1, 7]\ntotal = 0\n','weights = [4, 1, 7]\ntotal = 0\nfor weight in weights:\n    total += weight\nprint(total)',out(12,'\\bfor\\b','Start at zero and add each weight to the running total.'))
 a('Counting with range','Use range when you know how many times something should happen but have no list of items.',
 '~range(3)~ supplies 0, 1 and 2. The stopping number is excluded.|~range(1, 4)~ supplies 1, 2 and 3. Its first number sets the start.',
 'for n in range(1, @3@4@):\n    print(n)',['1 then 2','1 to 3','0 to 2'],'The loop ends just before 3. The first number requested is 1.','1\n2\n3',
@@ -58,7 +58,7 @@ a('Stop a while loop','A while loop checks a condition before each pass. It is u
 a('Dictionaries','A dictionary keeps values under named keys. Choose it when a name such as fuel is more meaningful than a position such as 2.',
 'Each entry pairs a key and a value with a colon. Braces group all entries.|~ship["fuel"]~ looks up one key. ~get(key, fallback)~ safely provides a default when a key is absent.',
 'ship = {"fuel": 6}\nprint(ship.get("@fuel@food@", 0))',['6','0','fuel'],'The fuel key exists, so Python returns its stored 6 instead of the fallback.',0,
-'Read coins and then stars from the wallet. Use zero if stars is missing.','wallet = {"coins": 9}\n','wallet = {"coins": 9}\nprint(wallet["coins"])\nprint(wallet.get("stars", 0))',out('9\n0','wallet\\.get','The missing stars key needs a default.'))
+'Read coins and then stars from the wallet. Use zero if stars is missing.','wallet = {"coins": 9}\n','wallet = {"coins": 9}\nprint(wallet["coins"])\nprint(wallet.get("stars", 0))',out('9\n0','\\.get\\s*\\(','The missing stars key needs a default.'))
 a('Functions that return values','A function packages steps under a name. A parameter is a name for incoming data. A return value is the result a caller can use.',
 '~def~ defines the function. Its indented body waits for a call.|The call supplies a value for ~n~. ~return~ sends the answer back. The outer print displays it.',
 'def double(n):\n    return n * 2\n\nprint(double(@4@7@))',['8','4','Nothing'],'The call gives n the value 4. The function returns 8 to print.',14,
@@ -88,7 +88,7 @@ a('Project · Supply tracker','Combine a loop, a dictionary and a function to tu
 export function javascript(a){
 a('Your first message','JavaScript gives a page behavior. A program is a sequence of instructions. Begin with a message so you can see that the program ran.',
 '~console~ is a place to inspect results. The dot selects its ~log~ action. Parentheses hold the value you send.|Quotes mark text, called a string. The semicolon ends this instruction. Look in Output to see what it produced.',
-'console.log("@Hello@Ready@");',['Hello','console','“Hello”'],'The browser displays the text inside the quotes. The punctuation belongs to the code.','Ready',
+'console.log("@Hello@Ready@");',['Hello','console','"Hello"'],'The browser displays the text inside the quotes. The punctuation belongs to the code.','Ready',
 'Write a statement that displays ~Hello Byte~ in the console.','','console.log("Hello Byte");',out('Hello Byte','console\\.log','Put the message in quotes inside console.log().'))
 a('Remember a value','A variable gives a value a name. Use const when the name should keep pointing to that value.',
 '~const~ declares the name. ~=~ assigns the value on the right.|Use the unquoted name to retrieve the stored text. A quoted name is ordinary text.',

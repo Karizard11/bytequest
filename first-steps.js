@@ -23,7 +23,7 @@ export function firstDemo(root,card){
  const demo=document.createElement('div')
  demo.className='first11'
  demo.innerHTML='<div><small>What you write</small><pre></pre><small>What appears</small><output aria-live="polite"></output></div><div class="variants26"></div>'
- const names=['Hello','Ready','Go!']
+ const names=['Welcome','Ready','Go!']
  const pick=n=>{
   demo.querySelector('pre').textContent=card.make(names[n])
   demo.querySelector('output').textContent=names[n]
