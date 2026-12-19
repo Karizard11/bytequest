@@ -14,6 +14,8 @@ In Python lesson 8, open **Try my input** to run your program with your own repl
 
 Build a crew welcome board in lesson 10, a supply receipt in 20, a boarding gate in 30, a cargo summary in 40 and a ferry manifest in 50. Each project starts with an empty editor. Use **Export work** after passing to keep your program. For programs that read replies, the archive includes sample input.
 
+For JavaScript, start with the console in lesson 1. Lessons 7–10 use `prompt()` to read one line at a time. Try a name with a space, a starting score of 007 and a bonus of 3 in the lesson 10 score log. Predict the total before running it. **Try my input** is free practice. **Run code** checks five different games. **Export work** includes your JavaScript and sample replies. Outside ByteQuest, run it in a browser that supports `prompt()` and check the console for the log.
+
 Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. In the mobile browser, use Task, Code and Output to move between panels.
 
 ## Plan an independent project

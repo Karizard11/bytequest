@@ -96,12 +96,16 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
+      if(t.spec?.stdin)files["Sample-input.txt"]=t.spec.stdin[0][0].join("\n")+"\n";
+      if (t.l?.lang === "JavaScript" && r.foundation) {
+        if(t.spec.logCases)setup="const player = "+JSON.stringify(t.spec.logCases.rows[0][0][0])+";\n";
+        if(t.spec.scoreChange){setup="let score = 4;\n";example="\nconsole.log(score);\n";}
+      }
       if (t.l?.lang === "Python") {
         const spec=t.spec;
         if(spec.inputPrint)setup=assignment(spec.inputPrint[0],spec.inputPrint[1][0][0])+"\n";
         if(spec.crewInput)setup=spec.crewInput+" = 3\n";
         if(spec.flags)setup="paid, ready = True, False\n";
-        if(spec.stdin)files["Sample-input.txt"]=spec.stdin[0][0].join("\n")+"\n";
         if(r.foundation && spec.rows)example="\n\nprint("+spec.expr+"("+spec.rows[0][0].map(pythonLiteral).join(", ")+"))\n";
       }
       if (!t.choices && !t.lab)
@@ -511,9 +515,12 @@ export function workshop({
           else if (/NameError|is not defined/.test(error))
             error += t.spec.crewInput ? "\nYour starting count is called "+t.spec.crewInput+". Use that name exactly as you defined it." :
               "\nDefine a name before reading it. Check for a leftover ___ or a spelling change.";
+          else if (c.id==="js" && t.spec.stdin && /Expected/.test(error))
+            error += p===6 ? "\nUse the same reply in both messages. Check the labels and spaces." :
+              "\nCheck the order of your replies. prompt() gives you text. Convert points with Number before adding.";
           else if (r.foundation && /IndexError/.test(error)) error += "\nIs the list empty? Check its length before reading an item.";
-          else if (t.spec.stdin && /TypeError/.test(error)) error += "\nEach reply starts as text. Use int() for whole numbers before doing arithmetic.";
-          else if (t.spec.stdin && /ValueError/.test(error)) error += "\nCheck which line you are converting. A whole number can contain digits and a leading sign.";
+          else if (c.id==="py" && t.spec.stdin && /TypeError/.test(error)) error += "\nEach reply starts as text. Use int() for whole numbers before doing arithmetic.";
+          else if (c.id==="py" && t.spec.stdin && /ValueError/.test(error)) error += "\nCheck which line you are converting. A whole number can contain digits and a leading sign.";
           else if (r.foundation && t.spec.rows && /Got None/.test(error)) error += "\nCheck that your function returns a value on every path. Printing alone leaves the caller with None.";
           else if (t.spec.crewInput && /TypeError/.test(error)) error += "\nYou have a number. To add two people, use the number 2 without quotes.";
         }

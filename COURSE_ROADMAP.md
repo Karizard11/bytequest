@@ -52,7 +52,7 @@ The two original estimates remain available in the JSON audit as `legacyTextFlag
 
 The 20 regression tests include coverage of all 1,100 checkpoints and capstones. Offline Chrome checks covered a wrong and correct choice in React 19, Linux 40 at phone width, first-run Python, independent projects, custom input, save and resume, exports and the embedded ferry. The React question contrasts a stable id with a repeated name and a position that can change. Next.js 3 keeps its worked example when moving straight to the repair. Django 61 teaches how fields map to columns. Other Studio extensions now use their own project and previous step for context. These checks do not establish that every Studio explanation is sufficiently specific.
 
-### Next implementation checkpoint
+### Original implementation checklist
 
 1. Save the first attempt, retries, clue use and solution reveal against stable task identifiers. Include reload, repeat and skipped-review tests before changing XP. Keep free experiments separate.
 2. Add a review queue for missed skills and show learners why a result was guided. Verify rewards cannot be collected repeatedly by replaying a solved task.
@@ -63,3 +63,21 @@ The 20 regression tests include coverage of all 1,100 checkpoints and capstones.
 Task history uses the lesson key, revision and original task index. It records first outcomes, attempts, hints, reveals, misses and timestamps. Scores use the original XP budgets with task weights of 10, 5 or 2. An independent debugging retry retains full credit. Review never modifies the original answer or XP. The Courses screen offers up to three due tasks, including unfinished work after two misses. Clean recall progresses through one, three and seven days before retirement. The schedule is per task and does not yet infer proficiency across related lessons.
 
 Verification includes reconstruction of tasks across all paths, import and reload tests, one-time rewards, stale revisions and optional linked work. The offline Chrome walkthrough covers both lesson formats, an ungraded experiment, a phone review and subsequent replay. Use `node --test learning.test.cjs` and `python3 checkxp26.py` after a build. The remaining step 1 work replaces matching cards by subject, beginning with JavaScript.
+
+## Third delivery · JavaScript 1–10
+
+Lessons 1–3 introduce output, constants and changing values through prediction, editing and independent missions. Lessons 4–10 replace the previous mix of cards and exercises with seven runnable workshops. Two start with bugs, four with empty editors and one with a partial program. The chapter has no matching cards. Lesson 10 asks learners to build a live score log from scratch. Five checks include zero scores, names with spaces and leading zeros. The project accepts different implementations and rejects a fixed copy of the example.
+
+The full 200-lesson JavaScript audit excludes the 30 original three-stage lessons from these task counts.
+
+| Measure | Before chapter 1 | After chapter 1 |
+|---|---:|---:|
+| Empty starts among coding tasks | 1 / 147 | 4 / 147 |
+| Matching questions | 58 / 134 | 55 / 125 |
+| Questions with two options | 40 / 134 | 36 / 125 |
+
+Removing nine questions, including three matching cards, raised the proportion of matching questions from 43% to 44%. The course still misses the matching, two-option and empty-start targets. Keep all three thresholds unchanged.
+
+The regression suite runs all ten lessons and exercises alternate solutions, extra calls to `prompt()`, unread input and text addition. Offline Chrome verified a custom score log without XP, the five graded cases, exported source and sample input, and all 14 sandbox starters. Native packaging and beginner playtests remain outstanding.
+
+Next, build the ticket summary in lessons 11–20. Reuse simulated replies, include a debugging task and a blank project, and check a changed ticket order. Preserve earlier skills in the project and compare the full-course counts again. Team roster, score transformation and local results feed follow at 30, 40 and 50.

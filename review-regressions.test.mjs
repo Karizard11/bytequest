@@ -240,6 +240,52 @@ test("A wrong choice gets a safe clue even with absent or revealing feedback", (
   assert.equal(choiceHint(task,"print(42)"),task.feedback["print(42)"]);
 });
 
+test("JavaScript 1–10 runs the examples and requires code in every lesson", async () => {
+  const {library,plan}=paths.exports;
+  const course=library[1];
+  const js=(code,spec)=>run(code,spec,"JavaScript");
+  let blank=0;
+  for(let p=0;p<10;p++){
+    const model=plan(course.ci,p);
+    const row=course.lessons[p];
+    if(p<3){
+      const l=course.base.lessons[model.legacy];
+      assert.equal((await js(l.example,{})).output,String(l.options[0]));
+      assert.equal((await js(l.trial,l.practice)).error,"");
+      assert.ok((await js(l.start,l.test)).error);
+      assert.equal((await js(l.answer,l.test)).error,"");
+      continue;
+    }
+    assert.equal(model.tasks.length,1);
+    const [task]=model.tasks;
+    assert.equal(task.l.lang,"JavaScript");
+    assert.deepEqual(row.skill.refs.map(r=>r.p+1),row.foundation.requires);
+    assert.equal(row.skill.goal,task.topic);
+    assert.equal((await js(model.example,{previewInput:["Blue Foxes"]})).error,"",row.title);
+    assert.ok((await js(task.start,task.spec)).error,row.title);
+    assert.equal((await js(task.answer,task.spec)).error,"",row.title);
+    if(!task.start.trim())blank++;
+  }
+  assert.equal(blank,4);
+  assert.ok((await js("let limit = 5;",plan(1,4).tasks[0].spec)).error);
+});
+
+test("JavaScript score log accepts alternate code and checks each reply in order",async()=>{
+  const {spec,answer}=paths.exports.plan(1,9).tasks[0];
+  const js=(code,inputs=spec)=>run(code,inputs,"JavaScript");
+  const alt='const who=prompt(), start=+prompt();\nconsole.log("Player "+who);\nconsole.log("Start "+start);\nconsole.log("Total "+(start + Number(prompt())));';
+  const passed=await js(alt);
+  assert.equal(passed.error,"");
+  assert.equal(passed.output.match(/✓/g).length,5);
+  const preview=await js(answer,{previewInput:['<Team "A">',"012","5"]});
+  assert.equal(preview.output,'Player <Team "A">\nStart 12\nTotal 17');
+  assert.match((await js('console.log("Player Jo\\nStart 8\\nTotal 11")')).error,/unread lines.*prompt/);
+  const fixed=await js('prompt(); prompt(); prompt(); console.log("Player Jo\\nStart 8\\nTotal 11")');
+  assert.match(fixed.error,/Mia Chen/);
+  assert.match((await js(answer+"\nprompt();")).error,/no more input lines.*prompt/);
+  assert.match((await js(answer.replace('Number(prompt("Bonus"))','prompt("Bonus")'))).error,/Total 83/);
+});
+
 test("All main paths have goals, distinct neighbours, explained repairs and aligned checkpoints",()=>{
   const {library,plan}=paths.exports;
   for(const c of library){

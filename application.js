@@ -1,5 +1,6 @@
 // Each task describes an observable outcome. Solutions are examples for hints
 // and export. Only the worker evaluates a submission.
+import {javascriptFoundation} from "./javascript-foundations"
 import {foundation} from "./python-foundations"
 import {previewCases, assignment} from "./python-values"
 const py = "Python", js = "JavaScript";
@@ -94,19 +95,14 @@ function pythonTask(n) {
 }
 
 function javascriptTask(n) {
+  const lesson=javascriptFoundation(n+1);
+  if(lesson)return {...lesson.task};
   const solve=(...a)=>fn(js,...a);
   const ask=(goal,topic,start,answer,probes,why)=>program(js,goal,topic,start,answer,{probes},why);
   const display=(caption,names,topic,answer,rows,why,start="console.log(___)")=>
     program(js,caption,"The game supplies "+names.join(" and ")+". "+topic,start,answer,{logCases:{names,rows}},why);
   const numbers=one([[3,1,0],[6,2,0]],[[],[]],[[-2],[-4]]);
   switch(n) {
-    case 3:return program(js,"Signal that the dock is ready","Display Ready in the console.","console.log(___)",'console.log("Ready")',{output:"Ready"},"console.log displays the value between the parentheses.");
-    case 4:return ask("Set the limit","Declare a constant called limit with the number 5. Other code reads this name and should be unable to reassign it.","","const limit = 5",[["limit",5],['(() => { try { limit = 8; return false } catch { return true } })()',true]],"A const binding resists reassignment. Spaces around = improve readability.");
-    case 5:case 8:{
-      const reset=n===8;
-      return program(js,reset?"Reset the score":"Award two points","The game supplies score. "+(reset?"Set it to zero even when the player had points.":"Increase the current score by two.")+" The checks read score after your code runs.",
-        "score = ___",reset?"score = 0":"score += 2",{scoreChange:reset?"reset":"add"},"Assignment replaces the current value. An update can use the previous score in the calculation.");
-    }
     case 13:return display("Find the type",["value"],"Log the JavaScript type of value.","console.log(typeof value)",one([3,"number"],["3","string"],[false,"boolean"]),"typeof distinguishes a number from text that looks like a number.");
     case 14:return display("Label the crew",["name"],"Log Crew followed by a space and the supplied name.",'console.log("Crew " + name)',one(["Jo","Crew Jo"],["Sam","Crew Sam"]),"A template literal or addition with text can join the label and name.");
     case 15:return display("Check for zero",["count"],"Log true only for the number zero. Log false otherwise.","console.log(count === 0)",one([0,true],["0",false],[false,false],[1,false]),"Strict equality keeps numeric zero distinct from false and text.");

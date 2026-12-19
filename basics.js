@@ -87,15 +87,15 @@ a('Project · Supply tracker','Combine a loop, a dictionary and a function to tu
 
 export function javascript(a){
 a('Your first message','JavaScript gives a page behavior. A program is a sequence of instructions. Begin with a message so you can see that the program ran.',
-'~console~ is a place to inspect results. The dot selects its ~log~ action. Parentheses hold the value you send.|Quotes mark text, called a string. The semicolon ends this instruction. Look in Output to see what it produced.',
+'~console~ is a place to inspect results. The dot selects its ~log~ action. Parentheses hold the value you send.|Quotes mark text, called a string. The semicolon ends this instruction. A new log call puts its message on the next line of Output.',
 'console.log("@Hello@Ready@");',['Hello','console','"Hello"'],'The browser displays the text inside the quotes. The punctuation belongs to the code.','Ready',
 'Write a statement that displays ~Hello Byte~ in the console.','','console.log("Hello Byte");',out('Hello Byte','console\\.log','Put the message in quotes inside console.log().'))
 a('Remember a value','A variable gives a value a name. Use const when the name should keep pointing to that value.',
 '~const~ declares the name. ~=~ assigns the value on the right.|Use the unquoted name to retrieve the stored text. A quoted name is ordinary text.',
-'const player = "@Mia@Sam@";\nconsole.log(player);',['Mia','player','const'],'JavaScript reads the value stored under player.','Sam',
+'const player = "@Mia@Sam@";\nconsole.log(player);',['Mia','player','const'],'JavaScript reads the value stored under player. Quoting the variable name would display the letters player.','Sam',
 'Store ~Forest~ in a constant called ~zone~. Display its value.','const zone = "";\n','const zone = "Forest";\nconsole.log(zone);',out('Forest','const\\s+zone[\\s\\S]*log\\(zone','Use the name zone in the log call.'))
 a('Change a score','Some values change during play. Use let when a variable will receive a replacement value.',
-'Numbers have no quotes. ~score += 2~ adds 2 and stores the result back in score.|Write ~let~ only when declaring the name. Later updates reuse it.',
+'Numbers have no quotes. ~score += 2~ adds 2 and stores the result back in score.|The update ~score -= 1~ takes away one point. Write ~let~ only when declaring the name. Later updates reuse it.',
 'let score = 5;\nscore += @2@4@;\nconsole.log(score);',['7','52','2'],'Both operands are numbers, so the plus sign adds them.',9,
 'Start with 12 lives. Subtract 3 using ~-=~ and log the new value.','let lives = 12;\n','let lives = 12;\nlives -= 3;\nconsole.log(lives);',out(9,'lives\\s*-=','Use the update operator on the existing lives variable.'))
 a('Text and numbers','A form often provides text, even when someone types digits. JavaScript can join text or add numbers using the same plus sign.',

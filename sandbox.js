@@ -43,33 +43,38 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
   checks.push((pass?'✓ ':'× ')+(label?label+' → '+(value===true?'accepted':value===false?'rejected':'no boolean'):(init&&lang==='Python'?init+' → ':'')+expr+' → '+display(value)))
   if(!pass&&!error)error=label?(label+(want?' should pass your test.':' should fail your test.')):'Expected '+display(want)+' from '+expr+'. Got '+display(value)+'.'
  }
+ const reader=lang==='Python'?'input()':'prompt()'
+ let replies=[]
+ function readReply(){
+  if(!replies.length)throw Error('There are no more input lines. Check how many times you call '+reader+'.')
+  return replies.shift()
+ }
+ async function runInputs(run){
+  if(spec.previewInput){
+   replies=spec.previewInput.slice()
+   await run()
+  }else if(spec.stdin){
+   for(const [lines,want] of spec.stdin){
+    replies=lines.slice()
+    printed=''
+    context='Input · '+lines.map(show).join(' / ')
+    await run()
+    const got=printed.replace(/\n$/,'')
+    const ok=got===want&&!replies.length
+    checks.push((ok?'✓ ':'× ')+context+' → '+(printed?(got.replaceAll('\n',' ↵ ')||'blank line'):'no output'))
+    if(!ok&&!error)error=context+(replies.length?' · '+replies.length+(replies.length===1?' unread line.':' unread lines.')+' Read each reply with '+reader+'.':
+      '\nExpected\n'+want+'\nYour output\n'+(printed?got:'(nothing)'))
+   }
+   printed=''
+  }
+ }
  try{
   if(lang==='Python'){
-   let replies=[]
-   function readReply(){
-    if(!replies.length)throw Error('There are no more input lines. Check how many times you call input().')
-    return replies.shift()
-   }
    Sk.configure({output:write,inputfun:readReply,inputfunTakesPrompt:true,__future__:Sk.python3,execLimit:1000,read:name=>{if(!Sk.builtinFiles.files[name])throw Error('Module unavailable');return Sk.builtinFiles.files[name]}})
    Sk.builtins.quest_probe=new Sk.builtin.func((i,value)=>{assess(Sk.ffi.remapToJs(i),Sk.ffi.remapToJs(value));return Sk.builtin.none.none$})
    const execute=source=>Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,source+'\n',true))
-   if(spec.previewInput){
-    replies=spec.previewInput.slice()
-    await execute(code)
-   }else if(spec.stdin){
-    for(const [lines,want] of spec.stdin){
-     replies=lines.slice()
-     printed=''
-     context='Input · '+lines.map(show).join(' / ')
-     await execute(code)
-     const got=printed.replace(/\n$/,'')
-     const ok=got===want&&!replies.length
-     checks.push((ok?'✓ ':'× ')+context+' → '+(printed?(got.replaceAll('\n',' ↵ ')||'blank line'):'no output'))
-     if(!ok&&!error)error=context+(replies.length?' · '+replies.length+(replies.length===1?' unread line.':' unread lines.')+' Read each reply with input().':
-       '\nExpected\n'+want+'\nYour output\n'+(printed?got:'(nothing)'))
-    }
-    printed=''
-   }else if(spec.crewAssignment){
+   if(spec.previewInput||spec.stdin)await runInputs(()=>execute(code))
+   else if(spec.crewAssignment){
     const module=await execute(code)
     const names=Object.entries(module.$d).filter(([key])=>!['__name__','__doc__','__file__','__package__'].includes(key))
     const count=names.find(([,value])=>value instanceof Sk.builtin.int_ && value.v===3)
@@ -115,7 +120,10 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
     }
     return (init||'')+'\n;quest_probe('+i+', await ('+expr+'));'
    }).join('\n')
-   if(spec.logCases){
+   if(lang==='JavaScript' && (spec.previewInput||spec.stdin)){
+    const run=new AsyncFunction('console','prompt','"use strict";\n'+code)
+    await runInputs(()=>run(env.console,readReply))
+   }else if(spec.logCases){
     const {names,rows}=spec.logCases
     const run=new AsyncFunction('console',...names,'"use strict";\n'+code)
     for(const [args,want] of rows){
@@ -152,10 +160,10 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
     const module=error.match(/(?:No module named |NotImplementedError: )([\w.]+)/)?.[1]||statement.split(/\s+/)[1]
     error='Line '+line+' · This offline lab could not load '+module+'. Check the spelling. Only part of the Python standard library is available here.'
    }
-   if(context)error=context+'\n'+error
   }else if(lang==='Node.js'&&/Cannot use import statement/.test(error)){
    error='This offline simulation uses require() for Node.js modules. ES module imports are unavailable here.'
   }
+  if(context)error=context+'\n'+error
  }
  postMessage({error,binding,...(spec.observe?{evidence,printed}:{}),output:[printed,...checks].filter(Boolean).join('\n')})
 }

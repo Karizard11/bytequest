@@ -41,6 +41,8 @@ python3 -m venv .venv
 
 The first Python examples live in `basics.js`, `first-steps.js` and `walkthrough.js`. Guided questions and runnable exercises live in `opening-workshops.js` and `application.js`. Python lessons 1–50 include 33 workshops in `python-foundations.js`. Use one-based lesson numbers there. Keep their titles and task briefs in sync with `review25/tracks.json` and their indexed examples in `concepts26.txt`. Run `python3 compile26.py` followed by `node python-foundations.test.cjs` to check the course, including both early capstone stages.
 
+JavaScript lessons 1–3 use `basics.js`. Lessons 4–10 use the one-based workshop map in `javascript-foundations.js`. Keep the outline and example bank in sync as for Python. The worker supplies one line per `prompt()` call. Graded cases in `spec.stdin` require all replies to be consumed and the output to match. Custom runs use `spec.previewInput`. Run `npm run test:regressions` and, after rebuilding, `maintenance-check.py` for the score log and ZIP checks.
+
 The main Python course uses Skulpt. Scientific Python and the Blender simulation use Pyodide.
 
 After editing the course banks in `concepts26.txt`, `ops26.txt`, `studio26.txt` or the outline in `review25/tracks.json`, run
