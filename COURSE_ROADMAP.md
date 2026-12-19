@@ -187,3 +187,22 @@ Across the 117 numbered lessons, matching questions fell from 68 to zero and cho
 The SQL worker suite passed 222 submissions and verified all 20 prediction tables in SQLite. Chrome and WebKit passed the phone-width and transaction checks. An exported rollback exercise also ran in a fresh SQLite database.
 
 The next roadmap phase is rewards and recall, beginning with optional daily goals and gentle streaks. JavaScript 51–200 still needs replacements for matching cards before its audit can become mandatory. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Native package checks remain open.
+
+## Tenth delivery · Goals, project stars and rewards
+
+Local commits `4323779` and `dda2277` cover phase 3 and a CSS preview fix found during verification.
+
+- **Daily practice** begins with goals off. Choose one, two or three new lessons per local day. The first return after one missed day uses that week’s freeze. Monday starts a new week. A longer break preserves the best streak. Weekly challenges reward debugging and completing a project without a solution. The first independent Repair Dock recall of each day earns 15 XP.
+- **Project challenges** cover lessons 10, 20 and every tenth lesson through 100 in Python, HTML, CSS and SQL, and through 50 in JavaScript. All 45 have an optional edge-case prediction with feedback after passing. The 15 Python and JavaScript projects also run one additional input through the worker on submission. The other 30 use their existing DOM, computed-style or database checks. The first two stars reflect the original pass and solution use. The final star is available on a later visit.
+- **Chapter recaps** cover the first ten chapters of each of the 110 paths. The last outstanding lesson triggers the recap, even if it is a three-stage lesson. Learners can export their chapter record and, for the 45 projects above, their latest passing source. The project’s separate Export work button includes the supporting files.
+- **Progress** adds six learning badges, a level every 100 XP, editor colours, Byte equipment and level 5 district flags. Equipment also keeps its original district unlocks. Bay simulation resources remain local. First wins in Bay games, Reef Rally, treasure and sprint share a cap of three crystals a day. The 21 Arcade coding levels now pay 10, 15 or 20 XP once each. Existing Arcade and sailing totals are recalculated. Past completions do not populate the new goals or project stars.
+
+### Verification
+
+The 45 Node tests passed alongside the course, project and worker checks. Offline Chrome covered the 21 Arcade levels, the 14 sandbox starters and both lesson formats. Chrome and WebKit checked saving a phone goal, finishing Python chapter 1, exporting the submitted code, restoring cosmetics and preventing repeat rewards. The WebKit pass also exposed a preview resize loop. CSS sizing now runs on the next animation frame. Keyboard checks use Option-Tab for buttons in macOS WebKit.
+
+The before and after course audit results were identical. Python, HTML, CSS and SQL meet all structural targets. JavaScript 51–200 and the larger independent Python sequence remain open. Native packages and beginner playtests have not been verified in this batch.
+
+### Next delivery
+
+Begin phase 4 with an isolated filesystem and shell for Linux. Check the resulting files, working directory and command output. Follow with Git exercises that check repository state. The later island phase still needs to connect learner-written chapter programs to working buildings.
