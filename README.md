@@ -67,6 +67,15 @@ SQL keeps its 30 three-stage lessons in `sqlcourse.js`. The other 70 core positi
 
 Run `node sql-check.cjs` to verify the predictions, query and write tasks, alternative solutions and common mistakes in the same SQLite engine used offline. This check runs in `npm test`. The standalone tests in `maintenance-check.py` also cover mobile predictions, changed records, the query plan, rollback and a downloaded SQL script.
 
+## Hardware, networking, data and programming labs
+
+The lesson planner applies `field-course.js` to 15 paths. The course banks live in `field-board.js`, `field-bus.js`, `field-data.js` and `field-tech.js`. Each chapter keeps its existing three-stage lessons. The new activities use three inputs and end with a blank chapter project. Each of the five capstone stages has an extra practical check. The scenario files in an export use the same format as the runner.
+
+- `field-runtime.js` handles the Arduino and STM32 teaching subsets, JavaScript functions with frozen inputs and JavaScript regex matches with captures. The board interpreter runs per tick. No compiler, physical pins or hardware timing are involved.
+- `science/field.js` runs inside the offline Python worker. It supplies the Pi and serial bus simulations, temporary CSVs, local network snapshots, scientific libraries and Python traces. The line counter measures executed editor lines. Library work can happen inside a single line.
+- `field-view.js` shows switch and sensor overrides, board outputs, bus events, result charts, regex highlights and the stepper. Only draft runs accept changes to the board input.
+- `node --test field.test.cjs` checks the course structure and executes the JavaScript, pattern and C++ tasks. After `npm run build`, run `.venv/bin/python field-lab-check.py` with Playwright and Chrome for all 1,105 submissions, Python examples, faulty drafts and phone-width walkthroughs. Use `.venv/bin/python field-lab-check.py ui webkit` for the WebKit walkthrough.
+
 ## Operations labs
 
 DevOps, Docker and Kubernetes, infrastructure as code and site reliability share the worker in `ops-worker.js`. Each has 104 lessons, ten chapter projects within those lessons, and five separate capstone stages. The four lesson banks feed `ops-course.js`. `ops-view.js` provides the scenario selector, prediction, input display, timeline and final state. Each check starts clean. Projects expose one practice scenario and run two more on submission.

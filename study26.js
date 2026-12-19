@@ -1,6 +1,8 @@
+import {fieldPanel,fieldResult} from './field-view'
 import {operationsPanel,operationsResult} from './ops-view'
 import {gitTerminal,gitResult} from './git-view'
 import {terminal,shellResult} from './shell-view'
+import {fieldFiles,fieldExtension} from './field-course'
 import {operationsFiles} from './ops-course'
 import {gitFiles} from './git-course'
 import {shellFiles} from './linux-course'
@@ -112,6 +114,11 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
+      if(t.spec?.fieldLab){
+        Object.assign(files,fieldFiles(t.spec.fieldLab));
+        files["Part-"+(n+1)+"-Solution."+fieldExtension(t.spec.fieldLab)]=saved(n) ?? t.answer;
+        return;
+      }
       if(t.spec?.ops)Object.assign(files,operationsFiles(t.spec.ops));
       if(t.spec?.git)Object.assign(files,gitFiles(t.spec.git));
       if(t.spec?.shell)Object.assign(files,shellFiles(t.spec.shell));
@@ -418,7 +425,7 @@ export function workshop({
             ? "Structure checks only. Review the meaning yourself."
             : "Change the input and check the live preview.")
         : t.l
-          ? t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across three runs."
+          ? t.spec.fieldLab || t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across three runs."
             : t.spec.git ? "Check repository runs your editor commands from scratch in three repositories. Match the requested history, messages, files and inspections."
             : t.spec.shell ? "Check script starts fresh on three sets of files. Output, errors, status, folders and file changes all count."
             : t.l.lang==="SQL" ? (t.spec.change?"This temporary database resets on every run. The lab shows the table automatically.":"Inspect the starting tables above. Run your query to compare rows across datasets.")
@@ -432,13 +439,13 @@ export function workshop({
       const repairs = t.repair ? '<details class="review"><summary>Repair brief</summary>' +
         t.repair.units.filter(x=>t.start.split("\n")[x.line-1]!==t.answer.split("\n")[x.line-1])
           .map(x=>'<p>Line '+x.line+' · '+esc(x.lesson)+'</p>').join("") + '</details>' : "";
-      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p>${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
+      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p class="${t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
     <div id="tune27"></div><div class="bar26"><span>${esc(t.file || t.l?.lang || "Repair")}</span><span id="pos26"></span></div>
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
-      if(t.spec?.ops){
-        practice=operationsPanel(t,()=>ed.state.doc.toString(),()=>busy);
+      if(t.spec?.fieldLab||t.spec?.ops){
+        practice=(t.spec.fieldLab?fieldPanel:operationsPanel)(t,()=>ed.state.doc.toString(),()=>busy);
         host.querySelector(".bar26").before(practice.box);
         $("check26").textContent="Check all scenarios";
       }
@@ -497,6 +504,7 @@ export function workshop({
         (s) => {
           if (busy && !job) return;
           if (t.lab) showLive(t, s);
+          practice?.changed?.();
           if (s.length > 16000) {
             feedback(
               "Draft too long to save. Shorten it to 16,000 characters or fewer. Your previous draft is still saved.",
@@ -603,6 +611,7 @@ export function workshop({
         const res = await job.result;
         if (closed) return;
         error = res.error || "";
+        if(t.spec.fieldLab)fieldResult($("previewPane"),res,t.spec.fieldLab);
         if(t.spec.ops)operationsResult($("previewPane"),res);
         if(t.spec.git)gitResult($("previewPane"),res);
         if(t.spec.shell)shellResult($("previewPane"),res,spec.shell);

@@ -1,3 +1,4 @@
+import {fieldExtension} from './field-course'
 import {extensions} from './ops-course'
 import {badges,level,levelNotice,outfits,outfitLevels,canEquip,selectTheme,setGoal,starCount,status,themes,completeLesson,earnBonus} from "./rewards"
 import {cleared} from "./paths26"
@@ -93,7 +94,7 @@ export function chapterCard(host,c,rows,v,send,open,esc) {
     <button class="subtle">${source?"Export chapter portfolio":"Export chapter record"}</button>`
   section.querySelector("button").onclick=()=>{
     const files={"Chapter.txt":[title,"",...skills,"",...rows.map(item=>item.title)].join("\n")}
-    if(source) files["Project."+(extensions[project.foundation.task?.spec?.ops?.mode]||(c.id==="gitops101"?"txt":c.id==="linux"?"sh":c.id))]=source
+    if(source) files["Project."+(fieldExtension(project.foundation.task?.spec?.fieldLab)||extensions[project.foundation.task?.spec?.ops?.mode]||(c.id==="gitops101"?"txt":c.id==="linux"?"sh":c.id))]=source
     archive(files,send,(a,b)=>open("<h2>"+esc(a)+"</h2><p>"+esc(b)+"</p>"))
   }
   host.prepend(section)

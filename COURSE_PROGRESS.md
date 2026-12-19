@@ -1,6 +1,6 @@
 # Course quality tracker
 
-**10 of 110 paths meet all eight automated targets. 100 need work.**
+**25 of 110 paths meet all eight automated targets. 85 need work.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
@@ -14,14 +14,14 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 | --- | ---: | ---: | ---: |
 | Core route | 5 | 4 | 1 |
 | Operations | 6 | 6 | 0 |
-| Boards and embedded systems | 3 | 0 | 3 |
-| Buses and networking | 4 | 0 | 4 |
-| Data and science | 4 | 0 | 4 |
+| Boards and embedded systems | 3 | 3 | 0 |
+| Buses and networking | 4 | 4 | 0 |
+| Data and science | 4 | 4 | 0 |
 | Web interfaces and libraries | 4 | 0 | 4 |
 | Server development and testing | 4 | 0 | 4 |
 | Compiled languages | 5 | 0 | 5 |
 | Scripting languages | 3 | 0 | 3 |
-| Algorithms and programming techniques | 4 | 0 | 4 |
+| Algorithms and programming techniques | 4 | 4 | 0 |
 | Design and architecture | 5 | 0 | 5 |
 | Object design practice | 5 | 0 | 5 |
 | Graphics and games | 3 | 0 | 3 |
@@ -43,13 +43,13 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Target | Rule | Paths missing it |
 | --- | --- | ---: |
-| `choiceOnly` | At most 10% choice-only generated lessons | 99 |
-| `matching` | At most 20% term-matching questions | 99 |
+| `choiceOnly` | At most 10% choice-only generated lessons | 84 |
+| `matching` | At most 20% term-matching questions | 84 |
 | `reveals` | At most 5% answer-revealing feedback | 0 |
-| `twoOption` | At most 10% two-option questions | 38 |
-| `maxRepeat` | The same question appears in at most three lessons | 56 |
+| `twoOption` | At most 10% two-option questions | 31 |
+| `maxRepeat` | The same question appears in at most three lessons | 55 |
 | `goalIsTitle` | No objectives identical to the title | 0 |
-| `blankStart` | At least 10% of code tasks start empty | 96 |
+| `blankStart` | At least 10% of code tasks start empty | 81 |
 | `textDefects` | No flagged text defects | 0 |
 
 ## Core route
@@ -77,27 +77,27 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Raspberry Pi | `pi` | 123 | choiceOnly 51%, matching 46%, twoOption 13%, blankStart 0% |
-| Arduino | `arduino` | 121 | choiceOnly 51%, matching 48%, twoOption 12%, blankStart 0% |
-| STM32 | `stm32` | 119 | choiceOnly 51%, matching 49%, blankStart 0% |
+| Raspberry Pi | `pi` | 123 | **Pass** |
+| Arduino | `arduino` | 121 | **Pass** |
+| STM32 | `stm32` | 119 | **Pass** |
 
 ## Buses and networking
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| I²C | `i2c` | 121 | choiceOnly 48%, matching 48%, twoOption 14%, blankStart 0% |
-| RS-485 | `rs485` | 124 | choiceOnly 50%, matching 45%, twoOption 12%, blankStart 0% |
-| Modbus | `modbus` | 136 | choiceOnly 66%, matching 33%, twoOption 16%, blankStart 0% |
-| Networking · Network+ | `netplus` | 121 | choiceOnly 44%, matching 48%, twoOption 13%, blankStart 0% |
+| I²C | `i2c` | 121 | **Pass** |
+| RS-485 | `rs485` | 124 | **Pass** |
+| Modbus | `modbus` | 136 | **Pass** |
+| Networking · Network+ | `netplus` | 121 | **Pass** |
 
 ## Data and science
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Data Analysis | `data` | 114 | choiceOnly 48%, matching 54%, blankStart 0% |
-| Scientific Python | `science` | 106 | choiceOnly 28%, matching 63%, blankStart 0% |
-| Machine Learning | `ml` | 110 | choiceOnly 31%, matching 58%, blankStart 0% |
-| Solar Energy · pvlib | `solar` | 106 | choiceOnly 33%, matching 63%, blankStart 0% |
+| Data Analysis | `data` | 114 | **Pass** |
+| Scientific Python | `science` | 106 | **Pass** |
+| Machine Learning | `ml` | 110 | **Pass** |
+| Solar Energy · pvlib | `solar` | 106 | **Pass** |
 
 ## Web interfaces and libraries
 
@@ -139,10 +139,10 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Data Structures | `ds` | 110 | choiceOnly 45%, matching 58%, blankStart 0% |
-| Algorithms | `algo` | 120 | choiceOnly 50%, matching 48%, blankStart 0% |
-| Regular Expressions | `regex` | 126 | choiceOnly 47%, matching 44%, twoOption 17%, maxRepeat 5, blankStart 0% |
-| Functional Programming | `fp` | 116 | choiceOnly 47%, matching 52%, blankStart 0% |
+| Data Structures | `ds` | 110 | **Pass** |
+| Algorithms | `algo` | 120 | **Pass** |
+| Regular Expressions | `regex` | 126 | **Pass** |
+| Functional Programming | `fp` | 116 | **Pass** |
 
 ## Design and architecture
 

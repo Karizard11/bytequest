@@ -1,3 +1,4 @@
+import {fieldEdges} from './field-course'
 // Extra practice for experienced learners. Build a regression test using
 // actual course fixtures. No learner code or native tools run in this mode.
 const fmt=x=>JSON.stringify(x)
@@ -38,6 +39,17 @@ export function benchUnits(c) {
    test.feedback={[weak]:'These two results are accurate, but the stuck version passes both. Look for a pair with different results.',[mistaken]:'Check '+third[0]+' against the rule again. A test with the wrong expectation can reject a correct implementation.'}
    test.guide=guide
    predict.guide=guide
+   if(Object.hasOwn(fieldEdges,c.id)){
+    const answer=target[1]
+    const write={lab:true,guide,file:"Prediction.txt",caption:"Trace the input",source:target[0]+"\n\n"+l.answer,
+     answer,start:"",why:l.why,hint:guide.trace,customHint:"Enter the result using the same notation as the worked example. Include quotes around text values.",
+     evaluate(text){
+      let ok=text.trim()===answer.trim()
+      if(!ok)try{ok=JSON.stringify(JSON.parse(text))===JSON.stringify(JSON.parse(answer))}catch{}
+      return {ok,bars:[],preview:ok?"Prediction confirmed.":"Trace the expression with the new input.",error:"Check each operation and use the example’s output format."}
+     }}
+    return {mode:'Regression lab',revision:"prediction1",lead:guide.idea,meaning:guide.trace,example:guide.sample,focus:l.title,tasks:[write,test]}
+   }
    return {mode:'Regression lab',lead:guide.idea,meaning:guide.trace,example:guide.sample,focus:l.title,tasks:[predict,test]}
   }})
  }

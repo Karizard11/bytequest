@@ -270,6 +270,25 @@ The full audit moved from 6 to 10 passing paths out of 110. These four courses e
 
 Verification covered 67 Node tests, 1,308 successful scenario runs across 436 submissions, rejection of every initial draft and 416 runnable examples. Phone-width Chrome and WebKit checks covered all six lab formats, alternate solutions, hidden cases, a numeric correction, incident recovery, stars, exports and the first capstone in each course. The broader Chrome regression checks, Git and Linux walkthroughs and 14 offline starters passed. Native package testing and beginner playtests remain open.
 
+## Fourteenth delivery · Phase 4 across 15 paths
+
+This batch retains 470 three-stage lessons. It adds 1,030 runnable activities around them, including 150 blank chapter projects. The 75 capstone stages in these paths each gain a separate practical check. In 228 test-design lessons, learners type the expected output before choosing the pair of tests that exposes a regression.
+
+| Paths | What learners do |
+| --- | --- |
+| Raspberry Pi, Arduino, STM32 | Predict four LED states, vary a switch or sensor, then inspect the resulting ticks, PWM, serial output and STM32 bits. |
+| I²C, RS-485, Modbus, Network+ | Trace register reads, schedule transmissions, build RTU frames, diagnose a timeout and calculate network ranges. |
+| Data Analysis, Scientific Python, Machine Learning, Solar Energy | Read CSV files, inspect arrays, compare baselines, repair data leakage and estimate energy yield with pvlib. |
+| Data Structures, Algorithms, Functional Programming, Regular Expressions | Step through Python state, compare loop costs, preserve frozen inputs and inspect matched text and groups. |
+
+All 15 paths meet the original eight targets. The other 95 records are unchanged. In the selected paths the audit found 590 blank starts among 1,042 code tasks outside the three-stage lessons. It found zero choice-only lessons and zero matching prompts, down from 603 and 852 respectively. Across the Academy, 1,878 choice-only lessons remain.
+
+The offline Chrome run checked all 1,105 reference submissions with three inputs each. Chrome and WebKit walkthroughs at 390 pixels covered the first chapter project and first added capstone check in each path. The broader test suite checks review reconstruction, rewards, all paths and the generated tracker.
+
+### Remaining work
+
+These results measure coverage and behaviour. Learning outcomes still need beginner playtests. The boards run per-tick teaching subsets. Network+ uses address and service snapshots. A topology editor and packet capture exercises remain open. The Python stepper shows variables and line costs. Dedicated structure animations and broader performance experiments remain open. Data work uses small local fixtures. Native packages still need device checks.
+
 ### Next batch
 
-Continue Phase 4 with a shared virtual board for Raspberry Pi, Arduino and STM32. Follow with the related bus and networking paths, then the data workspace. Keep their individual acceptance tests and audit results visible in the tracker.
+Plan for 17 paths together. Finish JavaScript and cover the four web interface paths, four server and testing paths, five compiled languages and three scripting languages. Keep independent tests for each and retain the eight audit thresholds. The [tracker](COURSE_PROGRESS.md) lists the 85 remaining paths, including every Studio track.

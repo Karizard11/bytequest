@@ -1,3 +1,4 @@
+import {fieldPanel,fieldResult} from './field-view'
 import {operationsPanel,operationsResult} from './ops-view'
 import {gitTerminal,gitResult} from './git-view'
 import {terminal,shellResult} from './shell-view'
@@ -133,7 +134,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   const help=words((t.l?.read?.split('|')[0]||t.why))
   const example=t.l?.example
   page('<button class="link" data-back11>‹ Project brief</button><div class="projectSplit"><section><h2>Check '+(i+1)+' / '+tasks.length+' · '+esc(t.title)+'</h2>'+
-   '<p>'+words(t.caption)+'</p>'+
+   (t.spec?.fieldLab?'<p class="fieldInstructions">'+esc(t.caption)+'</p>':'<p>'+words(t.caption)+'</p>')+
    (optional?'<pre>'+esc(optional)+'</pre>':'')+
    (code?.lang==='SQL'?sqlTables(t.spec):'')+
    (isPatch?'<p>Review the highlighted alternatives below. Change only the faulty parts of the file. The preview follows each edit. This checks the supplied patches offline.</p><ul>'+t.details.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><details '+(n<2?'open':'')+'><summary>File preview</summary><pre id="patch11"></pre></details>':'')+
@@ -146,6 +147,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   const inputs=el('projectInputs'),output=el('report11')
   if(t.spec?.css)job=executeLesson(el('runPreview11'),code,'',{...t.spec,preview:true})
   const change=value=>{
+   practice?.changed?.()
    if(busy){token++;job?.cancel();busy=false;el('verify11').disabled=false}
    if(value.length>16000){output.textContent='Draft too long to save. Use at most 16,000 characters.';el('pass11').hidden=true;return}
    store(i,value)
@@ -172,8 +174,8 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   }else{
    inputs.innerHTML='<div class="fileBar11"><b>'+esc(code?.lang||t.file)+'</b><span id="where11"></span></div><div id="projectEditor"></div>'
    edit=editor(code?.lang||'Text',src(i),change,run,el('projectEditor'),el('where11'))
-   if(t.spec?.ops){
-    practice=operationsPanel(t,()=>edit.state.doc.toString(),()=>busy)
+   if(t.spec?.fieldLab||t.spec?.ops){
+    practice=(t.spec.fieldLab?fieldPanel:operationsPanel)(t,()=>edit.state.doc.toString(),()=>busy)
     inputs.before(practice.box)
    }
    if(t.spec?.git||t.spec?.shell){
@@ -197,6 +199,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
      job=executeLesson(el('runPreview11'),code,value,t.spec)
      const res=await job.result
      if(my!==token||res.canceled)return
+     if(t.spec?.fieldLab)fieldResult(el('runPreview11'),res,t.spec.fieldLab)
      if(t.spec?.ops)operationsResult(el('runPreview11'),res)
      if(t.spec?.git)gitResult(el('runPreview11'),res)
      if(t.spec?.shell)shellResult(el('runPreview11'),res,t.spec.shell)

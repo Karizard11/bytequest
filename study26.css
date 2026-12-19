@@ -269,3 +269,18 @@
 .opsBox .opsPrediction input{width:100%;font:14px/1.5 Mono,monospace}
 .opsPractice:not(:empty){margin-top:10px}
 .opsBox small,.opsBox pre{overflow-wrap:anywhere}
+
+.fieldLab pre,.fieldLab code,.fieldInstructions{white-space:pre-wrap;overflow-wrap:anywhere}
+.fieldLab pre{max-height:190px;overflow:auto}
+.fieldLab :is(small,b,meter){display:block;margin-block:6px}
+.fieldLab .fieldOn{color:#65eab2}
+.fieldLab details label{display:block;margin:8px 0}
+.fieldLab input[type=range],.fieldLab meter{width:100%;accent-color:var(--mint)}
+.fieldMatch,.fieldChart>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #2b485d}
+.fieldMatch mark,.fieldToken{background:#193f4b;color:#87f4d2;border-radius:4px;padding:2px 4px}
+.fieldMatch mark{background:#9df7cd;color:#12212e}
+.fieldToken{display:inline-block;margin:2px}
+.fieldChart span{font:12px Mono,monospace}
+.fieldChart>div>div{position:relative;width:55%;height:14px;background:linear-gradient(90deg,transparent 49.5%,#768797 49.5% 50.5%,transparent 50.5%)}
+.fieldChart i{position:absolute;top:3px;height:8px;left:50%;background:var(--mint);border-radius:4px}
+.fieldChart i.negative{left:auto;right:50%;background:#ffd495}

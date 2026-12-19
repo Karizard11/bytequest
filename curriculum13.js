@@ -1,3 +1,4 @@
+import {installField} from './field-course'
 import {installOperations} from './ops-course'
 import {installGit} from './git-course'
 import {installLinux} from './linux-course'
@@ -98,6 +99,7 @@ export function organise(library,plan){
   if(c.id==='linux')installLinux(c)
   if(c.id==='gitops101')installGit(c)
   installOperations(c)
+  installField(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

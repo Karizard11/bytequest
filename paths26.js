@@ -162,11 +162,12 @@ function lessonPlan(ci,p){
  if(c.id==="cs"&&beaconTitle(p+1))return beaconPlan(p+1,question)
  if(r.foundation){
   const {mode,guide}=r.foundation,tasks=[]
+  if(r.foundation.forecast)tasks.push(r.foundation.forecast)
   if(c.id==='py' && p===8)tasks.push(syntaxCheck(question))
   if(c.id==='py' && p===3)tasks.push({...question('Which message appears first?\nprint("Leave")\nprint("Arrive")','Leave',['Arrive','Both on the same line'],'Python runs the top line first. Each print puts its message on a new line.'),guide})
   if(c.id==='sql' && r.foundation.prediction)tasks.push(sqlPrediction(r.foundation,question))
-  tasks.push(r.foundation.task?.spec?.ops||['html','css','sql','linux','gitops101'].includes(c.id)?{...r.foundation.task}:application(ci,p))
-  return {mode,example:guide.sample,meaning:guide.trace,focus:guide.title,lead:guide.idea,tasks,revision:r.foundation.task?.spec?.ops?'ops1':c.id==='gitops101'?'git1':c.id==='linux'?'shell1':c.id==='sql'?'sql14':c.id==='css'?'css14':c.id==='html'?'html14':c.id==='js'?'js14':'py14'}
+  tasks.push(r.foundation.task?.spec?.fieldLab||r.foundation.task?.spec?.ops||['html','css','sql','linux','gitops101'].includes(c.id)?{...r.foundation.task}:application(ci,p))
+  return {mode,example:guide.sample,meaning:guide.trace,focus:guide.title,lead:guide.idea,tasks,revision:r.foundation.task?.spec?.fieldLab?'field1':r.foundation.task?.spec?.ops?'ops1':c.id==='gitops101'?'git1':c.id==='linux'?'shell1':c.id==='sql'?'sql14':c.id==='css'?'css14':c.id==='html'?'html14':c.id==='js'?'js14':'py14'}
  }
  if(c.ai)return aiPlan(c,p,question)
  const beginner=beginnerPlan(ci,p,question)

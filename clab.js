@@ -15,7 +15,7 @@ function binary(x,op,y){
  if(!y&&['/','%'].includes(op))fail('Division by zero. Check the divisor first.')
  return {'+':x+y,'-':x-y,'*':x*y,'/':Math.trunc(x/y),'%':x%y,'>':x>y,'<':x<y,'>=':x>=y,'<=':x<=y}[op]
 }
-export function runC(source,lang,spec){
+export function runC(source,lang,spec,device){
  const cpp=lang==='C++',cs=lang==='C#',java=lang==='Java'
  // Use a new environment for each example. The program cannot remember the previous test.
  if(spec?.inputs){
@@ -37,6 +37,7 @@ export function runC(source,lang,spec){
  }
  const pieces=[...source.matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_]\w*|\d+|=>|::|<<|\+\+|--|\+=|-=|\*=|<=|>=|==|!=|&&|\|\||\S/g)].filter(m=>!/^\/[/*]/.test(m[0]))
  let i=0,budget=30000,logs=[],trace=[],methods=new Map(),vars=new Map(),depth=0
+ if(device)for(const [name,value] of Object.entries(device.constants))vars.set(name,{type:"int",value,fixed:true})
  const peak=()=>pieces[i]?.[0],at=()=>source.slice(0,pieces[i]?.index??source.length).split('\n').length
  const take=()=>pieces[i++]?.[0],eat=s=>peak()===s&&(i++,true)
  const unsupported=feature=>fail('Line '+at()+' · This offline teaching subset of '+lang+' does not support '+feature+' yet. Try the form in the lesson example.')
@@ -155,6 +156,11 @@ export function runC(source,lang,spec){
  }
  function element(xs,index){expect(index,'int');if(index<0||index>=xs.length)fail('Index '+index+' is outside the collection of length '+xs.length+'. Start counting at zero.');return xs[index]}
  function invoke(name,args){
+  if(device&&Object.hasOwn(device.calls,name)){
+   const fn=device.calls[name]
+   if(args.length!==fn.length)fail(name+' needs '+fn.length+' arguments.')
+   return fn(...args)??0
+  }
   const m=methods.get(name)||fail('Define '+name+' before calling it.')
   if(++depth>60)fail('Too many nested calls. Check your stopping case.')
   const old=vars;vars=new Map()

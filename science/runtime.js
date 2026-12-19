@@ -1,3 +1,4 @@
+import {fieldPython} from "./field"
 import {gunzipSync} from 'fflate'
 // All runtime data is shipped in the page. No network loader or host Python.
 let runtime
@@ -39,7 +40,7 @@ async function prepare(tag){
  if(warm[tag])runtime.runPython(warm[tag])
  prepared.add(tag)
 }
-export const execute=String.raw`
+export const execute=fieldPython+String.raw`
 def _quest_execute(msg):
     import contextlib,io,traceback,json,math,sys,re
     data=json.loads(msg)
@@ -64,6 +65,7 @@ def _quest_execute(msg):
         if isinstance(a,(int,float)) and isinstance(b,(int,float)):return math.isclose(a,b,rel_tol=1e-6,abs_tol=0.00001)
         if isinstance(a,list) and isinstance(b,list):return len(a)==len(b) and all(same(i,j) for i,j in zip(a,b))
         return a==b
+    if 'fieldLab' in spec:return _field_run(spec['fieldLab'],code,plain,same)
     try:
         with contextlib.redirect_stdout(log),contextlib.redirect_stderr(io.StringIO()):
             if data['tag']=='blender':

@@ -8,9 +8,18 @@ Two weekly challenges earn three crystals each. Fix three bugs or finish a chapt
 
 ## Chapter projects
 
-Look for the mini-project at the end of each ten-lesson chapter in Python, HTML, CSS, SQL and the six operations courses through lesson 100 and JavaScript through lesson 50. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
+Look for the mini-project at the end of each ten-lesson chapter in Python, HTML, CSS, SQL, the six operations courses and the 15 lab courses below through lesson 100. JavaScript has chapter projects through lesson 50. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
 
 Complete all ten lessons in any order for a recap. **Export chapter portfolio** downloads the project source and a chapter record. **Export work** on the project also includes supporting files when needed, such as sample inputs, HTML for CSS or a SQL database setup.
+
+## Try the offline labs
+
+Use **Try draft** to experiment without earning XP. **Check all scenarios** runs the original inputs. A chapter project starts with an empty editor and shows one practice input. The other two inputs are checked when you submit. **Export work** includes your solution, instructions and input data.
+
+- In Raspberry Pi, Arduino and STM32, open the switch and sensor controls. Change tick 2, run your draft and move the slider to see the LED and serial output at each tick. These boards are simulated.
+- In I²C, RS-485 and Modbus, follow bus events to find missing replies, collisions or incorrect bytes. Network+ uses offline address and service snapshots.
+- In Data Analysis, read a CSV file and inspect missing rows. Scientific Python, Machine Learning and Solar Energy use local Python packages. Return a list of numbers to see a chart.
+- In Data Structures and Algorithms, step through your own Python variables. In Functional Programming, return a new value without changing the input. In Regular Expressions, type a pattern without slashes and watch the highlights and captured groups.
 
 ## Practice and Repair Dock
 
@@ -77,7 +86,7 @@ For example, Python's Automation project imports station reports. At lesson 133,
 
 65 Academy courses contain 7,869 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
 
-Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 2,481 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
+Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 1,878 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
 
 - Course coverage.csv breaks down each path and separate practice counts.
 - Curriculum review.csv gives each Academy course's first concept, goal, teaching risks, chapter sequence and assessment mix.

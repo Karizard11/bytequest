@@ -1,5 +1,12 @@
 # ByteQuest release history
 
+## Fifteen course labs
+
+- Added 1,030 runnable activities, including 150 chapter projects, and 75 extra capstone checks across hardware, networking, data and programming courses.
+- Added interactive board traces, bus simulations, scientific Python exercises, variable stepping, frozen JavaScript inputs and live pattern highlighting.
+- Added 30 LED predictions and replaced answer selection with typed predictions in 228 test-design lessons.
+- Added all 15 paths to the required course audit. The full catalogue now has 25 passing paths out of 110.
+
 ## Operations course batch
 
 - Replaced 416 main activities and 20 policy checklists with offline exercises across DevOps, Docker and Kubernetes, infrastructure as code and site reliability.
