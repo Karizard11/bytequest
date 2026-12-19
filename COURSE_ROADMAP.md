@@ -2,6 +2,14 @@
 
 Claude’s [course review](COURSE_REVIEW.md) is the baseline at 57eadfb. Keep it as a snapshot. This plan sequences the work by learner impact and dependencies. A phase ends with working software and evidence. Each course gets its own checkpoint.
 
+## How to read progress
+
+[The course tracker](COURSE_PROGRESS.md) is the current count. It lists every path, the measures it misses and proposed work groups. Regenerate it with `npm run progress:courses`. The test suite checks it against the full audit.
+
+Phases describe the kind of work underway. A single phase can require many deliveries, and course work can carry into a later phase. Phase 4 is still active. Phases 5, 6 and 7 follow it. Phase 6 focuses on navigation and island integration, so the phase count cannot estimate course completion or time remaining.
+
+Deliver related courses together when they share a runtime or teaching tool. Preserve a separate set of examples, negative cases, projects and checks for each course. Report the whole-catalogue count and the gaps after every batch. Carry every missing target forward, including the remaining JavaScript chapters and all Studio paths. Record learner playtests separately from the automated results.
+
 ## Starting point
 
 The 110 main paths contain 12,369 lesson positions. The audit found 11,481 matching questions out of 17,168 choices, 10,397 objectives identical to titles and 2,203 text flags. A separate comparison found 2,667 exact repeats of a question and its answer across consecutive lessons. Only 205 of 2,857 coding tasks outside the original three-step lessons start empty.
@@ -243,6 +251,25 @@ Git moved from 91 choice-only lessons and 136 matching questions to zero of each
 
 Verification included 59 Node tests, 327 successful reference runs, all 104 worked examples, starter rejection and independent outcome checks for the ten projects. Chrome and WebKit passed phone-sized practice, grading, merge graph, bisect, XP, export and first capstone checks. The broader Chrome suite and 14 offline starters passed. Commit `64bd404` fixes a CSS timing issue found during verification. Both browsers passed 262 CSS cases each. Native builds and beginner playtests remain open.
 
-### Next delivery
+### Next delivery at that checkpoint
 
-Continue phase 4 with DevOps and CI/CD. Give learners a pipeline they can edit and run against simulated jobs. Check dependencies, failed gates, artifact identity, rollout and rollback. Container and infrastructure exercises, board and protocol simulations and a data workspace remain in this phase. Three phases follow it, covering web and language courses, discovery and island integration, then specialist paths.
+The next batch covered the four remaining operations paths together.
+
+## Thirteenth delivery · Phase 4 operations
+
+Local commit `70b4494` delivered four paths, 416 numbered lessons and 20 capstone stages. Every chapter ends with a blank project, one practice scenario, two additional submission cases and a bonus prediction. Each course includes 20 repair exercises. The worker compares outcomes in disposable simulations and needs no credentials, network or host shell.
+
+| Course | Practice | Blank starts |
+| --- | --- | ---: |
+| DevOps & CI/CD | Execute YAML workflows with Linux commands, transfer artifacts, test gates and roll back a failed rollout. | 44 |
+| Docker & Kubernetes | Inspect build layers and cache reuse, preserve notes, wait for a database and manage readiness during replacement. | 44 |
+| Infrastructure as code | Review a plan against live and saved state, connect modules, detect drift and protect storage. | 44 |
+| Observability & site reliability | Query logs, calculate availability, set alert windows and map faults to mitigations before checking recovery. | 48 |
+
+The full audit moved from 6 to 10 passing paths out of 110. These four courses each moved from 91 choice-only lessons and 136 matching questions to zero of each. The other 106 audit records were unchanged. All six operations courses now pass. The remaining 100 paths include 45 Studio tracks. No thresholds changed.
+
+Verification covered 67 Node tests, 1,308 successful scenario runs across 436 submissions, rejection of every initial draft and 416 runnable examples. Phone-width Chrome and WebKit checks covered all six lab formats, alternate solutions, hidden cases, a numeric correction, incident recovery, stars, exports and the first capstone in each course. The broader Chrome regression checks, Git and Linux walkthroughs and 14 offline starters passed. Native package testing and beginner playtests remain open.
+
+### Next batch
+
+Continue Phase 4 with a shared virtual board for Raspberry Pi, Arduino and STM32. Follow with the related bus and networking paths, then the data workspace. Keep their individual acceptance tests and audit results visible in the tracker.
