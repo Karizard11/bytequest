@@ -369,7 +369,9 @@ def check_projects(p):
     field = frame.get_by_label("Email")
     assert field.input_value() == ''
     field.fill('visitor@example.org')
-    field.press('Tab')
+    # On macOS, WebKit uses Option-Tab to include buttons in keyboard navigation.
+    next_control = 'Alt+Tab' if webkit and sys.platform == 'darwin' else 'Tab'
+    field.press(next_control)
     assert frame.locator('button').evaluate('el=>el.matches(":focus")')
     frame.locator('button').press('Enter')
     assert field.input_value() == 'visitor@example.org'
@@ -436,7 +438,7 @@ def check_projects(p):
     p.click('#check26')
     p.wait_for_selector('#continue26')
     controls = lab.locator('iframe:visible').content_frame
-    controls.get_by_text('Reserve').press('Tab')
+    controls.get_by_text('Reserve').press(next_control)
     expect(controls.get_by_text('Change')).to_have_css('outline-width','3px')
     print('CSS 75 keyboard focus ring passed', flush=True)
     p.click('#outline')

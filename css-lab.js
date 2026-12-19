@@ -83,7 +83,13 @@ export function cssLab(host,lesson,code,{css,preview=false},execute){
     const frame=slot.querySelector("iframe");
     if(frame)frame.title=name+" CSS preview";
   }
-  const resize=new ResizeObserver(size);
+  // size() writes the observed box's height. Defer the write so a viewport
+  // change cannot invalidate this same ResizeObserver delivery in WebKit.
+  let pendingSize;
+  const resize=new ResizeObserver(()=>{
+    cancelAnimationFrame(pendingSize);
+    pendingSize=requestAnimationFrame(size);
+  });
   resize.observe(windowBox);
   display();
   const result=Promise.all(jobs.map(job=>job.result)).then(all=>{
@@ -108,6 +114,7 @@ export function cssLab(host,lesson,code,{css,preview=false},execute){
   return {result,cancel(){
     canceled=true;
     resize.disconnect();
+    cancelAnimationFrame(pendingSize);
     for(const job of jobs)job.cancel();
   }};
 }
