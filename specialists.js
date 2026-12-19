@@ -231,11 +231,11 @@ lab('back','Retry an order safely','A client may lose a reply after a server sav
 lab('sql','Count unmatched rows correctly','A LEFT JOIN retains every row from the left table. Where no match exists, the right-hand columns are NULL, the SQL marker for missing data.',
 'SELECT b.id, COUNT(p.id)\nFROM bases b LEFT JOIN pilots p\n  ON p.base_id = b.id\nGROUP BY b.id;','Base A has two pilots and B has none. Counting the non-null pilot IDs gives A = 2 and B = 0.',
 'SELECT b.id, COUNT(*)\nFROM bases b LEFT JOIN pilots p\n  ON p.base_id = b.id\nGROUP BY b.id;','COUNT(*) includes the placeholder row, so B now shows 1. The join is identical.',
-'A depot with no orders must appear with a zero. Which count should you use after a left join?','COUNT(orders.id) with non-null order IDs.','COUNT(*)','The placeholder has no order ID. Only real orders contribute to the first count.')
+'A depot with no orders must appear with a zero. Which count should you use after a left join?','COUNT(orders.id) with non-null order IDs.',{'COUNT(*)':'What does an unmatched left row contribute to the count?', 'COUNT(depots.id)':'Which side of the join gets NULL when no order exists?'},'The placeholder has no order ID. Only real orders contribute to the first count.')
 lab('sql','Find groups after aggregation','WHERE decides which individual rows to keep. GROUP BY collects them into groups. HAVING tests a result calculated over a group.',
 'SELECT route, COUNT(*)\nFROM trips WHERE paid = 1\nGROUP BY route HAVING COUNT(*) >= 2;','If Bay has two paid trips and one free trip, its group has size 2 and passes.',
 'SELECT route, COUNT(*)\nFROM trips GROUP BY route\nHAVING COUNT(*) >= 3;','Now all three trips contribute. A route with three unpaid trips would also pass.',
-'Keep only paid trips and require at least five per route. Where does the minimum count test go?','HAVING','WHERE','The count exists only after grouping. Put the paid flag in WHERE and the count in HAVING.')
+'Keep only paid trips and require at least five per route. Where does the minimum count test go?','HAVING',{'WHERE':'Does this clause see individual trips or finished groups?', 'ORDER BY':'Sorting changes the sequence. Which clause can reject a group?'},'The count exists only after grouping. Put the paid flag in WHERE and the count in HAVING.')
 lab('db','Stop duplicate bookings','A unique constraint lets the database protect a rule even if two clients write at the same time. A pair of columns can be unique together.',
 'CREATE TABLE seats (\n  trip INTEGER NOT NULL,\n  seat INTEGER NOT NULL,\n  UNIQUE(trip, seat)\n);','Booking seat 3 on trips 1 and 2 is allowed. Repeating seat 3 on trip 1 conflicts.',
 'UNIQUE(seat)','This stronger rule forbids reuse of seat 3 across every trip.',

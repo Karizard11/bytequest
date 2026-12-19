@@ -24,6 +24,8 @@ In HTML, choose **Preview this example** to see how the browser reads the code b
 
 In CSS, start with lesson 4 and open **Provided HTML** to find the classes. Switch between **Target** and **Your CSS** after running your code. **Computed styles** shows which values the browser actually used. In lesson 40, try all three screen widths and inspect the first width that fails. Choose **Full size** to scroll a wide preview. When **200% text** is available, try it to see where text wraps. Keep the exported HTML and CSS files together.
 
+In SQL lesson 4, open **Starting tables**, predict the result, then write your own query. When a check fails, compare **Missing rows** with **Extra rows**. If the starting data passed, expand the records for the failed check to see what changed. Try lesson 38 to add 10 XP to a pilot and undo it. Compare **Before**, **Inside transaction** and **After**. Every run starts fresh. The download includes the starting records so you can try your SQL again in an empty SQLite database.
+
 Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. In the mobile browser, use Task, Code and Output to move between panels.
 
 ## Plan an independent project

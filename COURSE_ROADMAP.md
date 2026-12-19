@@ -168,4 +168,22 @@ Matching questions fell from 68 to zero and choice-only lessons from 19 to two. 
 
 Chrome and WebKit each passed 262 CSS preview cases. These checks compare selected styles and geometry at tested widths. They do not assess every possible design or device. The standalone checks cover alternate grid solutions, phone-width navigation, CSS exports, keyboard focus and enlarged text.
 
-The next core batch is SQL. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Native package checks remain open.
+## Ninth delivery · SQL 1–100 and the flight staffing report
+
+The original 30 three-stage lessons remain. The other 70 positions now include 53 blank starts and 17 repairs. Twenty workshops start with a result-table prediction before the learner writes SQL. The five staffing projects use different requirements from the chapter builds.
+
+| Chapter builds | Skills tested |
+| --- | --- |
+| Departure filter and unique pilot list | Boolean grouping, identity, missing data and sort ties |
+| Flight hours by zone and staffing summary | Grouping, aggregation, joins and empty groups |
+| Risk bands and callsign directory | Subqueries, conditional labels and missing versus empty text |
+| Daily manifest and unassigned roster | Midnight boundaries, duplicate rows, set differences and NULL |
+| Shift comparison and regional standings | Window partitions, ranking ties and running totals |
+
+Nine workshops cover data changes. Each run uses temporary SQLite tables. The transaction checks inspect the change before commit or rollback and the resulting state. The results view preserves duplicate rows and distinguishes missing values, text and numbers. A failed check on a different dataset exposes the records for that check.
+
+Across the 117 numbered lessons, matching questions fell from 68 to zero and choice-only lessons from ten to two. Outside the three-stage lessons, 65 of 82 coding tasks start blank, up from 63 of 74. SQL joins Python, HTML and CSS in the strict audit. No other course changed its results.
+
+The SQL worker suite passed 222 submissions and verified all 20 prediction tables in SQLite. Chrome and WebKit passed the phone-width and transaction checks. An exported rollback exercise also ran in a fresh SQLite database.
+
+The next roadmap phase is rewards and recall, beginning with optional daily goals and gentle streaks. JavaScript 51–200 still needs replacements for matching cards before its audit can become mandatory. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Native package checks remain open.

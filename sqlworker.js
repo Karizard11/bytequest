@@ -1,10 +1,11 @@
-import {seed,extra} from './sqlcourse'
+import {seed,extra,schedule,rosterChanges} from './sqlcourse'
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const text=v=>v===null?'NULL':String(v).slice(0,150)
-function run(db,source){
+function run(db,source,beforeStep){
  let result={columns:[],values:[]},last=''
  for(const stmt of db.iterateStatements(source)){
   last=stmt.getSQL()
+  beforeStep?.(last)
   const columns=stmt.getColumnNames()
   const values=[]
   while(stmt.step()){
@@ -16,15 +17,36 @@ function run(db,source){
  return {...result,last}
 }
 const summarize=record=>({columns:record.columns.slice(0,12).map(text),values:record.values.slice(0,50).map(row=>row.slice(0,12)),size:record.values.length})
+// Consume one match at a time. Repeated rows, NULL, numbers and strings
+// keep their identities, even when row order is immaterial.
+function subtract(left,right){
+ const count=new Map()
+ for(const row of right){
+  const key=JSON.stringify(row)
+  count.set(key,(count.get(key)||0)+1)
+ }
+ return left.filter(row=>{
+  const key=JSON.stringify(row),n=count.get(key)
+  if(!n)return true
+  count.set(key,n-1)
+  return false
+ })
+}
 function compare(actual,expected,mode){
- if(actual.columns.length!==expected.columns.length)return 'Expected '+expected.columns.length+' columns. Your query returned '+actual.columns.length+'.'
- if(mode.labels&&!same(actual.columns.map(x=>x.toLowerCase()),expected.columns.map(x=>x.toLowerCase())))return 'Check the column labels and order. Expected '+expected.columns.join(', ')+'.'
- if(actual.values.length!==expected.values.length)return 'Expected '+expected.values.length+' rows and found '+actual.values.length+'.'
- const sort=xs=>mode.ordered?xs:[...xs].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))
- const a=sort(actual.values), b=sort(expected.values)
- const i=b.findIndex((row,n)=>!same(row,a[n]))
- if(i>=0)return (mode.ordered?'Row '+(i+1):'A row')+' should contain '+b[i].map(text).join(' · ')+'. Found '+a[i].map(text).join(' · ')+'.'
- return ''
+ if(actual.columns.length!==expected.columns.length)return {error:'Expected '+expected.columns.length+' columns. Your query returned '+actual.columns.length+'.'}
+ const missing=subtract(expected.values,actual.values)
+ const surplus=subtract(actual.values,expected.values)
+ if(missing.length || surplus.length)return {
+  error:'Missing rows: '+missing.length+' · Extra rows: '+surplus.length+'. Compare the values and repeated rows below.',
+  diff:{missing:summarize({...expected,values:missing}),extra:summarize({...actual,values:surplus})}
+ }
+ if(mode.ordered){
+  const i=expected.values.findIndex((row,n)=>!same(row,actual.values[n]))
+  if(i>=0)return {error:'The right rows are present. Check the sort order starting at row '+(i+1)+'.',diff:{order:i+1}}
+ }
+ if(mode.labels&&!same(actual.columns.map(x=>x.toLowerCase()),expected.columns.map(x=>x.toLowerCase())))
+  return {error:'Check the column labels and order. Expected '+expected.columns.join(', ')+'.'}
+ return {error:''}
 }
 const blankComments=code=>code.replace(/--[^\n]*|\/\*[\s\S]*?\*\//g,' ')
 function testSchema(db,code,checks,last,log){
@@ -49,45 +71,99 @@ function testSchema(db,code,checks,last,log){
 function chart(db){
  return run(db,"SELECT m.name AS [table],p.name AS column,p.type AS type, CASE WHEN p.pk>0 THEN 'PK '||p.pk WHEN p.[notnull] THEN 'required' ELSE 'optional' END AS rule FROM sqlite_master m,pragma_table_info(m.name) p WHERE m.type IN ('table','view') AND m.name NOT IN ('bases','pilots','flights') AND m.name NOT LIKE 'sqlite_%' ORDER BY m.name,p.cid")
 }
+
+function change(db,code,spec,view){
+ const {table,verb,end}=spec.change
+ const snapshot=()=>run(db,"SELECT * FROM "+table+" ORDER BY id")
+ view.before=summarize(snapshot())
+ const steps=end?["BEGIN",verb,end]:[verb]
+ let i=0
+ try{
+  run(db,code,sql=>{
+   const statement=blankComments(sql).replace(/^[\s;]+/,"")
+   const op=statement.match(/^\w+/)?.[0]?.toUpperCase()
+   if(i>=steps.length || op!==steps[i])
+    throw Error("Use "+steps.join(" → ")+" in order. The lab shows the table automatically.")
+   if(op===verb){
+    const prefix={INSERT:"INSERT\\s+INTO",DELETE:"DELETE\\s+FROM",UPDATE:"UPDATE"}[op]
+    if(!new RegExp("^"+prefix+"\\s+"+table+"\\b","i").test(statement))
+     throw Error("Use the table "+table+" for this change.")
+   }
+   if(op===end)view.pending=summarize(snapshot())
+   i++
+  })
+  if(i!==steps.length)throw Error("Finish this run with "+steps.slice(i).join(" → ")+".")
+ }finally{view.grid=summarize(snapshot())}
+ return view.grid
+}
+
 self.onmessage=async({data:{code,spec,reference,requires}})=>{
- let grid,goal,error='',log=[]
+ let view={},error='',log=[]
+ const labels=['Starting records','Expanded roster','Changed records']
  try{
   const sql=await initSqlJs()
-  function open(second,readOnly){
+  const sets=spec?.workshop?rosterChanges:spec?.mode==="query"?["",extra]:[""]
+  function open(changes,readOnly){
    const db=new sql.Database()
-   db.exec('PRAGMA foreign_keys=ON;'+seed+(second?extra:'')+(readOnly?'PRAGMA query_only=ON;':''))
+   db.exec('PRAGMA foreign_keys=ON;'+seed+(spec?.workshop?schedule:'')+changes+(readOnly?'PRAGMA query_only=ON;':''))
    return db
   }
-  for(const second of spec?.mode==='query'?[false,true]:[false]){
-   const db=open(second,spec?.mode==='query')
+  for(const [i,changes] of sets.entries()){
+   const db=open(changes,spec?.mode==='query')
+   const attempt={set:labels[i]}
    try{
-    const actual=run(db,code)
-    if(!second){
-     if(actual.columns.length)grid=summarize(actual)
-     else{
+    if(!i)view=attempt
+    const actual=spec?.change?change(db,code,spec,attempt):run(db,code,sql=>{
+     if(spec?.mode==="query" && /^\s*PRAGMA\b/i.test(blankComments(sql).replace(/^[;\s]+/,"")))
+      throw Error("Use SELECT for a report. Database settings stay fixed during query exercises.")
+    })
+    if(!spec?.change){
+     if(actual.columns.length)attempt.grid=summarize(actual)
+     else if(spec?.mode!=="query"){
       const plan=chart(db)
-      if(plan.values.length)grid=summarize(plan)
+      if(plan.values.length)attempt.grid=summarize(plan)
       else log.push('SQLite finished. Add SELECT to inspect your data.')
      }
+    }
+    if(!i && spec?.workshop && spec.mode==="query" && /^\s*(SELECT|WITH)\b/i.test(blankComments(actual.last))){
+     attempt.plan=summarize(run(db,"EXPLAIN QUERY PLAN "+actual.last))
     }
     if(!spec)break
     if(spec.mode==='schema'){
      error=testSchema(db,code,spec.tests,actual.last,log)
      break
     }
-    const expectedDB=open(second,false)
-    const expected=run(expectedDB,reference)
-    expectedDB.close()
-    error=compare(actual,expected,spec)
-    if(!error&&requires&&!new RegExp('\\b'+requires+'\\b','i').test(blankComments(code)))error='The output matches. Try the '+requires+' technique for this mission.'
-    if(error){
-     if(second)error='On a larger roster with another Jo and different flight times, '+error.charAt(0).toLowerCase()+error.slice(1)
-     else goal=summarize(expected)
-     break
-    }
-    if(second)log.push('✓ Matches both the original and expanded flight logs.')
+    const expectedDB=open(changes,false),goal={}
+    try{
+     const expected=spec.change?change(expectedDB,reference,spec,goal):run(expectedDB,reference)
+     // A rollback must undo the intended update. An unchanged final table
+     // alone would also accept a transaction that did nothing.
+     const pending=goal.pending && compare(attempt.pending,goal.pending,spec)
+     const wrongPending=!!pending?.error
+     const result=wrongPending?pending:compare(actual,expected,spec)
+     error=result.error
+     if(!error&&requires&&!new RegExp('\\b'+requires+'\\b','i').test(blankComments(code)))error='The output matches. Try the '+requires+' technique for this mission.'
+     if(error){
+      view={...attempt,goal:wrongPending?goal.pending:summarize(expected),diff:result.diff,wrongPending}
+      if(wrongPending)error="Check the change before "+spec.change.end+". "+error
+      if(i){
+       error=labels[i]+" · "+error
+       if(!spec.change){
+        view.inputs=(spec.workshop?['pilots','flights','bases','shifts']:['pilots','flights','bases'])
+          .map(name=>[name,summarize(run(db,"SELECT * FROM "+name+" ORDER BY id"))])
+       }
+      }
+      break
+     }
+    }finally{expectedDB.close()}
+    if(sets.length>1)log.push('✓ '+labels[i])
+   }catch(e){
+    view=attempt
+    error=(i?labels[i]+" · ":"")+String(e.message||e).slice(0,360)
+    break
    }finally{db.close()}
   }
  }catch(e){error=String(e.message||e).slice(0,360)}
- postMessage({output:log.join('\n'),grid,goal,error})
+ if(/readonly/i.test(error))error="This task reads data. Use SELECT here. Write exercises have a separate temporary database."
+ postMessage({...view,output:log.join('\n'),error})
 }

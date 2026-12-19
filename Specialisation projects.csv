@@ -81,7 +81,7 @@
 "Backend","Service reliability","Build a seat service with retry protection and cache invalidation.","Two buyers retry after the final seat is taken.","5","Booking service handoff","100",""
 "SQL","Reporting","Create a staffing report with totals and shift comparisons.","A base gains a pilot with no flights and two totals tie.","1","Departure filter","10",""
 "SQL","Reporting","Create a staffing report with totals and shift comparisons.","A base gains a pilot with no flights and two totals tie.","2","Unique pilot list","20",""
-"SQL","Reporting","Create a staffing report with totals and shift comparisons.","A base gains a pilot with no flights and two totals tie.","3","Hours by base","30","115"
+"SQL","Reporting","Create a staffing report with totals and shift comparisons.","A base gains a pilot with no flights and two totals tie.","3","Flight hours by zone","30","115"
 "SQL","Reporting","Create a staffing report with totals and shift comparisons.","A base gains a pilot with no flights and two totals tie.","4","Risk bands","50",""
 "SQL","Reporting","Create a staffing report with totals and shift comparisons.","A base gains a pilot with no flights and two totals tie.","5","Shift comparison","90",""
 "SQL","Relational analysis","Reconcile related tables and publish regional rankings.","A missing callsign and an unmatched pilot arrive together.","1","Staffing summary","40",""

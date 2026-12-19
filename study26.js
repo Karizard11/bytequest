@@ -1,3 +1,4 @@
+import {gridHTML,sqlTables,sqlResult,sqlSeed} from './sql-grid'
 import {cssDocument} from './css-checks'
 import {gem} from './html-asset'
 import {taskId, recordTask, awardWorkshop, resultLabel, reviewAttempt, finishReview} from './learning'
@@ -101,6 +102,10 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
+      if(t.l?.lang==="SQL"){
+        setup=sqlSeed(t.spec)+"\n";
+        if(t.spec?.change)example="\nSELECT * FROM "+t.spec.change.table+" ORDER BY id;";
+      }
       if(t.spec?.css)files["Part-"+(n+1)+".html"]=cssDocument(t.l.fixture,"Part-"+(n+1)+"-Solution.css");
       if(t.l?.lang==="HTML" && (saved(n) ?? t.answer)?.includes("gem.svg"))files["gem.svg"]=gem;
       if(t.spec?.stdin)files["Sample-input.txt"]=t.spec.stdin[0][0].join("\n")+"\n";
@@ -350,7 +355,8 @@ export function workshop({
         promptHTML(prompt) +
         "</h2>" +
         (source.length ? "<pre>" + esc(clean(source.join("\n"))) + "</pre>" : "") +
-        '<div class="options26">' +
+        (t.tables ? sqlTables(t.spec) : "") +
+        '<div class="options26'+(t.tables?" sqlChoices":"")+'">' +
         t.choices
           .map(
             (a, n) =>
@@ -359,7 +365,7 @@ export function workshop({
               '"><b>' +
               String.fromCharCode(65 + n) +
               "</b><span>" +
-              (t.codeChoices ? "<code>" + esc(a) + "</code>" : esc(a)) +
+              (t.tables ? gridHTML(t.tables[a]) : t.codeChoices ? "<code>" + esc(a) + "</code>" : esc(a)) +
               "</span></button>",
           )
           .join("") +
@@ -392,7 +398,8 @@ export function workshop({
             ? "Structure checks only. Review the meaning yourself."
             : "Change the input and check the live preview.")
         : t.l
-          ? t.spec.css ? "Compare your page with the target below. Run your CSS to inspect the result at all three widths."
+          ? t.l.lang==="SQL" ? (t.spec.change?"This temporary database resets on every run. The lab shows the table automatically.":"Inspect the starting tables above. Run your query to compare rows across datasets.")
+            : t.spec.css ? "Compare your page with the target below. Run your CSS to inspect the result at all three widths."
             : t.spec.html ? "Run your page to check its structure and accessibility. Try local links and controls in the preview."
             : t.spec.crewAssignment ? "Keep print available for the next step. Spaces around = are optional."
             : t.spec.capacity ? "The last check changes the limit to 12. Use your named constant so the calculation adapts."
@@ -416,7 +423,8 @@ export function workshop({
         });
         cssReady.observe(host);
       }
-      if(t.context){
+      if(t.l?.lang==="SQL")host.querySelector(".bar26").insertAdjacentHTML("beforebegin",sqlTables(t.spec));
+      else if(t.context){
         const info=document.createElement("details")
         info.className="review"
         info.innerHTML="<summary>"+esc(t.context[0])+"</summary><pre>"+esc(t.context[1])+"</pre>"
@@ -560,10 +568,15 @@ export function workshop({
         const res = await job.result;
         if (closed) return;
         error = res.error || "";
+        if(t.l.lang==="SQL")$("previewPane").innerHTML=sqlResult(res);
         binding = res.binding;
         if(t.l.view && error==='The page did not pass the check yet.'&&t.guide?.trace)error+=' '+t.guide.trace;
         if (error && t.application) {
-          if (c.id==="py" && p===1 && /NameError|SyntaxError|ParseError/.test(error)) {
+          if (c.id==="sql" && /no such (table|column)/i.test(error))
+            error+="\nOpen Starting tables and check the names. Use single quotes around a text value.";
+          else if(c.id==="sql" && /syntax error|incomplete input/i.test(error))
+            error+="\nCheck commas, closing quotes and parentheses. Separate statements with a semicolon.";
+          else if (c.id==="py" && p===1 && /NameError|SyntaxError|ParseError/.test(error)) {
             error = /NameError/.test(error)
               ? "NameError · Without quotes, Python looks for a name you have already defined. Put matching quotes around the message inside print()."
               : "SyntaxError · Check that the message has a quote at each end and the call ends with a closing parenthesis.";

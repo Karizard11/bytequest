@@ -207,3 +207,16 @@
 .cssMismatch{background:#442b2d;color:#ffd7bd}
 .cssMismatch td:first-child:before{content:"× ";font-weight:bold}
 
+
+.sqlReport,.sqlTables,.sqlChoices{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.sqlReport{margin:12px 0;padding:12px;border:1px solid #395371;background:#0e1b31;border-radius:12px}
+.sqlReport>b{font-size:14px;color:#95c6ff}
+.sqlReport h3,.sqlTables h3{margin:10px 0 5px;font-size:15px}
+.sqlDelta h3{color:#ffcb93}
+.sqlReport .sqlOrder td{background:#634122;color:#fff}
+.sqlChoices button>span{min-width:0;width:100%}
+.sqlChoices button .sqlGrid{font-weight:500;white-space:normal}
+.sqlChoices button .sqlGrid th{position:static}
+#challenge26 #previewPane:has(.sqlReport){min-height:0}
+
+.sqlReport .sqlChanges{padding:8px 12px 8px 28px;color:#a6f3df;background:#163632;border-radius:8px;font-size:14px}

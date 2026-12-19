@@ -25,6 +25,7 @@ import {langs,ids} from './polyglot'
 import {wholeProgram,isLab} from './languages'
 import {explorer} from './explorer'
 import {decisions} from './decisions'
+import {gridHTML,sqlResult} from './sql-grid'
 import {dataset,seed} from './sqlcourse'
 import {walkthrough} from './walkthrough'
 import {signalLab} from './signal'
@@ -209,10 +210,6 @@ export function createAcademy({levels,save,persist,saveDraft,send,panel,icon,fmt
   $('map').innerHTML=icon('gamepad-2')+'Arcade';$('map').ariaLabel='Arcade'
   arcade(Number.isInteger(which)?which:undefined)
  }
-function gridHTML(grid){
- if(!grid)return ''
- return '<div class="gridScroll"><table class="sqlGrid"><thead><tr>'+grid.columns.map(col=>'<th>'+esc(col)+'</th>').join('')+'</tr></thead><tbody>'+grid.values.map(row=>'<tr>'+row.map(val=>'<td>'+(val===null?'<i>NULL</i>':esc(val))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(grid.values.length===0?'<p class="emptyGrid">No matching rows</p>':grid.size>50?'<p class="emptyGrid">First 50 rows shown</p>':'')
-}
 function dataPanel(){
  open('<div class="overline">'+icon('database')+' SQLite · Starting data</div><h2>Flight log</h2><p>Each run begins with these records. Click a table to inspect its rows. A key identifies one row. A link stores the key of a related row.</p><div class="relations">'+dataset.map(([name,cols,rows],i)=>'<button data-table="'+i+'"><b>'+name+'</b>'+cols.map(col=>'<span class="'+(col==='id'?'pk':col.endsWith('_id')?'fk':'')+'">'+(col==='id'?'◆ ':col.endsWith('_id')?'↗ ':'')+col+'</span>').join('')+'</button>').join('<i>1 → many</i>')+'</div><div class="keys"><span>◆ Primary key</span><span>↗ Foreign key</span></div><div id="dataSample"></div><details class="review"><summary>See the SQL that builds this data</summary><pre>'+esc(seed)+'</pre></details>')
  function choose(i){
@@ -622,7 +619,7 @@ function explainExample(stop=0){
   if(l.lang==='SQL'){
    if(/no such (table|column)/i.test(error))return 'Open Data and compare your names to the column and table names there. Use single quotes around text values.'
    if(/syntax error|incomplete input/i.test(error))return 'Look just before the reported error for a missing comma, quote or closing parenthesis. End each instruction with a semicolon.'
-   if(/readonly/i.test(error))return 'Query missions are read only. Use SELECT to report a value. You can change records in Database Design.'
+   if(/readonly/i.test(error))return 'Query missions are read only. Use SELECT to report a value. Try the data change workshops in SQL for temporary edits.'
    return (step===1?l.practice:l.test).hint
   }
   if(/NameError|is not defined/.test(error))return 'A name was used before the program knew its value. Check capitalization. Put literal text in quotes.'
@@ -652,7 +649,7 @@ function explainExample(stop=0){
   }catch(e){res={error:String(e)}}
   if(token!==serial)return
   const out=$('printed'),msg=$('feedback'),after=$('continuation')
-  if(l.lang==='SQL')$('sqlOutput').innerHTML=gridHTML(res.grid)+(res.goal?'<details class="review"><summary>Compare expected rows</summary>'+gridHTML(res.goal)+'</details>':'')
+  if(l.lang==='SQL')$('sqlOutput').innerHTML=sqlResult(res)
   offerReplay($('traceLab'),open,l,value,spec,res)
   out.textContent=res.output||''
   $('actual13').innerHTML=step===0&&!res.error&&!l.view&&!res.grid?visualResult(res.output):''

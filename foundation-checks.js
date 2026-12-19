@@ -1,11 +1,6 @@
 // Lesson numbers are one-based, as shown in the course list. Each transfer
 // changes the data or setting while keeping the technique just demonstrated.
 const checks = {
- sql:{
-  5:["SELECT '09', 9;",'The quoted value is text with two characters. A number stores the quantity 9 and loses the leading zero.','Which value preserves a three-character code?',"'007'",'7'],
-  6:['WHERE paid AND (east OR west)','OR accepts either direction. Parentheses combine the directions first. AND requires payment for either one.','Can an unpaid passenger going west pass this rule?','No, payment is required','Yes, west alone is enough'],
-  9:['WHERE (red OR blue) AND ready','The shared condition applies to both colours. Without the parentheses, AND would bind more tightly than OR.','Which condition admits green or gold only when open?', 'WHERE (green OR gold) AND open','WHERE green OR gold AND open']
- },
  cs:{
   5:['var count = 5;','C# can work out the type from the initial value. Here 5 is an int. The type stays the same even if you change the number.','After var seats = 4, which value can you assign to seats?', '7','"seven"'],
   6:['const int ticket = 4;\nint total = 8;\ntotal -= ticket;', 'The ticket cost stays 4. Subtraction changes only total, from 8 to 4.', 'Which value should be const during a round?', 'A fixed ticket price','A running total'],

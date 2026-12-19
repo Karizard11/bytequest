@@ -24,7 +24,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML and CSS. Run `npm run audit:courses` to see the remaining courses.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS and SQL. Run `npm run audit:courses` to see the remaining courses.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 
@@ -54,6 +54,10 @@ Run `.venv/bin/python html-check.py` to test the sandboxed runner in Chrome. Use
 CSS workshops and the five noticeboard builds live in `css-foundations.js`. The `spec.css` reference uses the same fixture and base rules as the learner’s page. Each check lists a selector, computed properties or measurements, and an optional test state. `css-lab.js` uses sandboxed frames for 360px, 768px and 1200px, with additional checks on both sides of specified layout thresholds. `css-checks.js` compares browser values. Keep prompt requirements and selected measurements aligned when adding tasks.
 
 Use `.venv/bin/python css-check.py` to run Chrome and add `webkit` for WebKit. The checks include equivalent solutions, incomplete styles, repairs, breakpoint boundaries, text scaling, simulated focus, motion preferences and the live filter. `maintenance-check.py` also covers the standalone inspector, exported page and keyboard navigation.
+
+SQL keeps its 30 three-stage lessons in `sqlcourse.js`. The other 70 core positions and five staffing projects live in `sql-foundations.js`. Each workshop uses a new in-memory SQLite database for each of three datasets. `sqlworker.js` compares rows by value and type, preserves duplicates and checks order when requested. `sql-grid.js` renders tables, differences, transaction snapshots and query plans. For a write exercise, set the target table and operation in `spec.change` and specify COMMIT or ROLLBACK for a transaction. The worker checks the intermediate state as well as the final table.
+
+Run `node sql-check.cjs` to verify the predictions, query and write tasks, alternative solutions and common mistakes in the same SQLite engine used offline. This check runs in `npm test`. The standalone tests in `maintenance-check.py` also cover mobile predictions, changed records, the query plan, rollback and a downloaded SQL script.
 
 Most Python lessons use Skulpt. Lessons 86–90, 96 and 100 use the bundled Pyodide core for CSV, local files and statistics. Scientific Python and the Blender simulation also use Pyodide. For `spec.fileInput` the first argument is file contents. The grader writes each fixture into a new temporary directory in the worker and passes its path to the learner’s function. `pythonTrial` provides the same setup in custom runs and exported programs. Use `node python-foundations.test.cjs` to run both graders without the browser.
 

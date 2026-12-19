@@ -1,3 +1,4 @@
+import {sqlCapstone} from './sql-foundations'
 import {cssCapstone} from './css-foundations'
 import {htmlCapstone} from './html-foundations'
 import {previewCases} from './python-values'
@@ -134,6 +135,7 @@ function stationChecks(stage){
 }
 
 export function projectChecks(c,n){
+ if(c.id==='sql')return sqlCapstone(n)
  if(c.id==='css')return cssCapstone(n)
  if(c.id==='html')return htmlCapstone(n)
  if(c.id==='py' && n>=2)return stationChecks(n)

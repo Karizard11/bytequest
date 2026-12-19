@@ -12,6 +12,22 @@ const ddl=[
 const literal=x=>x===null?'NULL':typeof x==='string'?"'"+x.replaceAll("'","''")+"'":String(x)
 export const seed=dataset.map(([name,,rows],i)=>ddl[i]+';\nINSERT INTO '+name+' VALUES '+rows.map(row=>'('+row.map(literal).join(',')+')').join(',')+';').join('\n')
 export const extra="INSERT INTO bases VALUES (4,'Ridge'); INSERT INTO pilots VALUES(5,'Amy',3,60,'A'),(6,'Yan',1,20,NULL),(7,'Jo',3,5,'Bird'); INSERT INTO flights VALUES(5,5,'Ice',7),(6,2,'Sky',5),(7,5,'Sea',2),(8,7,'Sea',3);"
+// The extra schedule belongs only to the new SQL workshops. Legacy queries
+// and Database Design continue to start from their original three tables.
+export const shifts=['shifts',['id','pilot_id','starts'],[
+ [1,1,'2030-05-01 08:00'],[2,2,'2030-05-01 08:00'],[3,1,'2030-05-01 16:00'],
+ [4,4,'2030-05-02 00:00'],[5,null,'2030-05-03 12:00']
+]]
+export const schedule="CREATE TABLE shifts(id INTEGER PRIMARY KEY, pilot_id INTEGER REFERENCES pilots(id), starts TEXT NOT NULL);\nINSERT INTO shifts VALUES "+
+ shifts[2].map(row=>'('+row.map(literal).join(',')+')').join(',')+';'
+export const rosterChanges=[
+ '',
+ extra+" INSERT INTO shifts VALUES(6,5,'2030-05-01 00:00'),(7,7,'2030-05-01 23:59');",
+ "UPDATE pilots SET xp=0, callsign='' WHERE id=2; UPDATE pilots SET callsign='A_1' WHERE id=3;"+
+ " INSERT INTO pilots VALUES(8,'Jo',1,30,'AX1'),(9,'amy',2,30,NULL),(10,'Kai',1,40,'K_2');"+
+ " INSERT INTO bases VALUES(6,'Dune'); INSERT INTO flights VALUES(9,8,'Sea',4),(10,9,'Ice',3),(11,9,'Sea',3),(12,2,'Sea',3);"+
+ " INSERT INTO shifts VALUES(8,8,'2030-04-30 23:59'),(9,9,'2030-05-01 08:00');"
+]
 export function queries(add){
  function q(title,why,read,example,prediction,because,tour,goal,answer,hint,settings={}){
   const checks={hint,mode:'query',ordered:!!settings.sort,labels:!!settings.labels}

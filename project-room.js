@@ -5,7 +5,7 @@ import {projectChecks,trialResult,snapshot} from './project-checks'
 import {editor} from './editor'
 import {executeLesson} from './runner'
 import {archive} from './voyage'
-import {seed} from './sqlcourse'
+import {sqlSeed,sqlTables,sqlResult} from './sql-grid'
 const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 const words=x=>esc(x).replace(/~([^~\n]+)~/g,'$1')
 const el=id=>document.getElementById(id)
@@ -46,11 +46,12 @@ function exportProject(c,v,until,send,open){
    if(src==null)return
    const path=root+'Check-'+(j+1)+'/'
    if(t.type==='patch')for(const [name,content] of Object.entries(c.kit.files||{}))files[path+name]=content
+   if(t.spec?.workshop && t.l?.lang==="SQL")files[path+"Starting-data.sql"]=sqlSeed(t.spec)
    if(t.spec?.css)files[path+"index.html"]=cssDocument(t.l.fixture,"Solution.css")
    if(t.l?.lang==='HTML' && src.includes('gem.svg'))files[path+'gem.svg']=gem
    if(t.files)for(const [name,content] of Object.entries(t.files(src)))files[path+name]=content
    if(t.spec?.stdin)files[path+'Sample-input.txt']=t.spec.stdin[0][0].join('\n')+'\n'
-   files[path+'Readme.txt']=[t.caption,t.source,t.l?.fixture,t.l?.lang==='SQL'?seed:''].filter(Boolean).join('\n')
+   files[path+'Readme.txt']=[t.caption,t.source,t.l?.fixture,t.l?.lang==='SQL'?sqlSeed(t.spec):''].filter(Boolean).join('\n')
    if(t.type==='patch')files[path+c.kit.file]=t.script(src)
    else if(t.rows)files[path+'Plan.txt']=t.rows.map(([good,,,name])=>name+' — '+good).join('\n')
    else files[path+(t.file||'Solution.'+(extensions[t.l?.lang]||'txt'))]=(t.spec?.inputs?.[0]?.[0]?t.spec.inputs[0][0]+'\n':'')+src
@@ -130,7 +131,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   page('<button class="link" data-back11>‹ Project brief</button><div class="projectSplit"><section><h2>Check '+(i+1)+' / '+tasks.length+' · '+esc(t.title)+'</h2>'+
    '<p>'+words(t.caption)+'</p>'+
    (optional?'<pre>'+esc(optional)+'</pre>':'')+
-   (code?.lang==='SQL'?'<details><summary>Starting tables</summary><pre>'+esc(seed)+'</pre></details>':'')+
+   (code?.lang==='SQL'?sqlTables(t.spec):'')+
    (isPatch?'<p>Review the highlighted alternatives below. Change only the faulty parts of the file. The preview follows each edit. This checks the supplied patches offline.</p><ul>'+t.details.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><details '+(n<2?'open':'')+'><summary>File preview</summary><pre id="patch11"></pre></details>':'')+
    (isPlan?'<details><summary>Simulation rules</summary><p>Select one action per row. Each option changes your plan. All controls must satisfy the scenarios from the chapters you have covered. No commands run on your computer.</p></details>':'')+
    '<details id="coach11" '+(n===0?'open':'')+'><summary>'+(n?'Open project coaching':'How to approach this')+'</summary><p>'+words(beginner)+'</p>'+
@@ -184,6 +185,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
      job=executeLesson(el('runPreview11'),code,value,t.spec)
      const res=await job.result
      if(my!==token||res.canceled)return
+     if(code.lang==='SQL')el('runPreview11').innerHTML=sqlResult(res)
      err=res.error||''
      result=res.output|| (res.grid?JSON.stringify(res.grid):'')
     }else err=trialResult(t,value)

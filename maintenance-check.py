@@ -415,7 +415,10 @@ def check_projects(p):
     css += '\n@media(min-width:1000px){.board{grid-template-columns:1fr 1fr 1fr}}'
     p.keyboard.insert_text(css)
     p.click('#check26')
-    p.wait_for_selector('#continue26')
+    p.wait_for_function("""() => document.querySelector('#continue26') ||
+        document.querySelector('.cssLab .cssMismatch') ||
+        document.querySelector('#feedback26')?.innerText.includes('px ·')""")
+    assert p.is_visible('#continue26'), p.inner_text('#feedback26') + p.inner_text('.cssLab')
     assert lab.locator('.cssScreens button:visible:has-text("✓")').count() == 3
     with p.expect_download() as export:
         p.click('#export26')
@@ -453,11 +456,79 @@ def check_projects(p):
     assert not errors, errors
 
 
+def check_sql(p):
+    import sqlite3
+    import zipfile
+    errors = []
+    p.on("pageerror", lambda error: errors.append(str(error)))
+    p.set_default_timeout(15000)
+    p.goto(url, timeout=120000)
+    p.wait_for_selector('#predict')
+    p.click('#courses')
+    p.click('[data-course="8"]')
+    p.click('[data-pos26="3"]')
+    p.click('#try26')
+    assert p.locator('.sqlChoices table').count() == 3
+    p.click('.sqlTables summary')
+    assert p.locator('.sqlTables table').count() == 4
+    p.click('.sqlTables summary')
+    before = p.inner_text('#xp')
+    p.locator('.sqlChoices button').filter(has=p.locator('td:text-is("3")')).click()
+    assert 'pilot' in p.inner_text('#feedback26') and p.inner_text('#xp') == before
+    p.locator('.sqlChoices button').filter(has=p.locator('td:text-is("4")')).filter(
+        has_not=p.locator('td:text-is("1")')).click()
+    p.click('#continue26')
+    def submit(code):
+        p.click('#editor26 .cm-content')
+        p.keyboard.insert_text(code)
+        p.click('#check26')
+    submit("SELECT zone, hours FROM flights WHERE id<=4;")
+    p.wait_for_selector('.sqlReport:has-text("Expanded roster")')
+    assert 'Missing rows' in p.inner_text('.sqlDelta')
+    assert not p.is_visible('#continue26')
+    p.click('.sqlReport summary')
+    assert p.locator('.sqlReport details table').count() == 4
+    p.click('#reset26')
+    submit('SELECT f.zone,f.hours FROM flights AS f ORDER BY f.id DESC;')
+    p.wait_for_selector('#continue26')
+    p.click('.sqlReport summary')
+    assert 'SCAN' in p.inner_text('.sqlReport details')
+    assert p.inner_text('#result26').count('✓') == 3
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    print('SQL 4 result prediction, extra records, query plan and alternate solution passed', flush=True)
+    p.set_viewport_size(dict(width=1366,height=820))
+    p.click('#outline')
+    p.click('[data-pos26="37"]')
+    p.click('#try26')
+    submit('BEGIN; UPDATE pilots SET xp=xp WHERE id=1; ROLLBACK;')
+    p.wait_for_selector('#feedback26:has-text("before ROLLBACK")')
+    assert 'Missing rows' in p.inner_text('.sqlDelta') and 'Extra rows' in p.inner_text('.sqlDelta')
+    assert not p.is_visible('#continue26')
+    p.click('#reset26')
+    submit('BEGIN; UPDATE pilots SET xp=xp+10 WHERE id=1; ROLLBACK;')
+    p.wait_for_selector('#continue26')
+    tables=p.locator('.sqlReport table')
+    assert tables.count() == 3
+    assert p.locator('.sqlChanges li').all_inner_texts() == ['ID 1 · xp changed from 40 to 50', 'ID 1 · xp changed from 50 to 40']
+    assert [tables.nth(i).locator('tbody tr:first-child td').nth(3).inner_text() for i in range(3)] == ['40','50','40']
+    with p.expect_download() as export:
+        p.click('#export26')
+    with zipfile.ZipFile(export.value.path()) as archive:
+        sql = archive.read('Part-1-Solution.sql').decode()
+        db = sqlite3.connect(':memory:')
+        db.executescript(sql)
+        assert db.execute('SELECT xp FROM pilots WHERE id=1').fetchone() == (40,)
+        db.close()
+    print('SQL 38 rollback, intermediate state, duplicate-aware diff and exported SQLite script passed', flush=True)
+    assert not errors, errors
+
+
 with sync_playwright() as pw:
     webkit = 'webkit' in sys.argv
     browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel='chrome')
     try:
         check(browser.new_page(viewport=dict(width=1366,height=820),offline=not webkit,reduced_motion='reduce'))
+        check_sql(browser.new_page(viewport=dict(width=390,height=844),offline=not webkit,reduced_motion='reduce'))
         check_projects(browser.new_page(viewport=dict(width=1366,height=820),offline=not webkit,reduced_motion='reduce'))
     finally:
         browser.close()
