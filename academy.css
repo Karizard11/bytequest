@@ -269,3 +269,9 @@ dialog:has(#backCode){max-width:min(96vw,690px)}
 #courseExtras { display: flex; flex-wrap: wrap; gap: 8px; }
 #lessonExtras #walkthrough { padding-left: 0; margin: 0; }
 #predict button code { font: inherit; padding: 0; color: inherit; background: none; }
+
+#repairDock{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px;border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:14px;background:#11243a}
+#repairDock h2{font-size:19px;margin:0;color:var(--mint)}
+#repairDock p{margin:5px 0;overflow-wrap:anywhere}
+#repairDock small{font-size:14px;color:#bfd0df}
+#startReview{flex-shrink:0}

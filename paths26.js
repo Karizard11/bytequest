@@ -98,7 +98,7 @@ const recallUnit=j=>j<3?Math.max(0,j-1):j-3
 // Keep completed review exercises accessible through their original lesson.
 // Never skip the main exercise or replace a draft already in progress.
 export function studyTasks(model,state,notes,key) {
- if(notes["step26_"+key])return model.tasks
+ if(notes["step26_"+key+(model.revision||"")])return model.tasks
  return model.tasks.filter(t=>!t.linked || state.marks[t.l.key]!==7)
 }
 function relatedLab(l,[code,,name]){

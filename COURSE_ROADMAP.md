@@ -57,3 +57,9 @@ The 20 regression tests include coverage of all 1,100 checkpoints and capstones.
 1. Save the first attempt, retries, clue use and solution reveal against stable task identifiers. Include reload, repeat and skipped-review tests before changing XP. Keep free experiments separate.
 2. Add a review queue for missed skills and show learners why a result was guided. Verify rewards cannot be collected repeatedly by replaying a solved task.
 3. Retire matching cards in small subject groups. Start with JavaScript and require runnable replacements. Track empty starts alongside removals so a shorter quiz cannot masquerade as more coding. Verify the first ten lessons and the score log before building the next four chapters.
+
+## Second delivery · scoring and Repair Dock
+
+Task history uses the lesson key, revision and original task index. It records first outcomes, attempts, hints, reveals, misses and timestamps. Scores use the original XP budgets with task weights of 10, 5 or 2. An independent debugging retry retains full credit. Review never modifies the original answer or XP. The Courses screen offers up to three due tasks, including unfinished work after two misses. Clean recall progresses through one, three and seven days before retirement. The schedule is per task and does not yet infer proficiency across related lessons.
+
+Verification includes reconstruction of tasks across all paths, import and reload tests, one-time rewards, stale revisions and optional linked work. The offline Chrome walkthrough covers both lesson formats, an ungraded experiment, a phone review and subsequent replay. Use `node --test learning.test.cjs` and `python3 checkxp26.py` after a build. The remaining step 1 work replaces matching cards by subject, beginning with JavaScript.

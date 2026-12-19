@@ -32,6 +32,7 @@ After building, use Chrome with Python Playwright in an isolated environment to 
 python3 -m venv .venv
 .venv/bin/python -m pip install playwright
 .venv/bin/python maintenance-check.py
+.venv/bin/python checkxp26.py
 .venv/bin/python offline-check.py
 .venv/bin/python offline-check.py ../outputs/ByteQuest.html
 ```

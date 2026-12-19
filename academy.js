@@ -1,3 +1,5 @@
+import {dockSummary,repairSession} from './repair-dock'
+import {stageId, stageXP, recordTask, resultLabel} from './learning'
 import {pythonLiteral} from './python-values'
 import {offerReplay} from './replay13'
 import {orient} from './orientation13'
@@ -38,8 +40,7 @@ import {executeLesson} from './runner'
 const $=id=>document.getElementById(id)
 const stages=['Learn','Practice','Mission']
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
-const score=m=>(m&1?5:0)+(m&2?10:0)+(m&4?25:0)
-export const schoolXP=save=>voyageXP(save)+Object.values(save.academy?.marks||{}).reduce((sum,m)=>sum+score(m),0)
+export const schoolXP=save=>voyageXP(save)+Object.entries(save.academy?.marks||{}).reduce((sum,[key,m])=>sum+stageXP(save.voyage,key,m),0)
 const num=n=>String(n+1).padStart(2,'0')
 const count=m=>stages.filter((v,i)=>m&(1<<i)).length
 const nextStage=m=>[0,1,2].find(i=>!(m&(1<<i)))??0
@@ -134,6 +135,12 @@ export function createAcademy({levels,save,persist,saveDraft,send,panel,icon,fmt
  nav=navigation({save,v,state,tools14,game15,practice16,lab17,open,icon,levels,move:moveTo,outline,paths:()=>showPath(0),study})
 
  const marks=()=>state.marks[l?.key]||0
+ function logStage(event){
+  const id=stageId(l.key,step)
+  // A pre-update save already earned full credit for completed stages.
+  if((marks() & (1<<step)) && !v.learning[id])v.learning[id]={credit:10}
+  return recordTask(v,id,event)
+ }
  function redraw(){
   if(!active)return
   if(state.page==="world"){voyage.reflow();return}
@@ -295,9 +302,16 @@ function decision(course,n=0){
   }})
   nav.commit('study26/'+ci+'/'+p);refresh()
  }
+ function reviewAt(items,n){
+  const item=items[n]
+  if(!item)return home()
+  const review={...item,home,position:(n+1)+' of '+items.length,last:n===items.length-1,next:()=>reviewAt(items,n+1)}
+  leave26=workshop({ci:item.ci,p:item.p,review,state,v,mount,refresh,saveDraft,icon,tone,send,open,moveTo})
+ }
  function home(){
   l=null;state.page='home'
   const recent=library[v.notes.active26-1]||library[state.course],chosen=recent||library[0],i=resumeAt(state,v,chosen)
+  const reviews=repairSession(v)
   const counts=new Map(academyPaths.map(c=>[c,done(c)]))
   const completed=counts.get(chosen)??done(chosen)
   const capstone=pending(chosen)
@@ -308,10 +322,12 @@ function decision(course,n=0){
     <p>${recent?esc(chosen.name)+(capstone>=0?' · Capstone '+(capstone+1):(chosen.lessons[i].optional?'  ·  Practice '+num(i-chosen.mainCount):'  ·  Lesson '+num(i))):'Never written code before? Start with Python. Run an example, change one thing, then solve a mission to guide Byte through the portal.'}</p>
     <div class="campActions"><button id="begin" class="primary">${icon(chosen.icon)} ${recent?'Continue '+esc(chosen.name):'Start Python'} ${icon('arrow-right')}</button><button class="subtle" id="paths">${icon('route')} Learning paths</button><button id="how">${icon('circle-help')} How to play</button></div>
     </div><div id="viewport"></div></div>
+    ${dockSummary(v,reviews,esc)}
     <div class="coursesHead"><h2>Course library</h2><details class="extras"><summary>Extras</summary><div id="courseExtras"><button class="subtle" id="signalHome17">${icon("circuit-board")} Signal Lab</button><button class="subtle" id="practices16">${icon("git-branch")} Code practice</button><button class="subtle" id="make15">${icon("gamepad-2")} Level Studio</button><button class="subtle" id="fit14">${icon("compass")} Which language?</button></div></details></div>
     <div class="catalogTools"><div class="filters"></div>
     <label class="courseSearch">${icon('search')}<input id="searchLessons" type="search" autocomplete="off" placeholder="Find a course or lesson" aria-label="Find a course or lesson"></label></div>
     <div id="matches11" hidden><span role="status"></span><button class="link" id="clearCourse11">Clear filters ${icon('x')}</button></div><div id="library"></div>`)
+  if($('startReview'))$('startReview').onclick=()=>reviewAt(reviews,0)
   courseBrowser({
     school, prefs:browserPrefs, counts, icon, esc, show:show26, outline,
     recent:c=>v.notes['recent26_'+c.ci]||state.recent[c.id]!=null
@@ -331,7 +347,7 @@ function decision(course,n=0){
   <p>A program is a list of instructions for a computer. The editor is where you write them. The glowing line shows where you’ll type.</p>
   <h3>1 · Learn</h3><p>Read the example and guess what it does. Select an answer to run it. You can change your mind and experiment as often as you want.</p>
   <h3>2 · Practice</h3><p>Type over the selected part, then press Run. The panel below the editor shows what happened.</p>
-  <h3>3 · Mission</h3><p>Use the idea in your own code. Each successful stage earns one crystal. All three open the portal and earn 40 XP in total. Your work saves on this device.</p>
+  <h3>3 · Mission</h3><p>Use the idea in your own code. Each successful stage earns one crystal. All three open the portal and earn up to 40 XP. A missed prediction, a missed choice or a hint earns half credit for that task, rounded to whole XP. Workshops average the scores across their tasks. Revealing a solution earns one fifth. Debugging your own code keeps full credit. Replays never award extra XP. Your work saves on this device.</p>
   <h3>Follow a learning path</h3><p>Each module adds guided exercises, tests and a checkpoint. The first 100 lessons include a capstone every 20 lessons. Choose a specialisation for five portfolio stages. Optional practice has its own progress. Your projects build on each other. Open the course outline to revisit a build. Run code uses the lesson runner. The DevOps labs simulate work offline. Use Hint before Reference if you want to try solving a problem yourself.</p><h3>Where should I start?</h3><p>Use Guide to look up new words. In function missions, Compare test cases shows how inputs change the result. Choose Learning paths to see suggested sequences. Try Python for programming, or HTML then CSS to build pages. Learn JavaScript before Frontend, React or Node.js. Take Backend after Node.js. For data modeling, start with SQL and then Database Design. Architecture and Software Testing use JavaScript. Choose Design review in any of the four software design courses to practice decisions. C#, C++ and Java have individual practice labs. Learn JavaScript before TypeScript. Arcade has extra puzzles and object-oriented challenges.</p>`)
   refresh()
  }
@@ -414,7 +430,7 @@ function decision(course,n=0){
  function paintStages(){
   $('steps').innerHTML=stages.map((label,i)=>`<button data-step="${i}" class="${step===i?'current':''}" aria-pressed="${step===i}">${marks()&(1<<i)?icon('circle-check','#55f1c2'):'<b>'+(i+1)+'</b>'} ${label}</button>`).join('')
   $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>lesson(c,index,+b.dataset.step))
-  $('lessonXP').textContent=score(marks())+' / 40 XP'
+  $('lessonXP').textContent=stageXP(v,l.key,marks())+' / 40 XP'
  }
  function lesson(course,i,phase){
   c=course;index=i;l=c.lessons[i];step=phase??nextStage(marks())
@@ -470,7 +486,7 @@ function decision(course,n=0){
   if(l.lang==='SQL')$('dataset').onclick=dataPanel
   if(l.fixture)$('markup').onclick=()=>open(`<div class="eyebrow">Provided by ByteQuest</div><h2>Page HTML</h2><pre>${esc(l.fixture)}</pre><p>${l.poly?objectHelp():c.guide||guidance[c.id]}</p>`)
   if($('caseStudy'))$('caseStudy').onclick=compareCases
-  if(step)$('hintStudy').onclick=hint
+  if(step){$('hintStudy').title='Half credit on this stage. You can always practise again.';$('hintStudy').onclick=hint}
   const extra=document.createElement('button');extra.className='link';extra.id='investigate8';extra.innerHTML=icon('scan-search')+' Investigate & debug'
   extra.onclick=()=>voyage.inspect(l,c,index,step,ed.state.doc.toString())
   const helpers=document.createElement('div');helpers.className='helper13'
@@ -588,12 +604,16 @@ function explainExample(stop=0){
   <h3>Progress</h3><p>Run the example, practice the edit, then solve the mission. Each stage earns a crystal. Collect all three to open the portal. Switch stages at any time. Your drafts are saved separately.</p>`)
  }
  function hint(){
-  v.notes[l.key]=true;refresh()
+  logStage('hint');v.notes[l.key]=true;refresh()
   const spec=step===1?l.practice:l.test
   const answer=step===1?l.trial:l.answer
   open(`<div class="overline">${icon("lightbulb")} Hint</div><h2>${esc(l.title)}</h2><p>${fmt(spec.hint||l.read.split(/(?<!\|)\|(?!\|)/)[1])}</p>
    <h3>Recall the example</h3><pre>${esc(l.example)}</pre><p>${fmt(l.read.replace(/(?<!\|)\|(?!\|)/g,' '))}</p><p>${fmt(l.because)}</p>
-   <details class="review"><summary>Show a worked solution</summary><pre>${esc(answer)}</pre><p>${esc(step===2&&l.contrast?l.contrast:l.changed||l.because)}</p><p>Trace one input through this code. Close the solution and try making the change yourself.</p></details>`)
+   <details class="review" id="workedSolution"><summary>Show a worked solution · guided credit</summary><pre>${esc(answer)}</pre><p>${esc(step===2&&l.contrast?l.contrast:l.changed||l.because)}</p><p>Trace one input through this code. Close the solution and try making the change yourself.</p></details>`)
+  const solution=$('workedSolution')
+  solution.ontoggle=()=>{
+   if(solution.open&&solution.isConnected){logStage('solution');refresh()}
+  }
  }
  function coach(error){
   if(l.poly)return objectHelp()
@@ -639,7 +659,7 @@ function explainExample(stop=0){
   if(l.view&&job)job.onTitle=title=>{if(serial===token)out.textContent=title?'Page title · '+title:''}
   const custom=!step&&value!==l.example
   if(res.error){
-   if(step){v.miss[l.key]=(v.miss[l.key]||0)+1;refresh()}
+   if(step){logStage('error');v.miss[l.key]=(v.miss[l.key]||0)+1;refresh()}
    $('statusText').textContent='Try again'
    msg.className='feedback problem'
    feedbackCoach({l,step,ed,res,code:value,spec,fallback:coach(res.error)})
@@ -647,16 +667,23 @@ function explainExample(stop=0){
    after.innerHTML='<button class="link" id="helpStudy">'+icon('lightbulb')+' '+(step?'See hint':'Review the example')+'</button>'
    $('helpStudy').onclick=step?hint:guide
   }else{
+   if(custom){
+    $('statusText').textContent='Experiment'
+    msg.className='feedback'
+    msg.textContent='Your experiment ran. Reset the example to make a prediction and earn credit.'
+    $('execute').disabled=false;busy=false
+    return
+   }
    teacher?.completed()
    if(step===2&&!v.notes[l.key])delete v.miss[l.key]
    const before=marks()
+   const row=logStage(step || guess===0 ? 'pass' : guess>0 ? 'prediction' : 'example')
    state.marks[l.key]=before|(1<<step)
-   const gain=score(marks())-score(before)
+   const gain=stageXP(v,l.key,marks())-stageXP(v,l.key,before)
    paintStages();refresh()
-   $('statusText').textContent=(custom?'Experiment':step?'Passed':'Example ran')+(gain?'  ·  +'+gain+' XP':'')
+   $('statusText').textContent=(gain?(step?'Passed · '+resultLabel(row):guess>0?'Prediction missed':'Example ran')+'  ·  +'+gain+' XP':'Practice · XP already earned')
    msg.className='feedback correct'
-   msg.textContent=custom?'Your experiment ran. Compare its effect with the example, then try the practice task.':
-    step===0?(guess===0?'Correct! ':'')+l.because:
+   msg.textContent=step===0?(guess===0?'Correct! ':'')+l.because:
     step===1?(l.changed||'That change worked. Now try using the same idea in a new situation.'):
     marks()===7?'Portal open! You completed all three stages.':'Mission passed. Collect the other crystals to finish the lesson.'
    if(!custom&&!step&&guess>0){
@@ -666,6 +693,7 @@ function explainExample(stop=0){
     msg.className='feedback'
     msg.prepend('Your prediction differed. You chose ',predicted,'. The result was ',actual,'. ')
    }
+   if(gain && row.due)msg.append(' Try this task again in Repair Dock on the Courses screen.')
    const full=marks()===7
    const next=full?index+1:nextStage(marks())
    const label=full?'Next lesson':stages[next]

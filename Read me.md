@@ -1,5 +1,11 @@
 # ByteQuest 13.0 learning preview
 
+## Practice and Repair Dock
+
+On the Courses screen, Repair Dock offers up to three tasks at a time. You can review after two misses or after completing a task with a mistake or help. Each review starts fresh and keeps your original work and XP. Independent recalls bring a task back in one, three and seven days. A fourth successful recall clears it. If you need help, try again tomorrow.
+
+Choosing an incorrect answer, running the original example without guessing or asking for a hint earns half credit on that task. Opening the solution earns one fifth. Fixing a failed code run yourself still earns full credit. Workshop XP is based on the average across its tasks and rounded to whole points. Custom input runs are free practice.
+
 ## Your first session
 
 A new game opens Python lesson 1. Use Courses to switch paths or Island to visit Sunrise Bay. Read the example, predict the result, then change one thing and run it. If a term is new, open Extras and select Learning goal & earlier skills. The links take you back to a worked example. In a code mission, use the supplied function or field name when another piece of code calls it. Pick your own descriptive name when the exercise permits it.

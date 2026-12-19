@@ -1,3 +1,4 @@
+import {taskId, recordTask, awardWorkshop, resultLabel, reviewAttempt, finishReview} from './learning'
 import {choiceHint} from './choice-feedback'
 import {controls} from './case-lab13'
 import {offerReplay} from './replay13'
@@ -42,17 +43,26 @@ export function workshop({
   celebrate,
   buildRoom,
   returnProject,
+  review,
 }) {
   const c = library[ci],
     r = c.lessons[p],
     u = c.units[r.j],
-    model = plan(ci, p),
-    tasks = studyTasks(model, state, v.notes, r.key);
+    model = review?.model || plan(ci, p),
+    tasks = review ? model.tasks : studyTasks(model, state, v.notes, r.key);
+  const ids = review ? [review.id] : tasks.map(t=>taskId(r.key,model.revision,model.tasks.indexOf(t)));
+  let independent = true;
+  function logAttempt(event) {
+    if (event !== "pass") independent = false;
+    const row = review ? reviewAttempt(v.learning[review.id],event) : recordTask(v,ids[i],event);
+    if (event !== "pass") refresh();
+    return row;
+  }
   const gate=gates.indexOf(p),begin=r.optional?c.mainCount:0,endPos=r.optional?c.lessons.length:c.mainCount;
   const key = r.key,
     stage = "step26_" + key + (model.revision || ""),
     help = "help26_" + key;
-  let i = tasks[v.notes[stage]] ? v.notes[stage] : 0,
+  let i = !review && tasks[v.notes[stage]] ? v.notes[stage] : 0,
     ed,
     job,
     busy = false,
@@ -70,7 +80,7 @@ export function workshop({
   // with an unrelated snippet from an older installation.
   const changedExercise = (ci===0 && [3,8,41,43].includes(p)) || (ci===1 && p>=13 && p<=31) || (ci===36 && p===3);
   const draftKey = (n) => key + (model.revision || "") + (changedExercise ? "_sequence" : "") + (tasks[n].application && c.id==="rust" ? "_rover" : tasks[n].application || tasks[n].linked || tasks[n].repair ? "_app" : "_s") + n;
-  const saved = (n) => v.drafts[draftKey(n)];
+  const saved = (n) => review ? undefined : v.drafts[draftKey(n)];
   const nameKey = key + "_binding";
   if (tasks[2]?.spec?.crewInput && v.drafts[nameKey]) tasks[2] = crewArrival(v.drafts[nameKey]);
   const work = (n) => saved(n) ?? tasks[n].start;
@@ -146,8 +156,14 @@ export function workshop({
   </section></div>
   <section class="card task26"><div id="steps26"></div><div id="challenge26"></div><div id="feedback26" role="status" aria-live="polite"></div><div id="actions26"></div></section>
   </div></div>`);
-  $("outline").onclick = () => outline(c,!!r.optional);
-  if(v.notes['back13_'+ci]&&!r.optional){
+  $("outline").onclick = review ? review.home : () => outline(c,!!r.optional);
+  if(review){
+    $("outline").textContent="‹ Courses";
+    $("prev11").hidden=$("next11").hidden=true;
+    $("overview26").querySelector("h1").textContent="Repair Dock · "+r.title;
+    $("demo26").hidden=true;
+  }
+  if(!review&&v.notes['back13_'+ci]&&!r.optional){
     const back=document.createElement("button")
     back.className="link"
     back.textContent="‹ Portfolio checkpoint"
@@ -166,6 +182,7 @@ export function workshop({
     $("kit26").onclick = () => moveTo("kit/" + (ci - 55) + "/" + Math.min(c.kit.units.length, r.j));
   }
   const progress = () => {
+    if(review){$("progress26").textContent=review.position;return}
     $("progress26").textContent = (r.optional?c.lessons.slice(begin).filter(item=>cleared(state,v,item)).length:earned(state,v,c)) + " / " + (endPos-begin) + (r.optional?" practice":" complete") + (won() ? "  ·  ✓ Cleared" : "");
   };
   function feedback(text, good = false) {
@@ -173,13 +190,15 @@ export function workshop({
     $("feedback26").className = good ? "good26" : "";
   }
   function assist() {
-    if (!busy && !v.notes[help]) {
+    if(busy || closed)return;
+    logAttempt("solution");
+    if (!review && !v.notes[help]) {
       v.notes[help] = 1;
       refresh();
     }
   }
   $("demo26").ontoggle = () => {
-    if ($("demo26")?.open) assist();
+    if (c.ai && !r.studio && (tasks[i].l || tasks[i].lab) && $("demo26")?.open) assist();
   };
   function resetCode(s) {
     ed.dispatch({ changes: { from: 0, to: ed.state.doc.length, insert: s } });
@@ -280,13 +299,13 @@ export function workshop({
     $("more26").before(live);
     live.replaceChildren();
 
-    if (c.ai && !r.studio) {
+    if (!review && c.ai && !r.studio) {
       $("demo26").querySelector("summary").textContent =
         t.l || t.lab ? "Show a worked solution" : "Review a worked example";
       $("demo26").querySelector("pre").textContent = t.lab || t.l ? t.answer : model.example;
       $("demo26").querySelector("p").textContent = t.why;
     }
-    teach(t);
+    if(!review)teach(t);
     if (t.choices) {
       const [prompt, ...source] = t.prompt.split("\n");
       host.innerHTML =
@@ -319,7 +338,8 @@ export function workshop({
               host.querySelectorAll(".wrong26").forEach(option=>option.classList.remove("wrong26"));
               b.classList.add("wrong26");
               const chosen = t.choices[+b.dataset.choice26];
-              feedback(clean(choiceHint(t,chosen)));
+              const attempt=logAttempt("wrong");
+              feedback(clean(choiceHint(t,chosen))+(!review && attempt.misses>=2?"\nSaved for practice in Repair Dock.":""));
               if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
               tone(230, 0.08);
             }
@@ -391,6 +411,10 @@ export function workshop({
             );
             return;
           }
+          if (review) {
+            feedback("");$("result26").hidden=$("replay26").hidden=true;
+            return;
+          }
           if (s === t.start) delete v.drafts[draftKey(i)];
           else v.drafts[draftKey(i)] = s;
           if (!busy) {
@@ -414,6 +438,7 @@ export function workshop({
         );
       }
       selectGap();
+      $("hint26").title=review ? "Using help schedules another review tomorrow." : "A hint earns half credit on this task. Showing the solution earns one fifth.";
       $("check26").onclick = () => run();
       $("reset26").onclick = () => {
         if (!busy) {
@@ -424,6 +449,7 @@ export function workshop({
       let hints = 0;
       $("hint26").onclick = () => {
         hints = (hints + 1) % 3;
+        if (hints === 1) logAttempt("hint");
         if (hints === 2) assist();
         $("hintText26").innerHTML =
           hints === 2
@@ -431,7 +457,7 @@ export function workshop({
             : hints === 1
               ? "<p>" + esc(clean(t.hint || (t.spec?.inputs?t.guide.idea:t.why))) + "</p>"
               : "";
-        $("hint26").textContent = ["Hint", "Example", "Hide"][hints];
+        $("hint26").textContent = ["Hint", "Show solution", "Hide"][hints];
       };
     }
   }
@@ -512,22 +538,26 @@ export function workshop({
       return;
     }
     if (error) {
+      const attempt=logAttempt("error");
       tone(230, 0.08);
-      feedback(error);
+      feedback(error+(!review && attempt.misses>=2?"\nSaved for practice in Repair Dock.":""));
       if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
       return;
     }
     if (binding === "print" && t.spec?.crewAssignment) {
+      logAttempt("error");
       feedback("You stored 3 successfully. This name hides Python’s print function, which you need next. Choose a different name so you can still call print().");
       return;
     }
-    if (binding && t.spec?.crewAssignment) {
+    if (!review && binding && t.spec?.crewAssignment) {
       if (v.drafts[nameKey] !== binding) delete v.drafts[draftKey(2)];
       v.drafts[nameKey] = binding;
       tasks[2] = crewArrival(binding);
     }
-    if (src === t.answer) delete v.drafts[draftKey(i)];
-    else v.drafts[draftKey(i)] = src;
+    if (!review) {
+      if (src === t.answer) delete v.drafts[draftKey(i)];
+      else v.drafts[draftKey(i)] = src;
+    }
     pass(t);
   }
   function pass(t) {
@@ -543,11 +573,25 @@ export function workshop({
       $("check26").disabled = true;
       $("reset26").disabled = true;
     }
+    const record=logAttempt("pass");
+    if(review){
+      finishReview(record,independent);
+      refresh();
+      const message=record.level===4?"Skill repaired. All four reviews complete.":
+        (independent?"Independent recall":"Completed with support")+" · Review again in "+[1,1,3,7][record.level]+(record.level<2?" day.":" days.");
+      feedback(message+"\n"+clean(t.why),true);
+      const end=$("actions26");
+      end.innerHTML='<button class="primary" id="continue26">'+(review.last?"Finish review":"Next review")+'</button>';
+      $("continue26").onclick=review.next;
+      end.scrollIntoView({block:"nearest"});
+      return;
+    }
+    let gain=0;
     const final = i === tasks.length - 1,
       first = !won();
     if (!final) celebrate((i + 1) / tasks.length);
     if (final) {
-      if(first)v.wins[r.creditKey||key] = true;
+      if(first)gain=awardWorkshop(v,r.creditKey||key,ids,r.kind==="Studio anchor"?15:10);
       delete v.notes[stage];
       if (v.notes[help] && first) v.notes["guided_" + key] = 1;
       else if (!first && !v.notes[help]) delete v.notes["guided_" + key];
@@ -560,9 +604,11 @@ export function workshop({
     feedback(
       (final
         ? (first
-            ? "Lesson clear  ·  +" + (r.kind === "Studio anchor" ? 15 : 10) + " XP"
+            ? "Lesson clear  ·  +" + gain + " XP"
             : "Practice complete") + (v.notes["guided_" + key] ? "  ·  Guided" : "")
         : "Check passed") +
+        (first && !(final && record.credit===2) ? " · "+resultLabel(record) : "") +
+        (first && record.due?" · Saved for review":"") +
         "\n" +
         (t.spec?.crewAssignment ? "You can now reuse "+v.drafts[nameKey]+" whenever the crew changes." :
           t.spec?.inputs ? "Your code passed all "+t.spec.inputs.length+" inputs.\n"+t.spec.inputs.map(([line,out])=>line+" → "+(out||"No output").replaceAll("\n"," then ")).join("\n") :
