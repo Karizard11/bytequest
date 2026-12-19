@@ -123,5 +123,43 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
     ],
   });
   showPosition(view.state);
+  keyboardHint(view);
   return view;
+}
+
+// Sighted keyboard users get the same exit instructions screen readers announce.
+// CodeMirror lets Tab leave the editor for two seconds after Escape.
+let tabbedAt = 0;
+function keyboardHint(view) {
+  if (!tabbedAt) {
+    tabbedAt = 1;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") tabbedAt = Date.now();
+    }, true);
+  }
+  const hint = document.createElement("div");
+  hint.className = "cm-keyHint";
+  hint.setAttribute("aria-hidden", "true");
+  hint.hidden = true;
+  view.dom.append(hint);
+  let timer;
+  const show = (text, ms) => {
+    clearTimeout(timer);
+    hint.textContent = text;
+    hint.hidden = false;
+    if (ms) timer = setTimeout(() => (hint.hidden = true), ms);
+  };
+  const hide = () => {
+    clearTimeout(timer);
+    hint.hidden = true;
+  };
+  view.contentDOM.addEventListener("focus", () => {
+    if (Date.now() - tabbedAt < 500) show("Tab indents · Esc then Tab leaves the editor");
+  });
+  view.contentDOM.addEventListener("blur", hide);
+  view.dom.addEventListener("mousedown", hide);
+  view.contentDOM.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") show("Press Tab now to leave the editor", 2000);
+    else if (e.key !== "Tab" && !["Shift", "Control", "Alt", "Meta"].includes(e.key)) hide();
+  });
 }

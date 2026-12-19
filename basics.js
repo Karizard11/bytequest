@@ -26,7 +26,7 @@ a('Text or number?','A value’s type tells Python which operations make sense. 
 a('Clean up a string','Names typed by people can include spaces or inconsistent case. String methods are actions you call on a string using a dot.',
 '~strip()~ removes spaces at both ends. It leaves interior spaces intact.|~upper()~ produces uppercase text. The second method acts on the first result. Save the result under a name if you want to reuse it. The original string stays the same.',
 'signal = "  @go@wait@  "\nprint(signal.strip().upper())',['GO','go','  go  '],'The outer spaces disappear and the remaining letters become capitals.','WAIT',
-'Clean the callsign in ~tag~ and print it in lowercase. Use ~lower()~ for lowercase.','tag = "  ByTE  "\n','tag = "  ByTE  "\nprint(tag.strip().lower())',out('byte','\\.strip\\s*\\([\\s\\S]*\\.lower\\s*\\(','Call strip first and lower on its result.'))
+'Clean the callsign in ~tag~ and print it in lowercase. Use ~lower()~ for lowercase.','tag = "  ByTE  "\n','tag = "  ByTE  "\nprint(tag.strip().lower())',out('byte','(?=[\\s\\S]*\\.strip\\s*\\()(?=[\\s\\S]*\\.lower\\s*\\()','Chain strip() and lower() so the second call works on the first result.'))
 a('Comparisons','A yes or no value is a boolean. Python spells the two possibilities True and False. A comparison produces one of them.',
 '~>=~ means greater than or equal to. ~>~ excludes equality. Use ~<~ for less than and ~<=~ for less than or equal.|~==~ checks whether values are equal. A single ~=~ assigns a value to a name.',
 'fuel = @3@2@\nprint(fuel >= 3)',['True','False','3'],'The threshold includes exactly three. Python prints the result of the comparison.','False',

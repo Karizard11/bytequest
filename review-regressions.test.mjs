@@ -120,6 +120,13 @@ test("Accessibility: editor.js documents or handles keyboard escape from indentW
   );
 });
 
+test("Accessibility: keyboard users can see how to leave the editor", () => {
+  const src = read("editor.js");
+  assert.match(src, /cm-keyHint/);
+  assert.match(src, /Esc then Tab leaves the editor/);
+  assert.match(read("style.css"), /\.cm-keyHint\s*\{/);
+});
+
 test("Replay only offers available evidence after a failed run", () => {
   const button = {};
   const offer = res => offerReplay(button, null, {lang:"Python"}, "", null, res);
@@ -161,6 +168,8 @@ test("Bug 10: valid variations pass the Python worker, hardcoded output still fa
     ["Update a list", 'items = ["boots"]\nitem = "shield"\nitems.append(item)\nprint(len(items))'],
     ["Lists and positions", 'supplies = ["food","torch","water","map"]\nprint(supplies[2])\nprint(len( supplies ))'],
     ["Repeat with for", "weights = [4,1,7]\ntotal = 0\nfor i in range(len(weights)):\n    total += weights[i]\nprint(total)"],
+    ["Clean up a string", 'tag = "  ByTE  "\nprint(tag.lower().strip())'],
+    ["Clean up a string", 'tag = "  ByTE  "\nclean = tag.strip()\nprint(clean.lower())'],
   ]) {
     const {spec} = lessons.get(title);
     assert.equal((await run(code, spec)).error, "", title);

@@ -1153,3 +1153,19 @@ body:has(#scene.big) .card,body:has(#scene.big) header{visibility:hidden}
 }
 .saveNotice p { margin: 0 0 10px; overflow-wrap: anywhere; }
 .saveNotice button { margin: 3px; }
+/* Visible twin of the editor's aria-description, shown on keyboard focus. */
+.cm-editor .cm-keyHint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  max-width: calc(100% - 16px);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--dark);
+  color: var(--muted);
+  font: 13px/1.4 Body, system-ui, sans-serif;
+  pointer-events: none;
+}
+.cm-editor .cm-keyHint[hidden] { display: none; }
