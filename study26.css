@@ -241,3 +241,15 @@
 .shellHelp{border-top:1px solid #263b52;padding-top:5px}
 .shellBox .shellHelp p{font-size:14px;line-height:1.5}
 #challenge26 #previewPane:has(.shellBox){min-height:0}
+.gitBox .gitState{margin-top:12px}
+.gitGraph{display:flex;align-items:flex-start;gap:6px;overflow:auto;max-height:226px;padding-block:4px}
+.gitGraph svg{flex:none;max-width:none}
+.gitGraph>div>div{display:flex;align-items:center;gap:6px;height:32px;white-space:nowrap;font-size:13px}
+.gitGraph span{border-radius:5px;background:#233d59;padding:2px 6px;color:#b2d9ff}
+.gitGraph small{margin:0;font:12px Mono,monospace}
+.gitFiles{width:100%;table-layout:fixed;border-collapse:collapse;font:13px/1.45 Mono,monospace}
+.gitFiles :is(th,td){padding:6px 4px;vertical-align:top;border-bottom:1px solid #294259;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}
+.gitFiles th{color:#b5cee3}
+.gitFiles .changed{color:#f7d993;background:#393329}
+.gitBox .shellLog{overflow-wrap:anywhere}
+@media(max-width:520px){.shellBox.gitBox{padding:9px}.gitFiles{font-size:12px}.gitFiles :is(th,td){padding:5px 2px}}

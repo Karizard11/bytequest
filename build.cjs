@@ -2,7 +2,7 @@ const fs = require("fs"),
   esbuild = require("esbuild");
 const { read, data, fonts, sk } = require("./build-assets.cjs");
 const { buildFerry } = require("./ferrybuild.cjs");
-const bundle = (p) =>
+const bundle = (p, defines = {}) =>
   esbuild.buildSync({
     entryPoints: [p],
     bundle: true,
@@ -12,6 +12,7 @@ const bundle = (p) =>
     define: {
       "process.env.NODE_ENV": '"production"',
       "process.env.NODE_DEBUG": "false",
+      ...defines,
     },
     target: "es2021",
   }).outputFiles[0].text;
@@ -73,6 +74,8 @@ const files = {
   }).outputFiles[0].text,
   jsx: bundle("jsx.js"),
   frame: bundle("frame.js"),
+  // WebKit file workers cannot stream Blob URLs. Use isomorphic-git’s pako fallback.
+  git: bundle("git-worker.js", { CompressionStream: "undefined" }),
   sandbox: bundle("sandbox.js"),
   engine: bundle("worker.js"),
   stepper: bundle("trace-worker.js"),
@@ -145,6 +148,7 @@ for (const key of [
   "three",
   "react",
   "engine",
+  "git",
   "sandbox",
   "ferry",
   "credits",

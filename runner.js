@@ -5,7 +5,7 @@ import { modelJob } from "./viewer";
 // Reuse immutable program URLs, but isolate each submission in a fresh worker.
 const urls = new Map();
 function lessonWorkerUrl(lang) {
-  const mode = ["Rust", "Go", "Lua"].includes(lang)
+  const mode = lang === "Git" ? "git" : ["Rust", "Go", "Lua"].includes(lang)
     ? "islandLanguages"
     : lang === "SQL"
       ? "sql"
@@ -16,7 +16,7 @@ function lessonWorkerUrl(lang) {
           : "js";
   if (!urls.has(mode)) {
     const source =
-      mode === "sql" || mode === "islandLanguages"
+      mode === "git" || mode === "sql" || mode === "islandLanguages"
         ? [PACK[mode]]
         : mode === "js"
           ? [PACK.sandbox]

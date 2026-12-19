@@ -52,6 +52,7 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
   const mode =
     {
       Python: python,
+      Git: ()=>StreamLanguage.define(shell),
       Shell: ()=>StreamLanguage.define(shell),
       SQL: () => sql({dialect:SQLite,upperCaseKeywords:true}),
       HTML: html,

@@ -1,3 +1,4 @@
+import {gitTerminal,gitResult} from './git-view'
 import {terminal,shellResult} from './shell-view'
 import {cssDocument} from './css-checks'
 import {gem} from './html-asset'
@@ -170,8 +171,8 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   }else{
    inputs.innerHTML='<div class="fileBar11"><b>'+esc(code?.lang||t.file)+'</b><span id="where11"></span></div><div id="projectEditor"></div>'
    edit=editor(code?.lang||'Text',src(i),change,run,el('projectEditor'),el('where11'))
-   if(t.spec?.shell){
-    practice=terminal(t.spec.shell,text=>edit.dispatch({changes:{from:0,to:edit.state.doc.length,insert:text}}),()=>busy)
+   if(t.spec?.git||t.spec?.shell){
+    practice=(t.spec.git?gitTerminal:terminal)(t.spec.git||t.spec.shell,text=>edit.dispatch({changes:{from:0,to:edit.state.doc.length,insert:text}}),()=>busy)
     inputs.before(practice.box)
    }
   }
@@ -191,6 +192,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
      job=executeLesson(el('runPreview11'),code,value,t.spec)
      const res=await job.result
      if(my!==token||res.canceled)return
+     if(t.spec?.git)gitResult(el('runPreview11'),res)
      if(t.spec?.shell)shellResult(el('runPreview11'),res,t.spec.shell)
      if(code.lang==='SQL')el('runPreview11').innerHTML=sqlResult(res)
      err=res.error||''

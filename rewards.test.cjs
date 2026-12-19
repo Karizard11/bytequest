@@ -149,7 +149,7 @@ test("Out-of-order chapter completion includes both lesson formats and remembers
   }
 });
 
-test("All 55 chapter projects have a distinct prediction. JavaScript runs the extra cases",async()=>{
+test("All 65 chapter projects have a distinct prediction. JavaScript runs the extra cases",async()=>{
   const worker={};
   let response;
   new Function("self","Sk","postMessage","require",bundle("import './sandbox'"))(
@@ -169,5 +169,5 @@ test("All 55 chapter projects have a distinct prediction. JavaScript runs the ex
     await worker.onmessage({data:{lang:t.l.lang,spec,code:t.answer}});
     assert.ok(response && !response.error,JSON.stringify(response));
   }
-  assert.equal(prompts.size,55);
+  assert.equal(prompts.size,65);
 });

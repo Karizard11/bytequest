@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Git practice repositories
+
+- Rebuilt all 104 Git lessons and five Collaborative release stages around commands run in disposable offline repositories.
+- Added a live commit graph, a side-by-side file comparison, ten chapter projects with bonus predictions and exports of commands and starting scenarios.
+- Added checks for working and staged files, branches, merges, conflict resolution, reverts, rebases, bisect results and simulated publication.
+
 ## Linux terminal workshops
 
 - Replaced the 104 main Linux activities and five Operations report checklists with script exercises in isolated workspaces.

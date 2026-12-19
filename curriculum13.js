@@ -1,3 +1,4 @@
+import {installGit} from './git-course'
 import {installLinux} from './linux-course'
 import {plans} from './blueprints13'
 import {extensions} from './extension13'
@@ -94,6 +95,7 @@ export function organise(library,plan){
   extras.forEach(g=>attach(g,true))
   c.positions12=before.map(r=>r.p)
   if(c.id==='linux')installLinux(c)
+  if(c.id==='gitops101')installGit(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

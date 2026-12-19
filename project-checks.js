@@ -1,3 +1,4 @@
+import {gitCapstone} from './git-course'
 import {linuxCapstone} from './linux-course'
 import {sqlCapstone} from './sql-foundations'
 import {cssCapstone} from './css-foundations'
@@ -9,18 +10,6 @@ import {projectFor,projectKey} from './project-briefs'
 // Operations tracks use the simulator. Each control changes a real property
 // of this delivery plan. All previously introduced rules remain active.
 const policies={
- gitops101:[
- ['Inspect the proposed snapshot','Assume all edits are related','The working folder contains a separate fix.'],
- ['Stage one purpose at a time','Combine the two changes','The reviewer must be able to undo one change alone.'],
- ['Branch from the agreed base','Start with an unrelated feature','A maintenance fix must work without the new feature.'],
- ['Fetch the shared history first','Assume the shared branch is unchanged','A teammate has already published a change.'],
- ['Describe expected behaviour and tests','Supply a title only','A reviewer needs a reproducible check.'],
- ['Reconcile both changes','Keep only the latest edit','The two sides contain distinct required entries.'],
- ['Keep published history intact','Rewrite commits others depend on','Other developers already based work on those commits.'],
- ['Undo through a recorded reversal','Erase the shared branch','The rollback must preserve other people’s changes.'],
- ['Check the fix against the maintenance version','Test only the newest feature branch','The older release lacks a new dependency.'],
- ['Recheck the combined result','Rely on earlier separate checks','The shared branch has changed since review.']
- ],
  devops:[
  ['Check the passenger-facing timetable','Measure only build success','Passengers still see the old schedule if publishing failed.'],
  ['Lock the dependencies and record the revision','Use the newest dependencies on every run','A different library can change the package even at the same revision.'],
@@ -124,6 +113,7 @@ function stationChecks(stage){
 }
 
 export function projectChecks(c,n){
+ if(c.id==='gitops101')return gitCapstone(n)
  if(c.id==='linux')return linuxCapstone(n)
  if(c.id==='sql')return sqlCapstone(n)
  if(c.id==='css')return cssCapstone(n)

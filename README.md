@@ -30,7 +30,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS, SQL and Linux. Run `npm run audit:courses` to see the remaining courses.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS, SQL, Linux and Git. Run `npm run audit:courses` to see the remaining courses.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 
@@ -66,6 +66,14 @@ Use `.venv/bin/python css-check.py` to run Chrome and add `webkit` for WebKit. T
 SQL keeps its 30 three-stage lessons in `sqlcourse.js`. The other 70 core positions and five staffing projects live in `sql-foundations.js`. Each workshop uses a new in-memory SQLite database for each of three datasets. `sqlworker.js` compares rows by value and type, preserves duplicates and checks order when requested. `sql-grid.js` renders tables, differences, transaction snapshots and query plans. For a write exercise, set the target table and operation in `spec.change` and specify COMMIT or ROLLBACK for a transaction. The worker checks the intermediate state as well as the final table.
 
 Run `node sql-check.cjs` to verify the predictions, query and write tasks, alternative solutions and common mistakes in the same SQLite engine used offline. This check runs in `npm test`. The standalone tests in `maintenance-check.py` also cover mobile predictions, changed records, the query plan, rollback and a downloaded SQL script.
+
+## Git lab
+
+The 104 Git lessons and five Collaborative release stages use `git-course.js`. The worker runs `isomorphic-git` on a fresh `git-memory.js` filesystem for each attempt. `git-engine.js` interprets a bounded command subset and models remote updates, whole-file conflict decisions, linear replay and bisect over first-parent histories. No native shell, remote connection or persistent repository is involved.
+
+The practice panel replays accepted commands against the first fixture. Submissions start fresh on all three. The grader checks the working tree, index, refs, commit subjects, contents and ordered parents, simulated remote and required inspection output. The graph shows actual commit IDs. Use simple filenames, one command per line and at most 48 commands. Exports include the initial files and setup commands.
+
+Run `node --test git.test.cjs` for solution, example, negative and outcome tests. After building, run `.venv/bin/python git-check.py` for Chrome and add `webkit` for WebKit. Run `node course-quality-audit.cjs --course=gitops101 --strict=gitops101` for the course targets.
 
 ## Linux terminal and scripts
 

@@ -92,7 +92,7 @@ export function chapterCard(host,c,rows,v,send,open,esc) {
     <button class="subtle">${source?"Export chapter portfolio":"Export chapter record"}</button>`
   section.querySelector("button").onclick=()=>{
     const files={"Chapter.txt":[title,"",...skills,"",...rows.map(item=>item.title)].join("\n")}
-    if(source) files["Project."+(c.id==="linux"?"sh":c.id)]=source
+    if(source) files["Project."+(c.id==="gitops101"?"txt":c.id==="linux"?"sh":c.id)]=source
     archive(files,send,(a,b)=>open("<h2>"+esc(a)+"</h2><p>"+esc(b)+"</p>"))
   }
   host.prepend(section)

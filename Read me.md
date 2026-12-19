@@ -8,7 +8,7 @@ Two weekly challenges earn three crystals each. Fix three bugs or finish a chapt
 
 ## Chapter projects
 
-Look for the mini-project at the end of each ten-lesson chapter in Python, HTML, CSS, SQL and Linux through lesson 100 and JavaScript through lesson 50. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
+Look for the mini-project at the end of each ten-lesson chapter in Python, HTML, CSS, SQL, Linux and Git through lesson 100 and JavaScript through lesson 50. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
 
 Complete all ten lessons in any order for a recap. **Export chapter portfolio** downloads the project source and a chapter record. **Export work** on the project also includes supporting files when needed, such as sample inputs, HTML for CSS or a SQL database setup.
 
@@ -48,6 +48,14 @@ Choose **Courses → Linux & shell scripting**. Start with lesson 1 or try the f
 
 This is a teaching simulator. It cannot change your computer’s files or processes. It recognises a limited set of commands, uses literal text searches and records permissions without enforcing them. It checks schedules without running scheduled jobs. Keep the exported scripts in the simulator. A real terminal could change or delete real files.
 
+## Try the Git lab
+
+Choose **Courses → Git & team workflows**. In lesson 1, try `ls` and `cat route.txt` in the practice repository. In lesson 10, change the route and run `git diff`. Watch the Working column change. Stage the file and watch Staged update. Commit it to move HEAD to a new dot in the graph.
+
+**Copy to editor** replaces your editor contents with the successful practice commands. **Check repository** runs that script from scratch on three different starting repositories. Use the exact commit subjects requested. Open **Checked repository** to inspect the submitted result. Practice alone earns no XP.
+
+All files and Git objects stay in memory. The simulated teammate and remote never use your account or the network. The lab supports the commands shown in **Git lab guide**. Exported commands are for these training repositories only.
+
 ## Plan an independent project
 
 1. Open Extras in the course outline and read Starting skills & course plan. Work through the first chapters and the five integrated project milestones.
@@ -61,7 +69,7 @@ For example, Python's Automation project imports station reports. At lesson 133,
 
 65 Academy courses contain 7,869 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
 
-Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 2,936 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
+Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 2,845 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
 
 - Course coverage.csv breaks down each path and separate practice counts.
 - Curriculum review.csv gives each Academy course's first concept, goal, teaching risks, chapter sequence and assessment mix.

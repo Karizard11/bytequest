@@ -1,6 +1,18 @@
 // Each follow-up is a prediction, followed by the correct response, two
 // distractors and a debrief. Python and JS also run this input in the worker.
 export const cases = {
+  gitops101: [
+    ["You stage a file, edit it again and commit. Which version is saved?","The staged version","The latest working copy","Both versions","Commit reads the index. Run git add again to include a newer edit."],
+    ["What stays after git restore --staged on a modified file?","The working edit","An empty file","A new commit","Unstaging resets the selection while preserving your working file."],
+    ["How many new commits does a fast-forward create?","Zero","One","Two","The target pointer moves to an existing commit."],
+    ["A teammate pushes. Which reference changes locally when you fetch?","origin/main","main","HEAD","Fetch refreshes the remote-tracking reference. Integrate separately."],
+    ["You amend only the message. What changes?","The commit ID","All parent IDs","Every file","The commit contains the message, so its identity changes."],
+    ["Both sides agree on a resolution. What follows editing the conflicted file?","Stage the resolution","Fetch again","Switch branches","Adding the resolved file records that the conflict has been settled."],
+    ["A private commit is replayed onto a different parent. Which detail must change?","Commit ID","File names","Commit subject","The parent is part of the commit, so the replay creates a new identity."],
+    ["Which bisect boundary moves after marking a midpoint good?","The known good boundary","The known bad boundary","Both boundaries","The latest passing revision rules out the older part of this search."],
+    ["You commit a patch on stable. Where does the earlier v1.0 tag point?","The original release","The patch","The latest main tip","A lightweight release tag stays on the commit it named."],
+    ["What does cherry-picking one ordinary commit transfer?","Its change relative to its parent","The entire branch","All tags","A cherry-pick applies the selected change on top of the receiving line."]
+  ],
   linux: [
     ["After cd logs, what does cd .. select?", "/work", "/work/logs", "/", "Two dots select the parent of the current folder."],
     ["A log contains only OK rows. What will wc -l < alerts print after filtering?", "0","1","No output","The redirect still creates an empty file. wc reports a zero count."],
