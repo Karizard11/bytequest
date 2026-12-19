@@ -1,6 +1,8 @@
 import {sprites,ink as D} from './sprites'
 const $ = (s) => document.getElementById(s),
   ctx = (id) => $(id).getContext("2d");
+let gear=0;
+export function setGear(value){gear=value;}
 let c = ctx("stage"),
   Y = 158,
   t = 0,
@@ -312,7 +314,7 @@ export function frame(time) {
     r(x - 13, Y - 2, 26, 3, "#14273380");
     r(x - 9, Y - 2, 18, 2, "#14263390");
   }
-  bot(x, y, walking, jump, t);
+  bot(x, y, walking, jump, t, gear);
   fx = fx.filter((p) => t - p.start < 0.7);
   for (let p of fx) {
     let a = t - p.start;

@@ -231,7 +231,7 @@ export const worlds = [
   "Neon Harbor",
   "Server District",
 ];
-export const reward = (i) => (i < 3 ? 50 : i < 7 ? 75 : 100);
+export const reward = (i) => (i < 3 ? 10 : i < 7 ? 15 : 20);
 export const choose = (val, lang) =>
   typeof val === "string" ? val : val[lang];
 

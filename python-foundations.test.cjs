@@ -6,9 +6,9 @@ function bundle(contents) {
   return buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text;
 }
 const courseModule = {exports:{}};
-new Function("module","exports","require",bundle("export * from './paths26';export {pythonTrial} from './python-values';export {projectChecks} from './project-checks'"))(
+new Function("module","exports","require",bundle("export * from './paths26';export * from './edge-cases';export {pythonTrial} from './python-values';export {projectChecks} from './project-checks'"))(
   courseModule,courseModule.exports,require);
-const {library,plan,projectChecks,pythonTrial} = courseModule.exports;
+const {library,plan,projectChecks,pythonTrial,cases,projectSpec} = courseModule.exports;
 const course = library[0];
 const worker = {};
 let response;
@@ -84,6 +84,7 @@ async function checkTask(t) {
     await run(guide.sample,{previewInput:["Bay"]},true,task.l.science);
     if(model.mode==="Mini-project"){
       projects.push(n);
+      await run(task.answer,projectSpec(task.spec,cases.py[row.j]),true,task.l.science);
       assert.equal(task.start,"");
       assert.ok((task.spec.rows||task.spec.stdin).length>=3);
     }

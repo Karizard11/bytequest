@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Offline learning rewards
+
+- Added optional daily goals, weekly freezes and learning quests, six badges, XP levels and cosmetic rewards.
+- Added star challenges to 45 projects. Completed chapters include a skill recap and a downloadable record. Project chapters include the learner’s submitted source.
+- The first independent review of the day earns 15 XP. Independent blank and debugging workshops receive a bonus. Arcade coding levels now award 10–20 XP. Sailing and Bay game wins now give limited crystals instead of XP. Existing totals from those activities are recalculated.
+
 ## Python lessons 1–50
 
 - All 50 lessons include coding. The 33 new workshops include 14 debugging exercises and 17 starts from an empty editor, including five mini-projects.

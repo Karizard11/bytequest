@@ -22,7 +22,7 @@ def play(page):
         solution = page.inner_text("#content pre")
         page.click("#try")
         page.click(".cm-content")
-        page.keyboard.press("Control+a")
+        page.keyboard.press("ControlOrMeta+a")
         page.keyboard.insert_text(solution)
         page.click("#run")
         page.wait_for_selector("#run:not(.stop)")
@@ -37,7 +37,7 @@ def play(page):
     for index in [*range(8),*range(15,21)]:
         solve(index)
     page.reload()
-    assert page.inner_text("#xp") == "1850 XP"
+    assert page.inner_text("#xp") == "370 XP"
     assert page.inner_text("#lang") == "JavaScript"
 
 

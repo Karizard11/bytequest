@@ -3,7 +3,7 @@
 const plots=[[-315,112],[-105,133],[105,108],[315,126],[315,-115],[105,-132],[-105,-110],[-315,-130]]
 export const palette=['#48ecc8','#ffac78','#a7a1ff','#ffdb75','#ff8dc2','#75d8ff','#d2a5ff','#91efa3']
 const ink=0x21335a,cream=0xffe7b4,teal=0x5ffadd,red=0xfa6654,white=0xe4edff,gold=0xffbf56
-export function blocks(levels,selected,night,gear){
+export function blocks(levels,selected,night,gear,flags=false){
  const all=[]
  let x=0,y=0,seed=4279
  const rnd=()=>((seed=16807*seed%2147483647)/2147483647)
@@ -86,6 +86,12 @@ export function blocks(levels,selected,night,gear){
    for(let j=0;j<Math.min(4,levels[i]);j++)add(-55+j*12,62,26,8,8,8+j*4,gold)
    for(const k of [-1,1]){add(k*75,13,27,4,4,30,ink);add(k*75,13,57,8,8,8,teal)}
   }
+  if(flags){
+   add(74,38,26,3,3,52,ink)
+   add(74,38,78,5,5,5,gold)
+   add(63,38,66,20,3,10,accent)
+   add(63,38,62,20,3,4,white)
+  }
   if(i===selected){
    for(let k of [-1,1])for(let v of [-1,1]){add(k*69,v*77,28,31,4,3,teal);add(k*82,v*63,28,4,31,3,teal)}
    add(-38,45,27,19,14,18,white);add(-38,45,44,28,17,19,gear===1?gold:gear===2?0xc3a5ff:white)
@@ -101,7 +107,7 @@ export function blocks(levels,selected,night,gear){
 }
 export function mapView(host,settings,send,select,labels){
  const {save,levels,selected,night,gear}=settings,canvas=host.querySelector('canvas')
- const town=blocks(levels,selected,night,gear),native=!!window.QUEST_NATIVE&&!settings.flat
+ const town=blocks(levels,selected,night,gear,settings.flags),native=!!window.QUEST_NATIVE&&!settings.flat
  const c=canvas.getContext('2d'),deg=Math.PI/180
  let baseKey,baseImage,baseDepth,boatImage,boatDepth
  let yaw=settings.angle||0,frame,drag,last=0,active=true,width=1000

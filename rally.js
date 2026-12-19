@@ -122,11 +122,11 @@ export function rally(ctx){
    v.best[key]=old|earned;v.best[best]=Math.min(v.best[best]||999,path.length)
    v.best[tries]=((v.best[tries]||0)+1)%10
    delete v.drafts[draft];delete v.drafts[plan];delete v.notes[key]
-   award(key)
+   const crystal=award(key)
    const lit=lights(v,save,course).active
    const next=[1,2,3].map(n=>(tier+n)%3).find(k=>!v.wins[keyFor(i*3+k)])
    ;[523,659,784,1046].forEach((f,k)=>tone(f,.18,.09*k))
-   signal.innerHTML=`<div class="win20 card"><div class="overline">${esc(course.name)} · ${title} · ${first?'+30 XP':'Replay'}</div>
+   signal.innerHTML=`<div class="win20 card"><div class="overline">${esc(course.name)} · ${title} · ${first?(crystal?'+1 crystal':'Daily crystal limit'):'Replay'}</div>
     <div class="winStars20">${[1,2,4].map(m=>`<span class="${earned&m?'lit20':''}">★</span>`).join('')}</div>
     <h2>${lit&&!before?'Beacon lit!':next==null?'All three routes cleared!':'Cargo delivered!'}</h2>
     <p>${path.length} moves · Par ${map.par} · ${bits(v.best[key])} of 3 stars banked</p>

@@ -1,3 +1,4 @@
+import {gameReward,sideGame,level,canEquip,outfits,outfitLevels} from './rewards'
 import {clientDesk} from './client-desk'
 import {clients,clientPortfolio,delivered} from './client-files'
 import {capDesk,portfolioCaps} from './cap-ui'
@@ -21,7 +22,7 @@ const entries=courses.flatMap(c=>c.lessons.map((l,i)=>[c,i,l.key]))
 import {programText,extension} from './island-languages'
 const labs=[['Python','print("Hello, island!")','py'],['JavaScript','console.log([2,3,4].map(n=>2*n))','js'],['SQL','SELECT * FROM pilots;','sql'],['HTML','<h1>Welcome aboard</h1>','html'],['React','function App() { return <h1>Harbor</h1> }','jsx'],['Three.js',bosses[6].answer,'js'],['Scientific Python','import numpy as np\nprint(np.mean([3,5,10]))','py'],['Machine learning','from sklearn.linear_model import LinearRegression\nm = LinearRegression().fit([[0],[1],[2]], [1,3,5])\nprint(m.predict([[3]]))','py'],['Solar · pvlib','import pvlib as pv\nprint(pv.pvsystem.pvwatts_dc(500,25,400,-0.004))','py'],['Rust','let mut cells = 3;\ncells += 2;\nprintln!("{}", cells);','rs'],['Go','queue := []int{2, 5}\nfmt.Println(len(queue))','go'],['Lua','local hero = {points = 8}\nprint(hero.points)','lua'],['Ruby','scores = [3, 5, 7]\nputs scores.sum','rb'],['PHP','$seats = 4;\necho $seats * 5;','php']]
 import {library,earned} from './paths26'
-export function createVoyage({v,save,send,open,icon,refresh,saveDraft,tone,lesson,outline,visitPort,enter,tools}){
+export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,visitPort,enter,tools}){
  let leaveSea,ed,job,unmap,leaveYard,message,serial=0,angle=0,filter=-1,term='',scope=-1,token=0
  const wins=v.wins,won=i=>!!wins['b'+i],unitDone=(i,j)=>wins['r'+i+'_'+j]
  const completed=()=>bosses.filter((_,i)=>won(i)).length
@@ -31,7 +32,16 @@ export function createVoyage({v,save,send,open,icon,refresh,saveDraft,tone,lesso
   if(message)window.removeEventListener('message',message)
   message=null
  }
- const award=k=>{if(!wins[k]){wins[k]=true;tone(720,.12);tone(990,.15,.12)}refresh()}
+ const award=k=>{
+  let crystals=0
+  if(!wins[k]){
+   wins[k]=true
+   if(sideGame(k))crystals=gameReward(v.rewards)
+   tone(720,.12);tone(990,.15,.12)
+  }
+  refresh()
+  return crystals
+ }
  const fail=k=>{v.miss[k]=(v.miss[k]||0)+1;refresh()}
  const btn=(a,title,ic,css='subtle')=>`<button class="${css}" data-act="${a}">${ic?icon(ic):''}${title}</button>`
  function menu(title,back='town'){
@@ -79,7 +89,7 @@ export function createVoyage({v,save,send,open,icon,refresh,saveDraft,tone,lesso
  function drawWorld(){
   const el=$('city8');if(!el)return
   unmap?.()
-  const prefs={save,docked:v.notes.lastSail===2,night:v.night,flat:v.flat,gear:v.gear,levels:levels(),angle,selected:v.district}
+  const prefs={save,flags:level(xp())>=5,docked:v.notes.lastSail===2,night:v.night,flat:v.flat,gear:v.gear,levels:levels(),angle,selected:v.district}
   const end=mapView(el,prefs,send,i=>{angle=prefs.angle;v.district=i;show('city')},names)
   unmap=()=>{end();el.querySelectorAll('.pin8').forEach(b=>b.remove())}
  }
@@ -357,13 +367,17 @@ export function createVoyage({v,save,send,open,icon,refresh,saveDraft,tone,lesso
   const legacy=entries.filter(([,i,k])=>save.academy.marks[k]&4&&save.academy.drafts[k+'-2'])
   enter(menu('Island')+`<div class="cityHead"><div><div class="overline">${icon('backpack')} My workshop</div><h1>Portfolio</h1></div><button class="primary" id="export8">${icon('download')} Export portfolio</button></div>
    <section class="card gear8"><h2>Byte’s equipment</h2><p>${n} districts restored · ${shipments} cargo programs · ${earned} repairs · ${legacy.length} academy mission drafts</p>
-   <div class="leaf8">${['Original suit','Gold shell','Violet shell','Scout drone'].map((name,i)=>i*2<=n?btn('outfit:'+i,name,v.gear===i?'check':null,v.gear===i?'primary':'subtle'):'<button class="subtle" disabled>'+icon('lock-keyhole')+name+' · '+i*2+' districts</button>').join('')}</div>
+   <div class="leaf8">${outfits.map((name,i)=>canEquip(v,xp(),i)?btn('outfit:'+i,name,v.gear===i?'check':null,v.gear===i?'primary':'subtle'):'<button class="subtle" disabled>'+icon('lock-keyhole')+name+' · Level '+outfitLevels[i]+' or '+i*2+' districts</button>').join('')}</div>
    <div class="capBanner clientEntry">${btn('clients','Course capstones','hammer','primary')}<span>${clients.filter(p=>delivered(v,p)).length} of ${clients.length} delivered · Your accepted versions and handover notes are included in the portfolio.</span></div><div class="capBanner">${btn('caps','Field capstones','hammer')}<span>${contracts.filter((_,i)=>wins['delivery18_'+i]).length} of 10 delivered · Your ZIP includes each accepted version with tests and handover notes.</span></div><h3>Project archive</h3><p>Save a ZIP with your completed builds, the latest passing district programs, successful Cargo Yard solutions, academy mission drafts and sandbox files. The kits include reference files, dependencies and instructions. On Windows, use Save and exit and keep a copy of Adventure.sav. Other editions have a backup option in Settings.</p></section>
    <div class="studioCards">${keys.map(k=>{const i=+k.slice(1),b=k.startsWith('b'),t=b?bosses[i]:tours[i];return `<button class="studioCard" data-act="${b?'challenge':'course'}:${i}"><div class="overline">${b?'District restored':'Build complete'}</div><h3>${esc(t.name)}</h3><p>${esc(v.deployed[k].split('\n')[0]).slice(0,70)}</p></button>`}).join('')||'<p>Complete a challenge or project build to see it here.</p>'}</div>`)
   actions()
   $('export8').onclick=()=>{
    const out={'README.md':'# My ByteQuest portfolio\n\nThe academy folder contains exercise fragments that may depend on the in-game runner. Projects contain a README with local instructions. Check your own code before running it. The included React and Three.js fragments expect the corresponding game libraries. Use SQLite for the manifest.\n'}
    Object.assign(out,portfolioCaps(v),clientPortfolio(v),bayFiles(v))
+   for(const course of library)for(const item of course.lessons){
+    const src=v.deployed['chapter_'+item.key]
+    if(src && item.foundation?.mode==='Mini-project')out['Chapters/'+course.id+'/'+pad(item.j)+'.'+course.id]=src
+   }
    for(const k of keys){
     const i=+k.slice(1)
     if(k[0]==='b'){

@@ -1,3 +1,4 @@
+import {mountRewards} from './rewards-ui'
 import {gates,stageNames,projectFor} from './project-briefs'
 import {phases as seas,lights} from './tides'
 import {library,academyPaths,earned} from './paths26'
@@ -13,7 +14,7 @@ import {clients} from './clients'
 import {contracts} from './contracts'
 const phases=['Learn','Practice','Mission']
 import {searchText as clean} from './course-search'
-export function navigation({save,v,state,tools14,game15,practice16,lab17,icon,open,levels,move,outline,paths,study}){
+export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,lab17,icon,open,levels,move,outline,paths,study}){
  const modal=$('modal'),back=$('navBack'),bar=$('findAll')
  const catalog=[],byID=new Map(),stack=[]
  let current,bouncing=false,revision=0
@@ -152,8 +153,10 @@ export function navigation({save,v,state,tools14,game15,practice16,lab17,icon,op
   const count=p=>Object.keys(v.wins).filter(k=>p.test(k)&&v.wins[k]).length
   const metrics=[['Campaign',count(/^sunrise_chapter/),10,'bay'],['Challenge medals',count(/^sunrise_game/),36,'bayGames'],['Graduation',count(/^sunrise_degree/),6,'bayDegree'],['Course beacons',courses.filter(c=>lights(v,save,c).active).length,49,'town'],['Reef Rally',count(/^tide20_/),147,'town'],['Sea chests',count(/^cache20_/),8,'town'],['Tool decisions',tools14.progress(),tools14.total,'decide'],['Code practice',practice16.progress(),practice16.total,'practice16'],['Signal Lab',lab17.count(),lab17.total,'signal17'],['Academy lessons',completed,academyPaths.reduce((n,c)=>n+c.mainCount,0),'home'],['Studio activities',library.filter(c=>c.kit).reduce((n,c)=>n+earned(state,v,c),0),tours.length*100,'studio'],['Course capstones',count(/^finished19_/),clients.length,'clients'],['Field capstones',count(/^delivery18_\d+$/),contracts.length,'caps'],['Projects built',count(/^p\d+$/),45,'studio'],['Districts',count(/^b[0-7]$/),8,'town'],['Arcade levels',save.done.length,levels.length,'arcade'],['Cargo missions',count(/^cargo/),40,'cargo'],['Mystery stars',count(/^bonus_cargo/),40,'cargo']]
   open(`<section class="activity11"><div class="overline">${icon('star')} ${esc($('xp').textContent)}</div><h2>My progress</h2>
+   <section data-rewards="full" aria-label="Goals and rewards"></section>
    <div class="stats11">${metrics.map(([label,n,t,id])=>`<button data-go11="${id}"><span>${label}</span><b>${n} / ${t}</b><div class="meter"><i style="width:${100*n/t}%"></i></div></button>`).join('')}</div>
    <h3>Pick up where you left off</h3>${rows(recent())||'<p>Open a lesson or game to start your history.</p>'+rows([item('ferry'),item('outline/0')])}</section>`)
+  mountRewards($('content'),v,xp,refresh)
   bind($('content'))
  }
  function help(){

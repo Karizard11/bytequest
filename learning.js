@@ -1,3 +1,5 @@
+import {trackAnswer} from './rewards'
+
 // Task positions refer to the authored plan before optional linked work is skipped.
 // Revision changes isolate rewritten tasks from a previous version's history.
 export const taskId = (key, revision, index) => [key, revision || "", index].join(":");
@@ -26,6 +28,7 @@ export function restoreLearning(raw) {
 // inspecting examples and cancelled jobs never reach this function.
 export function recordTask(v, id, event, now = Date.now()) {
   const row = v.learning[id] ??= {};
+  trackAnswer(v.rewards,event,row);
   row.at = now;
   if (event === "hint" || event === "solution") {
     const field = event === "hint" ? "hints" : "solutions";

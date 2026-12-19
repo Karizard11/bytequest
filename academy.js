@@ -1,3 +1,5 @@
+import {levelNotice} from './rewards'
+import {applyTheme,mountRewards,finishLesson,chapterCard,starLabel} from './rewards-ui'
 import {dockSummary,repairSession} from './repair-dock'
 import {stageId, stageXP, recordTask, resultLabel} from './learning'
 import {pythonLiteral} from './python-values'
@@ -36,7 +38,7 @@ import {nextPhase} from './cap-ui'
 import {levelStudio} from './level-studio'
 import {courses} from './catalog'
 import {editor} from './editor'
-import {setScene,move,collect,burst,frame} from './art'
+import {setGear,setScene,move,collect,burst,frame} from './art'
 import {executeLesson} from './runner'
 const $=id=>document.getElementById(id)
 const stages=['Learn','Practice','Mission']
@@ -97,11 +99,19 @@ export function createAcademy({levels,save,persist,saveDraft,send,panel,icon,fmt
  let c,l,index,step,ed,job,serial=0,position=0,active=true,busy=false
  const done=course=>earned(state,v,library[course.ci])
  const browserPrefs={filter:0,query:""}
- const refresh=()=>{$('xp').textContent=xp()+' XP';persist()}
+ const refresh=()=>{
+  const total=xp()
+  setGear(v.gear)
+  $('xp').textContent=total+' XP'
+  persist()
+  return total
+ }
  const v=save.voyage=restoreVoyage(save.voyage)
  migrate12(v,library)
+ applyTheme(v.rewards,xp())
+ setGear(v.gear)
  let crystals26=0,leave26,teacher,nav
- const voyage=createVoyage({save,v,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
+ const voyage=createVoyage({save,v,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
   l=null;state.page='world';mount('<div id="v8">'+html+'</div><div hidden><div id="viewport"></div></div>')
   $('courses').classList.remove('on');$('town').classList.toggle('on',!['studio','kit','contract','caps','client','clients'].includes(v.view));$('studio').classList.toggle('on',['studio','kit','contract','caps','client','clients'].includes(v.view))
   const key={rally:'rally/'+v.notes.route20,city:'city/'+v.district,client:'client/'+v.client19,contract:'contract/'+v.contract+'/'+v.phase,town:'town/'+v.district,kit:'kit/'+v.kit+'/'+v.unit,cargo:'cargo/'+v.cargo+'/'+v.track,boss:'boss/'+v.district,sandbox:'sandbox/'+v.language,jobs:'studio'}[v.view]||v.view
@@ -133,7 +143,7 @@ export function createAcademy({levels,save,persist,saveDraft,send,panel,icon,fmt
  const lab17=signalLab({courses,v,icon,open,refresh,tone,study,outline})
  const game15=levelStudio({v,save,icon,open,tone,refresh,course:courses[41],outline,study})
  const tools14=createChoices({courses,v,icon,open,study,refresh,tone})
- nav=navigation({save,v,state,tools14,game15,practice16,lab17,open,icon,levels,move:moveTo,outline,paths:()=>showPath(0),study})
+ nav=navigation({save,v,state,xp,refresh,tools14,game15,practice16,lab17,open,icon,levels,move:moveTo,outline,paths:()=>showPath(0),study})
 
  const marks=()=>state.marks[l?.key]||0
  function logStage(event){
@@ -319,11 +329,13 @@ function decision(course,n=0){
     <p>${recent?esc(chosen.name)+(capstone>=0?' · Capstone '+(capstone+1):(chosen.lessons[i].optional?'  ·  Practice '+num(i-chosen.mainCount):'  ·  Lesson '+num(i))):'Never written code before? Start with Python. Run an example, change one thing, then solve a mission to guide Byte through the portal.'}</p>
     <div class="campActions"><button id="begin" class="primary">${icon(chosen.icon)} ${recent?'Continue '+esc(chosen.name):'Start Python'} ${icon('arrow-right')}</button><button class="subtle" id="paths">${icon('route')} Learning paths</button><button id="how">${icon('circle-help')} How to play</button></div>
     </div><div id="viewport"></div></div>
+    <section data-rewards="summary" aria-label="Learning progress"></section>
     ${dockSummary(v,reviews,esc)}
     <div class="coursesHead"><h2>Course library</h2><details class="extras"><summary>Extras</summary><div id="courseExtras"><button class="subtle" id="signalHome17">${icon("circuit-board")} Signal Lab</button><button class="subtle" id="practices16">${icon("git-branch")} Code practice</button><button class="subtle" id="make15">${icon("gamepad-2")} Level Studio</button><button class="subtle" id="fit14">${icon("compass")} Which language?</button></div></details></div>
     <div class="catalogTools"><div class="filters"></div>
     <label class="courseSearch">${icon('search')}<input id="searchLessons" type="search" autocomplete="off" placeholder="Find a course or lesson" aria-label="Find a course or lesson"></label></div>
     <div id="matches11" hidden><span role="status"></span><button class="link" id="clearCourse11">Clear filters ${icon('x')}</button></div><div id="library"></div>`)
+  mountRewards(school,v,xp,refresh)
   if($('startReview'))$('startReview').onclick=()=>reviewAt(reviews,0)
   courseBrowser({
     school, prefs:browserPrefs, counts, icon, esc, show:show26, outline,
@@ -394,7 +406,7 @@ function decision(course,n=0){
 `:course.kit?'<button class="subtle" id="kitShortcut26">Project repairs &amp; build</button>':''}
   </details>
   <h3>Jump to a chapter</h3><div class="unitList">${units.filter(u=>u.count).map(u=>`<button class="subtle ${start>=u.first&&start<u.first+u.count?'selected':''}" data-unit="${u.first}"><b>${num(u.first-lo)}</b> ${esc(u.name)}</button>`).join('')}</div>
-  ${visible.map((item,n)=>{const i=n+lo;return header(i)+`<button class="option ${i===start?'selected':''}" data-pos26="${i}" ${item.kind==='Existing'?'data-index="'+item.old+'"':''}><span class="num">${num(i-lo)}</span>${esc(item.title)}<div class="stretch"></div><small>${cleared(state,v,item)?(v.notes['guided_'+item.key]?'Guided ':'')+icon('circle-check',course.color):item.kind==='Existing'?count(state.marks[item.key])+'/3':item.foundation?.mode||item.kind}</small></button>`+milestone(course,v,i)}).join('')}`)
+  ${visible.map((item,n)=>{const i=n+lo;return header(i)+`<button class="option ${i===start?'selected':''}" data-pos26="${i}" ${item.kind==='Existing'?'data-index="'+item.old+'"':''}><span class="num">${num(i-lo)}</span>${esc(item.title)}<div class="stretch"></div><small>${cleared(state,v,item)?starLabel(v,item.key)+(v.notes['guided_'+item.key]?'Guided ':'')+icon('circle-check',course.color):item.kind==='Existing'?count(state.marks[item.key])+'/3':item.foundation?.mode||item.kind}</small></button>`+milestone(course,v,i)}).join('')}`)
   document.querySelectorAll('[data-build11]').forEach(b=>b.onclick=()=>buildRoom(course.ci,+b.dataset.build11))
   document.querySelectorAll('[data-depthjump]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.depthjump))
   if($('swap13'))$('swap13').onclick=()=>outline(course,!optional)
@@ -674,10 +686,18 @@ function explainExample(stop=0){
    teacher?.completed()
    if(step===2&&!v.notes[l.key])delete v.miss[l.key]
    const before=marks()
+   const hadChain=v.rewards.badges.chain
    const row=logStage(step || guess===0 ? 'pass' : guess>0 ? 'prediction' : 'example')
    state.marks[l.key]=before|(1<<step)
    const gain=stageXP(v,l.key,marks())-stageXP(v,l.key,before)
-   paintStages();refresh()
+   const course=library[c.ci]
+   let completion
+   if(before!==7 && marks()===7){
+    const guided=[0,1,2].some(i=>v.learning[stageId(l.key,i)]?.solutions)
+    completion=finishLesson(course,course.lessons[originalPos(c.ci,index)],state,v,{guided,blank:l.start===""})
+   }
+   paintStages()
+   const notice=levelNotice(refresh(),gain)
    $('statusText').textContent=(gain?(step?'Passed · '+resultLabel(row):guess>0?'Prediction missed':'Example ran')+'  ·  +'+gain+' XP':'Practice · XP already earned')
    msg.className='feedback correct'
    msg.textContent=step===0?(guess===0?'Correct! ':'')+l.because:
@@ -691,10 +711,14 @@ function explainExample(stop=0){
     msg.prepend('Your prediction differed. You chose ',predicted,'. The result was ',actual,'. ')
    }
    if(gain && row.due)msg.append(' Try this task again in Repair Dock on the Courses screen.')
+   if(notice)msg.append('\n'+notice)
+   if(!hadChain && v.rewards.badges.chain)msg.append(' Badge earned · 10 first tries in a row.')
+   if(completion?.notes.length)msg.append('\n'+completion.notes.join('\n'))
    const full=marks()===7
    const next=full?index+1:nextStage(marks())
    const label=full?'Next lesson':stages[next]
    after.innerHTML=`<button id="proceed" class="primary">${label} ${icon('arrow-right')}</button>`
+   if(completion?.rows)chapterCard(after,course,completion.rows,v,send,open,esc)
    if(!step&&guess>0){
     const why=document.createElement('button');why.id='why13';why.className='subtle';why.textContent='Show me why'
     why.onclick=()=>teacher?.review()

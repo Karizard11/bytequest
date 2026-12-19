@@ -275,3 +275,44 @@ dialog:has(#backCode){max-width:min(96vw,690px)}
 #repairDock p{margin:5px 0;overflow-wrap:anywhere}
 #repairDock small{font-size:14px;color:#bfd0df}
 #startReview{flex-shrink:0}
+
+/* Progress is shared between Courses and the profile dialog. */
+[data-rewards],.rewardCard {
+  min-width:0; border:1px solid #344964; border-radius:16px; padding:16px;
+  background:linear-gradient(112deg,#152e3b,#181e35 65%); color:var(--ink);
+}
+[data-rewards]{margin:16px auto; position:relative; z-index:1}
+.rewardRow,.rewardOptions{display:flex; flex-wrap:wrap; align-items:center; gap:12px}
+.rewardRow>div:not(.levelMark){flex:1 1 145px;min-width:0}
+.rewardRow small{display:block; color:#bdc8df; margin-top:4px; font-size:13px}
+.rewardRow b{font-size:15px}
+.rewardLevel progress{display:block; accent-color:var(--mint); width:100%; max-width:190px; height:8px; margin-top:6px}
+.levelMark{display:grid;place-items:center;min-width:46px;height:48px;padding:0 7px;
+  background:var(--mint);clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);color:#102335;font:800 20px Mono}
+.rewardStars{color:var(--gold);white-space:nowrap}
+.rewardOptions{gap:8px}
+.rewardOptions button{white-space:normal; overflow-wrap:anywhere; max-width:100%; text-align:left; height:auto; min-height:40px}
+.rewardOptions button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#133b42}
+.rewardOptions button:disabled{opacity:.66}
+[data-rewards] p,.rewardCard p,[data-rewards] li,.rewardCard li{font-size:14px;line-height:1.55;color:#c0cce4}
+[data-rewards] h3,.rewardCard h3{margin:18px 0 10px;font-size:17px}
+[data-rewards] ul{list-style:none;padding:0;margin-bottom:0}
+[data-rewards] li.earnedBadge,.questList b{color:var(--mint)}
+.questList{display:grid;grid-template-columns:1fr auto;gap:9px;font-size:14px}
+.rewardCard{flex:1 0 100%;overflow-wrap:anywhere;white-space:normal}
+.rewardCard ul{padding-left:18px}
+#continuation:has(.rewardCard){flex-wrap:wrap;gap:10px}
+[data-palette="1"],[data-swatch="1"]{--editorTint:#09272e;--swatch:#4bdacb}
+[data-palette="2"],[data-swatch="2"]{--editorTint:#261732;--swatch:#d794ff}
+[data-palette="3"],[data-swatch="3"]{--editorTint:#2c191b;--swatch:#ff9977}
+[data-palette="4"],[data-swatch="4"]{--editorTint:#0d2239;--swatch:#75bafa}
+[data-swatch="0"]{--swatch:#a0a8d5}
+[data-swatch]::before{content:"";border-radius:50%;background:var(--swatch);width:11px;height:11px;flex:none}
+:root[data-palette]:not([data-palette="0"]) :is(.cm-editor,.cm-scroller,.cm-gutters){background:var(--editorTint)!important}
+:root[data-palette]:not([data-palette="0"]) .cm-editor{box-shadow:inset 3px 0 var(--swatch)}
+@media(max-width:530px){
+  [data-rewards],.rewardCard{padding:12px}
+  .rewardRow>div:not(.levelMark){flex-basis:120px}
+  .rewardRow>.rewardLevel{flex-basis:calc(100% - 60px)!important}
+  .rewardRow button{width:100%}
+}

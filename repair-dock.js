@@ -47,7 +47,7 @@ export function resolveReview(id,v) {
   }
   const row = v.learning[id];
   const reason = !row.first && !row.misses && !row.hints && !row.solutions ? "You watched the example run" : row.solutions ? "You opened the solution" : row.hints ? "You used a hint" : "An earlier attempt missed a check";
-  const lead = (row.level ? "Time for another recall" : reason)+". Try again from the start. Your original work and XP stay unchanged.";
+  const lead = (row.level ? "Time for another recall" : reason)+". Try again from the start. Your original score stays the same. Earn 15 XP for your first independent recall each day.";
   return {id,ci:c.ci,p:r.p,course:c.name,title:r.title,model:{lead,mode:"Repair Dock",tasks:[task]}};
 }
 

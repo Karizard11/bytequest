@@ -1,3 +1,4 @@
+import {restoreRewards,sideGame,starXP} from './rewards'
 import {restoreLearning} from './learning'
 import {zipSync,strToU8} from 'fflate'
 import kits from './kits.json'
@@ -16,9 +17,14 @@ export function restoreVoyage(raw={}){
  const links=Array.isArray(raw.links)?raw.links.filter(x=>typeof x==='string'&&/^(?:project11\/(?:\d{1,2}|10\d)\/[0-4]|study26\/(?:\d{1,2}|10\d)\/\d{1,3}|lesson\/\d{1,2}\/\d{1,2}\/[012]|kit\/\d{1,2}\/\d|cargo\/\d{1,2}\/[01]|(?:arcade|boss|sandbox)\/\d{1,2}|contract\/\d\/[0-5]|city\/[0-7]|rally\/(?:\d|[1-9]\d|1[0-3]\d|14[0-6])|bay|bayJobs|bayLearn|bayBug|bayLab|bayDegree|bayGames|caps|clients|client\/(?:\d|[1-9]\d|1[0-3]\d|14[0-6])|ferry|shift)$/.test(x)).slice(0,8):[]
  const v={links,wins:clean(raw.wins),miss:clean(raw.miss),notes:clean(raw.notes),drafts:clean(raw.drafts,'text'),deployed:clean(raw.deployed,'text'),best:clean(raw.best),gear:[1,2,3].includes(raw.gear)?raw.gear:0,night:!!raw.night,flat:!!raw.flat,district:n(raw.district,8),cargo:n(raw.cargo,20),track:n(raw.track,2),view:['bay','bayJobs','bayLab','bayLearn','bayBug','bayDegree','bayGames','town','city','rally','cargo','jobs','studio','kit','contract','caps','clients','client','boss','ferry','sandbox','shift','bag'].includes(raw.view)?raw.view:'bay',course19:raw.course19===undefined?49:n(raw.course19,50),client19:n(raw.client19,147),contract:n(raw.contract,10),phase:n(raw.phase,6),kit:n(raw.kit,45),unit:n(raw.unit,7),language:n(raw.language,14),party:n(raw.party,10),weather:n(raw.weather,1001),load:n(raw.load,9)}
  v.learning=restoreLearning(raw.learning)
+ v.rewards=restoreRewards(raw.rewards)
  v.lessonXP=clean(raw.lessonXP)
+ for(const [key,mask] of Object.entries(v.rewards.stars)){
+  if(v.wins[key])v.lessonXP[key]=starXP(mask)
+  else delete v.rewards.stars[key]
+ }
  for(const [key,amount] of Object.entries(v.lessonXP)){
-  if(!v.wins[key] || !Number.isInteger(amount) || amount<1 || amount>15)delete v.lessonXP[key]
+  if(!v.wins[key] || !Number.isInteger(amount) || amount<1 || (amount>25 && !v.rewards.stars[key]))delete v.lessonXP[key]
  }
  v.notes.route20=n(v.notes.route20,147)
  v.notes.sail20=n(v.notes.sail20,6)
@@ -29,7 +35,7 @@ export function restoreVoyage(raw={}){
 }
 function n(x,max){return Number.isInteger(x)&&x>=0&&x<max?x:0}
 export function voyageXP(save){
- return Object.entries(save.voyage?.wins||{}).reduce((sum,[k,ok])=>sum+(!ok?0:save.voyage.lessonXP?.[k]??(/^project11_\d+_[0-4]$/.test(k)?[30,45,60,80,120][Number(k.slice(-1))]:k.startsWith('tide20_')?30:k==='sprint20'?50:k.startsWith('finished19_')?100:k.startsWith('delivery18_')?100:k.startsWith('bonus_')?10:k.startsWith('cargo')?25:k.startsWith('b')?100:k.startsWith('p')?60:k.startsWith('r')?15:k.startsWith('q')?5:10)),0)
+ return Object.entries(save.voyage?.wins||{}).reduce((sum,[k,ok])=>sum+(!ok||sideGame(k)?0:save.voyage.lessonXP?.[k]??(/^project11_\d+_[0-4]$/.test(k)?[30,45,60,80,120][Number(k.slice(-1))]:k.startsWith('finished19_')?100:k.startsWith('delivery18_')?100:k.startsWith('bonus_')?10:k.startsWith('cargo')?25:k.startsWith('b')?100:k.startsWith('p')?60:k.startsWith('r')?15:k.startsWith('q')?5:10)),15*(save.voyage?.rewards?.reviewDays||0))
 }
 export function archive(files,send,show){
  const valid=Object.entries(files).filter(([,v])=>typeof v==='string')

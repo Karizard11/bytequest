@@ -4,6 +4,12 @@ ByteQuest is an offline coding game for beginners. A new game opens Python Lesso
 
 Choose **Courses** to continue a path, **Extras** to find practice and projects, or **Island** to visit Sunrise Bay. The Academy has 65 courses with 7,869 numbered lessons. The 45 Studio tracks and optional practice are counted separately. See the [player guide](Read%20me.md) for project steps and runtime limits.
 
+## Goals and rewards
+
+Choose **Courses → Goals & rewards** or open the XP counter. Daily goals start off. A new lesson counts once, including when its last stage is completed out of order. Goals, weekly quests and cosmetic unlocks work offline. See [the player guide](Read%20me.md) for the scoring rules.
+
+`rewards.js` handles local calendar days, awards and unlocks. `rewards-ui.js` connects them to the course list, progress dialog and chapter recap. `edge-cases.js` pairs each prediction with an explanation and, for Python and JavaScript, an additional worker input. Keep the correct option first in the data. The game shuffles the options. Run `node --test rewards.test.cjs` after changing a rule.
+
 ## Build and play
 
 Use Node.js with npm. The current suite has been run with Node 26. From this directory, run
@@ -35,6 +41,7 @@ python3 -m venv .venv
 .venv/bin/python html-check.py
 .venv/bin/python css-check.py
 .venv/bin/python checkxp26.py
+.venv/bin/python smoke.py
 .venv/bin/python offline-check.py
 .venv/bin/python offline-check.py ../outputs/ByteQuest.html
 ```

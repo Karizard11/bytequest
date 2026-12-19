@@ -38,7 +38,7 @@ Test output checks every command from your current position. If a command is blo
 
 ## Scoring
 
-Each first route victory earns 30 XP. Collect one star for delivery, one for matching par and one for a correct first prediction. Stars accumulate across replays. Each route cycles through ten course signals, covering all lessons in that course across the three routes. Chest discoveries earn 10 XP each and a first sprint victory earns 50 XP.
+Your first win on a route earns one crystal, up to three game crystals per day across all routes, the sprint, treasure and Bay games. Spend them on editor colours in My progress. Collect one star for delivery, one for matching par and one for a correct first prediction. Stars accumulate across replays. Each route cycles through ten course signals, covering all lessons in that course across the three routes. Chest discoveries earn 10 XP each and a first sprint victory earns 50 XP.
 
 The shipyard counts one point per banked star or chest and three for a completed sprint. Unlocked sails are free to switch. Peppermint at 0 · Sunburst at 3 · Orchid at 9 · Lagoon at 18 · Midnight at 36 · Aurora at 72.
 

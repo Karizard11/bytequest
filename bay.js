@@ -50,7 +50,7 @@ export function bayFiles(v,s,one){
 export function bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJob,award,exportFiles,outline,courses,lesson,tone,tools,cam}){
  const n=v.notes,s=restore(v,!!n.free10),i=n.site10<10?n.site10:Math.min(s.chapter,9),p=sites[i]
  const saveNow=()=>{storeBay(v,s);refresh()}
- const win=k=>{if(!s.free)award('sunrise_'+k)}
+ const win=k=>!s.free && award('sunrise_'+k)
  const go=(name='bay')=>{storeBay(v,s);show(name)}
  const btn=(a,label,ic,style='subtle',disabled=false)=>`<button data-bay="${a}" class="${style}" ${disabled?'disabled':''}>${ic?icon(ic):''}${label}</button>`
  const primary=(a,label,ic,disabled)=>btn(a,label,ic,'primary',disabled)
@@ -237,10 +237,12 @@ export function bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJo
     if(action==='verify'){
      if(!r.ok){$('answer10').textContent=r.hint;tone(180);return}
      const first=level>=s.solved[id]
-     if(first){s.solved[id]++;s.credits+=8;s.rep+=2;win('game'+id+'_'+level);saveNow()}
+     let crystal=0
+     if(first){s.solved[id]++;s.credits+=8;s.rep+=2;crystal=win('game'+id+'_'+level);saveNow()}
      update()
      $('answer10').textContent=(first?'Medal earned · +8 coins · +2 renown. ':'Solved. ')+(level<2?'Try the next round or write your rule.':'All three rounds complete.')+r.score
      if(id<10)$('answer10').textContent=(first?'Medal earned · +8 coins · +2 renown. ':'Solved. ')+guideFor(id).after+' Choose Code '+sites[id].name+' below.'
+     if(crystal)$('answer10').textContent+=' · +1 crystal'
      tone(800)
     }else if(action==='reset'||action.startsWith('round:')){
      if(action!=='reset')level=+action.split(':')[1]

@@ -1,10 +1,22 @@
 # ByteQuest 13.0 learning preview
 
+## Choose your pace
+
+Open **Courses → Goals & rewards**, or select your XP. Leave the daily goal off or choose one, two or three new lessons. A three-stage lesson counts after you finish all three parts. A single missed day can be covered automatically once per week. Come back and finish the next day’s goal to use it. Longer breaks leave your best streak, XP and courses intact. The calendar uses your device’s local time, with weeks starting on Monday.
+
+Two weekly challenges earn three crystals each. Fix three bugs or finish a chapter project without opening a solution. First wins in Reef Rally, treasure hunts, the sprint and Bay games earn up to three more crystals per day in total. Spend crystals on editor colours. Every 100 XP adds a level. Levels unlock more colours, equipment for Byte and festival flags for the district map.
+
+## Chapter projects
+
+Look for the mini-project at the end of each ten-lesson chapter in Python, HTML, CSS and SQL through lesson 100 and JavaScript through lesson 50. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
+
+Complete all ten lessons in any order for a recap. **Export chapter portfolio** downloads the project source and a chapter record. **Export work** on the project also includes supporting files when needed, such as sample inputs, HTML for CSS or a SQL database setup.
+
 ## Practice and Repair Dock
 
-On the Courses screen, Repair Dock offers up to three tasks at a time. You can review after two misses or after completing a task with a mistake or help. Each review starts fresh and keeps your original work and XP. Independent recalls bring a task back in one, three and seven days. A fourth successful recall clears it. If you need help, try again tomorrow.
+On the Courses screen, Repair Dock offers up to three tasks at a time. You can review after two misses or after completing a task with a mistake or help. Each review starts fresh and keeps your original work and score. Your first independent recall of the day earns 15 XP. Independent recalls bring a task back in one, three and seven days. A fourth successful recall clears it. If you need help, try again tomorrow.
 
-Choosing an incorrect answer, running the original example without guessing or asking for a hint earns half credit on that task. Opening the solution earns one fifth. Fixing a failed code run yourself still earns full credit. Workshop XP is based on the average across its tasks and rounded to whole points. Custom input runs are free practice.
+Choosing an incorrect answer, running the original example without guessing or asking for a hint earns half credit on that task. Opening the solution earns one fifth. Fixing a failed code run yourself still earns full credit. Workshop XP is based on the average across its tasks and rounded to whole points. Solving a blank or debugging workshop without opening the solution adds 10 XP. Chapter projects use a separate score of 50 XP plus 10 per star. Custom input runs are free practice.
 
 ## Your first session
 

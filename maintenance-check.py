@@ -157,7 +157,14 @@ def check_projects(p):
     assert not p.is_visible('#continue26')
     p.click('#check26')
     p.wait_for_selector('#continue26')
-    assert p.inner_text('#result26').count('✓') == 3
+    assert p.inner_text('#result26').count('✓') == 4
+    assert p.inner_text('#xp') == '70 XP'
+    assert p.inner_text('.rewardStars') == '★★☆'
+    p.get_by_role('button', name='6', exact=True).click()
+    assert p.inner_text('#xp') == '70 XP'
+    p.get_by_role('button', name='4', exact=True).click()
+    assert p.inner_text('#xp') == '80 XP'
+    assert p.inner_text('.rewardStars') == '★★★'
     with p.expect_download() as export:
         p.click('#export26')
     with zipfile.ZipFile(export.value.path()) as archive:
@@ -171,7 +178,7 @@ def check_projects(p):
     p.keyboard.insert_text('def manifest(rows, cap):\n    return [r["tag"] for r in rows if 0 < r.get("weight", 0) <= cap]')
     p.click('#check26')
     p.wait_for_selector('#continue26')
-    assert p.inner_text('#result26').count('✓') == 5
+    assert p.inner_text('#result26').count('✓') == 6
     print('Python projects, custom input, independent solution and ZIP passed', flush=True)
 
     def python_project(number, program, lines, expected, checks):
@@ -190,7 +197,7 @@ def check_projects(p):
         assert p.inner_text('#xp') == before and not p.is_visible('#continue26')
         p.click('#check26')
         p.wait_for_selector('#continue26')
-        assert p.inner_text('#result26').count('✓') == checks, p.inner_text('#result26')
+        assert p.inner_text('#result26').count('✓') == checks + 1, p.inner_text('#result26')
         with p.expect_download() as export:
             p.click('#export26')
         with zipfile.ZipFile(export.value.path()) as archive:
@@ -265,13 +272,13 @@ def check_projects(p):
     assert p.inner_text('#xp') == before
     p.click('#check26')
     p.wait_for_selector('#continue26')
-    assert p.inner_text('#result26').count('✓') == 5
+    assert p.inner_text('#result26').count('✓') == 6
     with p.expect_download() as export:
         p.click('#export26')
     with zipfile.ZipFile(export.value.path()) as archive:
         assert archive.read('Sample-input.txt') == b'Jo\n8\n3\n'
         assert archive.read('Part-1-Solution.js').decode().strip() == program
-    print('JavaScript score log, custom input, five checks and ZIP passed', flush=True)
+    print('JavaScript score log, custom input, six checks and ZIP passed', flush=True)
 
     def javascript_project(number, program, lines, expected, checks):
         p.click('#outline')
@@ -290,7 +297,7 @@ def check_projects(p):
         assert not p.is_visible('#continue26')
         p.click('#check26')
         p.wait_for_selector('#continue26')
-        assert p.inner_text('#result26').count('✓') == checks
+        assert p.inner_text('#result26').count('✓') == checks + 1
         with p.expect_download() as export:
             p.click('#export26')
         with zipfile.ZipFile(export.value.path()) as archive:

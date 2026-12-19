@@ -1,3 +1,6 @@
+import {cases,projectSpec} from './edge-cases'
+import {levelNotice,reviewReward,workshopBonus,unlock} from './rewards'
+import {finishLesson,chapterCard,edgeCard} from './rewards-ui'
 import {gridHTML,sqlTables,sqlResult,sqlSeed} from './sql-grid'
 import {cssDocument} from './css-checks'
 import {gem} from './html-asset'
@@ -54,6 +57,7 @@ export function workshop({
     u = c.units[r.j],
     model = review?.model || plan(ci, p),
     tasks = review ? model.tasks : studyTasks(model, state, v.notes, r.key);
+  const edge = !review && r.foundation?.mode==="Mini-project" && cases[c.id]?.[r.j];
   const ids = review ? [review.id] : tasks.map(t=>taskId(r.key,model.revision,model.tasks.indexOf(t)));
   let independent = true;
   function logAttempt(event) {
@@ -266,6 +270,7 @@ export function workshop({
     root.innerHTML = '<h1>'+esc(clean(guide.title))+'</h1><p>'+esc(clean(guide.idea))+'</p>'+
       '<div class="demoBox26"><pre></pre><p aria-live="polite"></p></div>'+
       '<div class="variants26"></div>'+
+      (edge?'<p class="projectStars"><b>Three project stars</b> · Pass the checks, finish without opening the solution and predict an edge case after submission. Hints are welcome.</p>':'')+
       '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':model.mode==='Mini-project'?'Start the project':model.mode==='Debug'?'Debug the program':'Try the activity')+icon("arrow-right")+'</button>';
     orient(root,c,r,library,show)
     if(!r.depth)connectLesson(root,c,r)
@@ -541,6 +546,7 @@ export function workshop({
         spec={};
       }
     }
+    if(!preview && edge && i===tasks.length-1) spec=projectSpec(spec,edge);
     if (src.length > 16000)
       return feedback("Shorten the draft to 16,000 characters or fewer before checking it.");
     let error = "", binding;
@@ -624,7 +630,9 @@ export function workshop({
         return feedback("Your code changed during the run. Check the new version.");
     }
     if (preview) {
-      feedback(error || ($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases.");
+      const badge=!error && unlock(v.rewards,"input");
+      if(badge) refresh();
+      feedback(error || (badge?badge+"\n":"")+($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases.");
       if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
       return;
     }
@@ -664,32 +672,48 @@ export function workshop({
       $("check26").disabled = true;
       $("reset26").disabled = true;
     }
+    const hadChain=v.rewards.badges.chain;
     const record=logAttempt("pass");
     if(review){
       finishReview(record,independent);
-      refresh();
+      const reward=reviewReward(v.rewards,independent);
+      const notice=levelNotice(refresh(),reward);
       const message=record.level===4?"Skill repaired. All four reviews complete.":
         (independent?"Independent recall":"Completed with support")+" · Review again in "+[1,1,3,7][record.level]+(record.level<2?" day.":" days.");
-      feedback(message+"\n"+clean(t.why),true);
+      feedback(message+(reward?" · +15 XP for daily recall":"")+(notice?"\n"+notice:"")+"\n"+clean(t.why),true);
       const end=$("actions26");
       end.innerHTML='<button class="primary" id="continue26">'+(review.last?"Finish review":"Next review")+'</button>';
       $("continue26").onclick=review.next;
       end.scrollIntoView({block:"nearest"});
       return;
     }
-    let gain=0;
+    let gain=0, completion;
     const final = i === tasks.length - 1,
       first = !won();
     if (!final) celebrate((i + 1) / tasks.length);
     if (final) {
-      if(first)gain=awardWorkshop(v,r.creditKey||key,ids,r.kind==="Studio anchor"?15:10);
+      if(edge) v.deployed["chapter_"+key]=saved(i) ?? t.answer;
+      if(first){
+        const creditKey=r.creditKey||key;
+        const info={
+          project:!!edge,
+          guided:!!v.notes[help] || ids.some(id=>v.learning[id]?.solutions),
+          blank:tasks.some(task=>task.l && task.start===""),
+          debug:model.mode==="Debug" || tasks.some(task=>task.repair)
+        };
+        awardWorkshop(v,creditKey,ids,r.kind==="Studio anchor"?15:10);
+        gain=workshopBonus(v,creditKey,info);
+        completion=finishLesson(c,r,state,v,info);
+        if(!edge && !info.guided && (info.debug || info.blank))
+          completion.notes.unshift(info.debug?"Includes 10 XP for debugging":"Includes 10 XP for starting from scratch");
+      }
       delete v.notes[stage];
       if (v.notes[help] && first) v.notes["guided_" + key] = 1;
       else if (!first && !v.notes[help]) delete v.notes["guided_" + key];
       delete v.notes[help];
       celebrate(1);
     } else v.notes[stage] = i + 1;
-    refresh();
+    const notice=levelNotice(refresh(),gain);
     progress();
     document.querySelectorAll("#steps26 i")[i].className = "passed";
     feedback(
@@ -706,6 +730,9 @@ export function workshop({
           t.spec?.crewInput ? "Your calculation worked for all three starting crews, including an empty boat." : clean(t.why)),
       true,
     );
+    if(notice) $("feedback26").append("\n"+notice);
+    if(!hadChain && v.rewards.badges.chain) $("feedback26").append("\nBadge earned · 10 first tries in a row.");
+    if(completion?.notes.length) $("feedback26").append("\n"+completion.notes.join("\n"));
     const end = $("actions26");
     end.innerHTML =
       '<button class="primary" id="continue26">' +
@@ -737,6 +764,8 @@ export function workshop({
         '<button class="subtle" id="export26">' + icon("download") + " Export work</button>",
       );
       $("export26").onclick = exportWork;
+      if(edge && v.rewards.stars[key]) edgeCard(end,v,key,edge,refresh,esc);
+      if(completion?.rows) chapterCard(end,c,completion.rows,v,send,open,esc);
     }
     if (end.getBoundingClientRect().bottom > innerHeight - 75) end.scrollIntoView({ block: "nearest" });
   }

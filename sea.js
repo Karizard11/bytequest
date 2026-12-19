@@ -194,14 +194,14 @@ export function sea(ctx){
     if(race.index===circuit.length){
      const time=Math.round(race.time*1000),best=!v.best.sprint20||time<v.best.sprint20
      if(best)v.best.sprint20=time
-     award('sprint20');endRace();scores();message((best?'New record! ':'Finished! ')+(time/1000).toFixed(2)+'s',4000);return
+     const crystal=award('sprint20');endRace();scores();message((best?'New record! ':'Finished! ')+(time/1000).toFixed(2)+'s'+(crystal?' · +1 crystal':''),4000);return
     }
    }
    $('race20').textContent=(30-race.time).toFixed(1)+' s · '+race.index+' / 11'
   }else{
    treasure.forEach((p,i)=>{
     if(v.wins['cache20_'+i]||dist(pos,p)>32)return
-    award('cache20_'+i);scores();splash();message('Treasure found · +1 shipyard point')
+    const crystal=award('cache20_'+i);scores();splash();message('Treasure found · +1 shipyard point'+(crystal?' · +1 crystal':' · Daily crystal limit'))
    })
    if(!route.length){
     const i=docks.findIndex(p=>dist(pos,p)<32)
