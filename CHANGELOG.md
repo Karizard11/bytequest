@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Operations course batch
+
+- Replaced 416 main activities and 20 policy checklists with offline exercises across DevOps, Docker and Kubernetes, infrastructure as code and site reliability.
+- Added scenario inputs, prediction prompts, practice runs, diagnostic results, exports and 40 chapter projects with bonus stars.
+- Added full-course checks for all four paths and a generated course tracker covering all 110 paths.
+
 ## Git practice repositories
 
 - Rebuilt all 104 Git lessons and five Collaborative release stages around commands run in disposable offline repositories.

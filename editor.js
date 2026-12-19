@@ -21,6 +21,8 @@ import {
   indentWithTab,
 } from "@codemirror/commands";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import {yaml} from "@codemirror/legacy-modes/mode/yaml";
+import {dockerFile} from "@codemirror/legacy-modes/mode/dockerfile";
 import {shell} from "@codemirror/legacy-modes/mode/shell";
 import {sql,SQLite} from "@codemirror/lang-sql";
 import { python } from "@codemirror/lang-python";
@@ -52,6 +54,12 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
   const mode =
     {
       Python: python,
+      "Workflow YAML": ()=>StreamLanguage.define(yaml),
+      "Compose YAML": ()=>StreamLanguage.define(yaml),
+      "Kubernetes YAML": ()=>StreamLanguage.define(yaml),
+      Dockerfile: ()=>StreamLanguage.define(dockerFile),
+      "Station HCL": ()=>StreamLanguage.define(shell),
+      Reliability: ()=>StreamLanguage.define(shell),
       Git: ()=>StreamLanguage.define(shell),
       Shell: ()=>StreamLanguage.define(shell),
       SQL: () => sql({dialect:SQLite,upperCaseKeywords:true}),

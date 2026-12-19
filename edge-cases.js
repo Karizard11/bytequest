@@ -1,6 +1,54 @@
 // Each follow-up is a prediction, followed by the correct response, two
 // distractors and a debrief. Python and JS also run this input in the worker.
 export const cases = {
+  devops: [
+    ["A job has no needs. When can it start?","Immediately","After the last job","After approval","Only listed dependencies delay a job."],
+    ["Which file crosses a job boundary?","The uploaded artifact","Every local file","Only the log","Each job starts fresh and downloads the declared artifact."],
+    ["A test exits 1. What happens to its normal dependent?","Skipped","Retried","Passed","A nonzero exit blocks normal dependent work."],
+    ["What runs a report after both success and failure?","when always","when success","when failure","Always lets the report capture both outcomes."],
+    ["The lock file changed. What happens to a cache keyed by it?","Miss","Hit","Automatic release","A new dependency pin needs a fresh installation."],
+    ["Which package belongs on staging?","The tested download","A fresh rebuild","An older cached copy","Promoting the same bytes preserves the evidence from testing."],
+    ["The new client passes and the old client fails. What should a gate requiring both do?","Hold release","Promote","Ignore the old client","Every required client must pass before promotion."],
+    ["Two errors occur under a limit of at most two. Does the gate pass?","Yes","No","Only at zero traffic","An inclusive maximum allows the boundary value."],
+    ["A production probe fails. Which release should rollback restore?","Last stable","Newest untested","Failed candidate","Rollback restores the previous working release."],
+    ["A pilot was skipped after a staging failure. Is a direct failure handler for the pilot triggered?","No","Yes","Only on weekdays","A skipped job did not itself fail."]
+  ],
+  containers: [
+    ["The main process exits. What happens to the container?","It stops","It builds again","It waits for traffic","A container runs while its main process is alive."],
+    ["Which instruction runs at build time?","RUN","CMD","EXPOSE","RUN changes the image during the build."],
+    ["An early COPY changes. What happens to later layers in this model?","Rebuilt","Reused","Deleted forever","Later layers depend on the changed input."],
+    ["What retains notes after replacement?","A named volume","A process variable","A port","The named volume outlives the temporary instance."],
+    ["A database has started and is still warming up. What condition should the API wait for?","service_healthy","service_started","No condition","A passing health check indicates readiness."],
+    ["Which pod labels must match a Deployment selector?","Template labels","Image tags","Port names","The selector identifies pods created from the template."],
+    ["A service maps 80 to 8080. Which port does the process use?","8080","80","Both are required","The process listens on the target port."],
+    ["What can change a site name while keeping the image?","An environment entry","A new selector","An extra replica","Runtime settings can vary independently of the image."],
+    ["With zero unavailable and a failing probe, what keeps serving?","Previous pods","Failed pods","No pods","Old copies stay until healthy replacements can take over."],
+    ["Which change requests a rollback in this lab?","Restore the prior image","Remove readiness","Increase surge","The declared image determines the intended version."]
+  ],
+  iac: [
+    ["Can two resources share a name in this lab?","No","Yes","Only stores","Plans use the name as a unique identity."],
+    ["Which value follows the workspace input?","var.size","2","A quoted number","The input is resolved separately for each workspace."],
+    ["A live resource disappears from the declaration. What action appears?","Destroy","Keep","Create","The planner compares live names with the desired inventory."],
+    ["Which comparison reveals drift?","Saved and live","Desired and budget","Owner and size","Drift is a change since the saved observation."],
+    ["A depends on B and B depends on A. What happens?","Cycle error","A goes first","B goes first","Neither prerequisite can complete first."],
+    ["How many resources do two station modules produce?","Four","Two","Six","Each instance creates a network and a service."],
+    ["The lock matches but the revision is stale. Can the plan proceed?","No","Yes","Only for workers","A current revision is required alongside the lock."],
+    ["Can a snapshot override live protection?","No","Yes","Only when resizing","Protection still blocks replacement of the live store."],
+    ["A plan costs 12 with a budget of 12. What happens?","Within budget","Over budget","Cost unknown","The ceiling allows a cost equal to the budget."],
+    ["A successful plan is repeated against the completed inventory. What should it show?","Only keep actions","All creates","All replacements","Matching actual and desired resources require no changes."]
+  ],
+  sre: [
+    ["A booking is fast but incomplete. Is it good?","No","Yes","Only at night","Completion is required by the booking indicator."],
+    ["Which row determines the latest status?","Highest time","First row","Last displayed row","Rows may arrive out of order. Use the timestamp."],
+    ["For ten samples, which sorted rank supplies p95?","Tenth","Fifth","Ninth","Round 9.5 up to rank ten in nearest-rank sampling."],
+    ["Which comparison helps locate a slow dependency?","Component tails","Only the total count","The service name length","Separate latency tails reveal where slow calls cluster."],
+    ["Ten requests at 90% allow how many failures?","One","Two","Zero","Ten percent of ten is one allowed failure."],
+    ["For a two-window rule, what does a quiet interval do?","Reset the streak","Trigger immediately","Double the count","The high windows must be consecutive."],
+    ["Four workers each handle 30. One is lost. What remains?","90","120","30","Three healthy workers provide 90 units of capacity."],
+    ["Which response addresses overload in this lab?","Scale","Rollback","Reroute","Extra worker capacity addresses the load scenario."],
+    ["One booking works after mitigation. What is still needed to verify recovery?","Another successful booking","A new incident","A fresh alert","Two consecutive booking checks confirm recovery."],
+    ["Does mitigation change the original request history?","No","Yes","Only partial responses","The historical log is retained for investigation."]
+  ],
   gitops101: [
     ["You stage a file, edit it again and commit. Which version is saved?","The staged version","The latest working copy","Both versions","Commit reads the index. Run git add again to include a newer edit."],
     ["What stays after git restore --staged on a modified file?","The working edit","An empty file","A new commit","Unstaging resets the selection while preserving your working file."],

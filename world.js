@@ -1,3 +1,4 @@
+import {extensions} from './ops-course'
 import {gameReward,sideGame,level,canEquip,outfits,outfitLevels} from './rewards'
 import {clientDesk} from './client-desk'
 import {clients,clientPortfolio,delivered} from './client-files'
@@ -376,7 +377,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
    Object.assign(out,portfolioCaps(v),clientPortfolio(v),bayFiles(v))
    for(const course of library)for(const item of course.lessons){
     const src=v.deployed['chapter_'+item.key]
-    if(src && item.foundation?.mode==='Mini-project')out['Chapters/'+course.id+'/'+pad(item.j)+'.'+(course.id==='gitops101'?'txt':course.id==='linux'?'sh':course.id)]=src
+    if(src && item.foundation?.mode==='Mini-project')out['Chapters/'+course.id+'/'+pad(item.j)+'.'+(extensions[item.foundation.task?.spec?.ops?.mode]||(course.id==='gitops101'?'txt':course.id==='linux'?'sh':course.id))]=src
    }
    for(const k of keys){
     const i=+k.slice(1)

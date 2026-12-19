@@ -1,3 +1,4 @@
+import {operationsCapstone} from './ops-course'
 import {gitCapstone} from './git-course'
 import {linuxCapstone} from './linux-course'
 import {sqlCapstone} from './sql-foundations'
@@ -5,60 +6,7 @@ import {cssCapstone} from './css-foundations'
 import {htmlCapstone} from './html-foundations'
 import {previewCases} from './python-values'
 import {plan} from './paths26'
-import {cases} from './incidents26'
 import {projectFor,projectKey} from './project-briefs'
-// Operations tracks use the simulator. Each control changes a real property
-// of this delivery plan. All previously introduced rules remain active.
-const policies={
- devops:[
- ['Check the passenger-facing timetable','Measure only build success','Passengers still see the old schedule if publishing failed.'],
- ['Lock the dependencies and record the revision','Use the newest dependencies on every run','A different library can change the package even at the same revision.'],
- ['Run checks on every proposed change','Test only local copies','A clean runner can expose a missing input.'],
- ['Stop promotion on failed checks','Promote after any finished check','Finished checks can include failures.'],
- ['Identify the exact approved package','Publish the latest unlabelled file','Two candidates exist and only one was approved.'],
- ['Promote that same package to staging','Rebuild from changed sources','A rebuild may differ from the approved candidate.'],
- ['Verify the public response in rehearsal','Trust process startup','A running process can return an empty timetable.'],
- ['Pause expansion when errors rise','Roll out to everyone immediately','A small failing group is an early warning.'],
- ['Record a timeline and owner','Remove evidence after recovery','Recovery alone cannot explain how to prevent recurrence.'],
- ['Verify real timetable data after rollback','Stop at a successful rollback command','Passengers could still be reading stale data.']
- ],
- containers:[
- ['Keep the service as the main process','Run a short setup and exit','The service must keep answering requests.'],
- ['Record the image version','Reuse an ambiguous image label','The team needs to know which image was tested.'],
- ['Separate build tools from the runtime','Pack every intermediate file','The deployed app needs only its execution dependencies.'],
- ['Store notes outside the disposable layer','Store notes in the working container only','Replacing the instance must preserve the notes.'],
- ['Wait for a ready database','Assume creation means readiness','A created database may still be starting.'],
- ['Describe a desired replica count','Rely on one manually started process','The cluster must replace a lost instance.'],
- ['Use a stable service name','Pin a temporary instance address','The replacement may have a different address.'],
- ['Supply settings at deployment','Bake local settings into the shared image','Two environments use the same image with different settings.'],
- ['Check readiness before routing','Route to every newly started process','A starting process can still refuse bookings.'],
- ['Keep the previous version available','Discard the previous version on startup','A failed rollout needs a verified fallback.']
- ],
- iac:[
- ['Use stable resource identifiers','Use display labels alone','Separate resources can share a label.'],
- ['Separate practice state','Use the production state for a rehearsal','A rehearsal must not target the live resources.'],
- ['Review the proposed differences','Apply before reviewing','The plan could replace a resource unexpectedly.'],
- ['Investigate unmanaged differences','Assume the file describes reality','The inventory contains an extra resource.'],
- ['Order dependencies explicitly','Rely on alphabetical order','The service needs a database address.'],
- ['Expose size as a module input','Copy the whole environment to change size','Two environments share the same structure.'],
- ['Coordinate state updates','Write shared state concurrently','A second writer could overwrite the first change.'],
- ['Create and verify a restore point','Migrate the last remaining copy','A failed migration needs a tested recovery path.'],
- ['Block unapproved replacement','Approve every generated plan','The plan proposes replacing persistent storage.'],
- ['Check for an empty follow-up plan','Stop after the first apply','A remaining difference would show the result is unstable.']
- ],
- sre:[
- ['Count complete confirmations','Count all quick responses','An incomplete booking can still be fast.'],
- ['Record all eligible requests','Exclude failed attempts from the total','Removing failures inflates reliability.'],
- ['Track slow requests separately','Show only the mean','One very slow passenger can disappear in an average.'],
- ['Break time down by dependency','Increase every timeout first','A breakdown helps locate the delay.'],
- ['Specify an objective and window','Report a target without a period','A daily and a monthly target cover different traffic.'],
- ['Page on sustained user impact','Page on every isolated spike','The drill includes a brief spike that resolves itself.'],
- ['Rehearse reduced capacity','Test only healthy workers','One worker is unavailable at peak demand.'],
- ['Assign an incident lead','Let each responder act independently','Coordinated changes avoid conflicting recovery actions.'],
- ['Exercise the booking journey','Check only process uptime','A healthy process might still reject every booking.'],
- ['Verify recovery and assign follow-up','Close on the first good sample','An intermittent fault can return immediately.']
- ]
-}
 // Each station check has a fresh editor and its own data, including unseen rows.
 function stationChecks(stage){
  const field=(title,caption,expr,rows,answer,why)=>{
@@ -113,6 +61,8 @@ function stationChecks(stage){
 }
 
 export function projectChecks(c,n){
+ const lab=operationsCapstone(c,n)
+ if(lab)return lab
  if(c.id==='gitops101')return gitCapstone(n)
  if(c.id==='linux')return linuxCapstone(n)
  if(c.id==='sql')return sqlCapstone(n)
@@ -178,10 +128,6 @@ export function projectChecks(c,n){
    rows:fixes.map(x=>[x.good,x.bad,x.lesson,'Line '+x.line+(n<2?' · '+x.err:'')]),
    start:fixes.map((_,i)=>bad.has(i)?'0':'1').join(''),answer:'1'.repeat(count),
    details:fixes.filter((_,i)=>bad.has(i)).map(x=>x.err),why:fixes.at(-1).lesson}]
- }
- if(policies[c.id]){
-  const rows=policies[c.id].slice(0,j+1)
-  return [{type:'plan',title:'Build the operating plan',caption:'Select the policy for each part of the simulated system. Earlier requirements still apply. Check the plan to see where it breaks.',rows:rows.map((r,i)=>[...r,c.units[i].title]),start:rows.map(()=>'-').join(''),answer:'1'.repeat(rows.length),why:cases[c.ci-49][j][4]}]
  }
  // Keep interface declarations, fixtures and required names available even
  // on the last project. Nothing below imports a learner's previous answer.

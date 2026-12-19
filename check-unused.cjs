@@ -8,6 +8,7 @@ const entries = [
   "frame.js",
   "jsx.js",
   "react.js",
+  "ops-worker.js",
   "git-worker.js",
   "sandbox.js",
   "worker.js",

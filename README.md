@@ -30,7 +30,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS, SQL, Linux and Git. Run `npm run audit:courses` to see the remaining courses.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS, SQL and all six operations courses. Run `npm run audit:courses` to see the remaining courses. Regenerate [the per-course tracker](COURSE_PROGRESS.md) with `npm run progress:courses` after a change to the measurements. The suite detects stale results.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 
@@ -66,6 +66,17 @@ Use `.venv/bin/python css-check.py` to run Chrome and add `webkit` for WebKit. T
 SQL keeps its 30 three-stage lessons in `sqlcourse.js`. The other 70 core positions and five staffing projects live in `sql-foundations.js`. Each workshop uses a new in-memory SQLite database for each of three datasets. `sqlworker.js` compares rows by value and type, preserves duplicates and checks order when requested. `sql-grid.js` renders tables, differences, transaction snapshots and query plans. For a write exercise, set the target table and operation in `spec.change` and specify COMMIT or ROLLBACK for a transaction. The worker checks the intermediate state as well as the final table.
 
 Run `node sql-check.cjs` to verify the predictions, query and write tasks, alternative solutions and common mistakes in the same SQLite engine used offline. This check runs in `npm test`. The standalone tests in `maintenance-check.py` also cover mobile predictions, changed records, the query plan, rollback and a downloaded SQL script.
+
+## Operations labs
+
+DevOps, Docker and Kubernetes, infrastructure as code and site reliability share the worker in `ops-worker.js`. Each has 104 lessons, ten chapter projects within those lessons, and five separate capstone stages. The four lesson banks feed `ops-course.js`. `ops-view.js` provides the scenario selector, prediction, input display, timeline and final state. Each check starts clean. Projects expose one practice scenario and run two more on submission.
+
+- Workflow YAML runs named jobs through the bounded Linux interpreter. It models dependency status, file transfer, lock-keyed cache reuse and simulated release actions.
+- Dockerfile, Compose and Kubernetes exercises model flat build inputs, simplified layers and cache costs, selected manifest fields, startup, persistence, discovery and readiness. Timing, network and rollout results come from the fixtures.
+- The HCL-like station language previews plans. It models fixed resource kinds, one reusable module type, workspace checks, drift, budget and protection. It never applies a plan.
+- The reliability desk uses synthetic request logs and an incident state machine. Queries, typed calculations and playbooks run against three inputs. Windows, costs and mitigation effects are teaching assumptions.
+
+These are offline teaching subsets. No host shell, cloud account, cluster, real deployment or telemetry service is involved. Exports include the command guide and scenario data. Use `node --test ops.test.cjs` for the content checks and independent outcome tests. After building, run `.venv/bin/python ops-check.py` and `.venv/bin/python ops-check.py webkit` for the phone layouts and project rooms.
 
 ## Git lab
 

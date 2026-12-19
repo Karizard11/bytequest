@@ -75,6 +75,7 @@ const files = {
   jsx: bundle("jsx.js"),
   frame: bundle("frame.js"),
   // WebKit file workers cannot stream Blob URLs. Use isomorphic-git’s pako fallback.
+  operations: bundle("ops-worker.js"),
   git: bundle("git-worker.js", { CompressionStream: "undefined" }),
   sandbox: bundle("sandbox.js"),
   engine: bundle("worker.js"),
@@ -148,6 +149,7 @@ for (const key of [
   "three",
   "react",
   "engine",
+  "operations",
   "git",
   "sandbox",
   "ferry",

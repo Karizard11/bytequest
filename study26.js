@@ -1,5 +1,7 @@
+import {operationsPanel,operationsResult} from './ops-view'
 import {gitTerminal,gitResult} from './git-view'
 import {terminal,shellResult} from './shell-view'
+import {operationsFiles} from './ops-course'
 import {gitFiles} from './git-course'
 import {shellFiles} from './linux-course'
 import {cases,projectSpec} from './edge-cases'
@@ -110,6 +112,7 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
+      if(t.spec?.ops)Object.assign(files,operationsFiles(t.spec.ops));
       if(t.spec?.git)Object.assign(files,gitFiles(t.spec.git));
       if(t.spec?.shell)Object.assign(files,shellFiles(t.spec.shell));
       if(t.l?.lang==="SQL"){
@@ -143,6 +146,8 @@ export function workshop({
           t.l
             ? "Solution." +
               ({
+                "Workflow YAML": "yaml", "Compose YAML": "yaml", "Kubernetes YAML": "yaml",
+                "Station HCL": "hcl", Dockerfile: "Dockerfile", Reliability: "txt",
                 Git: "txt",
                 Shell: "sh",
                 Python: "py",
@@ -413,7 +418,8 @@ export function workshop({
             ? "Structure checks only. Review the meaning yourself."
             : "Change the input and check the live preview.")
         : t.l
-          ? t.spec.git ? "Check repository runs your editor commands from scratch in three repositories. Match the requested history, messages, files and inspections."
+          ? t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across three runs."
+            : t.spec.git ? "Check repository runs your editor commands from scratch in three repositories. Match the requested history, messages, files and inspections."
             : t.spec.shell ? "Check script starts fresh on three sets of files. Output, errors, status, folders and file changes all count."
             : t.l.lang==="SQL" ? (t.spec.change?"This temporary database resets on every run. The lab shows the table automatically.":"Inspect the starting tables above. Run your query to compare rows across datasets.")
             : t.spec.css ? "Compare your page with the target below. Run your CSS to inspect the result at all three widths."
@@ -431,6 +437,11 @@ export function workshop({
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
+      if(t.spec?.ops){
+        practice=operationsPanel(t,()=>ed.state.doc.toString(),()=>busy);
+        host.querySelector(".bar26").before(practice.box);
+        $("check26").textContent="Check all scenarios";
+      }
       if(t.spec?.git||t.spec?.shell){
         practice=(t.spec.git?gitTerminal:terminal)(t.spec.git||t.spec.shell,resetCode,()=>busy);
         host.querySelector(".bar26").before(practice.box);
@@ -592,6 +603,7 @@ export function workshop({
         const res = await job.result;
         if (closed) return;
         error = res.error || "";
+        if(t.spec.ops)operationsResult($("previewPane"),res);
         if(t.spec.git)gitResult($("previewPane"),res);
         if(t.spec.shell)shellResult($("previewPane"),res,spec.shell);
         if(t.l.lang==="SQL")$("previewPane").innerHTML=sqlResult(res);

@@ -1,3 +1,4 @@
+import {installOperations} from './ops-course'
 import {installGit} from './git-course'
 import {installLinux} from './linux-course'
 import {plans} from './blueprints13'
@@ -96,6 +97,7 @@ export function organise(library,plan){
   c.positions12=before.map(r=>r.p)
   if(c.id==='linux')installLinux(c)
   if(c.id==='gitops101')installGit(c)
+  installOperations(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

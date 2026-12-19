@@ -4,8 +4,8 @@ import { scienceJob } from "./science/controller";
 import { modelJob } from "./viewer";
 // Reuse immutable program URLs, but isolate each submission in a fresh worker.
 const urls = new Map();
-function lessonWorkerUrl(lang) {
-  const mode = lang === "Git" ? "git" : ["Rust", "Go", "Lua"].includes(lang)
+function lessonWorkerUrl(lang,spec) {
+  const mode = spec?.ops ? "operations" : lang === "Git" ? "git" : ["Rust", "Go", "Lua"].includes(lang)
     ? "islandLanguages"
     : lang === "SQL"
       ? "sql"
@@ -16,7 +16,7 @@ function lessonWorkerUrl(lang) {
           : "js";
   if (!urls.has(mode)) {
     const source =
-      mode === "git" || mode === "sql" || mode === "islandLanguages"
+      mode === "operations" || mode === "git" || mode === "sql" || mode === "islandLanguages"
         ? [PACK[mode]]
         : mode === "js"
           ? [PACK.sandbox]
@@ -87,7 +87,7 @@ export function executeLesson(host, lesson, code, spec) {
       void frame.offsetWidth;
     } else {
       try {
-        worker = new Worker(lessonWorkerUrl(lang));
+        worker = new Worker(lessonWorkerUrl(lang,spec));
       } catch (error) {
         return finish({ error: error.message });
       }
