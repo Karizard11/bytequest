@@ -106,7 +106,54 @@ function relatedLab(l,[code,,name]){
  const tokens=new Set(significant(l.title+' '+l.example))
  return significant(name+' '+code).some(t=>tokens.has(t)&&!['console','print','writeline','system','println','return','string','const','with','from','data','value','this','when','your','that'].includes(t))
 }
+// Keep calls stateless. Comparing the two raw plans also works when jumping
+// directly into a checkpoint or restoring a lesson in the middle of a course.
+const questionKey=t=>JSON.stringify([t.prompt,t.answer])
 export function plan(ci,p){
+ const model=lessonPlan(ci,p)
+ const r=library[ci].lessons[p]
+ if(!model.tasks || r.studio)return model
+ if(p && model.tasks.some(t=>t.choices)){
+  const previous=lessonPlan(ci,p-1).tasks||[]
+  const seen=new Set(previous.filter(t=>t.choices).map(questionKey))
+  const fresh=model.tasks.filter(t=>!t.choices||!seen.has(questionKey(t)))
+  if(fresh.length<model.tasks.length && fresh.some(t=>!t.linked)){
+   model.tasks=fresh
+   model.revision=(model.revision||'')+'-distinct'
+  }
+ }
+ if(r.kind==='Checkpoint'||r.kind==='Capstone'){
+  const first=model.tasks[0]
+  const sample=first.guide?.sample || first.l?.example || first.start
+  if(sample){
+   model.example=sample
+   model.meaning=first.guide?.trace || first.guide?.idea || first.why
+  }
+ }
+ return model
+}
+
+// A renamed data variable can still be a valid solution. Keep API names,
+// property names, operators, strings and literal values significant.
+function sameExample(left,right){
+ if(left===right)return true
+ const names=new Map()
+ const shape=s=>{
+  names.clear()
+  return s.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_$][\w$]*/g,(token,i)=>{
+   if(/^["']/.test(token)||s[i-1]==='.'||s[i+token.length]==='('||/^(?:true|false|null|None|True|False|return|await|throw)$/.test(token))return token
+   if(!names.has(token))names.set(token,names.size)
+   return '#'+names.get(token)
+  })
+ }
+ return /[.()[\]{}=]/.test(left) && shape(left)===shape(right)
+}
+function explainChoice([code,effect,name],guide,alternative){
+ const detail=guide.trace && guide.trace!==effect && !guide.trace.startsWith('Earlier in this chapter') ? guide.trace : ''
+ const contrast=alternative ? 'Compare with '+alternative[0]+' · '+alternative[1] : ''
+ return [name+' · '+code,effect,detail||contrast].filter(Boolean).join('\n')
+}
+function lessonPlan(ci,p){
  const c=library[ci],r=c.lessons[p],{j,k,kind}=r,unit=c.units[j],kit=c.kit
  if(r.studio)return r.studio.make(question)
  if(c.id==="cs"&&beaconTitle(p+1))return beaconPlan(p+1,question)
@@ -155,7 +202,7 @@ export function plan(ci,p){
   const example=caseFor(f)
   if(example){tasks.push(example);return}
   const [code,why,name]=f
-  const alt=pool.filter(x=>x[0]!==code&&x[1]!==why&&x[2]!==name)
+  const alt=pool.filter(x=>x[1]!==why&&x[2]!==name&&!sameExample(code,x[0]))
   // Apply the idea in context instead of guessing a syllabus heading.
   const chooseCode=n===0
   const check=chooseCode
@@ -169,8 +216,8 @@ export function plan(ci,p){
     ['Compare '+(i+1),sample,title+'\n'+effect])}
   }
   check.feedback=Object.fromEntries(alt.slice(0,2).map(([snippet,effect])=>[chooseCode?snippet:effect,
-    'That option belongs with '+(chooseCode?effect:snippet)+'. Look again at '+name+'.']))
-  if(check.guide.trace && check.guide.trace!==why)check.why=why+' '+check.guide.trace
+    (chooseCode?'Effect of this choice · '+effect:'That description fits this example · '+snippet)+'\nCheck the requirement again.']))
+  check.why=explainChoice(f,check.guide,alt[0])
   tasks.push(check)
  }
  // Small excerpts, commands and diagrams often cannot run on their own.
@@ -182,11 +229,14 @@ export function plan(ci,p){
    return
   }
   const [code,why,title]=f
-  const related=pool.filter(x=>x[0]!==code&&x[1]!==why)
+  const related=pool.filter(x=>x[1]!==why&&!sameExample(code,x[0]))
   const prior=tasks.some(t=>t.answer===code)
   if(prior)tasks.push(question('Which requirement does this address?\n'+code,why,related.map(x=>x[1]),why))
   else tasks.push(question('Choose a change for '+title+'.\n'+why,code,related.map(x=>x[0]),why))
   const g=explain(f)
+  tasks.at(-1).why=explainChoice(f,g,related[0])
+  tasks.at(-1).feedback=Object.fromEntries(related.slice(0,2).map(([snippet,effect])=>[
+   prior?effect:snippet,prior?'That description fits this example · '+snippet:'Effect of this change · '+effect]))
   tasks.at(-1).guide=g.trace||g.changes?.length?g:{...g,changes:related.slice(0,2).map(([sample,effect,name],i)=>['Compare '+(i+1),sample,name+'\n'+effect])}
  }
  const runner=(l,trial=false)=>{
@@ -210,7 +260,7 @@ export function plan(ci,p){
     repair.spec={expr:'can_board',rows:[[[5,3,8],true],[[4,5,8],false],[[0,0,8],false],[[1,-1,3],false],[[0,1,1],true],[[2,2,3],false]]}
     repair.topic='Keep can_board(aboard, party, seats). Only positive groups that fit may board. Keep the tests passing.'
    }
-   if(!tasks.length)repair.guide=context
+   repair.guide=context
    tasks.push(repair)
   }
   function repair(){
@@ -243,7 +293,7 @@ export function plan(ci,p){
    case 5: match(dep,2);review(dep);if(fix)repair();else review(f);break
    case 6: if(fix){symptom();repair()}else{match(dep,0);review(f)};break
    case 7:
-    if(fix)tasks.push(question('Which version should survive review?\n'+fix.lesson,fix.good,[fix.bad,dep[0]],fix.lesson))
+    if(fix)tasks.push(question('Which version should survive review?\n'+fix.lesson,fix.good,[fix.bad,dep[0]],'Using '+fix.bad+' causes this problem — '+fix.err+' Check the corrected expression at line '+fix.line+' of '+kit.file+'.'))
     else match(dep,1)
     match(f,1);match(dep,0);break
    case 8: if(fix)repair();else review(f);match(f,1);break
@@ -262,7 +312,7 @@ export function plan(ci,p){
   const task=webMission(c.id,p+1)||application(ci,p)
   const linked=c.lessons.filter(x=>x.j===j && x.kind==='Existing' && x.p<p)
   const applied=linked[Math.min(linked.length-1, Math.max(0,now.findIndex(x=>x[0]===f[0])))]
-  lead=task?task.why:meaning+' '+(applied?'Use the module workshop to practise '+c.base.lessons[applied.old].title+'.':'Decide which action fits the situation, then check its effect.')
+  lead=task?task.why:meaning
   const first=transferCheck(c.id,p,r.title,meaning,question) || (pool.length===1 && opening(c.id,r.title,meaning,question))
   if(first)tasks.push(first)
   else match(f,!task && kind==='Stress test'?0:1)
@@ -331,4 +381,4 @@ export function plan(ci,p){
  return {lead,example,meaning,focus,mode,tasks,revision:kind==='Recall'&&c.base?'recall11':webMission(c.id,p+1)?'page11':''}
 }
 
-organise(library)
+organise(library,plan)

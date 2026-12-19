@@ -295,6 +295,20 @@ const checks = {
 };
 
 export function transferCheck(id,position,title,idea,question){
+  if(id==="react" && position===18){
+    const name="key={person.name}", index="key={index}";
+    return {
+      ...question("Two crew members are named Jo. Sorting the list changes their positions. Each person has a unique, permanent id. Which key keeps each row attached to the same person?",
+        "key={person.id}",[name,index],
+        "A permanent id follows the same person through a sort. React can keep the correct row state even when names match."),
+      guide:{title,idea:"Keys let React track individual items across list changes.",
+        sample:"trips.map(trip => <Trip key={trip.code} trip={trip} />)",
+        trace:"Each trip has a unique booking code. Reordering the trips changes their positions while the booking codes stay the same."},
+      feedback:{[name]:"Both people are named Jo. Would the two rows receive different keys?",
+        [index]:"Imagine the last person moves to the top. What happens to their position?"},
+      codeChoices:true
+    };
+  }
   const row=checks[id]?.[position+1];
   if(!row)return;
   const [sample,trace,prompt,answer,other]=row;

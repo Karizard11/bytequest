@@ -31,3 +31,29 @@ JavaScript starts with a score log using simulated prompt input and an ungraded 
 - Run `npm test`, `npm run build` and the offline Chrome checks. For a completed course add `node course-quality-audit.cjs --strict=COURSE_ID` to the suite only after it passes every applicable gate. Check the command rejects unknown IDs.
 - For each batch, record sample lesson numbers, checks, remaining gaps and the local commit. Keep a separate commit for each independent change. No publishing or course removal is part of this step.
 - Between phases, arrange five beginner playtests with consent. Observe whether learners can locate the task, recover from an error and solve a changed problem without revealing the answer. Track where they stall. Automated tests cannot establish whether a beginner learned the skill.
+
+## First delivery · 19 December 2026
+
+Step 0 and the feedback split from step 1 are implemented. The project stays at 110 main paths and 12,369 lesson positions.
+
+| Measure across main paths | Baseline | First delivery |
+|---|---:|---:|
+| Objective identical to lesson title | 10,397 | 0 |
+| Identical prompt and answer in consecutive lessons | 2,667 | 0 |
+| Matching questions detected by the review | 11,481 | 8,956 |
+| Multiple-choice questions | 17,168 | 14,502 |
+| Coding tasks outside original three-step lessons | 2,857 | 2,857 |
+| Other practical tasks outside original three-step lessons | 2,009 | 2,009 |
+| Original text flag count | 2,203 | 28 |
+| Original possible answer leak flag count | 902 | 481 |
+| Courses passing all targets | 0 | 0 |
+
+The two original estimates remain available in the JSON audit as `legacyTextFlags` and `legacyRevealFlags`. The 28 text flags left by the original rule are range expressions and parent-directory notation. The revised check examines sentence endings in questions, explanations and hints. The original reveal rule looked for the answer in the success explanation when custom feedback was missing. The new check reads the actual hint for every wrong option. Both revised checks returned zero flags. A hint may still make an answer easy to infer. Review with learners is needed.
+
+The 20 regression tests include coverage of all 1,100 checkpoints and capstones. Offline Chrome checks covered a wrong and correct choice in React 19, Linux 40 at phone width, first-run Python, independent projects, custom input, save and resume, exports and the embedded ferry. The React question contrasts a stable id with a repeated name and a position that can change. Next.js 3 keeps its worked example when moving straight to the repair. Django 61 teaches how fields map to columns. Other Studio extensions now use their own project and previous step for context. These checks do not establish that every Studio explanation is sufficiently specific.
+
+### Next implementation checkpoint
+
+1. Save the first attempt, retries, clue use and solution reveal against stable task identifiers. Include reload, repeat and skipped-review tests before changing XP. Keep free experiments separate.
+2. Add a review queue for missed skills and show learners why a result was guided. Verify rewards cannot be collected repeatedly by replaying a solved task.
+3. Retire matching cards in small subject groups. Start with JavaScript and require runnable replacements. Track empty starts alongside removals so a shorter quiz cannot masquerade as more coding. Verify the first ten lessons and the score log before building the next four chapters.

@@ -197,3 +197,79 @@ test("Offline lab limits are distinct from ordinary Python mistakes", async () =
   assert.throws(() => systemsLab('fmt.Printf("Hi")', "Go"), /offline teaching subset.*fmt.Printf/);
   assert.equal(systemsLab('fmt.Println("Hi")', "Go").output, "Hi");
 });
+
+import {previewCases} from "./python-values.js";
+import {choiceHint, givesAnswer} from "./choice-feedback.js";
+
+test("Targets use Python literals recursively and keep JavaScript spellings elsewhere", () => {
+  const spec={expr:"select",rows:[[[[true,null]],{ready:false}]]};
+  assert.equal(previewCases({l:{lang:"Python"},spec}),'select([True, None]) → {"ready": False}');
+  assert.equal(previewCases({l:{lang:"JavaScript"},spec}),'select([true,null]) → {"ready":false}');
+});
+
+test("Prerequisites describe the supported tools and language experience", () => {
+  const course=id=>paths.exports.library.find(c=>c.id===id);
+  for(const id of ["cpp","go","rust"])assert.match(course(id).prior,/After one language/);
+  assert.match(course("linux").prior,/does not run terminal commands/);
+});
+
+test("React keys, Studio framework examples and Linux checkpoints stay in context", () => {
+  const {library,plan}=paths.exports;
+  const lesson=(id,n)=>plan(library.find(c=>c.id===id || c.name===id).ci,n-1);
+  const keys=lesson("react",19).tasks[0];
+  assert.equal(keys.answer,"key={person.id}");
+  assert.ok(!keys.choices.includes("key={row.id}"));
+  assert.match(choiceHint(keys,"key={index}"),/position/);
+  const model=lesson("Django",61).tasks[0].guide;
+  assert.match(model.sample,/models\.Model/);
+  assert.match(model.trace,/columns.*migration.*Trip\.objects/);
+  const repair=lesson("Next.js",3).tasks[0];
+  assert.ok(repair.repair && repair.guide.sample.includes("use client"));
+  const jobs=lesson("linux",40);
+  assert.match(jobs.example,/ps -ef|jobs -l/);
+  assert.doesNotMatch(jobs.example,/drwx/);
+});
+
+test("A wrong choice gets a safe clue even with absent or revealing feedback", () => {
+  const task={prompt:"Which statement?",answer:"return 42",why:"Use return 42."};
+  const hint=choiceHint(task,"print(42)");
+  assert.doesNotMatch(hint,/42/);
+  task.feedback={"print(42)":"Try RETURN 42 instead."};
+  assert.equal(choiceHint(task,"print(42)"),hint);
+  task.feedback["print(42)"]="Who needs the result, the screen or the caller?";
+  assert.equal(choiceHint(task,"print(42)"),task.feedback["print(42)"]);
+});
+
+test("All main paths have goals, distinct neighbours, explained repairs and aligned checkpoints",()=>{
+  const {library,plan}=paths.exports;
+  for(const c of library){
+    let previous=new Set();
+    for(const r of c.lessons.slice(0,c.mainCount)){
+      const label=c.id+" lesson "+(r.p+1);
+      const goal=r.skill.goal;
+      assert.ok(goal && goal!==r.title,label);
+      const model=plan(c.ci,r.p);
+      const current=new Set();
+      assert.doesNotMatch(model.lead||"",/module workshop to practi/i,label);
+      if(r.kind==="Checkpoint"||r.kind==="Capstone"){
+        assert.ok(model.example,label);
+        assert.equal(model.example,model.tasks[0].guide.sample,label);
+      }
+      for(const t of model.tasks||[]){
+        if(c.kit)assert.ok(t.guide?.trace && t.guide.sample,label);
+        if(c.ai)assert.doesNotMatch(t.why||"",/[a-z]\.\.(?!\.)/i,label);
+        if(!t.choices)continue;
+        const key=JSON.stringify([t.prompt,t.answer]);
+        assert.ok(!previous.has(key),label);
+        current.add(key);
+        assert.notEqual(t.why,t.answer,label);
+        assert.notEqual(t.why,t.prompt.split("\n").at(-1),label);
+        for(const option of t.choices.filter(x=>x!==t.answer)){
+          const message=choiceHint(t,option);
+          assert.ok(message && !givesAnswer(message,t.answer),label);
+        }
+      }
+      previous=current;
+    }
+  }
+});

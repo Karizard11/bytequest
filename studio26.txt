@@ -69,11 +69,11 @@ future.result()^Surface an exception from a task.
 Barrier(2)^Coordinate two workers at the same point.
 list(pool.map(dispatch,jobs))^Collect one outcome per job.
 @studio15
-return render(request,"trips.html",ctx)^Combine template and data.
-class Trip(models.Model):^Map a type to persistent records.
-form.is_valid()^Check fields before saving.
-client.get("/trips/")^Exercise routing and view together.
-with transaction.atomic():^Group seat reservation and ticket creation.
+return render(request,"trips.html",ctx)^Render trips.html with the values in ctx and send the resulting HTML as the response.
+class Trip(models.Model):^Inherit from models.Model so Django can map Trip instances to database rows.
+form.is_valid()^Run form validation before reading cleaned_data or saving a booking.
+client.get("/trips/")^Send a test request through the URL configuration to the trips view.
+with transaction.atomic():^Use one database transaction for the seat reservation and ticket creation.
 @studio16
 def create_app():^Create fresh application state per test.
 app.register_blueprint(routes)^Attach a reusable route group.

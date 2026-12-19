@@ -4,12 +4,12 @@
 // Targets are described in COURSE_REVIEW.md, section "Quality gates".
 const {buildSync} = require("esbuild");
 const bundle = buildSync({
-  stdin: {contents: "export * from './paths26'", resolveDir: process.cwd()},
+  stdin: {contents: "export * from './paths26';export * from './choice-feedback'", resolveDir: process.cwd()},
   platform: "node", bundle: true, write: false,
 }).outputFiles[0].text;
 const target = {exports: {}};
 new Function("module", "exports", "require", bundle)(target, target.exports, require);
-const {library, plan} = target.exports;
+const {library, plan, choiceHint, givesAnswer} = target.exports;
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, "").split("=")));
 const strict = new Set((args.strict || "").split(",").filter(Boolean));
@@ -30,15 +30,15 @@ const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 
 function measure(c) {
   const m = {id: c.id, name: c.name, main: c.mainCount, anchors: 0, generated: 0, choiceOnly: 0,
-    questions: 0, matching: 0, reveals: 0, twoOption: 0, code: 0, blank: 0, labs: 0,
-    goalIsTitle: 0, textDefects: 0, maxRepeat: 0};
+    questions: 0, matching: 0, reveals: 0, legacyRevealFlags: 0, twoOption: 0, code: 0, blank: 0, labs: 0,
+    goalIsTitle: 0, textDefects: 0, legacyTextFlags: 0, maxRepeat: 0};
   const repeats = new Map();
   for (const r of c.lessons.slice(0, c.mainCount)) {
     if (r.skill?.goal === r.title) m.goalIsTitle++;
     const p = plan(c.ci, r.p);
     if (p.legacy != null) { m.anchors++; continue; }
     m.generated++;
-    if (/module workshop to practi/.test(p.lead || "")) m.textDefects++;
+    if (/module workshop to practi/.test(p.lead || "")) { m.textDefects++; m.legacyTextFlags++; }
     let onlyChoices = p.tasks.length > 0;
     for (const t of p.tasks) {
       if (!t.choices) {
@@ -52,8 +52,15 @@ function measure(c) {
       if (MATCHING.test(prompt)) m.matching++;
       if (t.choices.length <= 2) m.twoOption++;
       const tailored = t.feedback && Object.keys(t.feedback).length;
-      if (!tailored && answer.length > 3 && why.includes(answer)) m.reveals++;
-      if (/[^.]\.\.(?!\.)/.test(why + prompt)) m.textDefects++;
+      // Retain the review's original proxy separately for comparison. The UI
+      // now shows a distinct hint per incorrect choice, never the success text.
+      if (!tailored && answer.length > 3 && why.includes(answer)) m.legacyRevealFlags++;
+      if (t.choices.some(v => v !== answer && givesAnswer(choiceHint(t,v),answer))) m.reveals++;
+      // Two dots in 0..5 and ../logs are part of the example. Look for
+      // duplicated sentence endings, including those shown after a miss.
+      if (/[^.]\.\.(?!\.)/.test(why + prompt)) m.legacyTextFlags++;
+      const hints=t.choices.filter(v=>v!==answer).map(v=>choiceHint(t,v));
+      if ([why,prompt,...hints].some(s=>/[^\s.]\.\.(?=\s|$)/.test(s))) m.textDefects++;
       // Templates vary the first line, so compare the requirement on the last
       // line. Short tails such as "}" end code samples and need the whole prompt.
       const tail = prompt.split("\n").filter(Boolean).at(-1).trim();
@@ -68,6 +75,11 @@ function measure(c) {
 }
 
 const rows = library.filter(c => !only || c.id === only).map(measure);
+const missing = [...strict].filter(id => !rows.some(row => row.id === id));
+if (!rows.length || missing.length || ("strict" in args && !strict.size)) {
+  console.error("Select an existing course ID for the audit. Check --course and --strict.");
+  process.exit(2);
+}
 if ("json" in args) {
   console.log(JSON.stringify(rows, null, 1));
 } else {

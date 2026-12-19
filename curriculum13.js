@@ -6,10 +6,52 @@ const tidy=x=>String(x||'').replace(/~([^~\n]+)~/g,'$1').replace(/\s+/g,' ').tri
 const short=x=>tidy(x).split(/(?<=[.!?])\s(?=[A-Z])/)[0]
 const optional=r=>r.kind==='Shared'||r.kind==='Applied lab'||r.studio?.id?.startsWith('analytics_')&&r.creditKey
 
+// Describe the evidence a learner can produce. Keep the authored missions intact.
+function objective(c,r,u,plan){
+ const unit='“'+u.title+'”'
+ const fix=c.kit?.units[r.j]
+ if(fix){
+  const place=c.kit.file+' at line '+fix.line
+  const action={
+   Orient:'explain the purpose of the working expression in ',
+   Inspect:'identify which expression causes the failure in ',
+   Predict:'predict what breaks if you change ',
+   'Studio anchor':'repair the incorrect expression in ',
+   Test:'identify a change that would bring back the bug in ',
+   Integrate:'combine an earlier fix with the repair in ',
+   Debug:'locate and correct the fault in ',
+   Compare:'compare the working and broken expressions in ',
+   Transfer:'restore the intended behaviour in ',
+   Checkpoint:'check the repair against the reported failure in ',
+   Capstone:'combine earlier repairs and verify the final change in '
+  }[r.kind]
+  return 'You can '+action+place+'.'
+ }
+ if(r.kind==='Stress test')return 'You can check how '+unit+' behaves in this case — '+u.edge+'.'
+ if(r.kind==='Recall' && !c.ai)return 'You can use a technique from “'+c.units[r.j<3?Math.max(0,r.j-1):r.j-3].title+'” to solve a new task in '+unit+'.'
+ if(r.kind==='Trace')return 'You can predict the result of the example in '+unit+' and verify it after changing one value.'
+ if(r.kind==='Build')return 'You can combine the chapter examples into a working solution for '+unit+' and check its result.'
+ if(c.ai && u.facts && r.k<3)return 'You can recognise '+u.facts[r.k][0]+' in a new example and explain its role in '+unit+'.'
+ if(r.info && r.info[0].length<85)return 'You can explain what “'+r.info[0]+'” does and when to use it in '+unit+'.'
+ const model=plan(c.ci,r.p)
+ const practical=model.tasks.find(t=>!t.choices && !t.linked)
+ if(practical?.caption){
+  const task=tidy(practical.caption)
+  if(/^(Return|Print|Write|Fix|Repair|Build|Create|Use|Find|Implement|Check|Choose|Test|Compare|Calculate|Display|Complete|Count|Read|Add)\b/.test(task))
+   return 'You can '+task[0].toLowerCase()+task.slice(1)
+  return 'You can complete the following task in '+unit+'. '+task
+ }
+ const step=model.tasks[0]
+ const sample=step.guide?.sample
+ const focus=sample && sample.length<=70 && !sample.includes('\n') ? '“'+sample+'”' : 'the example in “'+(step.guide?.title||r.title)+'”'
+ if(r.kind==='Checkpoint'||r.kind==='Capstone')return 'You can justify a decision about '+focus+' and verify the result in '+unit+'.'
+ return 'You can explain how '+focus+' contributes to '+unit+' and identify a change that would affect the result.'
+}
+
 // Compile one index for search, saves, the phone chapter chooser and the audit.
 // The initial 100 positions stay stable. Only the optional material and the
 // sign-off move. Positions are transport addresses, progress lives on keys.
-export function organise(library){
+export function organise(library,plan){
  const byId=new Map(library.map(c=>[c.id,c]))
  for(const c of library){
   if(c.kit){c.mainCount=c.lessons.length;continue}
@@ -108,9 +150,12 @@ export function organise(library){
      this.measured=short(model.tasks[0].guide?.idea||model.lead||model.meaning)||tidy(teaches)
     }
     return this.measured||tidy(teaches)
-   },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,goal:tidy(r.foundation?.task.topic||
+   },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,get goal(){
+    // Build task-specific objectives on demand so opening the game stays fast.
+    return tidy(r.foundation?.task.topic||
     (c.id==='py'&&r.p===1?'Repair an unquoted greeting and explain how quotes change its meaning.':
-     c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||l?.goal||r.studio?.goal||r.title)}
+     c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||l?.goal||r.studio?.goal||objective(c,r,u,plan))
+   }}
   }
   if(c.design){
    const p=projectFor(c)

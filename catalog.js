@@ -29,7 +29,7 @@ export const courses=[
  ["arch","Architecture","Separate business rules, data access and side effects in a JavaScript booking service.","workflow","#bba3ff",architecture,"After JavaScript","Booking service"],
  ["qa","Software Testing","Write tests that catch broken implementations, protect edge cases and support refactoring.","flask-conical","#ff95bd",testing,"After JavaScript","Regression suite"],
  ["cs","C#","Control a beacon with typed variables, lists and methods in a C# practice lab.","braces","#c0a3ff",csharp,"No experience needed","Beacon controller"],
- ["cpp","C++","Drive a rover with integer math, vectors, loops and reusable C++ functions.","cplusplus","#76caff",cppCourse,"No experience needed","Rover controller"],
+ ["cpp","C++","Drive a rover with integer math, vectors, loops and reusable C++ functions.","cplusplus","#76caff",cppCourse,"After one language. Practise variables, loops and functions first.","Rover controller"],
  ["java","Java","Calculate ticket prices using Java strings, arrays, ArrayList and static methods.","coffee","#ffa77e",javaCourse,"No experience needed","Ticket controller"],
  ["ts","TypeScript","Use the type checker to catch mismatched inputs and model events before your code runs.","typescript","#73b8ff",typescript,"After JavaScript","Event ledger"],
  ["oop","Object-Oriented Programming","Give Python objects responsibilities. Practice encapsulation, composition and polymorphism.","boxes","#79c9ff",objects,"After Python","Cargo hold"],

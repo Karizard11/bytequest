@@ -1,8 +1,8 @@
 // Each exercise has a worked edit (@old@new@), a mission gap («…») and optional
 // alternate starting values. The game reruns the student's code for each case.
 export const newLanguages=[
- ['rust','Rust','Build a rover load planner. Practice ownership, borrowing, vectors and Option in a Rust subset.','rust','#ffac87',a=>make(a,'Rust'),'No experience needed','Rover load planner'],
- ['go','Go','Build a dispatch service with slices, maps and functions in a Go subset. Also called Golang.','go','#63ddff',a=>make(a,'Go'),'No experience needed','Dispatch queue'],
+ ['rust','Rust','Build a rover load planner. Practice ownership, borrowing, vectors and Option in a Rust subset.','rust','#ffac87',a=>make(a,'Rust'),'After one language. Practise variables, loops and functions first.','Rover load planner'],
+ ['go','Go','Build a dispatch service with slices, maps and functions in a Go subset. Also called Golang.','go','#63ddff',a=>make(a,'Go'),'After one language. Practise variables, loops and functions first.','Dispatch queue'],
  ['lua','Lua','Script a treasure game with tables, functions and events in a Lua 5.3 VM.','lua','#acafff',a=>make(a,'Lua'),'No experience needed','Treasure run']
 ]
 export const extension={Rust:'rs',Go:'go',Lua:'lua',Ruby:'rb',PHP:'php'}

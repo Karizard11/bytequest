@@ -34,7 +34,12 @@ export function aiPlan(c,p,question){
   if(format===1)ask('What principle does this example illustrate?\n'+example,meaning,m.map(v=>v[1]),term+' · '+meaning)
   if(format===2)ask('Choose the matching term.\n'+example,term,m.map(v=>v[0]),meaning)
   if(format===3)ask('Which idea fits this description?\n'+meaning,term,m.map(v=>v[0]),example)
-  tasks.at(-1).guide={title:term,idea:meaning,sample:example,changes:m.map(([title,note,demo])=>[title,demo,note])}
+  const check=tasks.at(-1)
+  check.why=term+' · '+meaning+'\nExample · '+example
+  if(m.length)check.why+='\nCompare with '+m[0][0]+' · '+m[0][2]
+  check.feedback=Object.fromEntries(m.map(([label,note,demo])=>[
+   format===0?demo:format===1?note:label,format===0?'This example illustrates '+label+'. '+note:'Compare your choice with this example · '+demo]))
+  check.guide={title:term,idea:meaning,sample:example,changes:m.map(([title,note,demo])=>[title,demo,note])}
  }
  function decision(u){
   ask(u.prompt,u.good,[u.bad],u.why)

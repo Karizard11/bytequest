@@ -1,7 +1,7 @@
 // Each task describes an observable outcome. Solutions are examples for hints
 // and export. Only the worker evaluates a submission.
 import {foundation} from "./python-foundations"
-import {pythonLiteral, assignment} from "./python-values"
+import {previewCases, assignment} from "./python-values"
 const py = "Python", js = "JavaScript";
 function program(lang, caption, topic, start, answer, spec, why) {
   return { l:{lang}, caption, topic, start, answer, spec, why, application:true };
@@ -162,8 +162,7 @@ export function application(ci,p) {
     t.target=rows.slice(0,3).map(([args,result])=>names.map((name,n)=>name+" = "+JSON.stringify(args[n])).join(", ")+" → "+String(result)).join("\n");
   }
   if(t.spec.flags)t.target="paid = True, ready = True → True\npaid = True, ready = False → False";
-  if(ci===0 && t.spec.rows)t.target=t.spec.rows.slice(0,3).map(([args,want])=>
-    t.spec.expr+"("+args.map(pythonLiteral).join(", ")+") → "+pythonLiteral(want)).join("\n");
+  if(ci===0 && t.spec.rows)t.target=previewCases(t);
   if(t.spec.inputPrint) {
     const [name,cases]=t.spec.inputPrint;
     t.target=cases.map(([x,y])=>assignment(name,x)+" → "+(y===""?(t.spec.blankLine?"blank line":"no output"):String(y).replaceAll("\n"," ↵ "))).join("\n");

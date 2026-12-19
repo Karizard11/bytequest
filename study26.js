@@ -1,3 +1,4 @@
+import {choiceHint} from './choice-feedback'
 import {controls} from './case-lab13'
 import {offerReplay} from './replay13'
 import {orient} from './orientation13'
@@ -9,7 +10,7 @@ import { prepareGuide } from './teaching';
 import { showLive, labControls } from "./ai-view";
 import { editor } from "./editor";
 import { executeLesson } from "./runner";
-import { assignment, pythonLiteral } from "./python-values";
+import { assignment, pythonLiteral, previewCases } from "./python-values";
 import { crewArrival } from "./application";
 import { archive, audit, langFile } from "./voyage";
 import { library, cleared, earned, plan, studyTasks } from "./paths26";
@@ -315,10 +316,10 @@ export function workshop({
               b.classList.add("right26");
               pass(t);
             } else {
-              b.disabled = true;
+              host.querySelectorAll(".wrong26").forEach(option=>option.classList.remove("wrong26"));
               b.classList.add("wrong26");
               const chosen = t.choices[+b.dataset.choice26];
-              feedback(clean(t.feedback?.[chosen] || t.why) + " Try again.");
+              feedback(clean(choiceHint(t,chosen)));
               if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
               tone(230, 0.08);
             }
@@ -327,10 +328,7 @@ export function workshop({
     } else {
       const expected = t.target ??
         t.spec?.output ??
-        t.spec?.rows
-          ?.slice(0, 3)
-          .map(([x, y]) => (t.spec.expr ? t.spec.expr + "(" + x.map(arg=>JSON.stringify(arg)).join(", ") + ")" : JSON.stringify(x)) + " → " + JSON.stringify(y))
-          .join("\n");
+        previewCases(t);
       const hint = t.customHint ? esc(t.customHint) : t.columns===3 ? "Use three numbers per line. Spaces and commas both work." : t.field ? "Use one pair of numbers per line. Spaces and commas both work." : t.lab
         ? "Offline lab · " +
           (t.file === "prompt.md" || t.file === "SKILL.md"

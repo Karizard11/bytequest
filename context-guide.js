@@ -24,11 +24,31 @@ const notes=[
  [/\b(?:test|assert|expected)\b/i,'A test compares an observed result with a rule. Start with a known case, then try one right at the boundary.']
 ]
 const codeLanguages=new Set(['cs','objcs','js','java','objjava','cpp','objcpp','ts','py','go','rust','node','objpy','objjs','front','react','back','lua','php','ruby'])
+// A framework example has more specific semantics than a keyword such as class.
+const django = new Map([
+ ['return render(request,"trips.html",ctx)', 'A context entry named trips supplies the list that the template loops over. Check the response for a known trip name.'],
+ ['class Trip(models.Model):', 'Declare fields such as destination on the model. Django uses those fields as columns. Apply the migration before saving a Trip or querying Trip.objects.'],
+ ['form.is_valid()', 'Submit a booking with a required field missing. Validation should fail and the form should report the field error without writing a row.'],
+ ['client.get("/trips/")', 'The Django test client exercises the URL pattern and view together. Check both the status code and a trip name in the response.'],
+ ['with transaction.atomic():', 'If ticket creation raises an exception that leaves the block, Django rolls back the seat change too. Check that the seat is still available.']
+])
 export function lessonContext(c,r,title,code,why,practice){
  const unit=c.units[r.j]
  const specialist=c.kit?.units.find(u=>u.good===code&&u.lesson===why)
  if(specialist)return {title:specialist.topic,idea:specialist.lesson,sample:c.kit.script.split('\n').slice(Math.max(0,specialist.line-3),specialist.line+1).join('\n'),trace:'Check line '+specialist.line+' in '+c.kit.file+'. '+specialist.err,changes:[['Show the fault',specialist.bad,specialist.err]]}
  if(practice)return {title,idea:practice.why,sample:code,trace:why}
+ if(c.kit){
+  const source=c.units.find(u=>u.extra?.[0][0]===code && u.extra[0][1]===why)
+  if(source){
+   const topic=source.title
+   const previous=c.units.indexOf(source)-1
+   const prior=c.kit.units[previous]
+   const [before,effect]=prior?[prior.good,prior.lesson]:c.units[previous].extra[0]
+   const trace=(c.kit.name==='Django' && django.get(code)) ||
+     'Compare with the earlier step in '+c.kit.name+' · '+before+'\n'+effect
+   return {title:topic,idea:why,sample:code,trace,excerpt:true}
+  }
+ }
  const language=codeLanguages.has(c.id)
  const matches=notes.filter(([rule,hint])=>{
   if(hint.startsWith('Check the device map') && !['modbus','stm32','pi','arduino','i2c'].includes(c.id))return false

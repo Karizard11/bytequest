@@ -1,3 +1,4 @@
+import {pythonLiteral} from './python-values'
 import {offerReplay} from './replay13'
 import {orient} from './orientation13'
 import {tree,branchStatus} from './portfolio13'
@@ -424,7 +425,8 @@ function decision(course,n=0){
   const original=state.drafts[slot()]??initial()
   const prompt=step===1?`Replace <code>${fmtToken(l.old)}</code> with <code>${fmtToken(l.change)}</code> in the example. ${l.practice.output!==undefined?'Aim for this output.':'Run the code to check the change.'}`:fmt(l.goal)
   const spec=step===1?l.practice:l.test
-  const targets=spec.probes&&c.id==='qa'?undefined:spec.rows?.slice(0,3).map(([args,v])=>spec.expr+'('+args.map(a=>JSON.stringify(a)).join(', ')+') → '+JSON.stringify(v))||spec.probes?.slice(0,3).map(([s,v,init])=>(init&&l.lang==='Python'?init+'\n':'')+s+' → '+JSON.stringify(v))
+  const literal=l.lang==='Python'?pythonLiteral:x=>JSON.stringify(x)
+  const targets=spec.probes&&c.id==='qa'?undefined:spec.rows?.slice(0,3).map(([args,v])=>spec.expr+'('+args.map(literal).join(', ')+') → '+literal(v))||spec.probes?.slice(0,3).map(([s,v,init])=>(init&&l.lang==='Python'?init+'\n':'')+s+' → '+literal(v))
   mount(`<div class="lesson" style="--accent:${c.color}">
    <div class="rail"><button class="subtle" id="outline">${icon(c.icon,c.color)} ${c.name} ${icon('chevron-down')}</button><div class="pager11"><button id="prev11" aria-label="Previous lesson" title="Previous lesson" ${pos===0?'disabled':''}>${icon('chevron-left')}</button><span>Lesson ${num(pos)} / ${library[c.ci].mainCount}</span><button id="next11" aria-label="Next lesson" title="Next lesson" ${pos===library[c.ci].mainCount-1?'disabled':''}>${icon('chevron-right')}</button></div><div class="stretch"></div><div id="steps"></div><div class="stretch"></div><span id="lessonXP"></span><button id="guidebook" class="subtle">${icon('book-open')} Guide</button></div>
    <div class="studyGrid"><div class="studyLeft"><div id="viewport"></div>
@@ -571,7 +573,7 @@ function explainExample(stop=0){
  }
  function compareCases(){
    const cases=l.test.rows
-   const show=x=>l.lang==='Python'&&typeof x==='boolean'?(x?'True':'False'):JSON.stringify(x)
+   const show=l.lang==='Python'?pythonLiteral:x=>JSON.stringify(x)
    const columns=l.samples?['Arguments','Example','Your target']:['Arguments','Your target']
    const values=cases.map(([a,v],j)=>[a.map(show).join(', '),...(l.samples?[show(l.samples[j])]:[]),show(v)])
    open('<div class="overline">'+icon('table-properties')+' Test cases</div><h2>'+esc(l.title)+'</h2><p>'+fmt(l.goal)+'</p>'+gridHTML({columns,values})+'<h3>Trace a case</h3><p>'+esc(l.contrast||'The arguments on the left go to your function in order. Compare its return value with the target on the right.')+'</p><p>'+fmt(l.why)+'</p><button class="primary" id="backCode">Back to editor</button>')

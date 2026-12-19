@@ -7,6 +7,16 @@ export function pythonLiteral(x) {
   return JSON.stringify(x);
 }
 
+// Preserve the language of nested values in the target and in the test call.
+export function previewCases(task) {
+  const {expr,rows}=task.spec || {};
+  const literal=task.l?.lang==="Python" ? pythonLiteral : value=>JSON.stringify(value);
+  return rows?.slice(0,3).map(([args,want])=>{
+    const call=expr ? expr+"("+args.map(literal).join(", ")+")" : literal(args);
+    return call+" → "+literal(want);
+  }).join("\n");
+}
+
 export function assignment(names, input) {
   return names+" = "+(names.includes(",")?input.map(pythonLiteral).join(", "):pythonLiteral(input));
 }
