@@ -374,6 +374,82 @@ def check_projects(p):
     frame.locator('button').press('Enter')
     assert field.input_value() == 'visitor@example.org'
     print('HTML 100 phone layout, explicit labels, Tab order and contained submit passed', flush=True)
+    p.click('#courses')
+    p.click('[data-course="3"]')
+    p.click('[data-pos26="39"]')
+    p.click('#try26')
+    lab = p.locator('#previewPane .cssLab')
+    lab.locator('.cssStatus:has-text("Match this example")').wait_for()
+    assert p.inner_text('#editor26 .cm-content').strip() == ''
+    assert lab.locator('button:has-text("Your CSS")').is_disabled()
+    lab.locator('button:has-text("Tablet")').click()
+    assert lab.locator('iframe:visible').get_attribute('title') == 'Tablet CSS preview'
+    assert lab.locator('iframe:visible').count() == 1
+    lab.locator('button:has-text("Full size")').click()
+    assert lab.locator('.cssWindow').evaluate('el=>el.scrollWidth') >= 768
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    before = p.inner_text('#xp')
+    css = ('.board{display:grid;grid-template-columns:1fr;gap:12px}\n'
+           '@media(min-width:600px){.board{grid-template-columns:repeat(2,1fr)}}\n'
+           '.board div{background:#000080;color:#fff;padding:12px}')
+    p.click('#editor26 .cm-content')
+    p.keyboard.insert_text(css)
+    p.click('#check26')
+    p.wait_for_selector('#feedback26:has-text("Desktop")')
+    assert lab.get_attribute('data-screen') == '2'
+    assert lab.locator('.cssMismatch').count() >= 1
+    assert p.inner_text('#xp') == before
+    assert not p.is_visible('#continue26')
+    lab.locator('button:has-text("Target")').click()
+    desktop = lab.locator('iframe:visible').content_frame.locator('.board')
+    p.wait_for_function("document.querySelector('.cssLab').dataset.screen==='2'")
+    def columns():
+        return desktop.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")
+    from playwright.sync_api import expect
+    expect(desktop).to_have_css("display","grid")
+    assert columns() == 3
+    lab.locator('button:has-text("Your CSS")').click()
+    expect(desktop).to_have_css("grid-template-columns","578px 578px")
+    p.click('#reset26')
+    p.click('#editor26 .cm-content')
+    css += '\n@media(min-width:1000px){.board{grid-template-columns:1fr 1fr 1fr}}'
+    p.keyboard.insert_text(css)
+    p.click('#check26')
+    p.wait_for_selector('#continue26')
+    assert lab.locator('.cssScreens button:visible:has-text("✓")').count() == 3
+    with p.expect_download() as export:
+        p.click('#export26')
+    with zipfile.ZipFile(export.value.path()) as archive:
+        source = archive.read('Part-1.html').decode()
+        assert 'Part-1-Solution.css' in source and 'class="board"' in source
+        assert css in archive.read('Part-1-Solution.css').decode()
+    print('CSS 40 phone lab, desktop failure, computed styles, alternate solution and page export passed', flush=True)
+    p.set_viewport_size(dict(width=1366,height=820))
+    p.click('#outline')
+    p.click('[data-pos26="74"]')
+    p.click('#try26')
+    p.click('#editor26 .cm-content')
+    p.keyboard.insert_text('button:focus-visible { outline: 3px solid navy; outline-offset: 3px; }')
+    p.click('#check26')
+    p.wait_for_selector('#continue26')
+    controls = lab.locator('iframe:visible').content_frame
+    controls.get_by_text('Reserve').press('Tab')
+    expect(controls.get_by_text('Change')).to_have_css('outline-width','3px')
+    print('CSS 75 keyboard focus ring passed', flush=True)
+    p.click('#outline')
+    p.click('[data-pos26="5"]')
+    p.click('#try26')
+    lab.locator('.cssStatus:has-text("Match this example")').wait_for()
+    lab.locator('button:has-text("200% text")').click()
+    note = lab.locator('iframe:visible').content_frame.locator('.note')
+    expect(note).to_have_css("font-size","48px")
+    p.click('#editor26 .cm-content')
+    p.keyboard.insert_text('.note { font-size: 24px; }')
+    p.click('#check26')
+    p.wait_for_selector('#feedback26:has-text("200%")')
+    expect(note).to_have_css("font-size","24px")
+    assert lab.locator('button:has-text("200% text")').get_attribute('aria-pressed') == 'true'
+    print('CSS 6 enlarged target and fixed-size rejection passed', flush=True)
     assert not errors, errors
 
 

@@ -1,3 +1,4 @@
+import {cssCapstone} from './css-foundations'
 import {htmlCapstone} from './html-foundations'
 import {previewCases} from './python-values'
 import {plan} from './paths26'
@@ -133,6 +134,7 @@ function stationChecks(stage){
 }
 
 export function projectChecks(c,n){
+ if(c.id==='css')return cssCapstone(n)
  if(c.id==='html')return htmlCapstone(n)
  if(c.id==='py' && n>=2)return stationChecks(n)
  const j=2*n+1

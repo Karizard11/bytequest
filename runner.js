@@ -1,3 +1,4 @@
+import {cssLab} from "./css-lab";
 import { scriptsJob } from "./script-runner";
 import { scienceJob } from "./science/controller";
 import { modelJob } from "./viewer";
@@ -27,6 +28,7 @@ function lessonWorkerUrl(lang) {
   return urls.get(mode);
 }
 export function executeLesson(host, lesson, code, spec) {
+  if(lesson.lang==="CSS" && spec?.css)return cssLab(host,lesson,code,spec,executeLesson);
   if (lesson.lang === "PHP" || lesson.lang === "Ruby") {
     host.replaceChildren();
     return scriptsJob(lesson.lang, code, spec);
@@ -70,6 +72,9 @@ export function executeLesson(host, lesson, code, spec) {
       const data = JSON.stringify({ lang, code, fixture, spec }).replace(/</g, "\\u003c");
       frame = document.createElement("iframe");
       frame.title = "Your page";
+      if(spec?.cssProbe){
+        frame.style.cssText="width:"+spec.width+"px;max-width:none;height:280px;border:none;margin:0";
+      }
       frame.sandbox = "allow-scripts";
       window.addEventListener("message", receive);
       frame.srcdoc =

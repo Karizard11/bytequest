@@ -24,7 +24,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python and HTML. Run `npm run audit:courses` to see the remaining courses.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML and CSS. Run `npm run audit:courses` to see the remaining courses.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 
@@ -33,6 +33,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install playwright
 .venv/bin/python maintenance-check.py
 .venv/bin/python html-check.py
+.venv/bin/python css-check.py
 .venv/bin/python checkxp26.py
 .venv/bin/python offline-check.py
 .venv/bin/python offline-check.py ../outputs/ByteQuest.html
@@ -49,6 +50,10 @@ Use `javascriptTrial` for practice runs and exports of supplied values, function
 HTML keeps 30 three-stage lessons in `design.js` and `web.js`. The other 70 positions and five festival builds live in `html-foundations.js`. Keep workshop numbers, prerequisites and the entries in `review25/tracks.json` and `concepts26.txt` aligned. The HTML preview uses `html-checks.js` for source diagnostics, accessibility feedback and browser checks. A rule list in `spec.html` enables these checks. An empty list still checks markup and accessibility before any lesson-specific expression runs.
 
 Run `.venv/bin/python html-check.py` to test the sandboxed runner in Chrome. Use `.venv/bin/python -m playwright install webkit` followed by `.venv/bin/python html-check.py webkit` for WebKit. The suite includes valid variations, broken starters, all five project solutions and diagnostic checks. The standalone app checks in `maintenance-check.py` cover previewing examples, keyboard use, error recovery and the image in the downloaded ZIP.
+
+CSS workshops and the five noticeboard builds live in `css-foundations.js`. The `spec.css` reference uses the same fixture and base rules as the learner’s page. Each check lists a selector, computed properties or measurements, and an optional test state. `css-lab.js` uses sandboxed frames for 360px, 768px and 1200px, with additional checks on both sides of specified layout thresholds. `css-checks.js` compares browser values. Keep prompt requirements and selected measurements aligned when adding tasks.
+
+Use `.venv/bin/python css-check.py` to run Chrome and add `webkit` for WebKit. The checks include equivalent solutions, incomplete styles, repairs, breakpoint boundaries, text scaling, simulated focus, motion preferences and the live filter. `maintenance-check.py` also covers the standalone inspector, exported page and keyboard navigation.
 
 Most Python lessons use Skulpt. Lessons 86–90, 96 and 100 use the bundled Pyodide core for CSV, local files and statistics. Scientific Python and the Blender simulation also use Pyodide. For `spec.fileInput` the first argument is file contents. The grader writes each fixture into a new temporary directory in the worker and passes its path to the learner’s function. `pythonTrial` provides the same setup in custom runs and exported programs. Use `node python-foundations.test.cjs` to run both graders without the browser.
 

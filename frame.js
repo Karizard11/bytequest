@@ -1,3 +1,4 @@
+import {inspectCss} from './css-checks'
 import {gem} from './html-asset'
 import {gradeHtml} from './html-checks'
 const {React,useState,useEffect,createRoot,flushSync,transform}=window.jsxLab||{flushSync:fn=>fn()}
@@ -82,6 +83,14 @@ async function main(){
    const fallback=setTimeout(resolve,120)
    requestAnimationFrame(()=>{clearTimeout(fallback);resolve()})
   })
+  if(lang==="CSS" && spec?.cssProbe){
+   // On a busy phone the frame script can run before the host commits its
+   // actual viewport. A zero-width probe would resolve the wrong media rules.
+   const deadline=performance.now()+2000
+   while(innerWidth!==spec.width && performance.now()<deadline)
+    await new Promise(resolve=>setTimeout(resolve,30))
+   return inspectCss(document.head.querySelector("style:last-of-type"),code,spec.cssProbe)
+  }
   if(lang==="HTML" && spec?.html){
    const error=gradeHtml(code,spec.html,destinations)
    if(error)return report(error)

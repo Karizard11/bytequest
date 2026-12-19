@@ -22,6 +22,8 @@ Keep going in JavaScript with the ticket summary in lesson 20, the roster lookup
 
 In HTML, choose **Preview this example** to see how the browser reads the code before you try it yourself. Build a keyboard shortcut to the workshop in lesson 30, build an exhibit guide in lesson 50 and test a registration page in lesson 100. Try Tab and Enter inside the preview. Local shortcuts work, and sending a form stays inside the exercise. When a download includes `gem.svg`, keep it beside the HTML file.
 
+In CSS, start with lesson 4 and open **Provided HTML** to find the classes. Switch between **Target** and **Your CSS** after running your code. **Computed styles** shows which values the browser actually used. In lesson 40, try all three screen widths and inspect the first width that fails. Choose **Full size** to scroll a wide preview. When **200% text** is available, try it to see where text wraps. Keep the exported HTML and CSS files together.
+
 Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. In the mobile browser, use Task, Code and Output to move between panels.
 
 ## Plan an independent project

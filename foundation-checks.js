@@ -41,11 +41,6 @@ const checks = {
   6:['echo gettype(7);','A type tells you what kind of value you have. PHP reports integer for a whole number and string for text in quotes.', 'Which type does gettype("7") report?', 'string','integer'],
   9:['$name = "Jo";\necho $names;', 'The warning identifies the unknown variable $names. Compare this spelling with the first line.', 'With $count set earlier, which spelling reads it?', '$count','$Count']
  },
- css:{
-  5:['.card { color: blue; }\n.card p { color: inherit; }','A paragraph inside the card takes the colour of its parent. Here that means blue.','The parent changes to green. Which colour does the paragraph inherit?', 'Green','Blue'],
-  6:['html { font-size: 16px; }\np { font-size: 1.5rem; }','One rem is the root text size. Multiply 16 by 1.5 to get 24 pixels.', 'If the root size is 20 pixels, how large is 2rem?', '40 pixels','22 pixels'],
-  9:['img { max-width: 100%; }','A maximum of 100% keeps a wide image within its container. A smaller image can stay smaller.','A 500-pixel image sits inside a 300-pixel box. What is the maximum width here?', '300 pixels','500 pixels']
- },
  front:{
   5:['panel.classList.toggle("open")','toggle adds the class if absent and removes it if present. CSS can use the class to show a change.','The panel starts closed without the class. After two toggles, is open present?', 'No','Yes'],
   6:['button.addEventListener("click", event => {\n  console.log(event.target)\n})','The event describes what happened. target identifies the element actually clicked, even inside the button.', 'A user clicks an icon inside a button. Which element is the target?', 'The icon','Always the button'],

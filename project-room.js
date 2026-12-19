@@ -1,3 +1,4 @@
+import {cssDocument} from './css-checks'
 import {gem} from './html-asset'
 import {gates,projectFor,stageNames,projectKey,projectScore} from './project-briefs'
 import {projectChecks,trialResult,snapshot} from './project-checks'
@@ -45,6 +46,7 @@ function exportProject(c,v,until,send,open){
    if(src==null)return
    const path=root+'Check-'+(j+1)+'/'
    if(t.type==='patch')for(const [name,content] of Object.entries(c.kit.files||{}))files[path+name]=content
+   if(t.spec?.css)files[path+"index.html"]=cssDocument(t.l.fixture,"Solution.css")
    if(t.l?.lang==='HTML' && src.includes('gem.svg'))files[path+'gem.svg']=gem
    if(t.files)for(const [name,content] of Object.entries(t.files(src)))files[path+name]=content
    if(t.spec?.stdin)files[path+'Sample-input.txt']=t.spec.stdin[0][0].join('\n')+'\n'
@@ -137,6 +139,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
    '<div class="commands11"><button class="primary" id="verify11">'+(isPlan?'Simulate plan':isPatch?'Check changes':code?'Run checks':'Check file')+'</button><button id="pass11" class="subtle" '+(verified(i)?'':'hidden')+'>Continue →</button></div></section></div>')
   el('coach11').ontoggle=()=>{if(n>0&&el('coach11')?.open){v.notes[field('used')]=1;refresh()}}
   const inputs=el('projectInputs'),output=el('report11')
+  if(t.spec?.css)job=executeLesson(el('runPreview11'),code,'',{...t.spec,preview:true})
   const change=value=>{
    if(busy){token++;job?.cancel();busy=false;el('verify11').disabled=false}
    if(value.length>16000){output.textContent='Draft too long to save. Use at most 16,000 characters.';el('pass11').hidden=true;return}

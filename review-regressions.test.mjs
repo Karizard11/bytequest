@@ -502,3 +502,49 @@ test("HTML workshops, hints, prerequisites and five festival builds stay in sync
   }
   assert.equal(answers.size,75);
 });
+
+test("CSS lessons keep visual references, earlier prerequisites and independent builds aligned",()=>{
+  const {library,plan,projectChecks}=paths.exports;
+  const c=library[3], units=require("./review25/tracks.json")[3].units;
+  const answers=new Set();
+  let anchors=0,repairs=0,blank=0;
+  function checkTarget(t){
+    assert.equal(t.l.lang,"CSS");
+    assert.ok(t.l.view && t.l.fixture.length);
+    assert.equal(t.spec.css.target,t.answer);
+    assert.ok(t.spec.css.checks.length);
+    assert.ok(t.spec.css.checks.every(([selector,keys])=>selector && keys));
+    assert.ok(t.spec.css.breakpoints.every(n=>n>360 && n<1200));
+    assert.notEqual(t.start,t.answer);
+    answers.add(t.answer);
+  }
+  for(const r of c.lessons.slice(0,100)){
+    const q=plan(c.ci,r.p);
+    if(q.legacy!=null){anchors++;continue}
+    assert.equal(q.tasks.length,1);
+    const [t]=q.tasks;
+    checkTarget(t);
+    assert.equal(r.title,t.guide.title);
+    assert.equal(r.skill.goal,t.topic);
+    assert.equal(units[r.j].rows[r.k][2],t.topic);
+    if(r.info)assert.deepEqual(r.info,[t.guide.sample,t.guide.trace]);
+    assert.deepEqual(r.skill.refs.map(x=>x.p+1),r.foundation.requires);
+    assert.ok(r.foundation.requires.every(n=>n>0 && n<=r.p));
+    assert.ok(t.hint && t.hint!==t.guide.trace);
+    if(t.start){assert.equal(q.mode,"Debug");repairs++}
+    else blank++;
+    if(r.k===9){
+      assert.equal(q.mode,"Mini-project");
+      assert.equal(t.start,"");
+      assert.ok(t.spec.css.checks.length>=5);
+    }
+  }
+  assert.deepEqual([anchors,repairs,blank],[30,31,39]);
+  for(let n=0;n<5;n++){
+    const [t]=projectChecks(c,n);
+    checkTarget(t);
+    assert.equal(t.start,"");
+    assert.ok(t.spec.css.checks.length>=4);
+  }
+  assert.equal(answers.size,75);
+});

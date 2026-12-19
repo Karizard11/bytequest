@@ -1,3 +1,4 @@
+import {cssDocument} from './css-checks'
 import {gem} from './html-asset'
 import {taskId, recordTask, awardWorkshop, resultLabel, reviewAttempt, finishReview} from './learning'
 import {choiceHint} from './choice-feedback'
@@ -68,6 +69,7 @@ export function workshop({
     ed,
     job,
     exampleJob,
+    cssReady,
     busy = false,
     closed = false;
   const narrow = matchMedia("(max-width:910px)");
@@ -99,6 +101,7 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
+      if(t.spec?.css)files["Part-"+(n+1)+".html"]=cssDocument(t.l.fixture,"Part-"+(n+1)+"-Solution.css");
       if(t.l?.lang==="HTML" && (saved(n) ?? t.answer)?.includes("gem.svg"))files["gem.svg"]=gem;
       if(t.spec?.stdin)files["Sample-input.txt"]=t.spec.stdin[0][0].join("\n")+"\n";
       if (t.l?.lang === "JavaScript" && r.foundation) {
@@ -232,6 +235,7 @@ export function workshop({
     job?.cancel();
     job = null;
     exampleJob?.cancel();
+    cssReady?.disconnect();
     exampleJob = null;
   }
   // Worked examples are instruction. Only requesting an actual solution
@@ -388,7 +392,8 @@ export function workshop({
             ? "Structure checks only. Review the meaning yourself."
             : "Change the input and check the live preview.")
         : t.l
-          ? t.spec.html ? "Run your page to check its structure and accessibility. Try local links and controls in the preview."
+          ? t.spec.css ? "Compare your page with the target below. Run your CSS to inspect the result at all three widths."
+            : t.spec.html ? "Run your page to check its structure and accessibility. Try local links and controls in the preview."
             : t.spec.crewAssignment ? "Keep print available for the next step. Spaces around = are optional."
             : t.spec.capacity ? "The last check changes the limit to 12. Use your named constant so the calculation adapts."
             : t.spec.stdin ? "Try your own replies or run all "+t.spec.stdin.length+" checks to complete this lesson."
@@ -402,6 +407,15 @@ export function workshop({
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
+      if(t.spec?.css){
+        const pane=$("previewPane");
+        cssReady=new ResizeObserver(()=>{
+          if(closed || job || !host.clientWidth)return;
+          cssReady.disconnect();
+          job=executeLesson(pane,t.l,"",{...t.spec,preview:true});
+        });
+        cssReady.observe(host);
+      }
       if(t.context){
         const info=document.createElement("details")
         info.className="review"

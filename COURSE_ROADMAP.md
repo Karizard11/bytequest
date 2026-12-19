@@ -150,4 +150,22 @@ The HTML audit now passes all eight targets. Matching questions went from 68 to 
 
 Chrome and WebKit each passed 264 sandboxed preview cases. The standalone Chrome checks include missing alt text, a keyboard-operated disclosure, offline image export and phone-width registration. The checks cover selected markup and accessibility mistakes. A manual screen reader walkthrough and beginner playtests are still needed.
 
-The next core batch is CSS, followed by SQL. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Native package checks remain open.
+## Eighth delivery · CSS 1–100 and the island noticeboard
+
+The 30 three-stage lessons remain in place. The other 70 positions are now 31 debugging exercises and 39 builds from a blank editor. Every tenth lesson is an independent stylesheet project. The five noticeboard stages use fresh content and requirements.
+
+| Chapter builds | Skills tested |
+| --- | --- |
+| Harbor sign and notice card | Selector scope, inheritance, relative sizes, borders and spacing |
+| Ticket row and responsive crew grid | Cascade, flexbox, grid tracks and breakpoint boundaries |
+| Reading panel and manifest links | Text enlargement, line height, link recognition and wrapping |
+| Expandable status panel and keyboard action row | Overflow, flexible height, focus rings and source order |
+| Adaptive filters and workshop toolbar | Container queries, wrapping controls, positioning and motion preferences |
+
+The preview compares the target and learner’s computed values in phone, tablet and desktop frames. Breakpoint tasks also check immediately below and at the requested change. A failed width opens its inspector. Learners can enlarge text on applicable tasks and open the exported HTML beside their own stylesheet offline.
+
+Matching questions fell from 68 to zero and choice-only lessons from 19 to two. Outside the three-stage lessons, 39 of 78 coding tasks start blank, up from zero of 61. CSS joins HTML and Python in the strict audit. No other course changed its results.
+
+Chrome and WebKit each passed 262 CSS preview cases. These checks compare selected styles and geometry at tested widths. They do not assess every possible design or device. The standalone checks cover alternate grid solutions, phone-width navigation, CSS exports, keyboard focus and enlarged text.
+
+The next core batch is SQL. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Native package checks remain open.
