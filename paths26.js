@@ -1,3 +1,4 @@
+import {htmlFoundation} from './html-foundations'
 import {javascriptFoundation} from './javascript-foundations'
 import {foundation} from './python-foundations'
 import {operations} from './operations13'
@@ -24,7 +25,7 @@ import {courses} from './catalog'
 export const library=raw.map(({i,id,name,goal,prior,units})=>{
  const base=courses[i],kit=kits[i-55]
  const lessons=units.flatMap((unit,j)=>unit.items.map(([title,kind,old,info],k)=>({
-  foundation:id==='py'?foundation(j*10+k+1):id==='js'?javascriptFoundation(j*10+k+1):undefined,
+  foundation:id==='py'?foundation(j*10+k+1):id==='js'?javascriptFoundation(j*10+k+1):id==='html'?htmlFoundation(j*10+k+1):undefined,
   title:(id==='cs'&&beaconTitle(j*10+k+1))||title,kind,old,info,group:unit.title,j,k,p:j*10+k,
   key:kind==='Existing'?base.lessons[old].key:kind==='Studio anchor'?'r'+(i-55)+'_'+j:'learn26_'+i+'_'+(j*10+k)
  })))
@@ -162,8 +163,8 @@ function lessonPlan(ci,p){
   const {mode,guide}=r.foundation,tasks=[]
   if(c.id==='py' && p===8)tasks.push(syntaxCheck(question))
   if(c.id==='py' && p===3)tasks.push({...question('Which message appears first?\nprint("Leave")\nprint("Arrive")','Leave',['Arrive','Both on the same line'],'Python runs the top line first. Each print puts its message on a new line.'),guide})
-  tasks.push(application(ci,p))
-  return {mode,example:guide.sample,meaning:guide.trace,focus:guide.title,lead:guide.idea,tasks,revision:c.id==='js'?'js14':'py14'}
+  tasks.push(c.id==='html'?{...r.foundation.task}:application(ci,p))
+  return {mode,example:guide.sample,meaning:guide.trace,focus:guide.title,lead:guide.idea,tasks,revision:c.id==='html'?'html14':c.id==='js'?'js14':'py14'}
  }
  if(c.ai)return aiPlan(c,p,question)
  const beginner=beginnerPlan(ci,p,question)

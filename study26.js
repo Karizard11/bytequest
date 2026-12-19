@@ -1,3 +1,4 @@
+import {gem} from './html-asset'
 import {taskId, recordTask, awardWorkshop, resultLabel, reviewAttempt, finishReview} from './learning'
 import {choiceHint} from './choice-feedback'
 import {controls} from './case-lab13'
@@ -66,6 +67,7 @@ export function workshop({
   let i = !review && tasks[v.notes[stage]] ? v.notes[stage] : 0,
     ed,
     job,
+    exampleJob,
     busy = false,
     closed = false;
   const narrow = matchMedia("(max-width:910px)");
@@ -97,6 +99,7 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
+      if(t.l?.lang==="HTML" && (saved(n) ?? t.answer)?.includes("gem.svg"))files["gem.svg"]=gem;
       if(t.spec?.stdin)files["Sample-input.txt"]=t.spec.stdin[0][0].join("\n")+"\n";
       if (t.l?.lang === "JavaScript" && r.foundation) {
         const trial=javascriptTrial(t.spec);
@@ -228,6 +231,8 @@ export function workshop({
     ed = null;
     job?.cancel();
     job = null;
+    exampleJob?.cancel();
+    exampleJob = null;
   }
   // Worked examples are instruction. Only requesting an actual solution
   // marks an attempt as guided.
@@ -289,6 +294,21 @@ export function workshop({
       tabs.append(button);
     });
     select(0);
+    if(c.id==="html" && r.foundation && guide.sample){
+      const example=document.createElement("details");
+      example.className="htmlExample26";
+      example.innerHTML='<summary>Preview this example</summary><div></div><small role="status"></small>';
+      tabs.before(example);
+      example.ontoggle=async()=>{
+        exampleJob?.cancel();
+        if(!example.open || closed || !example.isConnected)return;
+        const host=example.querySelector("div");
+        const run=exampleJob=executeLesson(host,t.l,guide.sample,{});
+        host.querySelector("iframe").title="Worked example";
+        const result=await run.result;
+        if(!closed && !result.canceled)example.querySelector("small").textContent=result.error||result.output||"";
+      };
+    }
     $("try26").onclick=()=>{
       grid.removeAttribute("data-teaching");
       $("steps26").scrollIntoView({block:"nearest"});
@@ -368,7 +388,8 @@ export function workshop({
             ? "Structure checks only. Review the meaning yourself."
             : "Change the input and check the live preview.")
         : t.l
-          ? t.spec.crewAssignment ? "Keep print available for the next step. Spaces around = are optional."
+          ? t.spec.html ? "Run your page to check its structure and accessibility. Try local links and controls in the preview."
+            : t.spec.crewAssignment ? "Keep print available for the next step. Spaces around = are optional."
             : t.spec.capacity ? "The last check changes the limit to 12. Use your named constant so the calculation adapts."
             : t.spec.stdin ? "Try your own replies or run all "+t.spec.stdin.length+" checks to complete this lesson."
             : t.spec.inputs ? "C# practice subset · The input changes between tests. Use the supplied variable." : t.application ? "Try your own solution. Run it to see what happens." : "Run your solution against the lesson checks."

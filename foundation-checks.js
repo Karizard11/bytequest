@@ -1,11 +1,6 @@
 // Lesson numbers are one-based, as shown in the course list. Each transfer
 // changes the data or setting while keeping the technique just demonstrated.
 const checks = {
- html:{
-  5:['<html lang="en">\n<head><title>Travel</title></head>\n</html>','lang identifies the language for readers and speech tools. en means English and fr means French. title labels the tab.','Which change helps a speech tool read a French page?', 'Set lang to fr','Change only the tab title'],
-  6:['<h1>Ferries</h1>\n<h2>Morning</h2>','The main heading gives the page topic. A level-two heading opens a section inside that topic.', 'Where would Departures fit under the page topic Trips?', 'A level-two heading','The browser tab alone'],
-  9:['<h1>Trips</h1>\n<h2>North</h2>\n<h2>South</h2>','North and South have equal importance. Matching heading levels make them siblings. An h3 would start a section inside the preceding h2.','East is a third route at the same level. Which tag should open it?', '<h2>','<h3>']
- },
  sql:{
   5:["SELECT '09', 9;",'The quoted value is text with two characters. A number stores the quantity 9 and loses the leading zero.','Which value preserves a three-character code?',"'007'",'7'],
   6:['WHERE paid AND (east OR west)','OR accepts either direction. Parentheses combine the directions first. AND requires payment for either one.','Can an unpaid passenger going west pass this rule?','No, payment is required','Yes, west alone is enough'],

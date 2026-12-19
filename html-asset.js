@@ -1,0 +1,1 @@
+export const gem='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><path fill="#2978ff" d="M10 2h20l9 13-19 23L1 15Z"/><path fill="#65daff" d="M10 2h20L20 15H1Z"/><path fill="#1742b3" d="M20 15h19L20 38Z"/></svg>'

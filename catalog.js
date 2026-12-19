@@ -53,7 +53,7 @@ export const courses=[
   if(!old||trial===example)throw Error('Missing edit '+title)
   const key=id+lessons.length
   const lang=settings.lang||({py:'Python',html:'HTML',css:'CSS',react:'React',node:'Node.js'})[id]||'JavaScript'
-  const normalize=t=>typeof t==='object'?t:{output:String(t)}
+  const normalize=t=>id==='html'?{...t,html:[]}:typeof t==='object'?t:{output:String(t)}
   lessons.push({title,why,read,example,trial,old,change,options,because,practice:normalize(practice),goal,start,answer,test:normalize(test),key,offset:source.indexOf("@"),lang,...settings})
  }
  build(add)

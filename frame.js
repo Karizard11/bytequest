@@ -1,3 +1,5 @@
+import {gem} from './html-asset'
+import {gradeHtml} from './html-checks'
 const {React,useState,useEffect,createRoot,flushSync,transform}=window.jsxLab||{flushSync:fn=>fn()}
 const {lang,code,fixture,spec}=window.PAYLOAD
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],txt=e=>e?.textContent.trim().replace(/\s+/g,' ')||'',text=s=>txt($(s)),texts=s=>all(s).map(txt)
@@ -18,16 +20,32 @@ function submit(){
  flushSync(()=>$('form').dispatchEvent(event))
  return event.defaultPrevented
 }
+const destinations=new WeakMap()
+if(lang==='HTML')document.addEventListener('submit',e=>e.preventDefault())
 let root,issue=''
 function report(error=''){parent.postMessage({error:String(error).slice(0,350),output:document.title?'Page title · '+document.title.slice(0,120):'',rendered:text('body').slice(0,300)},'*')}
 window.addEventListener('error',e=>{issue=e.message;report(issue)})
-document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()})
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a')
+ if(!link)return
+ e.preventDefault()
+ const href=destinations.get(link)
+ if(lang!=='HTML'||!href?.startsWith('#'))return
+ const target=document.getElementById(href.slice(1))
+ if(!target)return
+ const temporary=target.tabIndex<0 && !target.hasAttribute('tabindex')
+ if(temporary)target.setAttribute('tabindex','-1')
+ target.focus({preventScroll:true})
+ if(temporary)target.removeAttribute('tabindex')
+ target.scrollIntoView({block:'nearest'})
+})
 async function render(){
  if(root){flushSync(()=>root.unmount());root=null}
  document.body.innerHTML=fixture||''
  document.title=''
  if(lang==='HTML'){
   const page=new DOMParser().parseFromString(code,'text/html')
+  page.querySelectorAll('a[href]').forEach(el=>destinations.set(el,el.getAttribute('href')))
   page.querySelectorAll('script,iframe,frame,meta,object,embed,base,link,style').forEach(el=>el.remove())
   page.querySelectorAll('*').forEach(el=>{for(const attr of [...el.attributes])if(/^on|href$|action$/i.test(attr.name)&&!(/^href$/i.test(attr.name)&&attr.value.startsWith('#')))el.removeAttribute(attr.name)})
   document.documentElement.lang=page.documentElement.lang
@@ -35,7 +53,7 @@ async function render(){
   document.body.replaceChildren(...page.body.childNodes)
   await Promise.all(all('img').map(async img=>{
    if(img.getAttribute('src')==='gem.svg'){
-    img.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><path fill="#2978ff" d="M10 2h20l9 13-19 23L1 15Z"/><path fill="#65daff" d="M10 2h20L20 15H1Z"/><path fill="#1742b3" d="M20 15h19L20 38Z"/></svg>')
+    img.src='data:image/svg+xml,'+encodeURIComponent(gem)
     await img.decode()
    }
   }))
@@ -64,6 +82,10 @@ async function main(){
    const fallback=setTimeout(resolve,120)
    requestAnimationFrame(()=>{clearTimeout(fallback);resolve()})
   })
+  if(lang==="HTML" && spec?.html){
+   const error=gradeHtml(code,spec.html,destinations)
+   if(error)return report(error)
+  }
   let pass=true
   if(spec?.check){
    pass=new Function('$','all','text','texts','style','num','click','type','submit','source','return ('+spec.check+')')($,all,text,texts,style,num,click,type,submit,code)

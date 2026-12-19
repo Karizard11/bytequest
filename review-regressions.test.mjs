@@ -433,3 +433,72 @@ test("All main paths have goals, distinct neighbours, explained repairs and alig
     }
   }
 });
+
+test("HTML diagnostics catch repaired markup while allowing fragments and optional tags",()=>{
+  const module={exports:{}};
+  new Function("module","exports","require",bundle(
+    "export {markupIssue} from './html-checks'"
+  ))(module,module.exports,require);
+  const {markupIssue}=module.exports;
+  for(const src of ["<p>Hi<br>there","<OL><LI>One<LI>Two</OL>",'<img alt="a > b">',"<input required />"])
+    assert.equal(markupIssue(src),"",src);
+  assert.match(markupIssue("<main>\n<h1>News</h2></main>"),/^Line 2 .*match/);
+  assert.match(markupIssue('<label for="port>Stop</label>'),/quoted value/);
+  assert.match(markupIssue('<input id="a" ID="b">'),/appears twice/);
+  assert.match(markupIssue("<nav>Menu"),/Close <nav>/);
+});
+
+test("HTML workshops, hints, prerequisites and five festival builds stay in sync",()=>{
+  const {library,plan,projectChecks}=paths.exports;
+  const c=library[2], units=require("./review25/tracks.json")[2].units;
+  const module={exports:{}};
+  new Function("module","exports","require",bundle(
+    "export {markupIssue} from './html-checks'"
+  ))(module,module.exports,require);
+  const answers=new Set();
+  let anchors=0, repairs=0;
+  for(const r of c.lessons.slice(0,100)){
+    const q=plan(c.ci,r.p);
+    if(q.legacy!=null){
+      const l=c.base.lessons[q.legacy];
+      assert.ok(l.test.html && l.practice.html);
+      anchors++;
+      continue;
+    }
+    assert.equal(q.tasks.length,1);
+    const [t]=q.tasks;
+    assert.equal(t.l.lang,"HTML");
+    assert.ok(t.l.view && t.spec.html.length);
+    assert.ok(t.hint && t.hint!==t.guide.trace);
+    assert.equal(t.guide.title,r.title);
+    assert.equal(t.topic,r.skill.goal);
+    assert.deepEqual(r.skill.refs.map(x=>x.p+1),r.foundation.requires);
+    assert.ok(r.foundation.requires.every(n=>n>0 && n<=r.p));
+    assert.equal(units[r.j].rows[r.k][2],t.topic);
+    if(r.info)assert.deepEqual(r.info,[t.guide.sample,t.guide.trace]);
+    if(t.start){
+      assert.equal(q.mode,"Debug");
+      assert.notEqual(t.start,t.answer);
+      repairs++;
+    }
+    if(r.k===9){
+      assert.equal(q.mode,"Mini-project");
+      assert.equal(t.start,"");
+      assert.ok(t.spec.html.length>=5);
+    }
+    for(const src of [t.guide.sample,t.answer])
+      assert.equal(module.exports.markupIssue(src),"",r.title);
+    answers.add(t.answer);
+  }
+  assert.equal(anchors,30);
+  assert.equal(repairs,26);
+  for(let n=0;n<5;n++){
+    const [t]=projectChecks(c,n);
+    assert.equal(t.start,"");
+    assert.equal(t.l.lang,"HTML");
+    assert.ok(t.spec.html.length>=5);
+    assert.equal(module.exports.markupIssue(t.answer),"");
+    answers.add(t.answer);
+  }
+  assert.equal(answers.size,75);
+});

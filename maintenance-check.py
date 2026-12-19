@@ -321,6 +321,59 @@ def check_projects(p):
                        '      if(row.score>=min) names.push(row.name);\n    }\n'
                        '  } catch { return []; }\n  return names;\n}',
                        '[{"name":"Sky","score":5}]\n5', '["Sky"]', 9)
+    p.set_viewport_size(dict(width=1366,height=820))
+    p.click('#courses')
+    p.click('[data-course="2"]')
+    p.click('[data-pos26="49"]')
+    before = p.inner_text('#xp')
+    p.click('.htmlExample26 summary')
+    p.frame_locator('.htmlExample26 iframe').locator('h1:has-text("Ship")').wait_for()
+    assert p.inner_text('#xp') == before
+    p.click('#try26')
+    p.click('#editor26 .cm-content')
+    assert p.inner_text('#editor26 .cm-content').strip() == ''
+    exhibit = ('<main><h1>Gems</h1>\n<figure><img alt="Blue stone" src="gem.svg">'
+               '<figcaption>Sapphire</figcaption></figure>\n<details><summary>Terms</summary>'
+               '<dl><dt>Facet</dt><dd>Flat face</dd></dl></details></main>')
+    p.keyboard.insert_text(exhibit.replace('alt="Blue stone" ', ''))
+    p.click('#check26')
+    p.wait_for_selector('#feedback26:has-text("alt text")')
+    assert not p.is_visible('#continue26')
+    p.click('#reset26')
+    p.click('#editor26 .cm-content')
+    p.keyboard.insert_text(exhibit)
+    p.click('#check26')
+    p.wait_for_selector('#continue26')
+    frame = p.frame_locator('#previewPane iframe')
+    assert frame.locator('img').evaluate('el=>el.naturalWidth') > 0
+    frame.locator('summary').press('Enter')
+    assert frame.locator('dd').is_visible()
+    with p.expect_download() as export:
+        p.click('#export26')
+    with zipfile.ZipFile(export.value.path()) as archive:
+        assert exhibit in archive.read('Part-1-Solution.html').decode()
+        assert archive.read('gem.svg').startswith(b'<svg')
+    print('HTML 50 missing alt, keyboard disclosure and offline image export passed', flush=True)
+    p.set_viewport_size(dict(width=390,height=844))
+    p.click('#outline')
+    p.click('[data-pos26="99"]')
+    p.click('#try26')
+    p.click('#editor26 .cm-content')
+    p.keyboard.insert_text('<main><h1>Register</h1><label for="s">Step</label><progress id="s" max="3" value="2"></progress>'
+                           '<table><caption>Places</caption><thead><tr><th scope="col">Pier</th><th scope="col">Free</th></tr></thead>'
+                           '<tbody><tr><td>Oak</td><td>5</td></tr></tbody></table>'
+                           '<form><label for="address">Email</label><input required name="email" id="address" type="email" aria-describedby="help">'
+                           '<p id="help">For tickets</p><button type="submit">Join</button></form></main>')
+    p.click('#check26')
+    p.wait_for_selector('#continue26')
+    field = frame.get_by_label("Email")
+    assert field.input_value() == ''
+    field.fill('visitor@example.org')
+    field.press('Tab')
+    assert frame.locator('button').evaluate('el=>el.matches(":focus")')
+    frame.locator('button').press('Enter')
+    assert field.input_value() == 'visitor@example.org'
+    print('HTML 100 phone layout, explicit labels, Tab order and contained submit passed', flush=True)
     assert not errors, errors
 
 

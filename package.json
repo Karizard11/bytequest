@@ -7,7 +7,7 @@
     "check:unused": "node check-unused.cjs",
     "test:smoke": "node --test save-queue.test.mjs && node check-unused.cjs && node paths-test.cjs",
     "test:regressions": "node --test review-regressions.test.mjs",
-    "test": "node --test save-queue.test.mjs && node --test review-regressions.test.mjs && node --test learning.test.cjs && node check-unused.cjs && node paths-test.cjs && node beacon-test.cjs && node eleven-audit.cjs && node education13.cjs && node project-test.cjs && node depth-test.cjs && node curriculum-audit.cjs && node application-test.cjs && node python-foundations.test.cjs && node course-quality-audit.cjs --course=py --strict=py && node ai-tests.cjs",
+    "test": "node --test save-queue.test.mjs && node --test review-regressions.test.mjs && node --test learning.test.cjs && node check-unused.cjs && node paths-test.cjs && node beacon-test.cjs && node eleven-audit.cjs && node education13.cjs && node project-test.cjs && node depth-test.cjs && node curriculum-audit.cjs && node application-test.cjs && node python-foundations.test.cjs && node course-quality-audit.cjs --course=py --strict=py && node course-quality-audit.cjs --course=html --strict=html && node ai-tests.cjs",
     "build:ferry": "node ferrybuild.cjs",
     "audit:courses": "node course-quality-audit.cjs"
   },
@@ -32,6 +32,7 @@
     "@fontsource/jersey-10": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@lezer/highlight": "1.2.5",
+    "@lezer/html": "1.3.14",
     "@lezer/javascript": "1.5.8",
     "@php-wasm/web-8-3": "3.1.68",
     "@ruby/3.3-wasm-wasi": "2.10.1",

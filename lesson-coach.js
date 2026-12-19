@@ -127,6 +127,7 @@ export function feedbackCoach({l,step,ed,res,code,spec,fallback}){
  const lines=code.split('\n')
  let tip=fallback,detail=''
  if(!code.trim())tip=hello[l.lang]&&l.start===''&&expected!=null?'Start with the output instruction. A different example is '+hello[l.lang]+'. Change the message to match your goal.':'Start with one instruction. Open the hint if you need a starting point.'
+ else if(l.lang==='HTML' && error!=='The page did not pass the check yet.')tip=error
  else if(/offline (?:teaching subset|lab|simulation)/i.test(error)){
   tip=error
  }else if(step===1&&code===l.example){

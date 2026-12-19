@@ -101,7 +101,7 @@ The first two Community Tournament capstones use fresh challenges. After lesson 
 
 The audit excludes original three-stage lessons. Removing 36 questions reduced the number of two-option questions by nine while increasing their share. The course passes six of eight targets. Keep the remaining two visible in the audit and defer the whole-course requirement until both pass.
 
-Verification covers runnable examples, failing starters, working solutions, changed inputs, sample exports and both tournament stages. Offline Chrome checks use alternate implementations for all five mini-projects, verify that practice earns no XP and inspect each ZIP. The last project also runs at phone width. These are automated checks. Beginner playtests and native package checks remain open.
+Verification covers runnable examples, failing starters, working solutions, changed inputs, sample exports and both tournament stages. Offline Chrome checks use alternate implementations for all five mini-projects, verify that practice earns no XP and inspect each ZIP. The last project also runs at phone width. These are automated checks. Native package checks remain open.
 
 Next in the core sequence is Python 51–100. JavaScript 51–200 still needs browser projects and replacements for the remaining matching and two-option questions.
 
@@ -129,4 +129,25 @@ The change covers 224 cases across 65 courses. All three results occur in the se
 
 Python now passes all eight existing audit targets. Two of 35 questions still have two options, down from 27. The strict Python audit runs in `npm test`. JavaScript’s two-option share is now 8%, leaving matching questions as its remaining audit gap. The full audit found no course that lost a previously passing target.
 
-The next core batch is HTML, followed by CSS and SQL. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Beginner playtests and native package checks remain open.
+## Seventh delivery · HTML 1–100 and the festival project
+
+The first three positions in each chapter retain the three-stage lessons. The other 70 positions now include 26 page repairs and 44 blank builds. Each workshop offers a rendered example and a separate hint. Every tenth lesson begins with a blank editor. The five festival stages use different destinations, content and form values from the chapter builds.
+
+| Chapter build | What learners can check |
+| --- | --- |
+| 10 · Departure board | Page language, tab title and heading order |
+| 20 · Island route index | Ordered stops and fragment destinations |
+| 30 · Workshop shortcut | Skip link, landmarks and Tab order |
+| 40 · Festival directory | Table rows, visible labels and email validation |
+| 50 · Curator’s pocket guide | Image description, caption and keyboard disclosure |
+| 60 · Historical timetable | Machine-readable dates and quotation attribution |
+| 70 · Two-stop reservation | Fixed and editable fields in the submitted data |
+| 80 · Meal order slip | One radio selection and independent extras |
+| 90 · Passenger request desk | Numeric boundaries, descriptions and text limits |
+| 100 · Accessible registration | Progress, timetable, keyboard use and validation |
+
+The HTML audit now passes all eight targets. Matching questions went from 68 to zero, choice-only lessons from 18 to two and the longest repeated task sequence from three to one. Outside the three-stage lessons, 52 of 78 coding tasks start blank, up from 39 of 62. HTML joins Python as a required audit in `npm test`. No other course changed its audit results.
+
+Chrome and WebKit each passed 264 sandboxed preview cases. The standalone Chrome checks include missing alt text, a keyboard-operated disclosure, offline image export and phone-width registration. The checks cover selected markup and accessibility mistakes. A manual screen reader walkthrough and beginner playtests are still needed.
+
+The next core batch is CSS, followed by SQL. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Native package checks remain open.

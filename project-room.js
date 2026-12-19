@@ -1,3 +1,4 @@
+import {gem} from './html-asset'
 import {gates,projectFor,stageNames,projectKey,projectScore} from './project-briefs'
 import {projectChecks,trialResult,snapshot} from './project-checks'
 import {editor} from './editor'
@@ -44,6 +45,7 @@ function exportProject(c,v,until,send,open){
    if(src==null)return
    const path=root+'Check-'+(j+1)+'/'
    if(t.type==='patch')for(const [name,content] of Object.entries(c.kit.files||{}))files[path+name]=content
+   if(t.l?.lang==='HTML' && src.includes('gem.svg'))files[path+'gem.svg']=gem
    if(t.files)for(const [name,content] of Object.entries(t.files(src)))files[path+name]=content
    if(t.spec?.stdin)files[path+'Sample-input.txt']=t.spec.stdin[0][0].join('\n')+'\n'
    files[path+'Readme.txt']=[t.caption,t.source,t.l?.fixture,t.l?.lang==='SQL'?seed:''].filter(Boolean).join('\n')

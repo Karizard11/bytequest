@@ -2,24 +2,6 @@
 // additional harmless markup rather than comparing the student's source.
 const page='<article class="card"><p>Ferry</p></article><p id="outside">Pier</p>'
 const rows={
- html:{
-  4:['Write the visible part of a page','Put a paragraph saying Boarding now in the body. Keep the page title Ferry in the head.',
-   '<html>\n<head><title>Ferry</title></head>\n<body>\n\n</body>\n</html>','<html><head><title>Ferry</title></head>\n<body><p>Boarding now</p></body></html>',
-   'document.title === "Ferry" && text("body p") === "Boarding now"',
-   '<html>\n<head><title>Harbor</title></head>\n<body><p>Arrivals</p></body>\n</html>','The head stores page information. Its title appears on the tab. The body holds the visible paragraph. A p tag starts it and /p closes it.'],
-  5:['Describe a page for a reader','Set the page language to French using fr. Give the tab the title Port. Keep the visible heading Quai.',
-   '<html><head></head>\n<body><h1>Quai</h1></body></html>','<html lang="fr"><head><title>Port</title></head>\n<body><h1>Quai</h1></body></html>',
-   'document.documentElement.lang.toLowerCase()==="fr" && document.title==="Port" && text("h1")==="Quai"',
-   '<html lang="en">\n<head><title>Bay</title></head>\n<body><h1>Dock</h1></body>\n</html>','lang on html describes the language of the page. This helps screen readers choose a pronunciation. The title names the tab and h1 names the visible page.'],
-  6:['Build a heading hierarchy','Make Routes the single main heading. Put West beneath it as a second-level heading. Follow that heading with the paragraph Daily.',
-   '<h1>Routes</h1>','<h1>Routes</h1>\n<h2>West</h2>\n<p>Daily</p>',
-   'all("h1").length===1 && text("h1")==="Routes" && text("h1 ~ h2")==="West" && text("h2 ~ p")==="Daily"',
-   '<h1>Travel</h1>\n<h2>East</h2>\n<p>Weekly</p>','h1 names the whole page. h2 starts a section under it. A paragraph gives the detail for that section.'],
-  9:['Give matching sections equal importance','Keep the main heading and Morning section. Add Evening as a second section at the same level as Morning.',
-   '<h1>Trips</h1>\n<h2>Morning</h2>','<h1>Trips</h1>\n<h2>Morning</h2>\n<h2>Evening</h2>',
-   'all("h1").length===1 && text("h1")==="Trips" && texts("h2").join("|")==="Morning|Evening" && text("h1 ~ h2")==="Morning"',
-   '<h1>Menu</h1>\n<h2>Food</h2>\n<h2>Drinks</h2>','Food and Drinks are sections of the same menu. Using h3 for Drinks would suggest a subsection of Food.']
- },
  css:{
   4:['Select one card','Make the text in the card blue. Leave the outside line alone. The lab supplies the two elements below.',
    '.card {\n\n}', '.card { color: blue; }',
