@@ -1,3 +1,4 @@
+import {replayProgram} from './scenario-runner'
 import {systemsLab} from './systems-lab'
 import {lua,lauxlib,lualib,to_luastring as bytes,to_jsstring as string} from 'fengari'
 
@@ -23,8 +24,9 @@ function runLua(code){
   return {output:log.join('\n').slice(0,3000)}
  }finally{lua.lua_close(L)}
 }
-self.onmessage=({data:{lang,code,spec={}}})=>{
+self.onmessage=async({data:{lang,code,spec={}}})=>{
  const run=s=>lang==='Lua'?runLua(s):systemsLab(s,lang)
+ if(spec.replay)return postMessage(await replayProgram(run,code,spec))
  let res={}
  try{
   if(lang==='Rust' && spec.capacity){

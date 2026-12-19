@@ -1,10 +1,13 @@
+import {checkWeb} from './web-exercises'
+import {replayProgram} from './scenario-runner'
 import {fieldRun} from './field-runtime'
 import {checkShell} from './shell'
 import {pythonLiteral,assignment} from './python-values'
 import {classLab} from './objectlab'
 import {runC} from './clab'
-function nodeLab(){
+function nodeLab(input){
  const files=new Map([['note.txt','Ready'],['crew.txt','Jo,Kai']])
+ if(input)for(const key of Object.keys(input.files||{}))files.set(key,input.files[key])
  function readFileSync(name){if(!files.has(name))throw Error('No lab file named '+name);return files.get(name)}
  class EventEmitter {
   constructor(){this.listeners=new Map()}
@@ -16,7 +19,7 @@ function nodeLab(){
   fs:{readFileSync,writeFileSync:(name,x)=>{files.set(name,String(x))},appendFileSync:(name,x)=>{files.set(name,(files.get(name)||'')+x)}},
   'fs/promises':{readFile:async name=>readFileSync(name)}
  }))
- return {module:{exports:{}},process:{argv:['node','app.js','Sky','4'],env:{REGION:'east'}},
+ return {module:{exports:{}},process:{argv:['node','app.js',...(input?.args||['Sky','4'])],env:{REGION:input?.region??'east'}},
  require:name=>{const m=modules.get(name.replace(/^node:/,''));if(!m)throw Error('This offline simulation does not include the Node.js module '+name+'. Try fs, fs/promises, path, events or http.');return m},
  request:(server,url)=>{let response; server({url,method:'GET'},{statusCode:200,end(body){if(response)throw Error('The response already ended.');response={status:this.statusCode,body}}});return response}}
 }
@@ -25,6 +28,8 @@ const ordered=v=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.f
 import _ from 'lodash'
 import * as d3 from 'd3-array'
 self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
+ if(spec.webTest)return postMessage(await checkWeb(code,spec.webTest,nodeLab,{_,d3}))
+ if(spec.replay)return postMessage(await replayProgram(s=>runC(s,lang),code,spec))
  if(spec.fieldLab)return postMessage(fieldRun(code,spec.fieldLab))
  if(lang==='Shell')return postMessage(checkShell(code,spec.shell))
  if(['C#','Java','C++'].includes(lang)){

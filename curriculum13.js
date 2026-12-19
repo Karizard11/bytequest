@@ -1,3 +1,4 @@
+import {installBatch} from './workshop-batch'
 import {installField} from './field-course'
 import {installOperations} from './ops-course'
 import {installGit} from './git-course'
@@ -100,6 +101,7 @@ export function organise(library,plan){
   if(c.id==='gitops101')installGit(c)
   installOperations(c)
   installField(c)
+  installBatch(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Seventeen web, service and language courses
+
+- Added 1,133 runnable activities, including 165 blank chapter projects, plus 83 extra capstone checks. JavaScript chapter projects now extend through lesson 100.
+- Added interactive page and chart checks, ordered API calls, tests against broken implementations, schema migrations and repeatable language inputs.
+- Added typed predictions to 148 test-design activities and 129 specialist reviews. The 17 courses join the required audit, bringing the total to 42 of 110 passing.
+
 ## Fifteen course labs
 
 - Added 1,030 runnable activities, including 150 chapter projects, and 75 extra capstone checks across hardware, networking, data and programming courses.

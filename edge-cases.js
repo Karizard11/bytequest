@@ -1,8 +1,10 @@
+import {workshopEdges} from './workshop-batch'
 import {fieldEdges} from './field-course'
 // Each follow-up is a prediction, followed by the correct response, two
 // distractors and a debrief. Python and JS also run this input in the worker.
 export const cases = {
   ...fieldEdges,
+  ...workshopEdges,
   devops: [
     ["A job has no needs. When can it start?","Immediately","After the last job","After approval","Only listed dependencies delay a job."],
     ["Which file crosses a job boundary?","The uploaded artifact","Every local file","Only the log","Each job starts fresh and downloads the declared artifact."],
@@ -107,7 +109,8 @@ export const cases = {
     ["Transform [1, 3] with factor 2 and bonus −3. What comes back?", "[0, 3]","[−1, 3]","[0, 0]","Multiply before adding the bonus. Clamp only the negative result to zero.",
       [[[1,3],2,-3],[0,3]]],
     ["Two entries for Bo score 5 and 6. With a minimum of 5, how many names are returned?", "2","1","0","Both scores qualify, including the boundary. Preserve duplicate names in feed order.",
-      ['[{"name":"Bo","score":5},{"name":"Bo","score":6}]',[5],["Bo","Bo"]]]
+      ['[{"name":"Bo","score":5},{"name":"Bo","score":6}]',[5],["Bo","Bo"]]],
+    ...workshopEdges.js.slice(5)
   ],
   html: [
     ["A third route is a peer of Bay and Hill. Which heading suits it?", "h2","h1","h3","The page has one main heading. Sibling routes share the same heading level."],
@@ -150,6 +153,7 @@ export const cases = {
 export function projectSpec(spec,edge) {
   const row=edge?.[5];
   if(!row) return spec;
+  if(spec.webTest)return {...spec,webTest:{...spec.webTest,inputs:[...spec.webTest.inputs,row]}};
   if(spec.loader) return {...spec,loader:{...spec.loader,cases:[...spec.loader.cases,row]}};
   if(spec.logCases) return {...spec,logCases:{...spec.logCases,rows:[...spec.logCases.rows,row]}};
   const field=spec.stdin?"stdin":"rows";

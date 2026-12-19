@@ -1,3 +1,4 @@
+import {replayProgram} from './scenario-runner'
 import {DefaultRubyVM} from '@ruby/wasm-wasi/dist/browser'
 import {init} from './node_modules/@php-wasm/web-8-3/asyncify/php_8_3.js'
 async function ruby(module,src){
@@ -57,6 +58,7 @@ self.onmessage=async({data:{lang,code,module,spec}})=>{
  let output=''
  try{
   if(module instanceof Uint8Array)module=await WebAssembly.compile(module)
+  if(spec.replay)return postMessage(await replayProgram(async s=>({output:await run(module,s)}),code,spec))
   output=(await run(module,code)).slice(0,3000)
   if(spec?.output!==undefined&&output!==spec.output)throw Error('Expected '+JSON.stringify(spec.output)+'. Got '+JSON.stringify(output)+'.')
   const stripped=code.replace(lang==='PHP'?/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\/\/.*|#.*|\/\*[\s\S]*?\*\//g:/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#.*/g,' ')

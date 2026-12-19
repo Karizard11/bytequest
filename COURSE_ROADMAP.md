@@ -289,6 +289,24 @@ The offline Chrome run checked all 1,105 reference submissions with three inputs
 
 These results measure coverage and behaviour. Learning outcomes still need beginner playtests. The boards run per-tick teaching subsets. Network+ uses address and service snapshots. A topology editor and packet capture exercises remain open. The Python stepper shows variables and line costs. Dedicated structure animations and broader performance experiments remain open. Data work uses small local fixtures. Native packages still need device checks.
 
+## Fifteenth delivery · Phase 4 across 17 paths
+
+All 17 paths now pass the same eight targets. Across these paths, 701 choice-only lessons, 936 matching questions and 310 two-option questions fell to zero. The audit now counts 685 blank starts among 1,444 coding tasks outside the three-stage lessons. The other 93 audit records are unchanged. Academy courses still contain 1,177 choice-only lessons.
+
+| Paths | What learners do |
+| --- | --- |
+| JavaScript, Front End, React, TypeScript, JavaScript Libraries | Transform data, narrow types, build interactive pages and draw charts with labels and measurable geometry. |
+| Node.js, Back End, Database Design, Quality Assurance | Run local events, handle ordered requests, preserve bookings during a migration and distinguish working code from faulty versions. |
+| C#, C++, Java, Rust, Go, Lua, Ruby, PHP | Repair, adapt and write programs, then run them with fresh declarations and edge cases. |
+
+The batch adds 1,133 activities, including 165 blank chapter projects, and 83 extra practical capstone checks. Earlier JavaScript workshops continue through lesson 50. There are 420 chapter projects across 42 paths. Another 148 test-design activities now include a typed prediction. The 129 specialist reviews ask for a consequence as well as a choice.
+
+### Verification and limits
+
+The browser harness runs 1,216 reference submissions and rejects nonempty starters. Chrome and WebKit walkthroughs cover a chapter project and a capstone check in each of the 17 paths, plus five prediction sequences at phone width. The tests cover the included fixtures. They cannot show whether learners can explain the same idea unaided a week later.
+
+The compiled languages use teaching subsets. Many advanced features still depend on reasoning exercises, and several paths share numerical practice. Node and HTTP exercises model local behaviour. Native device testing, deployment, and learner observations remain open.
+
 ### Next batch
 
-Plan for 17 paths together. Finish JavaScript and cover the four web interface paths, four server and testing paths, five compiled languages and three scripting languages. Keep independent tests for each and retain the eight audit thresholds. The [tracker](COURSE_PROGRESS.md) lists the 85 remaining paths, including every Studio track.
+The [tracker](COURSE_PROGRESS.md) lists 68 remaining paths. Group design and architecture, object design, graphics and AI workflows into an 18-path delivery. Then cover AI systems and the 45 Studio courses in batches of at least 15. Keep separate verification for each discipline.

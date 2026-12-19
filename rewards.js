@@ -35,7 +35,7 @@ export function restoreRewards(raw) {
   for(const key of Object.keys(badges)) if(raw?.badges?.[key]===true) r.badges[key]=true;
   for(const [i,t] of themes.entries()) if(t.cost && raw?.owned?.[i]===true) r.owned[i]=true;
   for(const [key,mask] of Object.entries(raw?.stars||{})){
-    if(/^learn26_(?:[0238]_\d?|(?:17|18|2[2-7]|4[2-9]|5[0-4])_\d?|1_[0-4]?)9$/.test(key) && [1,3,5,7].includes(mask)) r.stars[key]=mask;
+    if(/^learn26_(?:[0-9]|1[1-578]|2[2-7]|30|3[6-9]|4[02-9]|5[0-4])_\d?9$/.test(key) && [1,3,5,7].includes(mask)) r.stars[key]=mask;
   }
   return r;
 }

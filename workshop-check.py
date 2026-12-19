@@ -1,0 +1,108 @@
+"""Test the built offline application. Requires Playwright and local Chrome."""
+from pathlib import Path
+import subprocess
+import json
+import sys
+from playwright.sync_api import sync_playwright
+
+url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
+cases=json.loads(subprocess.check_output(["node","workshop.test.cjs","--cases"]))
+assert len(cases)==1216
+
+def workers(p):
+    source=subprocess.check_output(["node","-e", """
+    process.stdout.write(require('esbuild').buildSync({entryPoints:['runner.js'],format:'iife',
+      globalName:'RunnerTest',bundle:true,write:false}).outputFiles[0].text)
+    """]).decode()
+    p.add_script_tag(content=source)
+    failures=[]
+    selected=sorted(cases,key=lambda t:t["id"] not in ["php","ruby","react","front"])
+    for i in range(0,len(selected),20):
+        result=p.evaluate("""async items=>{
+          const host=document.createElement("div")
+          document.body.append(host)
+          const errors=[]
+          for(const t of items){
+            const run=code=>RunnerTest.executeLesson(host,t.l,code,t.spec).result
+            const label=t.id+" "+t.p
+            const r=await run(t.answer)
+            if(r.error)errors.push([label,r.error])
+            if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
+          }
+          host.remove()
+          return errors
+        }""", selected[i:i+20])
+        failures+=result
+        if result or i%100==0:
+            print(i,result[:3],flush=True)
+    assert not failures,len(failures)
+    print("All 1,216 answers and nonempty drafts checked",flush=True)
+
+def play(p):
+    def enter(t):
+        p.click("#courses")
+        p.click(f'[data-course="{t["ci"]}"]')
+        p.click(f'[data-pos26="{t["p"]}"]')
+        p.click("#try26")
+    def write(text,editor="#editor26"):
+        p.click(editor+" .cm-content")
+        p.keyboard.press("ControlOrMeta+a")
+        p.keyboard.insert_text(text)
+    for ci in dict.fromkeys(t["ci"] for t in cases):
+        t=next(row for row in cases if row["ci"]==ci and row["p"]%10==9 and row["p"]<100)
+        print("Project",t["id"],flush=True)
+        enter(t)
+        write(t["answer"])
+        if t["spec"].get("replay") or t["spec"].get("webTest",{}).get("inputs"):
+            before=p.inner_text("#xp")
+            p.click(".inputLab .opsControls button")
+            p.wait_for_selector('.opsPractice:has-text("Draft ·")')
+            assert p.inner_text("#xp")==before
+        p.click("#check26")
+        p.wait_for_selector("#continue26")
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        cap=next(row for row in cases if row["ci"]==ci and row["p"]>=100)
+        p.click("#findAll")
+        p.fill("#query11",cap["brief"])
+        p.click(f'[data-go11="project11/{ci}/{cap["p"]-100}"]')
+        p.click(f'[data-task11="{cap["index"]}"]')
+        p.wait_for_selector("#projectEditor")
+        write(cap["answer"],"#projectEditor")
+        p.click("#verify11")
+        p.wait_for_selector("#pass11")
+        print("Capstone",cap["id"],flush=True)
+    for id in ["cpp","react","db","qa","back"]:
+        t=next(t for t in cases if t["id"]==id and t["prediction"])
+        enter(t)
+        write(t["prediction"])
+        p.click("#check26")
+        p.wait_for_selector("#continue26")
+        p.click("#continue26")
+        if p.locator("#try26").is_visible():
+            p.click("#try26")
+        write(t["answer"])
+        p.click("#check26")
+        p.wait_for_selector("#continue26")
+        print("Forecast",id,flush=True)
+
+with sync_playwright() as pw:
+    webkit="webkit" in sys.argv
+    browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel="chrome")
+    errors=[]
+    p=browser.new_page(viewport=dict(width=390,height=844),offline=not webkit,reduced_motion="reduce")
+    p.set_default_timeout(18000)
+    p.on("pageerror",lambda error:errors.append(str(error)))
+    p.on("request",lambda req:errors.append(req.url) if req.url.startswith(("http:","https:")) else None)
+    try:
+        p.goto(url,timeout=90000)
+        p.wait_for_selector("#predict")
+        if "ui" not in sys.argv:
+            workers(p)
+        if "workers" not in sys.argv:
+            play(p)
+        assert not errors,errors
+    except Exception:
+        print(errors[:4],p.evaluate("document.body.innerText.slice(-500)"),flush=True)
+        raise
+    finally:
+        browser.close()

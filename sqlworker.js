@@ -105,7 +105,7 @@ self.onmessage=async({data:{code,spec,reference,requires}})=>{
   const sets=spec?.workshop?rosterChanges:spec?.mode==="query"?["",extra]:[""]
   function open(changes,readOnly){
    const db=new sql.Database()
-   db.exec('PRAGMA foreign_keys=ON;'+seed+(spec?.workshop?schedule:'')+changes+(readOnly?'PRAGMA query_only=ON;':''))
+   db.exec('PRAGMA foreign_keys=ON;'+seed+(spec?.workshop?schedule:'')+(spec?.schemaSetup||'')+changes+(readOnly?'PRAGMA query_only=ON;':''))
    return db
   }
   for(const [i,changes] of sets.entries()){

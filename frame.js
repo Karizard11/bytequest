@@ -1,3 +1,4 @@
+import * as d3 from 'd3-array'
 import {inspectCss} from './css-checks'
 import {gem} from './html-asset'
 import {gradeHtml} from './html-checks'
@@ -40,7 +41,7 @@ document.addEventListener('click',e=>{
  if(temporary)target.removeAttribute('tabindex')
  target.scrollIntoView({block:'nearest'})
 })
-async function render(){
+async function render(chartIndex=0){
  if(root){flushSync(()=>root.unmount());root=null}
  document.body.innerHTML=fixture||''
  document.title=''
@@ -71,6 +72,8 @@ async function render(){
    document.body.append(mount)
    root=createRoot(mount)
    flushSync(()=>root.render(React.createElement(App)))
+  }else if(spec?.chart){
+   new Function("values","d3",'"use strict";\n'+code)([...spec.chart.rows[chartIndex][0]],d3)
   }else new Function('"use strict";\n'+code)()
  }
 }
@@ -100,6 +103,63 @@ async function main(){
   if(lang==="HTML" && spec?.html){
    const error=gradeHtml(code,spec.html,destinations)
    if(error)return report(error)
+  }
+  if(spec?.chart){
+   const {title,scale,label,interactive,rows}=spec.chart
+   for(const [i,[input,values]] of rows.entries()){
+    if(i)await render(i)
+    const svg=$("svg")
+    if(svg?.getAttribute("role")!=="img"||svg.getAttribute("aria-label")!==title)throw Error("Give the SVG its requested image role and accessible name.")
+    const bars=all("svg rect")
+    const at="For "+JSON.stringify(input)+" · "
+    if(bars.length!==values.length)throw Error(at+"Expected "+values.length+" bars. Found "+bars.length+".")
+    for(const [j,bar] of bars.entries()){
+     const v=values[j],name=at+"Bar "+(j+1)
+     if(bar.namespaceURI!=="http://www.w3.org/2000/svg")throw Error("Use the SVG namespace to create the rectangles.")
+     for(const [key,want] of Object.entries({x:30*j,width:22,height:v*scale,y:100-v*scale})){
+      if(!bar.hasAttribute(key)||Number(bar.getAttribute(key))!==want)throw Error(name+" needs "+key+" = "+want+".")
+     }
+     if(label&&bar.getAttribute("aria-label")!=="Bar "+(j+1)+" = "+v)throw Error(name+" needs a label with its unscaled value.")
+     if(interactive){
+      bar.dispatchEvent(new MouseEvent("click",{bubbles:true}))
+      if(text("output")!==String(v))throw Error(name+" should display "+v+" when clicked.")
+     }
+    }
+   }
+   await render()
+  }
+  if(spec?.page){
+   const {expected,button,label,typed,live,reset,keyboard}=spec.page
+   const out=()=>$("output")?.textContent
+   function compare(i){
+    if(out()!==expected[i])throw Error("After "+(i?typed?"typing "+JSON.stringify(typed[i-1]):"click "+i:"initial render")+", output should read "+JSON.stringify(expected[i])+". Found "+JSON.stringify(out()??"no output")+".")
+    if(live&&$("output").getAttribute("aria-live")!=="polite")throw Error("Let assistive technology announce the changed output politely.")
+   }
+   const action=()=>typed?type("input",typed[0]):click("button:not(#reset)")
+   compare(0)
+   for(let i=1;i<expected.length;i++){
+    if(typed){
+     if($("input")?.getAttribute("aria-label")!==label)throw Error("Check the input’s accessible name.")
+     type("input",typed[i-1])
+    }else{
+     if(text("button:not(#reset)")!==button)throw Error("Add a button labelled "+button+".")
+     click("button:not(#reset)")
+    }
+    compare(i)
+   }
+   if(reset){
+    if(text("button#reset")!=="Reset")throw Error("Include a Reset button with id reset.")
+    click("#reset")
+    if(out()!==expected[0]||typed&&$("input")?.value!=="")throw Error("Reset must restore the initial display and clear any input.")
+    action()
+    compare(1)
+   }
+   if(keyboard){
+    const target=$(typed?"input":"button:not(#reset)")
+    flushSync(()=>target.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})))
+    if(out()!==expected[0]||typed&&$("input")?.value!=="")throw Error("Escape should restore the initial state.")
+   }
+   await render()
   }
   let pass=true
   if(spec?.check){

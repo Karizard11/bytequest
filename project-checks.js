@@ -1,3 +1,4 @@
+import {batchCapstone} from './workshop-batch'
 import {fieldCapstone} from './field-course'
 import {operationsCapstone} from './ops-course'
 import {gitCapstone} from './git-course'
@@ -139,14 +140,14 @@ export function projectChecks(c,n){
   }
   const anchor=c.lessons.filter(r=>r.j===which&&r.kind==='Existing').at(-1)
   const l=c.base.lessons[anchor.old]
-  if(c.id==='cs'&&which<3){
+  if(c.id==='cs'&&which<3&&!c.lessons[which*10+9].foundation){
    const t=plan(c.ci,which*10+9).tasks.find(x=>x.l)
    if(t)return {...t,type:'code',title:c.units[which].title}
   }
   return {l,title:l.title,type:'code',caption:l.goal,start:l.start.trim()===l.answer.trim()?'':l.start,spec:l.test,why:l.test.hint||l.because,answer:l.answer}
  }
  const modules=n===0?[j]:n===1?[j-1,j]:n===2?[j-1,j]:n===3?[2,j-1,j]:[4,6,j-1,j]
- return modules.map(pick).concat(fieldCapstone(c,j))
+ return modules.map(pick).concat(fieldCapstone(c,j),batchCapstone(c,j))
 }
 export function trialResult(task,value){
  if(task.type==='file'){

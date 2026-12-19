@@ -76,6 +76,15 @@ The lesson planner applies `field-course.js` to 15 paths. The course banks live 
 - `field-view.js` shows switch and sensor overrides, board outputs, bus events, result charts, regex highlights and the stepper. Only draft runs accept changes to the board input.
 - `node --test field.test.cjs` checks the course structure and executes the JavaScript, pattern and C++ tasks. After `npm run build`, run `.venv/bin/python field-lab-check.py` with Playwright and Chrome for all 1,105 submissions, Python examples, faulty drafts and phone-width walkthroughs. Use `.venv/bin/python field-lab-check.py ui webkit` for the WebKit walkthrough.
 
+## Web, service, testing and language workshops
+
+`workshop-batch.js` installs 1,133 activities and 83 extra capstone checks across 17 paths. Each ten-lesson chapter retains its three-stage lessons. The earlier JavaScript chapters, C# Beacon exercises and introductory Rust repairs keep their own progression. The `workshop-*.js` banks supply the task, example, source, tests and any prediction. `workshop-view.js` runs a draft against one input without awarding credit.
+
+- `scenario-runner.js` prepends input declarations for a fresh run. C#, C++, Java, Rust and Go use teaching subsets. PHP and Ruby use WebAssembly. Lua uses Fengari.
+- `web-exercises.js` checks JavaScript and TypeScript transforms, local Node APIs, sequences of requests sharing a store and test suites against faulty implementations. `frame.js` checks interactions on the actual page and measures SVG elements for chart exercises.
+- Database tasks run SQLite constraints and migration checks. The seed in exported Starting-data.sql includes existing bookings when required.
+- `node --test workshop.test.cjs` checks course structure and runs the available Node workers. After `npm run build`, use `.venv/bin/python workshop-check.py workers` to check all 1,216 submissions and nonempty starters in Chrome. Run `.venv/bin/python workshop-check.py ui` and `.venv/bin/python workshop-check.py ui webkit` for phone-width project and prediction walkthroughs. These scripts require Playwright, Chrome and the Playwright WebKit browser.
+
 ## Operations labs
 
 DevOps, Docker and Kubernetes, infrastructure as code and site reliability share the worker in `ops-worker.js`. Each has 104 lessons, ten chapter projects within those lessons, and five separate capstone stages. The four lesson banks feed `ops-course.js`. `ops-view.js` provides the scenario selector, prediction, input display, timeline and final state. Each check starts clean. Projects expose one practice scenario and run two more on submission.

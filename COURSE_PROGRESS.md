@@ -1,6 +1,6 @@
 # Course quality tracker
 
-**25 of 110 paths meet all eight automated targets. 85 need work.**
+**42 of 110 paths meet all eight automated targets. 68 need work.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
@@ -12,15 +12,15 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 
 | Group | Paths | Passing | Need work |
 | --- | ---: | ---: | ---: |
-| Core route | 5 | 4 | 1 |
+| Core route | 5 | 5 | 0 |
 | Operations | 6 | 6 | 0 |
 | Boards and embedded systems | 3 | 3 | 0 |
 | Buses and networking | 4 | 4 | 0 |
 | Data and science | 4 | 4 | 0 |
-| Web interfaces and libraries | 4 | 0 | 4 |
-| Server development and testing | 4 | 0 | 4 |
-| Compiled languages | 5 | 0 | 5 |
-| Scripting languages | 3 | 0 | 3 |
+| Web interfaces and libraries | 4 | 4 | 0 |
+| Server development and testing | 4 | 4 | 0 |
+| Compiled languages | 5 | 5 | 0 |
+| Scripting languages | 3 | 3 | 0 |
 | Algorithms and programming techniques | 4 | 4 | 0 |
 | Design and architecture | 5 | 0 | 5 |
 | Object design practice | 5 | 0 | 5 |
@@ -43,13 +43,13 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Target | Rule | Paths missing it |
 | --- | --- | ---: |
-| `choiceOnly` | At most 10% choice-only generated lessons | 84 |
-| `matching` | At most 20% term-matching questions | 84 |
+| `choiceOnly` | At most 10% choice-only generated lessons | 68 |
+| `matching` | At most 20% term-matching questions | 68 |
 | `reveals` | At most 5% answer-revealing feedback | 0 |
-| `twoOption` | At most 10% two-option questions | 31 |
+| `twoOption` | At most 10% two-option questions | 18 |
 | `maxRepeat` | The same question appears in at most three lessons | 55 |
 | `goalIsTitle` | No objectives identical to the title | 0 |
-| `blankStart` | At least 10% of code tasks start empty | 81 |
+| `blankStart` | At least 10% of code tasks start empty | 68 |
 | `textDefects` | No flagged text defects | 0 |
 
 ## Core route
@@ -57,7 +57,7 @@ A path may miss more than one target. Percentages use the same denominators and 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
 | Python | `py` | 201 | **Pass** |
-| JavaScript | `js` | 200 | matching 40% |
+| JavaScript | `js` | 200 | **Pass** |
 | HTML | `html` | 113 | **Pass** |
 | CSS | `css` | 113 | **Pass** |
 | SQL | `sql` | 117 | **Pass** |
@@ -103,37 +103,37 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Frontend | `front` | 104 | choiceOnly 32%, matching 78% |
-| React | `react` | 111 | choiceOnly 46%, matching 72%, twoOption 13%, blankStart 0% |
-| TypeScript | `ts` | 122 | choiceOnly 40%, matching 50%, twoOption 14%, blankStart 0% |
-| JavaScript Libraries | `jslibs` | 109 | choiceOnly 47%, matching 59%, blankStart 0% |
+| Frontend | `front` | 104 | **Pass** |
+| React | `react` | 111 | **Pass** |
+| TypeScript | `ts` | 122 | **Pass** |
+| JavaScript Libraries | `jslibs` | 109 | **Pass** |
 
 ## Server development and testing
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Node.js | `node` | 116 | choiceOnly 36%, matching 55%, twoOption 15%, blankStart 9% |
-| Backend | `back` | 127 | choiceOnly 51%, matching 46%, twoOption 16%, blankStart 0% |
-| Database Design | `db` | 104 | choiceOnly 11%, matching 78% |
-| Software Testing | `qa` | 132 | choiceOnly 52%, matching 40%, twoOption 23%, blankStart 0% |
+| Node.js | `node` | 116 | **Pass** |
+| Backend | `back` | 127 | **Pass** |
+| Database Design | `db` | 104 | **Pass** |
+| Software Testing | `qa` | 132 | **Pass** |
 
 ## Compiled languages
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| C# | `cs` | 200 | choiceOnly 38%, twoOption 47% |
-| C++ | `cpp` | 200 | choiceOnly 39%, matching 38%, twoOption 14%, blankStart 6% |
-| Java | `java` | 200 | choiceOnly 38%, matching 39%, twoOption 14%, blankStart 5% |
-| Rust | `rust` | 119 | choiceOnly 52%, matching 54%, twoOption 14%, blankStart 0% |
-| Go | `go` | 118 | choiceOnly 55%, matching 54%, twoOption 16%, blankStart 0% |
+| C# | `cs` | 200 | **Pass** |
+| C++ | `cpp` | 200 | **Pass** |
+| Java | `java` | 200 | **Pass** |
+| Rust | `rust` | 119 | **Pass** |
+| Go | `go` | 118 | **Pass** |
 
 ## Scripting languages
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Lua | `lua` | 115 | choiceOnly 45%, matching 57%, twoOption 15%, blankStart 0% |
-| Ruby | `ruby` | 117 | choiceOnly 47%, matching 55%, twoOption 16%, blankStart 2% |
-| PHP | `php` | 119 | choiceOnly 52%, matching 53%, twoOption 15%, blankStart 3% |
+| Lua | `lua` | 115 | **Pass** |
+| Ruby | `ruby` | 117 | **Pass** |
+| PHP | `php` | 119 | **Pass** |
 
 ## Algorithms and programming techniques
 

@@ -1,3 +1,4 @@
+import {hasInputs,inputPanel} from './workshop-view'
 import {fieldPanel,fieldResult} from './field-view'
 import {operationsPanel,operationsResult} from './ops-view'
 import {gitTerminal,gitResult} from './git-view'
@@ -134,7 +135,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   const help=words((t.l?.read?.split('|')[0]||t.why))
   const example=t.l?.example
   page('<button class="link" data-back11>‹ Project brief</button><div class="projectSplit"><section><h2>Check '+(i+1)+' / '+tasks.length+' · '+esc(t.title)+'</h2>'+
-   (t.spec?.fieldLab?'<p class="fieldInstructions">'+esc(t.caption)+'</p>':'<p>'+words(t.caption)+'</p>')+
+   (t.spec?.workshopId||t.spec?.fieldLab?'<p class="fieldInstructions">'+esc(t.caption)+'</p>':'<p>'+words(t.caption)+'</p>')+
    (optional?'<pre>'+esc(optional)+'</pre>':'')+
    (code?.lang==='SQL'?sqlTables(t.spec):'')+
    (isPatch?'<p>Review the highlighted alternatives below. Change only the faulty parts of the file. The preview follows each edit. This checks the supplied patches offline.</p><ul>'+t.details.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><details '+(n<2?'open':'')+'><summary>File preview</summary><pre id="patch11"></pre></details>':'')+
@@ -174,8 +175,8 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   }else{
    inputs.innerHTML='<div class="fileBar11"><b>'+esc(code?.lang||t.file)+'</b><span id="where11"></span></div><div id="projectEditor"></div>'
    edit=editor(code?.lang||'Text',src(i),change,run,el('projectEditor'),el('where11'))
-   if(t.spec?.fieldLab||t.spec?.ops){
-    practice=(t.spec.fieldLab?fieldPanel:operationsPanel)(t,()=>edit.state.doc.toString(),()=>busy)
+   if(hasInputs(t)||t.spec?.fieldLab||t.spec?.ops){
+    practice=(hasInputs(t)?inputPanel:t.spec.fieldLab?fieldPanel:operationsPanel)(t,()=>edit.state.doc.toString(),()=>busy)
     inputs.before(practice.box)
    }
    if(t.spec?.git||t.spec?.shell){

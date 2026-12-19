@@ -1,0 +1,66 @@
+import {seed} from "./sqlcourse"
+import {exerciseIds,predict} from "./workshop-common"
+import {languageExercise,languages} from "./workshop-languages"
+import {webExercise} from "./workshop-web"
+import {testExercise,handlerExercise} from "./workshop-services"
+import {pageExercise} from "./workshop-pages"
+import {databaseExercise} from "./workshop-database"
+import {installReviews} from "./workshop-review"
+
+function build(id,j,k){
+ if(languages.includes(id))return languageExercise(id,j,k)
+ if(id==="front"||id==="react")return pageExercise(id,j,k)
+ if(id==="qa")return testExercise(j,k)
+ if(id==="back")return handlerExercise(j,k)
+ if(id==="db")return databaseExercise(j,k)
+ return webExercise(id,j,k)
+}
+const extensions={js:"js",front:"js",react:"jsx",ts:"ts",jslibs:"js",node:"js",back:"js",db:"sql",qa:"js",cs:"cs",cpp:"cpp",java:"java",rust:"rs",go:"go",lua:"lua",ruby:"rb",php:"php"}
+export function workshopFiles(t){
+ const {spec,l}=t
+ const files={"Exercise.txt":t.topic}
+ if(spec.replay)files["Inputs.txt"]=spec.replay.map(([v])=>v).join("\n\n")
+ if(spec.webTest?.inputs)files["Inputs.json"]=JSON.stringify(spec.webTest.inputs,null,2)
+ if(spec.mode==="schema")files["Starting-data.sql"]="PRAGMA foreign_keys=ON;\n"+seed+"\n"+(spec.schemaSetup||"")
+ if(l.fixture)files["Starting-page.html"]=l.fixture
+ return files
+}
+export const workshopEdges=Object.fromEntries(exerciseIds.map(id=>[id,Array.from({length:10},(_,j)=>{
+ if(id==="js"&&j<5)return null
+ const edge=build(id,j,6).edge
+ if(id==="js")edge.push([{name:"Kit",score:0},{name:"Kit",score:4}])
+ return edge
+})]))
+// The roster-history chapter uses names. The score audit uses numbers.
+workshopEdges.js[5][5]=[5,3,-1,5]
+workshopEdges.js[7][5]=["Jo","Jo","Ada"]
+function create(c,j,k){
+ const draft=build(c.id,j,k)
+ const {answer,start,topic,idea,sample,trace,l,debug,prediction}=draft
+ const chapter=c.units[j].title
+ const title=k===6?chapter:k===7?"Independent check · "+chapter:chapter+" · "+draft.title
+ const guide={title,idea,sample,trace}
+ const spec={...draft.spec,workshopId:c.id,ext:extensions[c.id],blind:k===6||k===7}
+ const task={answer,start,l,spec,topic,caption:title,guide,why:idea,hint:trace,application:true}
+ return {guide,task,mode:k===6?"Mini-project":debug?"Debug":start?"Adapt the example":"Practice",forecast:prediction?predict(guide,prediction):null}
+}
+export function installBatch(c){
+ if(!exerciseIds.includes(c.id))return
+ for(let j=c.id==="js"?5:0;j<10;j++){
+  const tasks=c.lessons.slice(j*10,j*10+10).filter(r=>r.kind!=="Existing")
+  tasks.forEach((r,k)=>{
+   // Keep the authored Beacon sequence and the introductory Rust repairs.
+   if(k!==6&&(c.id==="cs"&&j<3||c.id==="rust"&&j===0&&k<4))return
+   const work=create(c,j,k)
+   r.title=work.guide.title
+   r.info=[work.guide.sample,work.guide.trace]
+   r.foundation={...work,requires:r.p?[r.p]:[]}
+  })
+ }
+ installReviews(c)
+}
+export function batchCapstone(c,j){
+ if(!exerciseIds.includes(c.id)||c.id==="js"&&j<5)return []
+ const {task}=create(c,j,7)
+ return [{...task,type:"code",title:task.caption,caption:task.topic,file:"Check."+task.spec.ext,files:()=>workshopFiles(task)}]
+}

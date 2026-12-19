@@ -1,7 +1,9 @@
+import {hasInputs,inputPanel} from './workshop-view'
 import {fieldPanel,fieldResult} from './field-view'
 import {operationsPanel,operationsResult} from './ops-view'
 import {gitTerminal,gitResult} from './git-view'
 import {terminal,shellResult} from './shell-view'
+import {workshopFiles} from './workshop-batch'
 import {fieldFiles,fieldExtension} from './field-course'
 import {operationsFiles} from './ops-course'
 import {gitFiles} from './git-course'
@@ -114,6 +116,11 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
+      if(t.spec?.workshopId){
+        Object.assign(files,workshopFiles(t));
+        files["Part-"+(n+1)+"-Solution."+t.spec.ext]=saved(n) ?? t.answer;
+        return;
+      }
       if(t.spec?.fieldLab){
         Object.assign(files,fieldFiles(t.spec.fieldLab));
         files["Part-"+(n+1)+"-Solution."+fieldExtension(t.spec.fieldLab)]=saved(n) ?? t.answer;
@@ -425,7 +432,10 @@ export function workshop({
             ? "Structure checks only. Review the meaning yourself."
             : "Change the input and check the live preview.")
         : t.l
-          ? t.spec.fieldLab || t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across three runs."
+          ? hasInputs(t) ? "Try draft runs one example. Check all scenarios tests your program on the original inputs."
+            : t.spec.webTest?.bugs ? "Run your tests against the working implementation and every listed fault."
+            : t.spec.mode==="schema" ? "SQLite will try valid and invalid records in a fresh temporary database."
+            : t.spec.fieldLab || t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across three runs."
             : t.spec.git ? "Check repository runs your editor commands from scratch in three repositories. Match the requested history, messages, files and inspections."
             : t.spec.shell ? "Check script starts fresh on three sets of files. Output, errors, status, folders and file changes all count."
             : t.l.lang==="SQL" ? (t.spec.change?"This temporary database resets on every run. The lab shows the table automatically.":"Inspect the starting tables above. Run your query to compare rows across datasets.")
@@ -439,13 +449,13 @@ export function workshop({
       const repairs = t.repair ? '<details class="review"><summary>Repair brief</summary>' +
         t.repair.units.filter(x=>t.start.split("\n")[x.line-1]!==t.answer.split("\n")[x.line-1])
           .map(x=>'<p>Line '+x.line+' · '+esc(x.lesson)+'</p>').join("") + '</details>' : "";
-      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p class="${t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
+      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p class="${t.spec?.workshopId||t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
     <div id="tune27"></div><div class="bar26"><span>${esc(t.file || t.l?.lang || "Repair")}</span><span id="pos26"></span></div>
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
-      if(t.spec?.fieldLab||t.spec?.ops){
-        practice=(t.spec.fieldLab?fieldPanel:operationsPanel)(t,()=>ed.state.doc.toString(),()=>busy);
+      if(hasInputs(t)||t.spec?.fieldLab||t.spec?.ops){
+        practice=(hasInputs(t)?inputPanel:t.spec.fieldLab?fieldPanel:operationsPanel)(t,()=>ed.state.doc.toString(),()=>busy);
         host.querySelector(".bar26").before(practice.box);
         $("check26").textContent="Check all scenarios";
       }

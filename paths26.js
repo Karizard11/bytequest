@@ -13,6 +13,7 @@ import {benchUnits} from './test-bench'
 import {lessonContext} from './context-guide'
 import {beaconPlan,beaconTitle} from './beacon'
 import {transferCheck} from './foundation-checks'
+import {improveReview} from './workshop-review'
 import {opening} from './opening-workshops'
 import {beginnerPlan,syntaxCheck,conceptGuide} from './teaching'
 import {application,crewPlan} from './application'
@@ -158,16 +159,20 @@ function explainChoice([code,effect,name],guide,alternative){
 }
 function lessonPlan(ci,p){
  const c=library[ci],r=c.lessons[p],{j,k,kind}=r,unit=c.units[j],kit=c.kit
- if(r.studio && !r.foundation)return r.studio.make(question)
- if(c.id==="cs"&&beaconTitle(p+1))return beaconPlan(p+1,question)
+ if(r.studio && !r.foundation){
+  const model=r.studio.make(question)
+  return r.reviewIndex==null?model:improveReview(c,r,model,question)
+ }
+ if(!r.foundation&&c.id==="cs"&&beaconTitle(p+1))return beaconPlan(p+1,question)
  if(r.foundation){
   const {mode,guide}=r.foundation,tasks=[]
-  if(r.foundation.forecast)tasks.push(r.foundation.forecast)
+  if(c.id==="react"&&p===18)tasks.push(transferCheck(c.id,p,guide.title,guide.idea,question))
+  else if(r.foundation.forecast)tasks.push(r.foundation.forecast)
   if(c.id==='py' && p===8)tasks.push(syntaxCheck(question))
   if(c.id==='py' && p===3)tasks.push({...question('Which message appears first?\nprint("Leave")\nprint("Arrive")','Leave',['Arrive','Both on the same line'],'Python runs the top line first. Each print puts its message on a new line.'),guide})
   if(c.id==='sql' && r.foundation.prediction)tasks.push(sqlPrediction(r.foundation,question))
-  tasks.push(r.foundation.task?.spec?.fieldLab||r.foundation.task?.spec?.ops||['html','css','sql','linux','gitops101'].includes(c.id)?{...r.foundation.task}:application(ci,p))
-  return {mode,example:guide.sample,meaning:guide.trace,focus:guide.title,lead:guide.idea,tasks,revision:r.foundation.task?.spec?.fieldLab?'field1':r.foundation.task?.spec?.ops?'ops1':c.id==='gitops101'?'git1':c.id==='linux'?'shell1':c.id==='sql'?'sql14':c.id==='css'?'css14':c.id==='html'?'html14':c.id==='js'?'js14':'py14'}
+  tasks.push(r.foundation.task?.spec?.workshopId||r.foundation.task?.spec?.fieldLab||r.foundation.task?.spec?.ops||['html','css','sql','linux','gitops101'].includes(c.id)?{...r.foundation.task}:application(ci,p))
+  return {mode,example:guide.sample,meaning:guide.trace,focus:guide.title,lead:guide.idea,tasks,revision:r.foundation.task?.spec?.workshopId?'work2':r.foundation.task?.spec?.fieldLab?'field1':r.foundation.task?.spec?.ops?'ops1':c.id==='gitops101'?'git1':c.id==='linux'?'shell1':c.id==='sql'?'sql14':c.id==='css'?'css14':c.id==='html'?'html14':c.id==='js'?'js14':'py14'}
  }
  if(c.ai)return aiPlan(c,p,question)
  const beginner=beginnerPlan(ci,p,question)

@@ -1,0 +1,24 @@
+// Shared by the C-family, Go, Rust, Ruby, Lua and PHP workers.
+// The course supplies declarations. Learner code never needs a marker or a
+// fixed variable assignment for us to replace.
+export async function replayProgram(run,code,spec){
+ const results=[]
+ let trace
+ for(const [i,[setup,expected]] of spec.replay.entries()){
+  try{
+   const r=await run(setup+"\n"+code)
+   if(r.error)throw Error(r.error)
+   trace??=r.trace
+   const actual=r.output.replace(/\r\n/g,"\n").trimEnd()
+   if(!spec.practice&&actual!==expected){
+    const got=actual.split("\n"),want=expected.split("\n")
+    const n=want.findIndex((v,j)=>v!==got[j])
+    throw Error(n<0?"Remove extra output after line "+want.length+".":"Output line "+(n+1)+" should show "+want[n]+". Your program showed "+(got[n]||"nothing")+".")
+   }
+   results.push((spec.practice?"Preview":"✓ Test "+(i+1))+" · "+setup+"\n"+actual)
+  }catch(e){
+   return {error:"Test "+(i+1)+" · "+setup+"\n"+(e.message||String(e)),output:results.join("\n"),trace}
+  }
+ }
+ return {output:results.join("\n"),trace}
+}
