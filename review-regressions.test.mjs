@@ -1,23 +1,26 @@
 // Regression checks for verified beginner-facing bugs from the ByteQuest 13.0 review.
 // Run with: npm run test:regressions
 import { createRequire } from "node:module";
+import { javascriptTrial } from "./javascript-foundations.js";
 import { python } from "./basics.js";
 import { offerReplay } from "./replay13.js";
 import { checkProfile, completedDrafts, loadProfile } from "./profile.js";
 
 const require = createRequire(import.meta.url);
-function bundle(entry) {
+function bundle(contents) {
   return require("esbuild").buildSync({
-    entryPoints: [entry], bundle: true, platform: "node", write: false,
+    stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false,
   }).outputFiles[0].text;
 }
 const paths = {exports: {}};
-new Function("module", "exports", "require", bundle("paths26.js"))(paths, paths.exports, require);
+new Function("module", "exports", "require", bundle(
+  "export * from './paths26'; export {projectChecks} from './project-checks';"
+))(paths, paths.exports, require);
 const lessons = new Map();
 python((title, ...args) => lessons.set(title, {options: args[3], spec: args[9]}));
 const worker = {};
 let result;
-new Function("self", "Sk", "postMessage", "require", bundle("sandbox.js"))(
+new Function("self", "Sk", "postMessage", "require", bundle("import './sandbox';"))(
   worker, require("skulpt"), value => { result = value; }, require,
 );
 async function run(code, spec, lang = "Python") {
@@ -240,15 +243,18 @@ test("A wrong choice gets a safe clue even with absent or revealing feedback", (
   assert.equal(choiceHint(task,"print(42)"),task.feedback["print(42)"]);
 });
 
-test("JavaScript 1–10 runs the examples and requires code in every lesson", async () => {
+test("JavaScript 1–50 runs the examples and requires code in every lesson", async () => {
   const {library,plan}=paths.exports;
   const course=library[1];
   const js=(code,spec)=>run(code,spec,"JavaScript");
-  let blank=0;
-  for(let p=0;p<10;p++){
+  const projects=[];
+  let blank=0, repairs=0, anchors=0;
+  const units=require("./review25/tracks.json")[1].units;
+  for(let p=0;p<50;p++){
     const model=plan(course.ci,p);
     const row=course.lessons[p];
-    if(p<3){
+    if(model.legacy!=null){
+      anchors++;
       const l=course.base.lessons[model.legacy];
       assert.equal((await js(l.example,{})).output,String(l.options[0]));
       assert.equal((await js(l.trial,l.practice)).error,"");
@@ -261,12 +267,53 @@ test("JavaScript 1–10 runs the examples and requires code in every lesson", as
     assert.equal(task.l.lang,"JavaScript");
     assert.deepEqual(row.skill.refs.map(r=>r.p+1),row.foundation.requires);
     assert.equal(row.skill.goal,task.topic);
+    assert.equal(row.title,task.guide.title);
+    assert.ok(row.foundation.requires.every(n=>n>0 && n<=p));
+    assert.equal(units[row.j].rows[row.k][2],task.topic);
+    if(row.info)assert.deepEqual(row.info,[task.guide.sample,task.guide.trace]);
+    if(model.mode==="Debug"){
+      repairs++;
+      assert.ok(task.start.trim());
+    }
+    if(model.mode==="Mini-project"){
+      projects.push(p+1);
+      assert.equal(task.start,"");
+      const cases=task.spec.stdin||task.spec.logCases?.rows||task.spec.rows||task.spec.loader.cases;
+      assert.ok(cases.length>=5);
+    }
+    if(task.spec.stdin){
+      const [lines,want]=task.spec.stdin[0];
+      assert.equal((await js(task.answer,{previewInput:lines})).output,want);
+    }
+    const trial=javascriptTrial(task.spec);
+    if(trial){
+      const wanted=task.spec.logCases ? String(task.spec.logCases.rows[0][1]) :
+        JSON.stringify(task.spec.rows ? task.spec.rows[0][1] : task.spec.loader.cases[0][2]);
+      const example=await js(trial.program(task.answer,trial.lines,true),{});
+      assert.equal(example.error,"",row.title);
+      assert.equal(example.output,wanted,row.title);
+      const output=[];
+      const execute=new Function("console",trial.program(task.answer));
+      execute({log:(...values)=>output.push(values.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" "))});
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(output.join("\n"),wanted,"Export for "+row.title);
+    }
     assert.equal((await js(model.example,{previewInput:["Blue Foxes"]})).error,"",row.title);
     assert.ok((await js(task.start,task.spec)).error,row.title);
     assert.equal((await js(task.answer,task.spec)).error,"",row.title);
     if(!task.start.trim())blank++;
   }
-  assert.equal(blank,4);
+  assert.equal(anchors,15);
+  assert.deepEqual(projects,[10,20,30,40,50]);
+  assert.ok(blank>=16 && repairs>=15);
+  for(const stage of [0,1]){
+    const checks=paths.exports.projectChecks(course,stage);
+    assert.equal(checks.length,stage+1);
+    for(const task of checks){
+      assert.ok((await js(task.start,task.spec)).error);
+      assert.equal((await js(task.answer,task.spec)).error,"",task.title);
+    }
+  }
   assert.ok((await js("let limit = 5;",plan(1,4).tasks[0].spec)).error);
 });
 
@@ -284,6 +331,35 @@ test("JavaScript score log accepts alternate code and checks each reply in order
   assert.match(fixed.error,/Mia Chen/);
   assert.match((await js(answer+"\nprompt();")).error,/no more input lines.*prompt/);
   assert.match((await js(answer.replace('Number(prompt("Bonus"))','prompt("Bonus")'))).error,/Total 83/);
+});
+
+test("JavaScript projects reject sample-only answers and handle custom data",async()=>{
+  const task=n=>paths.exports.plan(1,n-1).tasks[0];
+  const js=(n,code)=>run(code,task(n).spec,"JavaScript");
+  const wrong=[
+    [20,task(20).answer.replace("total === 0","total * price === 0")],
+    [30,task(30).answer.replace("??","||")],
+    [40,"function transform(a,m,b){return a.map(n=>Math.max(0,(n+b)*m))}"],
+    [50,task(50).answer.replace(">= minimum","> minimum")],
+    [50,"async function results(load,min){return JSON.parse(await load()).filter(p=>p.score>=min).map(p=>p.name)}"]
+  ];
+  for(const [n,code] of wrong)assert.ok((await js(n,code)).error,"Lesson "+n);
+  const offline=await js(46,task(46).start);
+  assert.match(offline.error,/Request rejected/);
+  const feed=await js(50,task(50).answer);
+  assert.match(feed.output,/Request rejected · minimum 1 → \[\]/);
+  assert.doesNotMatch(feed.output,/async \(\)/);
+  const mutation=await js(40,"function transform(a,m,b){return a.map((n,i)=>a[i]=Math.max(0,n*m+b))}");
+  assert.match(mutation.error,/changed its input/);
+  const roster=javascriptTrial(task(30).spec);
+  assert.throws(()=>roster.program("",["broken","0"]),/line 1/);
+  assert.throws(()=>roster.program("",["[]"]),/exactly 2/);
+  const trial=javascriptTrial(task(50).spec);
+  for(const [text,want] of [["!offline","[]"],["bad","[]"],['[{"name":"A","score":7}]','["A"]']]){
+    const result=await run(trial.program(task(50).answer,[text,"7"],true),{},"JavaScript");
+    assert.equal(result.error,"");
+    assert.equal(result.output,want);
+  }
 });
 
 test("All main paths have goals, distinct neighbours, explained repairs and aligned checkpoints",()=>{

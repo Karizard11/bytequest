@@ -31,7 +31,9 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
   }catch(e){return postMessage({error:e.message})}
  }
  const literal=lang==='Python'?pythonLiteral:x=>JSON.stringify(x)
- const tasks=spec.probes||spec.rows?.map(([args,want])=>[spec.expr+'('+args.map(literal).join(', ')+')',want])||[]
+ const tasks=spec.loader?.cases.map(([reply,args,want])=>[
+  (reply===null?'Request rejected':'Reply '+reply)+(args.length?' · minimum '+args[0]:''),want
+ ])||spec.probes||spec.rows?.map(([args,want])=>[spec.expr+'('+args.map(literal).join(', ')+')',want])||[]
  let offset=0, context=''
  let printed='',error='',checks=[],evidence=[],binding
  const write=x=>{printed=(printed+String(x).slice(0,3000)).slice(0,3000)}
@@ -113,7 +115,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
   }else{
    const env={...(toolbox?{_,d3}:{}),console:{log:(...args)=>write(args.map(v=>typeof v==='object'?show(v):String(v)).join(' ')+'\n')},quest_probe:assess,...(lang==='Node.js'?nodeLab():{})}
    const AsyncFunction=(async()=>{}).constructor
-   const probes=tasks.map(([expr,,init],i)=>{
+   const probes=spec.loader ? "" : tasks.map(([expr,,init],i)=>{
     if(spec.keepInputs&&spec.rows){
      const input=JSON.stringify(spec.rows[i][0])
      return '\n;{const questArgs='+input+'; const beforeCall=JSON.stringify(questArgs); const reply=await '+spec.expr+'(...questArgs); if(JSON.stringify(questArgs)!==beforeCall)throw Error("Your function changed its input. Try making a copy before modifying it."); quest_probe('+i+',reply);}'
@@ -123,6 +125,14 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
    if(lang==='JavaScript' && (spec.previewInput||spec.stdin)){
     const run=new AsyncFunction('console','prompt','"use strict";\n'+code)
     await runInputs(()=>run(env.console,readReply))
+   }else if(spec.loader){
+    const run=new AsyncFunction("console",'"use strict";\n'+code+'\n;return '+spec.loader.name+';')
+    const fn=await run(env.console)
+    for(const [i,[reply,args]] of spec.loader.cases.entries()){
+     context=tasks[i][0]
+     const load=async()=>{if(reply===null)throw Error("Offline");return reply}
+     assess(i,await fn(load,...args))
+    }
    }else if(spec.logCases){
     const {names,rows}=spec.logCases
     const run=new AsyncFunction('console',...names,'"use strict";\n'+code)

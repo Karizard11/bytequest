@@ -12,6 +12,7 @@ import { showLive, labControls } from "./ai-view";
 import { editor } from "./editor";
 import { executeLesson } from "./runner";
 import { assignment, pythonLiteral, previewCases } from "./python-values";
+import { javascriptTrial } from "./javascript-foundations";
 import { crewArrival } from "./application";
 import { archive, audit, langFile } from "./voyage";
 import { library, cleared, earned, plan, studyTasks } from "./paths26";
@@ -98,7 +99,11 @@ export function workshop({
       let example = "";
       if(t.spec?.stdin)files["Sample-input.txt"]=t.spec.stdin[0][0].join("\n")+"\n";
       if (t.l?.lang === "JavaScript" && r.foundation) {
-        if(t.spec.logCases)setup="const player = "+JSON.stringify(t.spec.logCases.rows[0][0][0])+";\n";
+        const trial=javascriptTrial(t.spec);
+        if(trial){
+          files["Part-"+(n+1)+"-Solution.js"]=trial.program(saved(n) ?? t.answer);
+          return;
+        }
         if(t.spec.scoreChange){setup="let score = 4;\n";example="\nconsole.log(score);\n";}
       }
       if (t.l?.lang === "Python") {
@@ -378,16 +383,19 @@ export function workshop({
         info.innerHTML="<summary>"+esc(t.context[0])+"</summary><pre>"+esc(t.context[1])+"</pre>"
         host.querySelector(".bar26").before(info)
       }
-      if(t.spec?.stdin){
-        const [lines, expected]=t.spec.stdin[0];
-        const sample=document.createElement("div");
-        sample.className="sample26";
-        sample.innerHTML='<div><strong>Example input</strong><pre>'+esc(lines.join("\n"))+'</pre></div>'+
-          '<div><strong>Expected output</strong><pre>'+esc(expected)+'</pre></div>';
-        host.querySelector(".bar26").before(sample);
+      const jsTrial=t.l?.lang==="JavaScript" && r.foundation && javascriptTrial(t.spec);
+      if(t.spec?.stdin || jsTrial){
+        const [lines, expected]=jsTrial ? [jsTrial.lines] : t.spec.stdin[0];
+        if(!jsTrial){
+          const sample=document.createElement("div");
+          sample.className="sample26";
+          sample.innerHTML='<div><strong>Example input</strong><pre>'+esc(lines.join("\n"))+'</pre></div>'+
+            '<div><strong>Expected output</strong><pre>'+esc(expected)+'</pre></div>';
+          host.querySelector(".bar26").before(sample);
+        }
         const trial=document.createElement("details");
         trial.className="trial26";
-        trial.innerHTML='<summary>Try my input</summary><label for="replies26">One reply per line · '+lines.length+' per run</label>'+
+        trial.innerHTML='<summary>Try my input</summary><label for="replies26">'+(jsTrial ? esc(jsTrial.label) : "One reply per line · "+lines.length+" per run")+'</label>'+
           '<textarea id="replies26" spellcheck="false" maxlength="2000" rows="'+Math.max(2,lines.length)+'"></textarea>'+
           '<button type="button" class="subtle" id="trial26">Run with my input</button>';
         host.querySelector(".tools26").before(trial);
@@ -469,8 +477,18 @@ export function workshop({
     if (closed || busy || !ed || $("modal").open) return;
     const t = tasks[i],
       src = ed.state.doc.toString();
-    const preview = trial === true && !!t.spec?.stdin;
-    const spec = preview ? {previewInput:$("replies26").value.split("\n")} : t.spec;
+    const trialButton = $("trial26");
+    const preview = trial === true && !!trialButton;
+    let spec=t.spec, program=src;
+    if(preview){
+      const lines=$("replies26").value.split("\n");
+      if(spec.stdin)spec={previewInput:lines};
+      else {
+        try { program=javascriptTrial(spec).program(src,lines,true); }
+        catch(e){ return feedback(e.message); }
+        spec={};
+      }
+    }
     if (src.length > 16000)
       return feedback("Shorten the draft to 16,000 characters or fewer before checking it.");
     let error = "", binding;
@@ -490,11 +508,11 @@ export function workshop({
     } else {
       busy = true;
       $("check26").disabled = true;
-      if(t.spec.stdin)$("trial26").disabled=$("replies26").disabled=true;
+      if(trialButton)trialButton.disabled=$("replies26").disabled=true;
       feedback(preview ? "Trying your input…" : "Running lesson checks…");
       job?.cancel();
       try {
-        job = executeLesson($("previewPane"), t.l, src, spec);
+        job = executeLesson($("previewPane"), t.l, program, spec);
         const res = await job.result;
         if (closed) return;
         error = res.error || "";
@@ -510,14 +528,21 @@ export function workshop({
             error = "SyntaxError · " + (open>=0 && close<open ?
               "The call starts with ( but does not finish. Close the message with its matching quote, then put ) after it." :
               "Check the two pairs. Match the quotes around the message and the parentheses around the argument.");
-          } else if (/SyntaxError|ParseError|bad input|Unexpected token/.test(error))
+          } else if (t.spec.loader && /Offline/.test(error))
+            error += "\nThe local request failed. Check where you await it and what your catch block returns.";
+          else if (c.id==="js" && /SyntaxError:.*JSON/i.test(error))
+            error += "\nCheck whether malformed data reached JSON.parse outside the error handler.";
+          else if (/SyntaxError|ParseError|bad input|Unexpected token/.test(error))
             error += "\nCheck the assignment sign, matching quotes and parentheses.";
           else if (/NameError|is not defined/.test(error))
             error += t.spec.crewInput ? "\nYour starting count is called "+t.spec.crewInput+". Use that name exactly as you defined it." :
               "\nDefine a name before reading it. Check for a leftover ___ or a spelling change.";
           else if (c.id==="js" && t.spec.stdin && /Expected/.test(error))
-            error += p===6 ? "\nUse the same reply in both messages. Check the labels and spaces." :
+            error += p>=10 ? "\nCompare each line with the expected output. Keep labels as text and convert numeric replies before calculating." :
+              p===6 ? "\nUse the same reply in both messages. Check the labels and spaces." :
               "\nCheck the order of your replies. prompt() gives you text. Convert points with Number before adding.";
+          else if (c.id==="js" && (t.spec.rows || t.spec.loader) && /Got no value/.test(error))
+            error += "\nCheck what the function returns. A console message alone leaves the caller with undefined.";
           else if (r.foundation && /IndexError/.test(error)) error += "\nIs the list empty? Check its length before reading an item.";
           else if (c.id==="py" && t.spec.stdin && /TypeError/.test(error)) error += "\nEach reply starts as text. Use int() for whole numbers before doing arithmetic.";
           else if (c.id==="py" && t.spec.stdin && /ValueError/.test(error)) error += "\nCheck which line you are converting. A whole number can contain digits and a leading sign.";
@@ -535,7 +560,7 @@ export function workshop({
       if (closed) return;
       busy = false;
       $("check26").disabled = false;
-      if(t.spec.stdin)$("trial26").disabled=$("replies26").disabled=false;
+      if(trialButton)trialButton.disabled=$("replies26").disabled=false;
       if (src !== ed.state.doc.toString())
         return feedback("Your code changed during the run. Check the new version.");
     }

@@ -16,6 +16,8 @@ Build a crew welcome board in lesson 10, a supply receipt in 20, a boarding gate
 
 For JavaScript, start with the console in lesson 1. Lessons 7–10 use `prompt()` to read one line at a time. Try a name with a space, a starting score of 007 and a bonus of 3 in the lesson 10 score log. Predict the total before running it. **Try my input** is free practice. **Run code** checks five different games. **Export work** includes your JavaScript and sample replies. Outside ByteQuest, run it in a browser that supports `prompt()` and check the console for the log.
 
+Keep going in JavaScript with the ticket summary in lesson 20, the roster lookup in 30, the score transformation in 40 and the local results feed in 50. Each opens with an empty editor. Try a free ticket, a player with zero points or a negative adjustment. In the feed, change the minimum on the second line, then type `!offline` on the first line to simulate a failed request. The lab never needs a network connection.
+
 Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. In the mobile browser, use Task, Code and Output to move between panels.
 
 ## Plan an independent project

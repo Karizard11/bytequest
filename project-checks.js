@@ -79,6 +79,27 @@ const policies={
 }
 export function projectChecks(c,n){
  const j=2*n+1
+ if(c.id==='js' && n<2){
+  const check=(title,caption,spec,answer,source,why)=>({
+   title,caption,spec,answer,source,why,type:'code',l:{lang:'JavaScript'},start:''
+  })
+  if(n===0)return [check('Print a tournament receipt',
+   'Use prompt() to read a player name and two round scores. Log the name on the first line and the total score on the second line, with no labels.',
+   {stdin:[[["Jo","3","5"],"Jo\n8"],[["Ana Lee","9","0"],"Ana Lee\n9"],[["007","00","02"],"007\n2"],[["Mo","0","0"],"Mo\n0"]]},
+   'const player = prompt();\nconst first = Number(prompt());\nconst second = Number(prompt());\nconsole.log(player);\nconsole.log(first + second);',
+   'Example input\nJo\n3\n5\n\nExpected output\nJo\n8',
+   'Keep the name as text. Convert each score separately before adding.')]
+  return [
+   check('Calculate a player total','Define sumRounds(rounds). Return the sum of the numbers in rounds. Keep the input unchanged.',
+    {expr:'sumRounds',keepInputs:true,rows:[[[[3,2]],5],[[[4]],4],[[[]],0],[[[0,1,2]],3]]},
+    'function sumRounds(rounds) {\n  let sum = 0;\n  for (const points of rounds) sum += points;\n  return sum;\n}',
+    'sumRounds([3,2]) → 5\nsumRounds([]) → 0','Start the total before the loop and return it after all rounds.'),
+   check('Score the whole roster','Define totals(team). Return an array of totals in team order. Each player has a rounds array. Empty rounds score zero. Leave team unchanged. Each check runs separately, so include any helper you use.',
+    {expr:'totals',keepInputs:true,rows:[[[[{rounds:[2,3]},{rounds:[4]}]],[5,4]],[[[]],[]],[[[{rounds:[]},{rounds:[0,7,3]}]],[0,10]],[[[{rounds:[1]},{rounds:[1]}]],[1,1]]]},
+    'function totals(team) {\n  return team.map(player => {\n    let sum = 0;\n    for (const n of player.rounds) sum += n;\n    return sum;\n  });\n}',
+    'totals([{rounds:[2,3]}, {rounds:[4]}]) → [5,4]','Apply the same sum to each player. Keep an entry even for a player with no rounds.')
+  ]
+ }
  if(c.id==='py' && n<2){
   const field=(title,caption,answer,stdin,why)=>({
    title,caption,type:'code',l:{lang:'Python'},start:'',answer,spec:{stdin},why,

@@ -1,20 +1,6 @@
 // Lesson numbers are one-based, as shown in the course list. Each transfer
 // changes the data or setting while keeping the technique just demonstrated.
 const checks = {
- js:{
-  5:['const limit = 8;\nlet used = 3;\nused += 1;', 'The name limit always holds 8. The number used changes to 4. Use let when a name must take a new value.', 'A game updates lives after every mistake. Which declaration allows this?', 'let lives = 3', 'const lives = 3'],
-  6:['let score = 4;\nscore += 3;', 'Read += as add and store. It reads the old 4, adds 3 and stores 7.', 'A score starts at 9. What is its value after score += 2?', '11','2'],
-  9:['let points = 8;\npoints = 0;', 'The single = replaces the previous number. Adding zero would leave it unchanged.', 'A new round must start empty. Which update clears a score of 5?', 'score = 0;', 'score += 0;'],
-  14:['console.log(typeof 4)\nconsole.log(typeof "4")','typeof describes the kind of value. The console shows number then string. The words true and false without quotes are a third type, boolean.','What does typeof "0" give?', 'string','number'],
-  15:['const boat = "Wren"\nconsole.log(`Boat ${boat}`)','Backticks allow gaps marked with ${...}. JavaScript fills each gap with a value. Here the result is Boat Wren.','With name set to Jo, what does `Hi ${name}` produce?','Hi Jo','Hi name'],
-  16:['console.log(4 === "4")','The result is false. Triple equals checks that both type and value match.','What is 7 === 7?', 'true','false'],
-  19:['console.log(Number("4") + 1)','Number converts the text to a number. Adding 1 gives 5. Without conversion, adding to text joins the pieces into 41.','What is Number("0") + 2?', '2','02'],
-  24:['if (open) { console.log(4) }\nelse { console.log(0) }','A true condition runs the first block. A false one runs the block after else.','If open is false, which number appears?', '0','4'],
-  25:['const places = ["Bay", "Hill"]\nconsole.log(places.at(-1))','The -1 position counts back one step from the end. Here the last place is Hill. With no item, the result is undefined.','What does ["A","B","C"].at(-1) give?','C','A'],
-  26:['const trip = { port: "Bay", id: 5 }\nconst field = "port"\nconsole.log(trip[field])','Read the name in brackets first. field holds port, so the lookup gives Bay.', 'If field changes to "id", what is printed?', '5','Bay'],
-  29:['const trip = { seats: 0 }\nconsole.log(trip.seats ?? 5)','The ?? operator uses the right side for null or undefined. A missing field is undefined. Zero is present so this prints 0.', 'Which value does null ?? 9 produce?', '9','null'],
-  32:['let total = 0\nfor (const n of [2, 4]) {\n  total += n\n}\nconsole.log(total)','Each pass has its own n inside the braces. The total is declared outside the loop, so it keeps both additions and reaches 6.', 'Which name is still available after the loop?', 'total','n']
- },
  html:{
   5:['<html lang="en">\n<head><title>Travel</title></head>\n</html>','lang identifies the language for readers and speech tools. en means English and fr means French. title labels the tab.','Which change helps a speech tool read a French page?', 'Set lang to fr','Change only the tab title'],
   6:['<h1>Ferries</h1>\n<h2>Morning</h2>','The main heading gives the page topic. A level-two heading opens a section inside that topic.', 'Where would Departures fit under the page topic Trips?', 'A level-two heading','The browser tab alone'],

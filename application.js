@@ -99,26 +99,7 @@ function javascriptTask(n) {
   if(lesson)return {...lesson.task};
   const solve=(...a)=>fn(js,...a);
   const ask=(goal,topic,start,answer,probes,why)=>program(js,goal,topic,start,answer,{probes},why);
-  const display=(caption,names,topic,answer,rows,why,start="console.log(___)")=>
-    program(js,caption,"The game supplies "+names.join(" and ")+". "+topic,start,answer,{logCases:{names,rows}},why);
-  const numbers=one([[3,1,0],[6,2,0]],[[],[]],[[-2],[-4]]);
   switch(n) {
-    case 13:return display("Find the type",["value"],"Log the JavaScript type of value.","console.log(typeof value)",one([3,"number"],["3","string"],[false,"boolean"]),"typeof distinguishes a number from text that looks like a number.");
-    case 14:return display("Label the crew",["name"],"Log Crew followed by a space and the supplied name.",'console.log("Crew " + name)',one(["Jo","Crew Jo"],["Sam","Crew Sam"]),"A template literal or addition with text can join the label and name.");
-    case 15:return display("Check for zero",["count"],"Log true only for the number zero. Log false otherwise.","console.log(count === 0)",one([0,true],["0",false],[false,false],[1,false]),"Strict equality keeps numeric zero distinct from false and text.");
-    case 18:return display("Add a ticket",["text"],"Convert the text to a number, add one and log the result.","console.log(Number(text) + 1)",one(["0",1],["3",4],["12",13]),"Add after converting. Adding to text would join the two pieces.");
-    case 23:return display("Show the fare",["ready","fee"],"Log the fee when ready is true. Otherwise log 0.","if (ready) {\n  console.log(fee)\n} else {\n  console.log(0)\n}",[[[false,3],0],[[true,5],5],[[true,0],0]],"Only one branch runs for each fare.","if (___) {\n  console.log(fee)\n} else {\n  console.log(0)\n}");
-    case 24:return display("Show the last player",["players"],"Log the last name. For an empty array log undefined.","console.log(players.at(-1))",one([["Jo","Mo"],"Mo"],[[],"undefined"],[["Kai"],"Kai"]),"at(-1) starts at the end. With no entry, it gives undefined.");
-    case 25:return display("Read a field",["crew","key"],"Log the field selected by key.","console.log(crew[key])",[[[{a:"Jo",b:5},"a"],"Jo"],[[{a:"Jo",b:5},"b"],5],[[{id:0},"id"],0]],"The value of key selects which field you read.");
-    case 28:return display("Replace missing names",["crew","id"],'Log the field selected by id or "Unknown" if it is missing or null. Preserve zero.','console.log(crew[id] ?? "Unknown")',[[[{a:"Jo"},"a"],"Jo"],[[{},"b"],"Unknown"],[[{a:null},"a"],"Unknown"],[[{id:0},"id"],0]],"The ?? operator supplies a fallback for missing or null values.");
-    case 31:return display("Count the tickets",["counts"],"Use a loop to total the numbers in counts. Log the total once, including 0 for an empty list.","let total = 0\nfor (const n of counts) {\n  total += n\n}\nconsole.log(total)",one([[3,1,0],4],[[],0],[[5,2],7]),"Each pass uses a new n. The total lives outside the loop, so it survives every pass.","let total = 0\nfor (const n of counts) {\n  ___\n}\nconsole.log(total)");
-    case 33:return solve("Return the points to the caller so they can be reused.","points","return points",one([4,4],[0,0],[7,7]),"A console message does not supply a return value.");
-    case 34:case 38:return solve("Return an array with each score doubled. Preserve the input.","scores","return scores.map(x => x * 2)",numbers,"map transforms each entry and returns an empty array for an empty input.",{keepInputs:true});
-    case 41:return solve("Keep only positive scores, in order.","scores","return scores.filter(x => x > 0)",one([[0,3,-1,2],[3,2]],[[],[]],[[-1],[]]),"filter selects entries while map transforms them.");
-    case 43:case 48:return solve("Parse a JSON array. Return an empty array for invalid JSON.","text","try { return JSON.parse(text) } catch { return [] }",one(["[1,2]",[1,2]],["?",[]],['["Hi"]',["Hi"]]),"JSON.parse throws on malformed input. Catch the failure where text enters the program.");
-    case 45:return ask("Recover from a failed request","In solve, call load and return its result. If the promise rejects, return zero.",
-      "async function solve(load) { return ___ }","async function solve(load) { return load().catch(() => 0) }",
-      [["solve(async () => 7)",7],["solve(async () => {throw Error()})",0]],"Calling load produces a promise. Use catch or await inside a try block.");
     case 53:return solve("Write a test that accepts exactly four points.","score","return score === 4",one([4,true],[3,false],["4",false],[5,false]),"Test values either side of the target as well as the expected score.");
     case 54:return solve("Return the index of the first true flag or -1 when none are ready.","flags","return flags.findIndex(Boolean)",one([[false,true],1],[[],-1],[[true],0]),"findIndex returns a position. A missing position is -1.");
     case 55:return solve("Return true if all scores are nonnegative, including an empty list.","scores","return scores.every(x => x >= 0)",one([[2,0],true],[[],true],[[2,-1],false]),"An empty array has no counterexample.");
@@ -155,7 +136,11 @@ export function application(ci,p) {
   if(!t)return;
   if(t.spec.logCases) {
     const {names,rows}=t.spec.logCases;
-    t.target=rows.slice(0,3).map(([args,result])=>names.map((name,n)=>name+" = "+JSON.stringify(args[n])).join(", ")+" → "+String(result)).join("\n");
+    t.target=rows.slice(0,t.guide && t.start==="" ? 1 : 3).map(([args,result])=>names.map((name,n)=>name+" = "+JSON.stringify(args[n])).join(", ")+" → "+String(result)).join("\n");
+  }
+  if(t.spec.loader){
+    const [text,args,want]=t.spec.loader.cases[0];
+    t.target="Local reply · "+text+(args.length?"\nMinimum · "+args[0]:"")+"\nReturn · "+JSON.stringify(want);
   }
   if(t.spec.flags)t.target="paid = True, ready = True → True\npaid = True, ready = False → False";
   if(ci===0 && t.spec.rows)t.target=previewCases(t);

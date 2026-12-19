@@ -199,8 +199,57 @@ def check_projects(p):
     with zipfile.ZipFile(export.value.path()) as archive:
         assert archive.read('Sample-input.txt') == b'Jo\n8\n3\n'
         assert archive.read('Part-1-Solution.js').decode().strip() == program
-    assert not errors, errors
     print('JavaScript score log, custom input, five checks and ZIP passed', flush=True)
+
+    def javascript_project(number, program, lines, expected, checks):
+        p.click('#outline')
+        p.click(f'[data-pos26="{number - 1}"]')
+        p.click('#try26')
+        p.click('#editor26 .cm-content')
+        assert p.inner_text('#editor26 .cm-content').strip() == ''
+        p.keyboard.insert_text(program)
+        before = p.inner_text('#xp')
+        p.click('.trial26 summary')
+        p.fill('#replies26', lines)
+        p.click('#trial26')
+        p.wait_for_selector('#feedback26:has-text("Practice run only")')
+        assert p.inner_text('#result26') == expected, p.inner_text('#result26')
+        assert p.inner_text('#xp') == before
+        assert not p.is_visible('#continue26')
+        p.click('#check26')
+        p.wait_for_selector('#continue26')
+        assert p.inner_text('#result26').count('✓') == checks
+        with p.expect_download() as export:
+            p.click('#export26')
+        with zipfile.ZipFile(export.value.path()) as archive:
+            source = archive.read('Part-1-Solution.js').decode()
+            assert program in source
+            if number == 20:
+                assert archive.read('Sample-input.txt') == b'Night Cup\n2\n3\n4\n'
+            if number == 30:
+                assert 'const team =' in source and 'const index =' in source
+            if number == 50:
+                assert 'results(async () =>' in source
+        print(f'JavaScript {number} custom input, alternate solution and export passed', flush=True)
+
+    javascript_project(20, 'const eventName = prompt(), count = +prompt() + +prompt(), price = +prompt();\n'
+                       'console.log("Event",eventName);\nconsole.log("Tickets",count);\n'
+                       'console.log("Cost",price*count);\nconsole.log("Empty",!count);',
+                       '007\n4\n2\n0', 'Event 007\nTickets 6\nCost 0\nEmpty false', 5)
+    javascript_project(30, 'console.log("Size",team.length);\nconst row = team[index];\n'
+                       'if(row){ console.log("Player",row.name); console.log("Score",row.score ?? "Pending"); }\n'
+                       'else console.log("Unknown player");',
+                       '[{"name":"Kai","score":0}]\n0', 'Size 1\nPlayer Kai\nScore 0', 6)
+    javascript_project(40, 'function transform(a,m,b){\n  const out=[];\n'
+                       '  for(const x of a) out.push(Math.max(0,x*m+b));\n  return out;\n}',
+                       '[4,-2,4]\n3\n-2', '[10,0,10]', 6)
+    p.set_viewport_size(dict(width=390,height=844))
+    javascript_project(50, 'async function results(read,min){\n  const names=[];\n  try {\n'
+                       '    for (const row of JSON.parse(await read())) {\n'
+                       '      if(row.score>=min) names.push(row.name);\n    }\n'
+                       '  } catch { return []; }\n  return names;\n}',
+                       '[{"name":"Sky","score":5}]\n5', '["Sky"]', 9)
+    assert not errors, errors
 
 
 with sync_playwright() as pw:

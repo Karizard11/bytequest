@@ -80,4 +80,27 @@ Removing nine questions, including three matching cards, raised the proportion o
 
 The regression suite runs all ten lessons and exercises alternate solutions, extra calls to `prompt()`, unread input and text addition. Offline Chrome verified a custom score log without XP, the five graded cases, exported source and sample input, and all 14 sandbox starters. Native packaging and beginner playtests remain outstanding.
 
-Next, build the ticket summary in lessons 11–20. Reuse simulated replies, include a debugging task and a blank project, and check a changed ticket order. Preserve earlier skills in the project and compare the full-course counts again. Team roster, score transformation and local results feed follow at 30, 40 and 50.
+## Fourth delivery · JavaScript 11–50
+
+The first five chapters now combine 15 three-stage lessons and 35 runnable workshops. Sixteen workshops start with a bug, 16 start empty and three supply partial programs. All five mini-projects start empty. There are no matching cards in lessons 1–50.
+
+| Chapter | Learner builds | What the grader changes |
+|---|---|---|
+| 11–20 | Ticket summary | Counts, ticket prices, leading zeros and free admission |
+| 21–30 | Team roster lookup | Position, empty team, missing player, missing score and zero points |
+| 31–40 | Score transformation | Multiplier, bonus, duplicates, negative results and empty input. The original scores must stay intact. |
+| 41–50 | Local results feed | Minimum score, order, duplicate names, malformed JSON, non-array values and a rejected request |
+
+The first two Community Tournament capstones use fresh challenges. After lesson 20 learners print a two-round receipt. After lesson 40 they sum a player’s rounds and apply the calculation across a roster. These tasks are separate from the five chapter projects.
+
+| Whole JavaScript course | After lesson 10 rebuild | After lesson 50 rebuild | Target |
+|---|---:|---:|---:|
+| Empty starts among audited coding tasks | 4 / 147 | 16 / 147 (11%) | At least 10% |
+| Matching questions | 55 / 125 | 36 / 89 (40%) | At most 20% |
+| Questions with two options | 36 / 125 | 27 / 89 (30%) | At most 10% |
+
+The audit excludes original three-stage lessons. Removing 36 questions reduced the number of two-option questions by nine while increasing their share. The course passes six of eight targets. Keep the remaining two visible in the audit and defer the whole-course requirement until both pass.
+
+Verification covers runnable examples, failing starters, working solutions, changed inputs, sample exports and both tournament stages. Offline Chrome checks use alternate implementations for all five mini-projects, verify that practice earns no XP and inspect each ZIP. The last project also runs at phone width. These are automated checks. Beginner playtests and native package checks remain open.
+
+Next in the core sequence is Python 51–100. JavaScript 51–200 still needs browser projects and replacements for the remaining matching and two-option questions.
