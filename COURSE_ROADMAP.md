@@ -206,3 +206,25 @@ The before and after course audit results were identical. Python, HTML, CSS and 
 ### Next delivery
 
 Begin phase 4 with an isolated filesystem and shell for Linux. Check the resulting files, working directory and command output. Follow with Git exercises that check repository state. The later island phase still needs to connect learner-written chapter programs to working buildings.
+
+## Eleventh delivery · Phase 4 begins with Linux
+
+Local commit `89b4888` replaces the 104 numbered Linux activities and five Operations report checklists with runnable shell exercises. The main path includes 43 repairs and 61 blank starts. Ten of the blank starts are chapter projects with star challenges.
+
+| Lessons | What the learner does |
+| --- | --- |
+| 1–20 | Navigate folders, keep spaced filenames together, filter log records and separate errors from normal output. |
+| 21–40 | Read arguments, handle empty settings and compare simulated job lists before and after a change. |
+| 41–60 | Write conditional logic, loops and functions, then summarize records with a pipeline. |
+| 61–80 | Write a cron entry, choose permissions and report missing, empty and healthy inputs through distinct exit codes. |
+| 81–104 | Restore into a separate workspace, preserve original files, select a fallback and verify log rotation. |
+
+The practice terminal has no access to host files or processes. It replays entered commands in a disposable workspace. The script checker compares three fresh runs against the required output, error stream, status, final path, directories, files, modes and simulated processes. It accepts alternative scripts with the same observed result. Cron validation checks text only. Permissions are recorded without enforcement. The command guide lists the supported subset.
+
+The Linux audit went from 91 choice-only lessons and 136 matching questions to zero of each. All 104 lessons have code tasks. Linux joins Python, HTML, CSS and SQL in mandatory checks. The remaining 105 paths have unchanged audit results.
+
+Verification included 53 passing Node tests, all 327 reference runs across 109 exercises, independent expectations for all ten chapter projects, broken starters, unsupported commands, loop limits and recovery through Repair Dock. Chrome and WebKit checked a phone-sized terminal, alternate scripts, reset, status feedback, the first capstone and offline exports. The broader Chrome checks and 14 offline sandbox starters passed. Beginner playtests and native package testing remain open.
+
+### Next delivery
+
+Continue phase 4 with Git. Teach staging, commits, branches, merges and recovery on local practice repositories. Show the commit graph and check the resulting history and working files. Configuration and deployment labs, board and protocol simulations and a data workspace still belong to this phase. Three phases follow it, covering web and language courses, discovery and island integration, then specialist paths.
