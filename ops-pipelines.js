@@ -28,6 +28,7 @@ const direct=publish("release","production"),probe=gate("probe","SMOKE","pass","
 const verify=take("inspect","build"),prepared=cache("prepare")
 const combined=pack("build","test,lint"),rehearsal=[build,stage,smoke],incident=[build,direct,probe]
 const safe=[...rehearsal,pilot(10,"build,smoke"),monitor(2),live("watch")]
+export {job,flow,show,read,say,gate,pack,take,publish,cache,result,back,monitor}
 export const pipelines=[
 chapter("A workflow is a YAML mapping. Indent each job under jobs and its shell command under run. A job without needs can start immediately.",flow("",say("hello","Ready")),"The job called hello writes Ready to its log. Indent with spaces. Double quotes around a variable preserve spaces in its value.",
  flow("Read the revision",rev),flow("Print the timetable",src),flow("Inspect the dependency pin",lock),flow("Name the region",show("locate","REGION")),

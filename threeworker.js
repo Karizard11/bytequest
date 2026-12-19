@@ -1,7 +1,6 @@
 import * as THREE from 'three'
-self.onmessage=({data:{code}})=>{
- try{
-  const scene=new Function('THREE','"use strict";\n'+code+'\n;return scene')(THREE)
+function build(code,x){
+  const scene=new Function('THREE','x','"use strict";\n'+code+'\n;return scene')(THREE,x)
   if(!scene?.isScene)throw Error('Create a THREE.Scene named scene first.')
   const items=[]
   scene.updateMatrixWorld()
@@ -22,6 +21,11 @@ self.onmessage=({data:{code}})=>{
    }
    items.push([kind,size,h,seg,p.tube??.18,x,y,z,sx,sy,sz,rx,obj.rotation.y*180/Math.PI,obj.material.color.getHex()])
   })
-  postMessage({scene:items})
+  return items
+}
+self.onmessage=({data:{code,frames}})=>{
+ try{
+  if(frames)postMessage({frames:frames.map(x=>build(code,x))})
+  else postMessage({scene:build(code)})
  }catch(e){postMessage({error:String(e).slice(0,380)})}
 }

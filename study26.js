@@ -462,7 +462,7 @@ export function workshop({
       const repairs = t.repair ? '<details class="review"><summary>Repair brief</summary>' +
         t.repair.units.filter(x=>t.start.split("\n")[x.line-1]!==t.answer.split("\n")[x.line-1])
           .map(x=>'<p>Line '+x.line+' · '+esc(x.lesson)+'</p>').join("") + '</details>' : "";
-      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p class="${t.spec?.workshopId||t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
+      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p class="${r.foundation?.series||t.spec?.workshopId||t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
     <div id="tune27"></div><div class="bar26"><span>${esc(t.file || t.l?.lang || "Repair")}</span><span id="pos26"></span></div>
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>

@@ -1,3 +1,4 @@
+import {seriesChecks} from "./series-course"
 import {designCapstone} from "./design-course"
 import {batchCapstone} from './workshop-batch'
 import {fieldCapstone} from './field-course'
@@ -130,7 +131,7 @@ export function projectChecks(c,n){
   return [{type:'patch',title:k.file,caption:k.goal,script,source:k.command,
    rows:fixes.map(x=>[x.good,x.bad,x.lesson,'Line '+x.line+(n<2?' · '+x.err:'')]),
    start:fixes.map((_,i)=>bad.has(i)?'0':'1').join(''),answer:'1'.repeat(count),
-   details:fixes.filter((_,i)=>bad.has(i)).map(x=>x.err),why:fixes.at(-1).lesson}]
+   details:fixes.filter((_,i)=>bad.has(i)).map(x=>x.err),why:fixes.at(-1).lesson},...seriesChecks(c,j)]
  }
  // Keep interface declarations, fixtures and required names available even
  // on the last project. Nothing below imports a learner's previous answer.
@@ -148,7 +149,7 @@ export function projectChecks(c,n){
   return {l,title:l.title,type:'code',caption:l.goal,start:l.start.trim()===l.answer.trim()?'':l.start,spec:l.test,why:l.test.hint||l.because,answer:l.answer}
  }
  const modules=n===0?[j]:n===1?[j-1,j]:n===2?[j-1,j]:n===3?[2,j-1,j]:[4,6,j-1,j]
- return modules.map(pick).concat(fieldCapstone(c,j),batchCapstone(c,j),designCapstone(c,j))
+ return modules.map(pick).concat(fieldCapstone(c,j),batchCapstone(c,j),designCapstone(c,j),seriesChecks(c,j))
 }
 export function trialResult(task,value){
  if(task.type==='file'){

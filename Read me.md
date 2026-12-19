@@ -96,11 +96,21 @@ These simulations stay inside ByteQuest. **Lab guide** lists the supported comma
 
 For example, Python's Automation project imports station reports. At lesson 133, change the inputs to a validation rule. At 143, find records with the wrong number of fields. At 152, return valid records and a ledger of rejected line numbers. At 201, decide whether a cleaned log is ready to publish. Optional practice is available in its own list.
 
+## Practice in Project Studio
+
+Open a course outline and expand **Extras** to find its linked projects. For example, Python links to Debugging for beginners and Python automation. Each of the first 15 Studio tracks has ten chapters. The last lesson of each chapter starts with a blank editor. The optional repair kit is a separate activity.
+
+- **Python projects** include example data and tests in the download. Extract the ZIP, open **Run tests.txt** and run the checks in the folder with your solution. Django exercises use Python in the browser. Their exported tests build real Django requests. The model chapter includes a temporary SQLite test.
+- **Production data** uses SQLite in the browser. Try PostgreSQL locking, migration and query plan behavior separately in a local PostgreSQL environment.
+- **Accessible interfaces** check the page structure and selected visual properties. Try the finished page using only a keyboard, zoom in and test it with a screen reader.
+- **3D projects** let you move between frames and inspect the scene from different angles. **Concurrency** uses controlled event sequences so you can reproduce a lost update.
+- The five AI systems projects use local examples. Trace a prediction, run an experiment and test your implementation on a new case. No remote model or account is needed.
+
 ## What the counts mean
 
 65 Academy courses contain 7,869 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
 
-Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 315 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
+Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 10 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
 
 - Course coverage.csv breaks down each path and separate practice counts.
 - Curriculum review.csv gives each Academy course's first concept, goal, teaching risks, chapter sequence and assessment mix.

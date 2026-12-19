@@ -103,7 +103,7 @@ function display(host,items){
  return ()=>obs.disconnect()
 }
 let uri
-function threeJob(code){
+function threeJob(code,frames){
  uri??=URL.createObjectURL(new Blob([PACK.three],{type:'text/javascript'}))
  const worker=new Worker(uri)
  let finish
@@ -111,29 +111,48 @@ function threeJob(code){
   const timer=setTimeout(()=>finish({error:'Preview timed out. Check your loops.'}),5500)
   finish=data=>{clearTimeout(timer);worker.terminate();r(data)}
   worker.onmessage=e=>finish(e.data);worker.onerror=e=>finish({error:e.message})
-  worker.postMessage({code})
+  worker.postMessage({code,frames})
  })
  return {result,cancel:()=>finish({canceled:true})}
 }
 const fields=['shape','radius or size','height','segments','tube radius','horizontal position','vertical position','depth position','width scale','height scale','depth scale','tilt','heading','color']
 export function modelJob(host,l,code,spec){
  host.replaceChildren()
- const job=l.science?scienceJob(l,code,spec):threeJob(code)
+ const job=l.science?scienceJob(l,code,spec):threeJob(code,spec?.frames)
  let clear,cancelled=false
  const result=job.result.then(data=>{
   if(data.error||data.canceled||cancelled)return data
-  const shapes=data.scene
-  if(!Array.isArray(shapes)||!shapes.length||shapes.length>50)return {error:'Add at least one mesh, up to 50 per scene.'}
-  for(const obj of shapes)if(!Array.isArray(obj)||obj.length!==14||!obj.slice(1).every(Number.isFinite)||obj[3]<3||obj[3]>64||!Number.isInteger(obj[3]))return {error:'Check the dimensions and use 3 to 64 segments.'}
-  clear=display(host,shapes)
+  const scenes=spec?.frames?data.frames:[data.scene]
+  if(!Array.isArray(scenes)||scenes.length!==(spec?.frames?.length||1))return {error:"Build a complete scene for each frame."}
+  for(const shapes of scenes){
+   if(!Array.isArray(shapes)||!shapes.length||shapes.length>50)return {error:'Add at least one mesh, up to 50 per scene.'}
+   for(const obj of shapes)if(!Array.isArray(obj)||obj.length!==14||!obj.slice(1).every(Number.isFinite)||obj[3]<3||obj[3]>64||!Number.isInteger(obj[3]))return {error:'Check the dimensions and use 3 to 64 segments.'}
+  }
+  if(spec?.frames){
+   const label=E('label'),slider=E('input'),caption=E('span'),pane=E('div')
+   slider.type='range';slider.min=1;slider.max=scenes.length;slider.value=1
+   slider.setAttribute('aria-label','Inspect frame')
+   label.className='fieldStep'
+   label.append(caption,slider);host.append(label,pane)
+   slider.oninput=()=>{
+    clear?.()
+    const n=slider.valueAsNumber-1
+    caption.textContent='Frame '+(n+1)+' · '+JSON.stringify(spec.frames[n])
+    clear=display(pane,scenes[n])
+   }
+   slider.oninput()
+  }else clear=display(host,scenes[0])
   if(!spec)return {}
-  const target=spec.model.slice()
-  if(shapes.length!==target.length)return {error:'Expected '+target.length+' meshes and found '+shapes.length+'.'}
+  for(const [n,shapes] of scenes.entries()){
+  const prefix=spec.frames?'Frame '+(n+1)+' · ':''
+  const target=(spec.models?.[n]||spec.model).slice()
+  if(shapes.length!==target.length)return {error:prefix+'Expected '+target.length+' meshes and found '+shapes.length+'.'}
   for(const s of shapes){
    const test=t=>s.findIndex((x,i)=>i?Math.abs(x-t[i])>0.0001:x!==t[i])
    const j=target.findIndex(t=>test(t)===-1)
-   if(j===-1){const t=target.find(t=>t[0]===s[0])||target[0],k=test(t);return {error:'Check '+fields[k]+'. Expected '+t[k]+', got '+s[k]+'.'}}
+   if(j===-1){const t=target.find(t=>t[0]===s[0])||target[0],k=test(t);return {error:prefix+'Check '+fields[k]+'. Expected '+t[k]+', got '+s[k]+'.'}}
    target.splice(j,1)
+  }
   }
   return {}
  })

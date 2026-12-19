@@ -97,12 +97,27 @@ function change(db,code,spec,view){
  return view.grid
 }
 
+// Compare both the pending and final ledger across fresh balances and versions.
+function ledger(db,code,spec,view){
+ const snapshot=()=>run(db,"SELECT * FROM sailing ORDER BY id")
+ view.before=summarize(snapshot())
+ const ops=[]
+ run(db,code,sql=>{
+  const op=blankComments(sql).replace(/^[;\s]+/,"").match(/^\w+/)?.[0].toUpperCase()
+  if(op===spec.transaction)view.pending=summarize(snapshot())
+  ops.push(op)
+ })
+ if(spec.transaction&&(ops.shift()!=="BEGIN"||ops.pop()!==spec.transaction))throw Error("Use BEGIN and finish with "+spec.transaction+".")
+ if(!ops.length||ops.some(x=>x!=="UPDATE"))throw Error("Use only UPDATE for the requested changes.")
+ return view.grid=summarize(snapshot())
+}
+
 self.onmessage=async({data:{code,spec,reference,requires}})=>{
  let view={},error='',log=[]
- const labels=['Starting records','Expanded roster','Changed records']
+ const labels=spec?.ledger?['Starting sailings','More seats','New versions']:['Starting records','Expanded roster','Changed records']
  try{
   const sql=await initSqlJs()
-  const sets=spec?.workshop?rosterChanges:spec?.mode==="query"?["",extra]:[""]
+  const sets=spec?.variants|| (spec?.workshop?rosterChanges:spec?.mode==="query"?["",extra]:[""])
   function open(changes,readOnly){
    const db=new sql.Database()
    db.exec('PRAGMA foreign_keys=ON;'+seed+(spec?.workshop?schedule:'')+(spec?.schemaSetup||'')+changes+(readOnly?'PRAGMA query_only=ON;':''))
@@ -113,7 +128,7 @@ self.onmessage=async({data:{code,spec,reference,requires}})=>{
    const attempt={set:labels[i]}
    try{
     if(!i)view=attempt
-    const actual=spec?.change?change(db,code,spec,attempt):run(db,code,sql=>{
+    const actual=spec?.ledger?ledger(db,code,spec,attempt):spec?.change?change(db,code,spec,attempt):run(db,code,sql=>{
      if(spec?.mode==="query" && /^\s*PRAGMA\b/i.test(blankComments(sql).replace(/^[;\s]+/,"")))
       throw Error("Use SELECT for a report. Database settings stay fixed during query exercises.")
     })
@@ -129,13 +144,13 @@ self.onmessage=async({data:{code,spec,reference,requires}})=>{
      attempt.plan=summarize(run(db,"EXPLAIN QUERY PLAN "+actual.last))
     }
     if(!spec)break
-    if(spec.mode==='schema'){
+    if(spec.mode==='schema'&&!spec.ledger){
      error=testSchema(db,code,spec.tests,actual.last,log)
      break
     }
     const expectedDB=open(changes,false),goal={}
     try{
-     const expected=spec.change?change(expectedDB,reference,spec,goal):run(expectedDB,reference)
+     const expected=spec.ledger?ledger(expectedDB,reference,spec,goal):spec.change?change(expectedDB,reference,spec,goal):run(expectedDB,reference)
      // A rollback must undo the intended update. An unchanged final table
      // alone would also accept a transaction that did nothing.
      const pending=goal.pending && compare(attempt.pending,goal.pending,spec)
@@ -145,10 +160,10 @@ self.onmessage=async({data:{code,spec,reference,requires}})=>{
      if(!error&&requires&&!new RegExp('\\b'+requires+'\\b','i').test(blankComments(code)))error='The output matches. Try the '+requires+' technique for this mission.'
      if(error){
       view={...attempt,goal:wrongPending?goal.pending:summarize(expected),diff:result.diff,wrongPending}
-      if(wrongPending)error="Check the change before "+spec.change.end+". "+error
+      if(wrongPending)error="Check the change before "+(spec.transaction||spec.change.end)+". "+error
       if(i){
        error=labels[i]+" · "+error
-       if(!spec.change){
+       if(!spec.change&&!spec.ledger){
         view.inputs=(spec.workshop?['pilots','flights','bases','shifts']:['pilots','flights','bases'])
           .map(name=>[name,summarize(run(db,"SELECT * FROM "+name+" ORDER BY id"))])
        }

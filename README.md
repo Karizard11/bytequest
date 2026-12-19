@@ -30,7 +30,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS, SQL and all six operations courses. Run `npm run audit:courses` to see the remaining courses. Regenerate [the per-course tracker](COURSE_PROGRESS.md) with `npm run progress:courses` after a change to the measurements. The suite detects stale results.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces all eight course targets on 80 paths. Run `npm run audit:courses` to see the remaining courses. Regenerate [the per-course tracker](COURSE_PROGRESS.md) with `npm run progress:courses` after a change to the measurements. The suite detects stale results.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 
@@ -84,6 +84,15 @@ The lesson planner applies `field-course.js` to 15 paths. The course banks live 
 - `web-exercises.js` checks JavaScript and TypeScript transforms, local Node APIs, sequences of requests sharing a store and test suites against faulty implementations. `frame.js` checks interactions on the actual page and measures SVG elements for chart exercises.
 - Database tasks run SQLite constraints and migration checks. The seed in exported Starting-data.sql includes existing bookings when required.
 - `node --test workshop.test.cjs` checks course structure and runs the available Node workers. After `npm run build`, use `.venv/bin/python workshop-check.py workers` to check all 1,216 submissions and nonempty starters in Chrome. Run `.venv/bin/python workshop-check.py ui` and `.venv/bin/python workshop-check.py ui webkit` for phone-width project and prediction walkthroughs. These scripts require Playwright, Chrome and the Playwright WebKit browser.
+
+## AI systems and Studio projects
+
+`series-course.js` installs 100 lessons and five additional capstone checks per path. The first 15 Studio tracks link back to their courses through **Extras**. Their separate kit repair exercises still compare source patches. A correct patch does not establish that the full framework application runs.
+
+- `series-unit.js` defines four measurements and four example inputs for each Python project. `series-python.js` combines those measurements and reserves a new input for submission. After changing a Python task, inspect the resulting outputs with `python series-traces.py --write` in a Playwright environment. Review the diff and rerun without `--write` against the built game.
+- `series-lab.js` supports the shell, Git, SQLite, HTML, Three.js, workflow and asynchronous JavaScript activities. `node --test series.test.cjs` checks exercise and prediction contracts and executes the workflow and ledger predictions.
+- Build the game, then run `python workshop-check.py series workers`, `python workshop-check.py series ui` and `python workshop-check.py series ui webkit` in the Playwright environment. The worker pass checks reference programs, nonempty starters and incorrect project submissions. The UI passes check projects and capstones across the paths and sample predictions, downloads and navigation.
+- `python series-native.py` checks a sample of exported Python solutions and the Django starter project with correct and incorrect submissions. Use an isolated environment with Django, pvlib and scikit-learn installed. No app server is needed.
 
 ## Design, graphics and AI workshops
 

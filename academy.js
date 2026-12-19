@@ -384,6 +384,7 @@ function decision(course,n=0){
   <p>${optional?'Shared workshops and cross-course practice. These give separate credit and never change course completion.':esc(course.design?.goal||course.desc)}</p>
   <button class="primary syllabusStart">${start>lo||countDone?'Continue':optional?'Start practice':'Start course'} ${icon('arrow-right')}</button>
   <details class="extras" ${optional?'open':''}><summary>Extras</summary>
+  ${library.filter(x=>x.parentPath===course.id || x.id===course.parentPath).map(x=>`<button class="subtle" data-linked-path="${x.ci}">${x.kit?"Studio project":"Parent course"} · ${esc(x.name)}</button>`).join("")}
   ${course.kit?'':`<div class="actions13">
   <button class="subtle" id="swap13">${optional?'‹ Course lessons · '+course.mainCount:'Optional practice · '+(course.lessons.length-course.mainCount)}</button>
   <button class="subtle" id="tree13">${icon('git-branch')} ${active?esc(active.name)+' · '+branchStatus(course,v,path)+'/5':'Specialisations'}</button></div>`}
@@ -409,6 +410,7 @@ function decision(course,n=0){
   ${visible.map((item,n)=>{const i=n+lo;return header(i)+`<button class="option ${i===start?'selected':''}" data-pos26="${i}" ${item.kind==='Existing'?'data-index="'+item.old+'"':''}><span class="num">${num(i-lo)}</span>${esc(item.title)}<div class="stretch"></div><small>${cleared(state,v,item)?starLabel(v,item.key)+(v.notes['guided_'+item.key]?'Guided ':'')+icon('circle-check',course.color):item.kind==='Existing'?count(state.marks[item.key])+'/3':item.foundation?.mode||item.kind}</small></button>`+milestone(course,v,i)}).join('')}`)
   document.querySelectorAll('[data-build11]').forEach(b=>b.onclick=()=>buildRoom(course.ci,+b.dataset.build11))
   document.querySelectorAll('[data-depthjump]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.depthjump))
+  document.querySelectorAll('[data-linked-path]').forEach(b=>b.onclick=()=>outline(library[+b.dataset.linkedPath]))
   if($('swap13'))$('swap13').onclick=()=>outline(course,!optional)
   if($('tree13'))$('tree13').onclick=()=>tree13().resume()
   document.querySelectorAll('[data-prior13]').forEach(b=>b.onclick=()=>show26(...b.dataset.prior13.split('-').map(Number)))

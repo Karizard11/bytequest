@@ -42,7 +42,8 @@ function frames(host,rows,board){
  slider.oninput=show
  show()
 }
-function render(host,res,kind){
+function render(host,res,lab){
+ const {kind}=lab
  const v=res.view
  host.dataset.kind=kind
  if(v===undefined||v===null)return
@@ -71,8 +72,20 @@ function render(host,res,kind){
   }
  }
  add(host,"pre","Return → "+JSON.stringify(value))
- if(Array.isArray(value)&&value.length>1&&value.every(Number.isFinite)){
+ if(lab.chart&&lab.labels.length>1&&Array.isArray(value)){
+  for(const [i,series] of value.entries()){
+   if(!Array.isArray(series)||!series.length||!series.every(Number.isFinite))continue
+   add(host,"b",lab.labels[i]||"Series "+(i+1))
+   chartValues(host,series)
+  }
+ }else if(Array.isArray(value)&&value.length>1&&value.every(Number.isFinite)){
+  if(lab.chart)add(host,"b",lab.labels[0])
+  chartValues(host,value)
+ }
+}
+function chartValues(host,value){
   const scale=Math.max(...value.slice(0,32).map(Math.abs))||1
+  add(host,"small","Index and value · centre line is zero · scale ±"+Number(scale.toPrecision(5))+(value.length>32?" · first 32 entries":""))
   const chart=add(host,"div","","fieldChart")
   for(const [i,n] of value.slice(0,32).entries()){
    const line=add(chart,"div")
@@ -81,14 +94,13 @@ function render(host,res,kind){
    const bar=add(track,"i","",n<0?"negative":"")
    bar.style.width=50*Math.abs(n)/scale+"%"
   }
- }
 }
 export function fieldResult(host,res,lab){
  host.replaceChildren()
  if(res.view==null)return
  const box=add(host,"section","","shellBox opsBox fieldLab")
  add(box,"b",res.error?"Inspect the failed run":"First run")
- render(box,res,lab.kind)
+ render(box,res,lab)
 }
 export function fieldPanel(t,source,busy){
  const lab=t.spec.fieldLab,box=document.createElement("section")
@@ -159,7 +171,7 @@ export function fieldPanel(t,source,busy){
   results.replaceChildren()
   add(results,"b","Draft · input "+(menu.selectedIndex+1))
   if(result.error)add(results,"p",result.error.replace(/^Run 1 · /,""),"opsWarn")
-  render(results,result,lab.kind)
+  render(results,result,lab)
  }
  clear()
  function changed(){

@@ -1,6 +1,11 @@
 // Preserve the original specialist cases and check a consequence first.
 // Each row has an alternative action, a transfer question and its answer.
 export const designReviews={
+ trainai:"The final delay printed at arrival|A prediction is made before departure. How many actual arrival times from this trip are available then?|0",
+ llmai:"A randomly chosen word outside the sequence|For the sequence sun sky bay, how many adjacent token pairs can you train on?|2",
+ ragai:"Change the answer style without inspecting the source|A search returns five documents. Two are useful. What is precision as a decimal?|0.4",
+ agentai:"Retry immediately using a new booking identifier|The same successful booking is requested twice more with the same key. How many new reservations should those retries create?|0",
+ evalai:"Compare only total latency across all requests|A noisy subset has 8 correct responses from 10 tests. What is its accuracy as a decimal?|0.8",
  objjava:`Wrap a shared list only after returning it|A snapshot is taken with two stops. Its owner adds two more. How many stops are in the snapshot?|2
 Compare the two object identities|Two separately created strings both contain Bay. What does equals return? Use lowercase.|true
 Use a changing balance in the hash|Two equal tickets have the same ID. How many entries remain after adding both to a HashSet?|1

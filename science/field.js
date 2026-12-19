@@ -54,7 +54,7 @@ def _field_call(lab, source, raw, trace=False):
             cost[0]+=1
             if cost[0]>lab.get("budget",12000):raise ValueError("Line budget exceeded. Avoid repeated scans of the same input.")
             if trace and len(events)<45:
-                values={k:repr(v)[:75] for k,v in frame.f_locals.items() if k in ("x","i","j","lo","hi","mid","stack","queue","seen","out","node","best","total","left","right","n","a","b")}
+                values={k:repr(v)[:75] for k,v in frame.f_locals.items() if k in ("x","i","j","lo","hi","mid","stack","queue","seen","out","node","best","total","left","right","n","a","b","remaining","p","s","good","bad","labels","tests","exact","upper","zero")}
                 if values:emit("Line "+str(frame.f_lineno),values)
         if trace and event=="return" and frame.f_code.co_filename=="editor.py" and frame.f_code.co_name=="solve" and len(events)<45:
             emit("Return",{"result":repr(arg)[:180]})
@@ -103,7 +103,14 @@ def _field_call(lab, source, raw, trace=False):
             path=os.path.join(folder,"readings.csv")
             with open(path,"w",encoding="utf8") as file:file.write(x)
             value=run(code,path)
-    elif kind in ("ds","algo"):
+    elif kind=="folder":
+        with tempfile.TemporaryDirectory() as folder:
+            for name,contents in x.items():
+                if not name or name!=os.path.basename(name) or name in (".",".."):
+                    raise ValueError("Use a plain input filename.")
+                with open(os.path.join(folder,name),"w",encoding="utf8") as file:file.write(contents)
+            value=run(code,folder)
+    elif kind in ("ds","algo","debug"):
         old=sys.gettrace()
         try:
             sys.settrace(step)
@@ -124,8 +131,12 @@ def _field_run(lab,code,plain,same):
                 got=plain(got)
                 if not i:view=dict(value=got,events=events,cost=cost)
                 if not lab.get("practice"):
-                    wanted,reference,_=_field_call(lab,lab["answer"],raw)
-                    wanted=plain(wanted)
+                    if "expected" in lab:
+                        wanted=lab["expected"][i]
+                        reference=[]
+                    else:
+                        wanted,reference,_=_field_call(lab,lab["answer"],raw)
+                        wanted=plain(wanted)
                     if not same(got,wanted):
                         error="Run "+str(i+1)+" · Expected "+repr(wanted)[:180]+", got "+repr(got)[:180]+"."
                         if lab["kind"]=="pi":

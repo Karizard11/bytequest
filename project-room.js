@@ -135,7 +135,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   const help=words((t.l?.read?.split('|')[0]||t.why))
   const example=t.l?.example
   page('<button class="link" data-back11>‹ Project brief</button><div class="projectSplit"><section><h2>Check '+(i+1)+' / '+tasks.length+' · '+esc(t.title)+'</h2>'+
-   (t.spec?.workshopId||t.spec?.fieldLab?'<p class="fieldInstructions">'+esc(t.caption)+'</p>':'<p>'+words(t.caption)+'</p>')+
+   (t.spec?.workshopId||t.spec?.fieldLab||t.spec?.ops||t.spec?.git||t.spec?.shell?'<p class="fieldInstructions">'+esc(t.caption)+'</p>':'<p>'+words(t.caption)+'</p>')+
    (optional?'<pre>'+esc(optional)+'</pre>':'')+
    (code?.lang==='SQL'?sqlTables(t.spec):'')+
    (isPatch?'<p>Review the highlighted alternatives below. Change only the faulty parts of the file. The preview follows each edit. This checks the supplied patches offline.</p><ul>'+t.details.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><details '+(n<2?'open':'')+'><summary>File preview</summary><pre id="patch11"></pre></details>':'')+

@@ -1,3 +1,4 @@
+import {installSeries} from "./series-course"
 import {installDesign} from "./design-course"
 import {installBatch} from './workshop-batch'
 import {installField} from './field-course'
@@ -60,7 +61,7 @@ function objective(c,r,u,plan){
 export function organise(library,plan){
  const byId=new Map(library.map(c=>[c.id,c]))
  for(const c of library){
-  if(c.kit){c.mainCount=c.lessons.length;continue}
+  if(c.kit){c.mainCount=c.lessons.length;installSeries(c);continue}
   const design=plans.get(c.id)
   c.design=design
   design.entry.forEach(ref=>{ref.ci=byId.get(ref.course)?.ci})
@@ -104,6 +105,7 @@ export function organise(library,plan){
   installField(c)
   installBatch(c)
   installDesign(c)
+  installSeries(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){
@@ -150,7 +152,7 @@ export function organise(library,plan){
    }
    let teaches=r.foundation?.guide.idea||short(l?.why||r.info?.[1]||r.studio?.objective)
    if(c.ai&&!r.studio&&u.facts?.[r.k])teaches=u.facts[r.k][1]
-   if(c.kit)teaches=c.kit.units[r.j]?.lesson||u.extra?.[0]?.[1]
+   if(c.kit&&!r.foundation)teaches=c.kit.units[r.j]?.lesson||u.extra?.[0]?.[1]
    const pending=!teaches&&r.depth
    if(!teaches){
     const verbs={Checkpoint:'Defend a decision and check an edge case in',Recall:'Recall an earlier skill and apply it to',Build:'Combine the chapter skills to build',Trace:'Predict the change in'}

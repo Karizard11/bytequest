@@ -164,6 +164,30 @@ function checkRule([kind,selector,...args],destinations){
     const rows=[...el.rows].map(row=>[...row.cells].filter(visible).map(cell=>words(cell)));
     return JSON.stringify(rows)===JSON.stringify(args) ? "" : "Read the table one row at a time. Expected "+args.map(row=>row.join(" / ")).join(" then ")+".";
   }
+  if(kind==="contrast"){
+    const css=getComputedStyle(el);
+    const luminance=color=>{
+      const match=/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(color);
+      if(!match)return null;
+      return match.slice(1).reduce((sum,v,i)=>{
+        const n=Number(v)/255;
+        return sum+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+      },0);
+    };
+    const a=luminance(css.color),b=luminance(css.backgroundColor);
+    if(a==null||b==null||css.backgroundImage!=="none"||css.opacity!=="1"||!el.style.color)
+      return "Set opaque foreground and background colors directly on "+selector+". Try hex or named colors.";
+    const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    return ratio>=4.5?"":"Contrast on "+selector+" is "+ratio.toFixed(2)+" to 1. Aim for 4.5 to 1 or more.";
+  }
+  if(kind==="outline"){
+    const css=getComputedStyle(el);
+    return css.outlineStyle==="solid"&&parseFloat(css.outlineWidth)>=2&&css.outlineColor!=="rgba(0, 0, 0, 0)"&&css.outlineColor!==css.backgroundColor?"":"Give "+selector+" a visible solid outline of 2px or more.";
+  }
+  if(kind==="scalable"){
+    const size=el.style.fontSize;
+    return size.endsWith("rem")&&parseFloat(size)>=1&&!["nowrap","pre"].includes(getComputedStyle(el).whiteSpace)?"":"Use at least 1rem on "+selector+" and allow text to wrap.";
+  }
   if(kind==="focus")return matches.every(x=>!x.matches(":disabled") && x.tabIndex===0) ? "" :
     "Make "+part+" reachable in normal keyboard order. Check disabled and tabindex.";
   if(kind==="value")return el.value===value ? "" : "Check the starting value of "+part+". Expected "+value+".";

@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Twenty AI systems and Studio paths
+
+- Replaced 2,000 lesson activities with projects, experiments and coding tasks. Added 200 chapter projects within those lessons and another 100 capstone checks.
+- Connected the first 15 Studio tracks with their parent courses. Added Python test exports, real Django request and model tests, ledger checks against changing balances, keyboard and color checks, and a Three.js frame inspector.
+- The course audit now reports 80 passing paths out of 110. All eight thresholds are unchanged. The Academy has 10 choice-only lessons.
+
 ## Eighteen design, graphics and AI courses
 
 - Added 180 chapter projects and 90 extra capstone checks. The course tracker now reports 60 of 110 passing paths.

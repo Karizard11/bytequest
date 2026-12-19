@@ -325,6 +325,19 @@ Across these paths the 862 choice-only lessons, 1,314 matching questions and 343
 
 The browser checks run the 1,130 programs and reject their nonempty starters. Node tests exercise the remaining 370 file and simulation tasks. The service model has fixed service times and a single queue. The object selector preserves the individual course tracks, credit and drafts. The class subset cannot certify arbitrary source or language features. The AI assistant is a deterministic classroom simulator. Neither the native Blender scripts nor learning outcomes have been independently validated.
 
+## Seventeenth delivery · Phase 4 across 20 paths
+
+The five AI systems courses and Studio 1–15 now pass all eight targets. The count rose from 60 to 80 of 110 paths. The other 90 audit records stayed unchanged. The 2,000 lesson positions include 200 independent chapter projects. Another 100 executable checks extend existing capstones.
+
+- Training, language models, retrieval, agents and evaluation combine Python implementations with 50 interactive experiments. The programs run locally with bounded data.
+- Terminal, Git, testing and delivery use the existing offline simulators. Data automation uses temporary CSV files and folders. The Python debugger exposes a trace. Visualization, forecasting, solar and production monitoring show labeled series.
+- Full-stack uses an ordered Python request harness. Database work runs SQLite with changed records and checks pending and committed updates separately. Django downloads include RequestFactory tests and an in-memory model round trip.
+- Interface tasks check DOM relationships, keyboard access, color contrast and relative sizing. Three.js exercises run across multiple frame inputs. Concurrency exercises use promises and repeatable schedules.
+
+### Verification and limits
+
+The offline checks cover 2,050 programs and 50 experiments. They reject 1,240 nonempty code drafts and 300 incorrect project submissions. The 1,750 typed predictions include 90 checked against SQLite and 90 replayed in the workflow runner. Each of these 15 Studio tracks links to its parent through Extras. Existing repair kits remain separate. Most kit checks are structural. The first 15 tracks keep their 100 positions grouped around ten chapter projects. This delivery does not merge navigation or credit. SQLite does not simulate production PostgreSQL locking. The viewer samples frames, and accessibility still needs human testing. Native checks sample 13 Python paths and the Django starter. No classroom outcome study has been run.
+
 ### Next batch
 
-The [tracker](COURSE_PROGRESS.md) lists 50 outstanding paths. Tackle the five AI systems paths alongside 15 Studio paths, then two further groups of 15 Studio paths. Keep each path on the original eight gates and test the actual artifact or program that learners produce.
+The [tracker](COURSE_PROGRESS.md) lists 30 outstanding Studio tracks. Start with Studio 16–30, from Flask through LINQ. Studio 31–45 follow as the final group of 15. Keep the original eight audit gates. For frameworks without a browser runtime, clearly separate local logic practice from native framework execution and ship runnable tests. Check the existing Next.js client-component example regression when replacing its repair slot. Recheck the project exports and mobile navigation before updating the tracker.

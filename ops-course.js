@@ -46,7 +46,7 @@ function traffic(i,j){
   return {requests,windows:[[3,0,2,2,3],[0,1,0,4,0],[1,3,4,5,2]][i],perWorker:[40,30,50][i],
     demand:[85,120,105][i],cause:[["release","load","database"],["network","release","load"]][j%2][i]}
 }
-function fixture(mode,j,i){
+export function fixture(mode,j,i){
   if(mode==="infrastructure")return inventory(j,i)
   if(mode==="reliability")return traffic(i,j)
   if(mode==="docker")return {base:i===2?"base:1":"slim:1",files:{app:["pier","oak","hill"][i],lock:"v"+(i+1),debug:"trace"},

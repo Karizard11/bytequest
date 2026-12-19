@@ -35,7 +35,7 @@ const setups={
 }
 const remoteScenarios=new Set(["peer","local","fetched","publish"])
 const variants=[["Pier","Jo"],["Jetty","Kai Lee"],["Oak","Mia"]]
-const fixturesFor=name=>{
+export const fixturesFor=name=>{
   if(!Object.hasOwn(setups,name))throw Error("Missing Git scenario "+name)
   return variants.map(([port,person])=>({
     files:{[route]:port+"\n",[crew]:person+"\n",[test]:"good\n"},

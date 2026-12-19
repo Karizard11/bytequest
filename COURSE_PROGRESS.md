@@ -1,6 +1,6 @@
 # Course quality tracker
 
-**60 of 110 paths meet all eight automated targets. 50 need work.**
+**80 of 110 paths meet all eight automated targets. 30 need work.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
@@ -26,10 +26,10 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 | Object design practice | 5 | 5 | 0 |
 | Graphics and games | 3 | 3 | 0 |
 | AI workflows | 5 | 5 | 0 |
-| AI systems | 5 | 0 | 5 |
-| Studio · Developer tools and full stack | 5 | 0 | 5 |
-| Studio · Data and accessibility | 5 | 0 | 5 |
-| Studio · Production and frameworks | 5 | 0 | 5 |
+| AI systems | 5 | 5 | 0 |
+| Studio · Developer tools and full stack | 5 | 5 | 0 |
+| Studio · Data and accessibility | 5 | 5 | 0 |
+| Studio · Production and frameworks | 5 | 5 | 0 |
 | Studio · Python frameworks and plotting | 5 | 0 | 5 |
 | Studio · Testing and web frameworks | 5 | 0 | 5 |
 | Studio · Browser and .NET | 5 | 0 | 5 |
@@ -43,13 +43,13 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Target | Rule | Paths missing it |
 | --- | --- | ---: |
-| `choiceOnly` | At most 10% choice-only generated lessons | 50 |
-| `matching` | At most 20% term-matching questions | 50 |
+| `choiceOnly` | At most 10% choice-only generated lessons | 30 |
+| `matching` | At most 20% term-matching questions | 30 |
 | `reveals` | At most 5% answer-revealing feedback | 0 |
-| `twoOption` | At most 10% two-option questions | 9 |
-| `maxRepeat` | The same question appears in at most three lessons | 50 |
+| `twoOption` | At most 10% two-option questions | 3 |
+| `maxRepeat` | The same question appears in at most three lessons | 30 |
 | `goalIsTitle` | No objectives identical to the title | 0 |
-| `blankStart` | At least 10% of code tasks start empty | 50 |
+| `blankStart` | At least 10% of code tasks start empty | 30 |
 | `textDefects` | No flagged text defects | 0 |
 
 ## Core route
@@ -186,41 +186,41 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Build AI with Python | `trainai` | 104 | choiceOnly 59%, matching 70%, twoOption 23%, maxRepeat 4, blankStart 0% |
-| Language models from scratch | `llmai` | 104 | choiceOnly 59%, matching 70%, twoOption 23%, maxRepeat 4, blankStart 0% |
-| Retrieval and RAG | `ragai` | 104 | choiceOnly 59%, matching 70%, twoOption 23%, maxRepeat 4, blankStart 0% |
-| AI agents and tools | `agentai` | 104 | choiceOnly 59%, matching 70%, twoOption 23%, maxRepeat 4, blankStart 0% |
-| AI evaluation and operations | `evalai` | 104 | choiceOnly 59%, matching 70%, twoOption 23%, maxRepeat 4, blankStart 0% |
+| Build AI with Python | `trainai` | 104 | **Pass** |
+| Language models from scratch | `llmai` | 104 | **Pass** |
+| Retrieval and RAG | `ragai` | 104 | **Pass** |
+| AI agents and tools | `agentai` | 104 | **Pass** |
+| AI evaluation and operations | `evalai` | 104 | **Pass** |
 
 ## Studio · Developer tools and full stack
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Debugging for beginners | `studio1` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Terminal and developer tools | `studio2` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Git and collaboration | `studio3` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Python automation | `studio4` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Full-stack applications | `studio5` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
+| Debugging for beginners | `studio1` | 100 | **Pass** |
+| Terminal and developer tools | `studio2` | 100 | **Pass** |
+| Git and collaboration | `studio3` | 100 | **Pass** |
+| Python automation | `studio4` | 100 | **Pass** |
+| Full-stack applications | `studio5` | 100 | **Pass** |
 
 ## Studio · Data and accessibility
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| PostgreSQL and production data | `studio6` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Accessible interface design | `studio7` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Data visualization and statistics | `studio8` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Time-series forecasting | `studio9` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Solar systems engineering | `studio10` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
+| PostgreSQL and production data | `studio6` | 100 | **Pass** |
+| Accessible interface design | `studio7` | 100 | **Pass** |
+| Data visualization and statistics | `studio8` | 100 | **Pass** |
+| Time-series forecasting | `studio9` | 100 | **Pass** |
+| Solar systems engineering | `studio10` | 100 | **Pass** |
 
 ## Studio · Production and frameworks
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Machine learning in production | `studio11` | 100 | choiceOnly 63%, matching 64%, twoOption 11%, maxRepeat 9, blankStart 0% |
-| Real-time 3D and game design | `studio12` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Testing and delivery | `studio13` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Concurrent programming | `studio14` | 100 | choiceOnly 63%, matching 64%, maxRepeat 9, blankStart 0% |
-| Django | `studio15` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
+| Machine learning in production | `studio11` | 100 | **Pass** |
+| Real-time 3D and game design | `studio12` | 100 | **Pass** |
+| Testing and delivery | `studio13` | 100 | **Pass** |
+| Concurrent programming | `studio14` | 100 | **Pass** |
+| Django | `studio15` | 100 | **Pass** |
 
 ## Studio · Python frameworks and plotting
 

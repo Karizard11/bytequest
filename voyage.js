@@ -2,6 +2,9 @@ import {restoreRewards,sideGame,starXP} from './rewards'
 import {restoreLearning} from './learning'
 import {zipSync,strToU8} from 'fflate'
 import kits from './kits.json'
+import {departureTests} from "./series-export"
+Object.assign(kits[14].files,{"test_departures.py":departureTests})
+kits[14].files["README.md"]+="\nRun `python -m unittest -v test_departures` from the directory containing manage.py after installing the dependencies.\n"
 export const tours=kits
 export const tiers=['Beginner','Intermediate','Advanced','Professional']
 const clean=(x,kind=false)=>{

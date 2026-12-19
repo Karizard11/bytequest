@@ -19,6 +19,7 @@ const extensions={js:"js",front:"js",react:"jsx",ts:"ts",jslibs:"js",node:"js",b
 export function workshopFiles(t){
  const {spec,l}=t
  const files={"Exercise.txt":t.topic}
+ if(spec.frames)files["Frames.json"]=JSON.stringify(spec.frames,null,2)
  if(spec.replay)files["Inputs.txt"]=spec.replay.map(([v])=>v).join("\n\n")
  if(spec.webTest?.inputs)files["Inputs.json"]=JSON.stringify(spec.webTest.inputs,null,2)
  if(spec.mode==="schema")files["Starting-data.sql"]="PRAGMA foreign_keys=ON;\n"+seed+"\n"+(spec.schemaSetup||"")

@@ -8,8 +8,9 @@ from playwright.sync_api import sync_playwright
 
 url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
 design="design" in sys.argv
-cases=json.loads(subprocess.check_output(["node","design.test.cjs" if design else "workshop.test.cjs","--cases"]))
-assert len(cases)==(1500 if design else 1216)
+series="series" in sys.argv
+cases=json.loads(subprocess.check_output(["node","series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--cases"]))
+assert len(cases)==(2100 if series else 1500 if design else 1216)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
@@ -18,6 +19,9 @@ def workers(p):
     """]).decode()
     p.add_script_tag(content=source)
     failures=[]
+    if series:
+        for t in cases:
+            t["series"]=True
     selected=sorted((t for t in cases if not t.get("lab")),key=lambda t:t["id"] not in ["php","ruby","react","front","three","blender"])
     for i in range(0,len(selected),20):
         result=p.evaluate("""async items=>{
@@ -35,6 +39,10 @@ def workers(p):
             const r=await run(t.answer)
             if(r.error)errors.push([label,r.error])
             if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
+            if(t.series && (t.p>=100 || t.p%10===9)){
+              const broken={SQL:"SELECT 1",Python:"def solve(x): return None",JavaScript:t.l.model?"const scene = new THREE.Scene()":"function solve(x){return null}",Git:"git status",Shell:"echo missing",HTML:"<p>Empty</p>","Workflow YAML":"jobs: {}"}
+              if(!(await run(broken[t.l.lang])).error)errors.push([label,"wrong project passed"])
+            }
           }
           host.remove()
           return errors
@@ -47,8 +55,12 @@ def workers(p):
 
 def play(p):
     def enter(t):
-        p.click("#courses")
-        p.click(f'[data-course="{t["ci"]}"]')
+        if 55<=t["ci"]<100:
+            p.click("#studio")
+            p.click(f'[data-act="track26:{t["ci"]-55}"]')
+        else:
+            p.click("#courses")
+            p.click(f'[data-course="{t["ci"]}"]')
         p.click(f'[data-pos26="{t["p"]}"]')
         p.click("#try26")
     def write(text,editor="#editor26"):
@@ -76,6 +88,19 @@ def play(p):
         p.click("#check26")
         p.wait_for_selector("#continue26")
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        if series and t["id"]=="studio12":
+            slider=p.get_by_label("Inspect frame")
+            slider.press("ArrowRight")
+            assert "Frame 2" in p.inner_text(".fieldStep")
+        if series and t["id"]=="studio8":
+            assert p.locator(".fieldChart").count()>0
+        if series and t["id"] in ["studio15","studio4","studio6","studio12"]:
+            with p.expect_download() as outgoing:
+                p.click("#export26")
+            with zipfile.ZipFile(outgoing.value.path()) as archive:
+                assert archive.testzip() is None
+                needed={"studio15":"test_solution.py","studio4":"Expected.json","studio6":"Starting-data.sql","studio12":"Frames.json"}
+                assert any(name.endswith(needed[t["id"]]) for name in archive.namelist())
         if design and t["id"] in ["blender","vibeai","skillai"]:
             with p.expect_download() as outgoing:
                 p.click("#export26")
@@ -95,9 +120,18 @@ def play(p):
         p.click("#verify11")
         p.wait_for_selector("#pass11")
         print("Capstone",cap["id"],flush=True)
-    if design:
-        for id in ["objjava","blender","arch","workai","skillai"]:
-            t=next(t for t in cases if t["id"]==id and len(t["steps"])>=1 and any("choice" in f for f in t["steps"]))
+    if series:
+        p.click("#courses")
+        p.click('[data-course="0"]')
+        p.click("#modal details.extras > summary")
+        p.click('[data-linked-path="55"]')
+        p.click("#modal details.extras > summary")
+        p.click('[data-linked-path="0"]')
+        p.wait_for_selector('#modal [data-pos26="0"]')
+        p.click('#modal #close')
+    if design or series:
+        for id in (["trainai","studio1","studio7","studio12","studio14","studio15"] if series else ["objjava","blender","arch","workai","skillai"]):
+            t=next(t for t in cases if t["id"]==id and len(t["steps"])>=1 and (series and (id!="trainai" or t["p"]==3) or design and any("choice" in f for f in t["steps"])))
             enter(t)
             for f in t["steps"]:
                 if "choice" in f:
