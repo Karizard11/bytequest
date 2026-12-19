@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data: blob:;font-src data:;style-src 'unsafe-inline';script-src 'unsafe-inline' 'unsafe-eval' blob:;frame-src 'self' blob: data:;worker-src blob:;connect-src 'none';base-uri 'none';form-action 'none'">
+<title>ByteQuest • Learn to code</title><style>/*STYLE*/</style>
+</head>
+<body>
+<div id="announce11" role="status" class="sr11"></div><header id="global11"><nav class="wrap top" aria-label="Main navigation">
+<button class="icon" id="navBack" aria-label="Back" disabled><i data-i="arrow-left"></i></button>
+<button class="brand" id="brand11" aria-label="ByteQuest Island" title="Go to Island"><canvas id="logo" width="26" height="22"></canvas>Byte<span>Quest</span></button>
+<span id="saved"></span><div class="stretch"></div>
+<button class="subtle" id="town"><i data-i="map"></i>Island</button><button id="studio" class="subtle"><i data-i="hammer"></i>Projects</button><button class="subtle" id="courses"><i data-i="graduation-cap"></i>Courses</button><button id="map" aria-label="Level map" class="subtle"><i data-i="map"></i>Level map</button>
+<button id="findAll" title="Find anything · Ctrl or Command + K" aria-label="Find anything" aria-keyshortcuts="Control+k Meta+k"><i data-i="search"></i><span>Find</span><kbd>Ctrl K</kbd></button>
+<button class="xp" id="progress11" title="My progress and recent activities" aria-label="My progress"><canvas width="17" height="17" id="star"></canvas><span id="xp">0 XP</span></button>
+<div class="sep"></div>
+<button class="icon" id="sound" aria-label="Mute sound"></button>
+<button class="icon" id="settings" aria-label="Settings" title="Settings"><i data-i="settings"></i></button>
+</nav></header>
+<div id="school" class="wrap"></div><main class="wrap" id="arcade" hidden>
+<div class="left">
+<section id="scene" aria-label="Game world">
+<div id="bg"></div><canvas width="400" height="204" id="stage" role="img"></canvas>
+<div class="hud"><canvas id="gem" width="16" height="19"></canvas><span id="count"></span></div>
+<div id="orbit" hidden>Drag to orbit</div><button class="icon" id="expand" aria-label="Expand game" title="Expand game"><i data-i="maximize"></i></button>
+<button class="primary" id="watch">Run code</button><div id="bubble" hidden></div>
+</section>
+<section class="card mission">
+<div class="pad">
+<div class="row"><button id="level" class="subtle" title="Choose a level" aria-label="Arcade level map"></button><span id="reward"></span><div class="stretch"></div>
+<button id="hint"><i data-i="lightbulb"></i>Hint</button></div>
+<h1 id="title"></h1><div id="brief"></div><div id="coach"></div>
+</div>
+<button id="guide"><i data-i="book-open"></i><span id="guideText">Command guide</span><div class="stretch"></div><i data-i="chevron-right"></i></button>
+</section>
+</div>
+<div class="right">
+<section class="card editor">
+<div class="bar"><div class="tab" id="file"></div><div class="stretch"></div>
+<button id="lang"></button></div>
+<div id="code"></div>
+<div class="actions">
+<button id="reset" class="subtle"><i data-i="rotate-ccw"></i>Reset</button>
+<button id="step" title="Advance one tile or jump" aria-label="Step through code"><i data-i="step-forward"></i><span>Step</span></button><button class="primary" id="run"></button>
+</div></section>
+<section class="card console"><div class="bar"><i data-i="terminal"></i>Console<div class="stretch"></div><span id="location"></span>
+<button class="icon" id="clear" title="Clear console" aria-label="Clear console"><i data-i="trash-2"></i></button></div>
+<div id="log" role="log" aria-live="polite"></div></section>
+</div>
+</main>
+<nav id="jumps11" aria-label="Jump within this activity" hidden></nav>
+<dialog id="modal" aria-label="ByteQuest"><div class="dialog"><button id="close" aria-label="Close" class="icon"><i data-i="x"></i></button><div id="content"></div></div></dialog>
+<script>/*APP*/</script></body></html>

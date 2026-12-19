@@ -1,0 +1,41 @@
+
+.capSteps{margin:14px 0 18px}
+.capBanner,.capTile{border-radius:16px;border:1px solid var(--wl);background:linear-gradient(115deg,#212c4b,#151e34);padding:19px}
+.capBanner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0 22px}
+.capBanner span{flex:1 1 300px;color:#d4ddfa;line-height:1.45}
+.capHead p{max-width:810px;margin-top:10px!important}
+#tiles18{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-top:18px}
+#v8 .capTile{display:flex;align-items:flex-start;justify-content:flex-start;flex-direction:column;text-align:left;white-space:normal;gap:0;border-top:3px solid var(--project)}
+#v8 .capTile:is(:hover,:focus-visible){border-color:var(--project);background:#222e4d}
+#v8 .capTile .overline,.capTile b{display:flex;align-items:center;gap:7px;color:var(--project);font-size:13px}
+#v8 .capTile h3{margin-bottom:4px;font-size:23px}
+.capTile small{font-size:14px;color:#adbbdb}
+#v8 .capTile p{font-size:15px;margin-top:15px;font-weight:400;flex:1}
+.capTile .meter{width:100%;margin-bottom:12px}
+#v8 .capWork details{margin:10px 0;border-top:1px solid var(--wl);padding-top:10px;font-size:15px;line-height:1.45}
+.capWork summary{color:#9fdbff;cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+#v8 .capWork details p{margin:8px 0}
+.capWork .wDesk{min-width:0}
+#v8 .capWork pre{padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1528;border-radius:10px;font:14px/1.55 Mono,monospace;color:#d2def8;margin:9px 0}
+.capWork label{display:block;font-size:16px;line-height:1.45;margin:12px 0}
+.capWork input:not([type=radio]),.capWork textarea{display:block;width:100%;margin-top:6px;resize:vertical;font:16px/1.45 Body,sans-serif;background:#10162a;border:1px solid #465377;border-radius:10px;padding:10px;color:white}
+.capWork .capChoice{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;background:#11192c;border-radius:10px;cursor:pointer}
+.capChoice input{margin-top:5px;accent-color:var(--mint)}
+.capChoice:has(:checked){outline:1px solid var(--mint)}
+#trial18:empty{display:none}
+#trial18{line-height:1.55;overflow-wrap:anywhere}
+.capWork #feedback8 .primary{margin:5px}
+
+
+#tiles19{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:16px;margin:12px 0 28px}
+#v8 .browse19 :is(input,select){border:1px solid #405072;background:#141c32;color:#ecf1ff;font:16px Body,sans-serif;padding:10px 14px;border-radius:10px;max-width:100%}
+#v8 .browse19 input{flex:1 1 225px}
+#count19{margin:20px 0 12px;color:#adbbdb}
+#work19 iframe{border:0;border-radius:9px;background:white;width:100%;height:220px}
+#work19 #demo8:not(:empty){margin-bottom:12px}
+#work19 #demo8 .modelScene{min-height:300px}
+#work19 .wBrief h2{margin:10px 0 16px}
+#v8 .clientEntry{margin-bottom:16px;background:linear-gradient(105deg,#143e44,#15253f);border-color:#35746e}
+#v8 .clientEntry h3{margin:0 0 4px;color:var(--mint)}
+#v8 .clientEntry small{font:15px/1.5 Body,sans-serif}
+

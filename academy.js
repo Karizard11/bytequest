@@ -1,0 +1,757 @@
+import {offerReplay} from './replay13'
+import {orient} from './orientation13'
+import {tree,branchStatus} from './portfolio13'
+import {migrate12} from './curriculum13'
+import {routeButtons,connectRoutes} from './compare-studio'
+import {courseBrowser} from './course-browser'
+import {library,academyPaths,originalPos,earned,cleared,resumeAt} from './paths26'
+import {connectLesson} from './project-lesson'
+import {projectRoom,ribbon,milestone} from './project-room'
+import {gates,projectKey} from './project-briefs'
+import {workshop} from './study26'
+import {programText,extension} from './island-languages'
+import {visualResult} from './visual-result'
+import {lessonCoach,feedbackCoach,lessonFocus} from './lesson-coach'
+import {choices as createChoices} from './choices'
+import {navigation} from './navigation'
+import {energyIndex} from './energy'
+import {createVoyage} from './world'
+import {voyageXP,restoreVoyage} from './voyage'
+import {references} from './concepts'
+import {langs,ids} from './polyglot'
+import {wholeProgram,isLab} from './languages'
+import {explorer} from './explorer'
+import {decisions} from './decisions'
+import {dataset,seed} from './sqlcourse'
+import {walkthrough} from './walkthrough'
+import {signalLab} from './signal'
+import {deviceGuide} from './devices'
+import {practiceRoom} from './practice-room'
+import {contracts} from './contracts'
+import {nextPhase} from './cap-ui'
+import {levelStudio} from './level-studio'
+import {courses} from './catalog'
+import {editor} from './editor'
+import {setScene,move,collect,burst,frame} from './art'
+import {executeLesson} from './runner'
+const $=id=>document.getElementById(id)
+const stages=['Learn','Practice','Mission']
+const pause=ms=>new Promise(r=>setTimeout(r,ms))
+const score=m=>(m&1?5:0)+(m&2?10:0)+(m&4?25:0)
+export const schoolXP=save=>voyageXP(save)+Object.values(save.academy?.marks||{}).reduce((sum,m)=>sum+score(m),0)
+const num=n=>String(n+1).padStart(2,'0')
+const count=m=>stages.filter((v,i)=>m&(1<<i)).length
+const nextStage=m=>[0,1,2].find(i=>!(m&(1<<i)))??0
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const fmtToken=s=>s.trim()?esc(s):s.length+' spaces'
+const world={n:4,gems:[1,2,3],gaps:[]}
+const regions=[0,4,8,4,0,8,4,8,8,4,0,8,4,0,8,4,8,4,0,8,4,0,4,8,0]
+const guidance={
+ ...deviceGuide,
+ ruby:'This lab runs Ruby 3.3 in a temporary WebAssembly worker. Use puts or print. Stay with core Ruby and the example data. Each run starts fresh without installed gems.',
+ php:'This lab runs PHP 8.3 in a temporary WebAssembly worker. Write the instructions after the opening tag. The game supplies that tag and an in-memory script file. Use echo to display text. No web server is involved.',
+ rust:'This lab runs a Rust subset inside main. Choose Full program to see the file. It models simple moves, bindings, loops and selected methods. Use rustc for complete type, borrowing and lifetime checks.',
+ go:'This lab runs a Go subset inside main, with fmt imported. It supports integer calculations, simple functions, slices and string-to-integer maps. Compile the full file with Go for complete checks.',
+ lua:'Lua runs locally in Fengari with base, string, table, math and UTF-8 functions. File access, imports and system calls are unavailable. A fresh run resets the variables.',
+ jslibs:'Lodash is available as _ and d3-array as d3. Return data from solve(xs) instead of printing it. Use the input and output cases to check order and grouping.',
+ three:'This workshop supplies THREE. A real Three.js scene is evaluated in a worker. The game draws its supported meshes with a software preview. Drag to orbit. Use Wireframe to see triangles and Expand for precise inspection.',
+ blender:'This in-game Python simulation supports six mesh primitives, location, scale, X and Z rotations and viewport color. The Blender desktop API is larger. Start the accompanying project scripts in an empty Blender scene. Choose Object color in Solid shading to see viewport colors.',
+ science:'This lab runs real NumPy, pandas and SciPy with Python in an offline worker. The first run loads the libraries. Each run starts with fresh variables. Use the names imported at the top.',
+ ml:'Use scikit-learn with small, fictional training sets. Each row is one sample and each column one feature. The worker uses a single process. Avoid downloads and large models.',
+ solar:'This lab runs pvlib 0.13.0 in offline Python. Angles are in degrees unless noted. Irradiance uses W/m², temperatures use °C and power uses W. The examples are educational estimates, not site assessments.',
+ regex:'Use JavaScript pattern literals between slashes. The console displays strings without surrounding quotes. A blank line can represent an empty string.',
+ fp:'Use JavaScript. Keep the input intact and return the transformed value. Check the empty input and a repeated value before moving on.',
+ data:'Use Python lists of readings. The output panel checks each returned statistic against several samples. Averages may contain fractional values.',
+ cs:'C# programs start in Main. The lab provides System and collections imports. Use int, string, bool, int arrays, List<int>, loops and static integer methods. Open Full program to see the class and entry point.',
+ java:'The Main class supplies public static void main. The lab supports int, String, boolean, int arrays, ArrayList<Integer>, loops and static integer methods. Open Full program to see the surrounding class.',
+ cpp:'The C++ lab supplies iostream, string and vector. It supports integer arithmetic, bool, std::string, std::vector<int>, loops and integer functions. Full program shows how main calls your code.',
+ ts:'TypeScript checks your code before it runs. This lab uses strict checking and built-in declarations for common values, arrays and collections. No project imports or browser APIs are needed.',
+ oop:'The lab creates Python objects, calls methods and checks their state. Each new run starts fresh. Lines before a test show how its objects were prepared.',
+ ds:'Use Python lists, sets and dictionaries. The tests check empty inputs and repeated values as well as ordinary cases. Nested arrays in the test cases represent lists.',
+ algo:'Use Python. The Algorithm lab shows two fixed examples for each technique. Step through those to compare how the algorithm behaves, then run your own code in the editor.',
+ game:'Learn the design idea, change the JavaScript example and write a rule in Mission. A function takes inputs in parentheses and sends a result back with return. Open Level Studio to test the idea on a map. The studio runs its own rules. Your code runs in the lesson editor.',
+ solid:'Use JavaScript. Each exercise asks you to preserve a contract as a collaborator changes. Read each call and the value it should return before you start.',
+ patterns:'Use JavaScript functions and objects. Each test substitutes a different input or collaborator. Focus on what the calling code needs to know.',
+ systems:'Explore a model of a service in JavaScript. Requests run sequentially in memory. This lab models workload and failure cases without creating network traffic.',
+
+ sql:'This lab runs SQLite locally. Select Data to inspect all three tables. Queries in Practice and Mission are checked against two independent sets of rows. The expanded set includes two pilots named Jo and additional flights.',
+ db:'Each run starts from the same three SQLite tables. Your changes last for that run. Your code and progress are saved. The lab tests your design with valid and invalid writes. Green checks list the rules your design protected.',
+ arch:'Use JavaScript functions to separate the booking rules from storage and notifications. We call your code with several inputs, including supplied test versions of other parts of the app.',
+ qa:'For test missions, write check(candidate). The lab passes different functions to your check. Accept correct implementations and reject faulty ones. A good test checks the behavior the caller relies on.',
+ py:'Python reads from top to bottom. Indent a group of instructions with four spaces. The output panel shows what you print. A returned value goes back to the caller.',
+ js:'JavaScript distinguishes capital and lowercase letters. Use quotes around text and leave numbers unquoted for arithmetic. The console shows what you log.',
+ html:'HTML describes content. Put visible text between a pair of tags. The slash in a closing tag marks the end. Indent nested elements to show what belongs inside what.',
+ css:'The HTML is already here. Read the supplied markup, choose a selector, then put declarations in braces. Each declaration has a property, a colon and a value.',
+ front:'The game supplies a page. Your JavaScript runs after that page exists. Use document.querySelector to find an element, then read or change it. Run again for a fresh page.',
+ react:'The lab displays App and supplies React, useState and useEffect. All code here runs in the browser. Changing code requires another run. Clicking controls works immediately.',
+ node:'This simulated terminal starts with node app.js Sky 4, REGION set to east, note.txt containing Ready and crew.txt containing Jo,Kai. Each run starts fresh.',
+ back:'JavaScript functions act as a small server in this course. The tests supply requests and inspect returned responses. Data lives in memory for one run.'
+}
+export function createAcademy({levels,save,persist,saveDraft,send,panel,icon,fmt,files,xp,open,tone,leaveArcade,arcade}){
+ const state=save.academy??={marks:{},drafts:{},recent:{}}
+ const school=$('school'),scene=$('scene'),code=$('code'),location=$('location')
+ const oldCode=code.parentElement,oldLoc=location.parentElement,oldScene=scene.parentElement
+ let c,l,index,step,ed,job,serial=0,position=0,active=true,busy=false
+ const done=course=>earned(state,v,library[course.ci])
+ const browserPrefs={filter:0,query:""}
+ const refresh=()=>{$('xp').textContent=xp()+' XP';persist()}
+ const v=save.voyage=restoreVoyage(save.voyage)
+ migrate12(v,library)
+ let crystals26=0,leave26,teacher,nav
+ const voyage=createVoyage({save,v,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
+  l=null;state.page='world';mount('<div id="v8">'+html+'</div><div hidden><div id="viewport"></div></div>')
+  $('courses').classList.remove('on');$('town').classList.toggle('on',!['studio','kit','contract','caps','client','clients'].includes(v.view));$('studio').classList.toggle('on',['studio','kit','contract','caps','client','clients'].includes(v.view))
+  const key={rally:'rally/'+v.notes.route20,city:'city/'+v.district,client:'client/'+v.client19,contract:'contract/'+v.contract+'/'+v.phase,town:'town/'+v.district,kit:'kit/'+v.kit+'/'+v.unit,cargo:'cargo/'+v.cargo+'/'+v.track,boss:'boss/'+v.district,sandbox:'sandbox/'+v.language,jobs:'studio'}[v.view]||v.view
+  nav.commit(key)
+  refresh()
+ }})
+ function moveTo(route){
+  const [name,a,b,p]=route.split('/')
+  if(name==='project11')return buildRoom(+a,+b)
+  if(name==='study26')return show26(+a,+b)
+  if(name==='lesson')return lesson(courses[+a],+b,+p)
+  if(name==='home')return home()
+  if(name==='arcade')return classic(+a)
+  if(name==='cargo'){v.cargo=+a;v.track=+b}
+  if(name==='client'){v.client19=+a;v.course19=Math.floor(v.client19/3)}
+  if(name==='contract'){v.contract=+a;v.phase=+b}
+  if(name==='kit'){v.kit=+a;v.unit=+b}
+  if(name==='sandbox')v.language=+a
+  if(name==='ferry')v.district=0
+  if(name==='rally')v.notes.route20=+a
+  if((name==='town'||name==='city'||name==='boss')&&a!=null)v.district=+a
+  voyage.show(name)
+ }
+ function study(course,i){
+  const phase=v.links.find(x=>x.startsWith('lesson/'+course.ci+'/'+i+'/'))?.split('/')[3]
+  return lesson(course,i,phase===undefined?0:+phase)
+ }
+ const practice16=practiceRoom({courses,v,open,icon,study,refresh,tone})
+ const lab17=signalLab({courses,v,icon,open,refresh,tone,study,outline})
+ const game15=levelStudio({v,save,icon,open,tone,refresh,course:courses[41],outline,study})
+ const tools14=createChoices({courses,v,icon,open,study,refresh,tone})
+ nav=navigation({save,v,state,tools14,game15,practice16,lab17,open,icon,levels,move:moveTo,outline,paths:()=>showPath(0),study})
+
+ const marks=()=>state.marks[l?.key]||0
+ function redraw(){
+  if(!active)return
+  if(state.page==="world"){voyage.reflow();return}
+  const i=state.page==='study26'?((v.notes.active26-1+Math.floor((v.notes['recent26_'+(v.notes.active26-1)]-1)/10))%12):l?((regions[c.ci]??(c.ci%3)*4)+Math.floor(index/5)*4)%12:0
+  setScene(world,i,save.reduce)
+  send('world',{...world,i,quiet:save.reduce})
+  requestAnimationFrame(panel)
+  const n=state.page==='study26'?crystals26:count(marks())
+  position=n===3?4:n
+  for(let j=1;j<=n;j++){collect(j);send('collect',{index:j-1})}
+  move(position,0,false)
+  if(position)send('move',{from:position,to:position,time:0.03,jump:false,fall:false})
+  if(n===3)send('finish')
+  frame(performance.now())
+ }
+ async function walk(to,token){
+  while(position<to&&token===serial){
+   const from=position,duration=(save.reduce?40:310)/save.speed
+   send('move',{from,to:from+1,time:duration/1000,jump:false,fall:false})
+   const start=performance.now()
+   while(performance.now()-start<duration&&token===serial){
+    move(from+(performance.now()-start)/duration,0,true)
+    await pause(16)
+   }
+   if(token!==serial)return
+   position++
+   move(position,0,false)
+   if(position===4){burst();send('finish');tone(1100,.32)}
+   else {collect(position);send('collect',{index:position-1});tone([0,560,730,925][position],.19)}
+   frame(performance.now())
+  }
+ }
+ function clear(){
+  leave26?.();leave26=null
+  teacher?.cancel();teacher=null
+  nav.capture();voyage.clear()
+  $('town').classList.remove('on');$('studio').classList.remove('on')
+  serial++;job?.cancel();job=null;busy=false
+  ed?.destroy();ed=null
+  $('modal').close()
+  oldScene.prepend(scene)
+  oldCode.querySelector('.actions').before(code)
+  oldLoc.querySelector('#clear').before(location)
+  school.replaceChildren()
+  window.scrollTo(0,0)
+ }
+ function mount(html){
+  if(!active)leaveArcade()
+  clear()
+  active=true
+  $('arcade').hidden=true
+  school.hidden=false
+  $('map').innerHTML=icon('gamepad-2')+'Arcade'
+  $('map').ariaLabel='Arcade'
+  $('map').onclick=classic
+  $('courses').classList.add('on')
+  $('bubble').hidden=true
+  school.innerHTML=html
+  $('viewport').replaceWith(scene)
+  redraw()
+ }
+ function classic(which){
+  clear();active=false;state.page='arcade'
+  $('arcade').hidden=false;school.hidden=true
+  $('courses').classList.remove('on')
+  $('map').innerHTML=icon('gamepad-2')+'Arcade';$('map').ariaLabel='Arcade'
+  arcade(Number.isInteger(which)?which:undefined)
+ }
+function gridHTML(grid){
+ if(!grid)return ''
+ return '<div class="gridScroll"><table class="sqlGrid"><thead><tr>'+grid.columns.map(col=>'<th>'+esc(col)+'</th>').join('')+'</tr></thead><tbody>'+grid.values.map(row=>'<tr>'+row.map(val=>'<td>'+(val===null?'<i>NULL</i>':esc(val))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(grid.values.length===0?'<p class="emptyGrid">No matching rows</p>':grid.size>50?'<p class="emptyGrid">First 50 rows shown</p>':'')
+}
+function dataPanel(){
+ open('<div class="overline">'+icon('database')+' SQLite · Starting data</div><h2>Flight log</h2><p>Each run begins with these records. Click a table to inspect its rows. A key identifies one row. A link stores the key of a related row.</p><div class="relations">'+dataset.map(([name,cols,rows],i)=>'<button data-table="'+i+'"><b>'+name+'</b>'+cols.map(col=>'<span class="'+(col==='id'?'pk':col.endsWith('_id')?'fk':'')+'">'+(col==='id'?'◆ ':col.endsWith('_id')?'↗ ':'')+col+'</span>').join('')+'</button>').join('<i>1 → many</i>')+'</div><div class="keys"><span>◆ Primary key</span><span>↗ Foreign key</span></div><div id="dataSample"></div><details class="review"><summary>See the SQL that builds this data</summary><pre>'+esc(seed)+'</pre></details>')
+ function choose(i){
+  const [name,columns,values]=dataset[i]
+  const info=['A base can have many pilots. Reef has none yet.','Each base_id points to bases.id. Jo and Kai both belong to Bay.','Each pilot_id points to pilots.id. Jo has two flights. Bo has none.']
+  $('dataSample').innerHTML='<h3>'+name+' · '+values.length+' rows</h3>'+gridHTML({columns,values})+'<p>'+info[i]+'</p>'
+  document.querySelectorAll('[data-table]').forEach(b=>b.classList.toggle('selected',+b.dataset.table===i))
+ }
+ document.querySelectorAll('[data-table]').forEach(b=>b.onclick=()=>choose(+b.dataset.table))
+ choose(1)
+}
+function decision(course,n=0){
+ const cases=decisions[course.id], [title,situation,right,...answers]=cases[n]
+ state.reviews??={}
+ const key=course.id+n
+ open('<div class="overline">'+icon(course.icon,course.color)+' Design review · '+(n+1)+' / '+cases.length+'</div><h2>'+title+'</h2><p>'+esc(situation)+'</p><div class="optionsReview">'+answers.map(([choice],i)=>'<button class="option" data-decision="'+i+'">'+esc(choice)+'</button>').join('')+'</div><div id="impact" aria-live="polite"></div><div class="row"><button class="subtle" id="toCourse">Lesson plan</button><div class="stretch"></div><button class="primary" id="nextCase" '+(state.reviews[key]?'':'hidden')+'>'+(n+1===cases.length?'Finish review':'Next case')+icon('arrow-right')+'</button></div>')
+ $('toCourse').onclick=()=>outline(course)
+ $('nextCase').onclick=()=>n+1===cases.length?outline(course):decision(course,n+1)
+ document.querySelectorAll('[data-decision]').forEach(b=>b.onclick=()=>{
+  const choice=+b.dataset.decision,correct=choice===right
+  document.querySelectorAll('[data-decision]').forEach(el=>el.classList.toggle('selected',el===b))
+  $('impact').className=correct?'goodReview':'retryReview'
+  $('impact').innerHTML='<strong>'+(correct?'This fits the requirement.':'Consider what happens next.')+'</strong><p>'+esc(answers[choice][1])+'</p>'
+  tone(correct?740:255)
+  if(correct){state.reviews[key]=true;$('nextCase').hidden=false;refresh()}
+ })
+}
+
+ const paths=[
+ ['First program','Start with Python. Learn how objects, data structures and algorithms fit together.',[0,16,17,18]],
+ ['Web apps','Build a page, make it interactive, then add type checking and components.',[2,3,1,4,15,5,30]],
+ ['Backend & data','Start with the language and runtime. Practice queries, design storage and model a service.',[1,6,7,8,9,21]],
+ ['Software design','Practice structuring a program, protecting behavior and reasoning about changes.',[1,10,11,19,20]],
+ ['Electronics & networks','Explore each device in Signal Lab. Use Python for Pi and communications. Arduino and STM32 exercises use C++.',[42,43,44,45,46,47,48]],
+ ['Make a game','Sketch a level first. Learn JavaScript, write game rules and take your designs into 3D.',[1,41,28,29]],
+ ['Compare five languages','Try the same first 15 concepts in Rust, Go, Lua, Ruby and PHP. Each course then branches into its own project.',[36,37,38,39,40]],
+ ['Typed languages','Compare three languages on similar problems. Each course is independent, so choose any starting point.',[12,13,14]],
+ ['Data analysis','Learn Python, practice clean transformations and report on flight data.',[0,17,22,8]],
+ ['Text and functions','Use pattern matching and transformations to process and check data.',[1,23,24,11]],
+ ['Python libraries','Start with Python, practice data analysis and explore the new offline scientific Python courses.',[0,22,25,26,27]],
+ ['3D modeling','Build the same objects in JavaScript and Python. Compare their axes and assemble a solar garden.',[1,28,0,29]],
+ ['Objects in five languages','Solve a design problem in your strongest language. Switch languages to compare the same lesson.',[31,32,33,34,35]]
+ ]
+ function showPath(i){
+  const [,desc,ids]=paths[i]
+  open('<div class="overline">'+icon('route')+' Learning paths</div><h2>What do you want to build?</h2><div class="pathTabs">'+paths.map(([name],j)=>'<button data-path="'+j+'" class="'+(i===j?'selected':'')+'">'+name+'</button>').join('')+'</div><p>'+desc+'</p><div class="optionsReview">'+ids.map((ci,j)=>{const ch=library[ci];return '<button class="option" data-visit="'+ci+'"><span class="num">'+num(j)+'</span>'+icon(ch.icon,ch.color)+ch.name+'<div class="stretch"></div>'+done(ch)+' / '+ch.mainCount+'</button>'}).join('')+'</div>')
+  document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>showPath(+b.dataset.path))
+  document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>outline(courses[+b.dataset.visit]))
+ }
+ function program(){
+  const source=extension[l.lang]?programText(l.lang,ed.state.doc.toString()):wholeProgram(l.lang,ed.state.doc.toString(),step===2?l.test:null)
+  open('<div class="overline">'+icon(c.icon,c.color)+' '+l.lang+' · Practice lab</div><h2>Full program</h2><p>The editor focuses on the lines you are learning. Here is your code with the imports, entry point and sample calls included. The lab interprets a limited subset of '+l.lang+'.</p><pre class="standalone">'+esc(source)+'</pre><p>'+guidance[c.id]+'</p>')
+ }
+ function remember26(ci,p){
+  delete v.notes['building_'+ci]
+  v.notes.active26=ci+1;v.notes['recent26_'+ci]=p+1
+ }
+ function buildRoom(ci,n){
+  const course=library[ci]
+  if(!course||!Number.isInteger(n)||n<0||n>=gates.length)return home()
+  state.page='project11';l=null
+  v.notes.projectCourse=ci;v.notes.projectStage=n;v.notes.active26=ci+1
+  v.notes['building_'+ci]=n+1
+  leave26=projectRoom({c:course,n,v,mount,outline,show:show26,go:buildRoom,refresh,saveDraft,tone,open,send})
+  nav.commit('project11/'+ci+'/'+n);refresh()
+ }
+ function pending(course){
+  const n=v.notes['building_'+course.ci]-1
+  if(gates[n]!=null)return n
+  const last=v.notes['recent26_'+course.ci]-1,index=gates.indexOf(last)
+  return index>=0&&cleared(state,v,course.lessons[last])&&!v.wins[projectKey(course,index)]?index:-1
+ }
+ function show26(ci,p){
+  const course=library[ci],r=course?.lessons[p]
+  if(!r)return home()
+  delete v.notes['building_'+ci]
+  if(r.kind==='Existing')return study(course.base,r.old)
+  remember26(ci,p);state.page='study26';l=null;crystals26=0
+  leave26=workshop({ci,p,state,v,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:show26,refresh,saveDraft,send}).resume(),show:show26,outline,refresh,saveDraft,icon,tone,send,open,moveTo,celebrate:ratio=>{
+   crystals26=ratio===1?3:Math.min(2,Math.round(ratio*3))
+   const destination=ratio===1?4:crystals26
+   for(let n=position+1;n<=Math.min(destination,3);n++){collect(n);send('collect',{index:n-1})}
+   if(destination!==position)send('move',{from:position,to:destination,time:0.18,jump:false,fall:false})
+   position=destination;move(position,0,false)
+   if(position===4){burst();send('finish')}
+   frame(performance.now())
+  }})
+  nav.commit('study26/'+ci+'/'+p);refresh()
+ }
+ function home(){
+  const total=academyPaths.reduce((sum,c)=>sum+c.mainCount,0)
+  l=null;state.page='home'
+  const recent=library[v.notes.active26-1]||library[state.course],chosen=recent||library[0],i=resumeAt(state,v,chosen)
+  const counts=new Map(academyPaths.map(c=>[c,done(c)]))
+  const completed=[...counts.values()].reduce((a,b)=>a+b,0)
+  mount(`<div class="camp"><div class="welcome">
+    <div class="overline">${icon("compass")} ${recent?'Back at base camp':'Coding academy'}</div>
+    <h1>${recent?'Continue your journey':'Your first line of <em>code.</em>'}</h1>
+    <p>${recent?chosen.name+(pending(chosen)>=0?' · Capstone '+(pending(chosen)+1):(chosen.lessons[i].optional?'  ·  Practice '+num(i-chosen.mainCount):'  ·  Lesson '+num(i))+'  ·  '+esc(chosen.lessons[i].title)):'Never written code before? Start with Python. Run an example, change one thing, then solve a mission to guide Byte through the portal.'}</p>
+    <div class="campActions"><button id="begin" class="primary">${icon(chosen.icon)} ${recent?'Resume '+chosen.name:'Start Python'} ${icon('arrow-right')}</button><button class="subtle" id="paths">${icon('route')} Learning paths</button><button id="how">${icon('circle-help')} How to play</button></div>
+    </div><div id="viewport"></div></div>
+    <div class="coursesHead"><h2>Course library</h2><button class="subtle" id="signalHome17">${icon("circuit-board")} Signal Lab</button><button class="subtle" id="practices16">${icon("git-branch")} Code practice</button><button class="subtle" id="make15">${icon("gamepad-2")} Level Studio</button><button class="subtle" id="fit14">${icon("compass")} Which language?</button><span>${completed} / ${total} lessons complete</span></div>
+    <div class="catalogTools"><div class="filters"></div>
+    <label class="courseSearch">${icon('search')}<input id="searchLessons" type="search" autocomplete="off" placeholder="Find a course or lesson" aria-label="Find a course or lesson"></label></div>
+    <div id="matches11" hidden><span role="status"></span><button class="link" id="clearCourse11">Clear filters ${icon('x')}</button></div><div id="library"></div>`)
+  courseBrowser({
+    school, prefs:browserPrefs, counts, icon, esc, show:show26, outline,
+    recent:c=>v.notes['recent26_'+c.ci]||state.recent[c.id]!=null
+  })
+  $('signalHome17').onclick=()=>lab17.show()
+  $('practices16').onclick=practice16.library
+  $('make15').onclick=()=>game15()
+  $('fit14').onclick=()=>tools14.library()
+  $('paths').onclick=()=>showPath(0)
+  const newer=document.createElement('button')
+  newer.className='subtle';newer.id='newCourses';newer.innerHTML=icon('hammer')+' 45 project tracks'
+  newer.onclick=()=>voyage.show('studio')
+  $('paths').after(newer)
+  nav.commit('home')
+  $('begin').onclick=()=>pending(chosen)>=0?buildRoom(chosen.ci,pending(chosen)):show26(chosen.ci,i)
+  $('how').onclick=()=>open(`<div class="eyebrow">${icon('compass')} Getting started</div><h2>Guide Byte to the portal</h2>
+  <p>A program is a list of instructions for a computer. The editor is where you write them. The glowing line shows where you’ll type.</p>
+  <h3>1 · Learn</h3><p>Read the example and guess what it does. Select an answer to run it. You can change your mind and experiment as often as you want.</p>
+  <h3>2 · Practice</h3><p>Type over the selected part, then press Run. The panel below the editor shows what happened.</p>
+  <h3>3 · Mission</h3><p>Use the idea in your own code. Each successful stage earns one crystal. All three open the portal and earn 40 XP in total. Your work saves on this device.</p>
+  <h3>Follow a learning path</h3><p>Each module adds guided exercises, tests and a checkpoint. The first 100 lessons include a capstone every 20 lessons. Choose a specialisation for five portfolio stages. Optional practice has its own progress. Your projects build on each other. Open the course outline to revisit a build. Run code uses the lesson runner. The DevOps labs simulate work offline. Use Hint before Reference if you want to try solving a problem yourself.</p><h3>Where should I start?</h3><p>Use Lesson notes &amp; terms to look up new words. In function missions, Compare test cases shows how inputs change the result. Choose Learning paths to see suggested sequences. Try Python for programming, or HTML then CSS to build pages. Learn JavaScript before Frontend, React or Node.js. Take Backend after Node.js. For data modeling, start with SQL and then Database Design. Architecture and Software Testing use JavaScript. Choose Design review in any of the four software design courses to practice decisions. C#, C++ and Java have individual practice labs. Learn JavaScript before TypeScript. Arcade has extra puzzles and object-oriented challenges.</p>`)
+  refresh()
+ }
+ function outline(course,optional=false){
+  course=library[course.ci]
+  const cap=contracts.findIndex(p=>p.links.includes(course.id))
+  optional=optional===true&&!course.kit
+  const lo=optional?course.mainCount:0,hi=optional?course.lessons.length:course.mainCount
+  const visible=course.lessons.slice(lo,hi)
+  const resume=resumeAt(state,v,course)
+  const start=resume>=lo&&resume<hi?resume:visible.find(r=>!cleared(state,v,r))?.p??lo
+  const units=course.units.map((u,j)=>({name:u.title,first:course.lessons.findIndex(x=>x.j===j),count:0,complete:0}))
+  for(const r of visible){const u=units[r.j];u.count++;if(cleared(state,v,r))u.complete++}
+  const countDone=units.reduce((n,u)=>n+u.complete,0)
+  const path=v.notes['path13_'+course.ci]-1
+  const active=course.design?.branches[path]
+  const tree13=()=>tree({c:course,state,v,open,outline,show:show26,refresh,saveDraft,send})
+
+  const header=i=>{
+   const u=units.find(u=>u.first===i)
+   return u?'<h3 class="unitTitle" id="unit'+i+'">'+esc(u.name)+' <small>'+u.complete+' / '+u.count+'</small></h3>':''
+  }
+  open(`<div class="overline" style="color:${course.color}">${icon(course.icon)} ${course.name} · ${countDone} / ${visible.length} ${optional?'optional':'complete'}</div>
+  <h2>${course.name} ${optional?'practice':'course'}</h2>
+  <p>${optional?'Shared workshops and cross-course practice. These give separate credit and never change course completion.':esc(course.design?.goal||course.desc)}</p>
+  <button class="primary syllabusStart">${start>lo||countDone?'Continue':optional?'Start practice':'Start course'} ${icon('arrow-right')}</button>
+  ${course.kit?'':`<div class="actions13">
+  <button class="subtle" id="swap13">${optional?'‹ Course lessons · '+course.mainCount:'Optional practice · '+(course.lessons.length-course.mainCount)}</button>
+  <button class="subtle" id="tree13">${icon('git-branch')} ${active?esc(active.name)+' · '+branchStatus(course,v,path)+'/5':'Specialisations'}</button></div>`}
+  ${course.kit||optional?'':`<details class="review plan13"><summary>Starting skills &amp; course plan</summary><p>${esc(course.prior)}</p><p>${esc(course.design.primer)}</p>
+  ${course.design.entry.map(ref=>`<button class="subtle" data-prior13="${ref.ci}-${ref.p}">${esc(library[ref.ci].name)} · ${ref.p+1} · ${esc(library[ref.ci].lessons[ref.p].title)}</button>`).join('')}
+  <p>Build your foundation first. Use the specialisations to develop two different portfolio projects. You can try any lesson.</p>
+  <button class="link" data-depthjump="${course.mainCount-1}">Final review · ${course.mainCount}</button>
+  ${course.extensionStart<course.mainCount-1?`<button class="link" data-depthjump="${course.extensionStart}">Advanced work · ${course.extensionStart+1}</button>`:''}</details>`}
+  ${optional?'':ribbon(course,v)}
+  ${optional?'':routeButtons(course)}
+  ${optional?'':course.base?`  ${decisions[course.id]?'<button id="reviewDesign" class="subtle">'+icon('git-branch')+' Design review · '+decisions[course.id].filter((_,i)=>state.reviews?.[course.id+i]).length+'/3</button>':''}
+  ${course.id==='game'?'<button id="lab15" class="subtle">'+icon('gamepad-2')+' Level Studio</button>':''}
+  <button class="subtle" id="rally20">${icon("ship")} Reef Rally</button>
+  <button class="subtle" id="cap19">${icon('hammer')} 3 course capstones</button>
+  ${cap>=0?'<button class="subtle" id="cap18">'+icon('hammer')+' Field project · '+contracts[cap].title+'</button>':''}
+  ${course.id==='modbus'?'<button class="subtle" id="microgrid22">'+icon('zap')+' Microgrid lab</button>':''}
+  ${deviceGuide[course.id]?'<button class="subtle" id="lab17">'+icon('circuit-board')+' Signal Lab</button>':''}
+  <button class="subtle" id="outline16">${icon('git-branch')} ${course.id==='java'||course.id==='objjava'?'Encapsulation & code practice':'Code practice'}</button>
+  <button class="subtle" id="outline14">${icon('compass')} Real-world uses</button>
+`:course.kit?'<button class="subtle" id="kitShortcut26">Project repairs &amp; build</button>':''}
+  <h3>Jump to a chapter</h3><div class="unitList">${units.filter(u=>u.count).map(u=>`<button class="subtle ${start>=u.first&&start<u.first+u.count?'selected':''}" data-unit="${u.first}"><b>${num(u.first-lo)}</b> ${esc(u.name)}</button>`).join('')}</div>
+  ${visible.map((item,n)=>{const i=n+lo;return header(i)+`<button class="option ${i===start?'selected':''}" data-pos26="${i}" ${item.kind==='Existing'?'data-index="'+item.old+'"':''}><span class="num">${num(i-lo)}</span>${esc(item.title)}<div class="stretch"></div><small>${cleared(state,v,item)?(v.notes['guided_'+item.key]?'Guided ':'')+icon('circle-check',course.color):item.kind==='Existing'?count(state.marks[item.key])+'/3':item.kind}</small></button>`+milestone(course,v,i)}).join('')}`)
+  document.querySelectorAll('[data-build11]').forEach(b=>b.onclick=()=>buildRoom(course.ci,+b.dataset.build11))
+  document.querySelectorAll('[data-depthjump]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.depthjump))
+  if($('swap13'))$('swap13').onclick=()=>outline(course,!optional)
+  if($('tree13'))$('tree13').onclick=()=>tree13().resume()
+  document.querySelectorAll('[data-prior13]').forEach(b=>b.onclick=()=>show26(...b.dataset.prior13.split('-').map(Number)))
+  const due=optional?-1:pending(course)
+  if(due>=0)document.querySelector('.syllabusStart').textContent='Resume capstone '+(due+1)
+  if(!optional)connectRoutes(course,library,open,outline,esc,show26)
+  document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{
+    const index=b.dataset.unit
+    $('unit'+index).scrollIntoView({block:'start'})
+    document.querySelector('[data-pos26="'+index+'"]').focus({preventScroll:true})
+  })
+  document.querySelector('.syllabusStart').onclick=()=>due>=0?buildRoom(course.ci,due):show26(course.ci,start)
+  document.querySelectorAll('[data-pos26]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.pos26))
+  if($('kitShortcut26'))$('kitShortcut26').onclick=()=>{const i=course.ci-55,j=course.kit.units.findIndex((_,k)=>!v.wins['r'+i+'_'+k]);moveTo('kit/'+i+'/'+(j<0?course.kit.units.length:j))}
+  if(optional||!course.base)return
+  if($('lab15'))$('lab15').onclick=()=>game15()
+  $('rally20').onclick=()=>{const id=course.ci*3;const next=[id,id+1,id+2].find(k=>!v.wins['tide20_'+k]);$('modal').close();moveTo('rally/'+(next??id))}
+  $('cap19').onclick=()=>{$('modal').close();v.course19=course.ci;voyage.show('clients')}
+  if($('cap18'))$('cap18').onclick=()=>{$('modal').close();moveTo('contract/'+cap+'/'+nextPhase(v,cap))}
+  if($('lab17'))$('lab17').onclick=()=>lab17.show(course.id)
+  if($('microgrid22'))$('microgrid22').onclick=()=>lab17.show('modbus',2)
+  $('outline16').onclick=()=>['java','objjava'].includes(course.id)?practice16.begin('java',0):practice16.begin(...practice16.related(course,-1))
+  $('outline14').onclick=()=>tools14.profile(tools14.profileID(course))
+  if($('reviewDesign'))$('reviewDesign').onclick=()=>decision(course,Math.max(0,decisions[course.id].findIndex((_,i)=>!state.reviews?.[course.id+i])))
+ }
+ const initial=()=>step===2?l.start:l.example
+ const slot=()=>l.key+'-'+step
+ function paintStages(){
+  $('steps').innerHTML=stages.map((label,i)=>`<button data-step="${i}" class="${step===i?'current':''}" aria-pressed="${step===i}">${marks()&(1<<i)?icon('circle-check','#55f1c2'):'<b>'+(i+1)+'</b>'} ${label}</button>`).join('')
+  $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>lesson(c,index,+b.dataset.step))
+  $('lessonXP').textContent=score(marks())+' / 40 XP'
+ }
+ function lesson(course,i,phase){
+  c=course;index=i;l=c.lessons[i];step=phase??nextStage(marks())
+  state.course=c.ci;state.recent[c.id]=index;state.page='lesson';state.step=step
+  const pos=originalPos(c.ci,i);remember26(c.ci,pos)
+  const offset=(i+c.ci*2+1)%3
+  const choices=[0,1,2].map(j=>(offset+j)%3)
+  const original=state.drafts[slot()]??initial()
+  const prompt=step===1?`Replace <code>${fmtToken(l.old)}</code> with <code>${fmtToken(l.change)}</code> in the example. ${l.practice.output!==undefined?'Aim for this output.':'Run the code to check the change.'}`:fmt(l.goal)
+  const spec=step===1?l.practice:l.test
+  const targets=spec.probes&&c.id==='qa'?undefined:spec.rows?.slice(0,3).map(([args,v])=>spec.expr+'('+args.map(a=>JSON.stringify(a)).join(', ')+') → '+JSON.stringify(v))||spec.probes?.slice(0,3).map(([s,v,init])=>(init&&l.lang==='Python'?init+'\n':'')+s+' → '+JSON.stringify(v))
+  mount(`<div class="lesson" style="--accent:${c.color}">
+   <div class="rail"><button class="subtle" id="outline">${icon(c.icon,c.color)} ${c.name} ${icon('chevron-down')}</button><div class="pager11"><button id="prev11" aria-label="Previous lesson" title="Previous lesson" ${pos===0?'disabled':''}>${icon('chevron-left')}</button><span>Lesson ${num(pos)} / ${library[c.ci].mainCount}</span><button id="next11" aria-label="Next lesson" title="Next lesson" ${pos===library[c.ci].mainCount-1?'disabled':''}>${icon('chevron-right')}</button></div><div class="stretch"></div><div id="steps"></div><div class="stretch"></div><span id="lessonXP"></span><button id="guidebook" class="subtle">${icon('book-open')} Guide</button></div>
+   <div class="studyGrid"><div class="studyLeft"><div id="viewport"></div>
+   <section class="card reader">${step===0?'<div id="coach13"></div>':`<div class="overline">${step===0?'The idea':step===1?'Make one change':index===c.lessons.length-1?'Final project':'Your mission'}</div>
+    <h1>${esc(l.title)}</h1>
+    <p>${prompt}</p>${spec.output!==undefined||targets?`<pre class="target">${esc(spec.output??targets.join('\n'))}</pre>`:''}
+     <details class="review"><summary>Review the example</summary><pre>${esc(l.example)}</pre><p>${fmt(l.read.replace(/(?<!\|)\|(?!\|)/g,' '))}</p><p>${fmt(l.because)}</p></details>
+     <button id="hintStudy" class="link">${icon('lightbulb')} Get a hint</button>`}
+    ${step===2&&l.test.tests?'<details class="review"><summary>What the lab checks</summary><ul>'+l.test.tests.map(t=>'<li>'+esc(t.label)+'</li>').join('')+'</ul></details>':''}
+    ${step===2&&l.test.rows?'<button class="link" id="caseStudy">'+icon('table-properties')+' Compare test cases</button>':''}
+    ${step===0?'<button class="link" id="termStudy">'+icon('book-open')+' Lesson notes & terms</button>':''}
+    ${extension[l.lang]?'<p class="languageNote">'+(({Lua:'Lua 5.3 · Fengari VM',Ruby:'Ruby 3.3 · Offline',PHP:'PHP 8.3 · Opening tag supplied'})[l.lang]||l.lang+' · Practice subset')+'</p>':''}
+    ${extension[l.lang]&&index<15?'<button id="across12" class="link">'+icon('braces')+' Compare languages</button>':''}
+    ${step===2&&l.test.swaps?.length?'<details class="review"><summary>Try '+l.test.swaps.length+' other input'+(l.test.swaps.length===1?'':'s')+'</summary><p>Keep the first line. The game also runs your solution with these inputs.</p>'+l.test.swaps.map(([,line,result])=>'<pre>'+esc(line)+' → '+esc(result)+'</pre>').join('')+'</details>':''}
+    </section></div>
+    <div class="studyRight">
+    <section class="card workbench">
+     <div class="bar"><div class="tab">${icon(c.icon,c.color)} ${l.poly&&l.lang==='Java'?l.poly.name+'.java':({node:'app.js',react:'App.jsx',back:'service.js',sql:'query.sql',db:'schema.sql',arch:'booking.js',qa:'tests.js',cpp:'main.cpp',java:'Main.java',cs:'Program.cs',ts:'ledger.ts',rust:'main.rs',go:'main.go',lua:'game.lua',ruby:'team.rb',php:'event.php'})[c.id]||files[l.lang][0]}</div><div class="stretch"></div><span id="cursorHere"></span>${l.poly?'<button id="switchObject" class="subtle">Compare languages</button>':''}${l.lang==='SQL'?'<button id="dataset" class="subtle">'+icon('table-properties')+' Data</button>':''}${(isLab(l.lang)||['Rust','Go'].includes(l.lang))&&!l.poly?'<button id="program" class="subtle">Full program</button>':''}${c.id==='algo'&&index<10?'<button id="algoLab" class="subtle">Algorithm lab</button>':''}${l.fixture?'<button id="markup" class="subtle">View HTML</button>':''}</div>
+     <div id="editHere"></div>
+     <div class="actions"><button id="restore" title="Restore this stage’s starting code">${icon('rotate-ccw')} Reset</button><button id="walkthrough">${icon("list-ordered")} Walkthrough</button><button id="execute" class="primary">${icon("play")} Run ${step===0?'example':'code'} <kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'} ↵</kbd></button></div>
+    </section>
+    <section class="card results"><div class="resultHead">${icon(l.view?'panel-top':'terminal')} ${l.model?'3D preview · drag to orbit':l.view?'Live preview':l.lang==='SQL'?'Query results':c.id==='qa'&&step===2?'Test results':'Output'}<div class="stretch"></div><span id="statusText"></span></div>
+     <div id="predict" ${step?'hidden':''}><h3>What will the original example ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}">${esc(l.options[k])}</button>`).join('')}</div><p>Pick an answer to run it. It’s fine to guess.</p></div>
+     <div id="previewPane"></div><div id="sqlOutput"></div><pre id="printed"></pre><div id="actual13"></div><button id="traceLab" hidden class="link">${icon("step-forward")} Follow the values</button>
+     <div class="feedback" role="status" id="feedback">${step===1?'Edit the selected text, then choose Run code.':step===2?'Write your code, then run it to check your work.':''}</div>
+     <div id="continuation"></div>
+    </section></div></div></div>`)
+  paintStages()
+  orient(school.querySelector('.reader'),library[c.ci],library[c.ci].lessons[pos],library,show26)
+  connectLesson(school.querySelector('.reader'),library[c.ci],library[c.ci].lessons[pos])
+  $('outline').onclick=()=>outline(c)
+  $('prev11').onclick=()=>show26(c.ci,pos-1)
+  $('next11').onclick=()=>show26(c.ci,pos+1)
+  $('guidebook').onclick=guide
+  if($('across12'))$('across12').onclick=compareLanguages
+  if(l.poly)$('switchObject').onclick=()=>compareObjects(l.poly.which)
+  $('walkthrough').onclick=()=>explainExample()
+  if((isLab(l.lang)||['Rust','Go'].includes(l.lang))&&!l.poly)$('program').onclick=program
+  if(c.id==='algo'&&index<10)$('algoLab').onclick=()=>explorer(open,l,index,icon)
+  if(l.lang==='SQL')$('dataset').onclick=dataPanel
+  if(l.fixture)$('markup').onclick=()=>open(`<div class="eyebrow">Provided by ByteQuest</div><h2>Page HTML</h2><pre>${esc(l.fixture)}</pre><p>${l.poly?objectHelp():c.guide||guidance[c.id]}</p>`)
+  if($('termStudy'))$('termStudy').onclick=guide
+  if($('caseStudy'))$('caseStudy').onclick=compareCases
+  if(step)$('hintStudy').onclick=hint
+  const extra=document.createElement('button');extra.className='link';extra.id='investigate8';extra.innerHTML=icon('scan-search')+' Investigate & debug'
+  extra.onclick=()=>voyage.inspect(l,c,index,step,ed.state.doc.toString())
+  const helpers=document.createElement('div');helpers.className='helper13'
+  for(const id of ['termStudy','across12'])if($(id))helpers.append($(id))
+  const field=document.createElement('button');field.id='use14';field.className='link';field.innerHTML=icon('compass')+' Real-world uses'
+  field.onclick=()=>tools14.profile(tools14.profileID(c))
+  const good=document.createElement('button')
+  good.id='practice16';good.className='link';good.innerHTML=icon('git-branch')+' Code practice'
+  good.onclick=()=>practice16.begin(...practice16.related(c,index))
+  helpers.prepend(good,field)
+  if(l.bench){
+   const sim=document.createElement('button')
+   field.innerHTML=icon('compass')+' '+l.lang+' uses'
+   sim.id='lab17';sim.className='link';sim.innerHTML=icon('circuit-board')+' Signal Lab'
+   sim.onclick=()=>lab17.show(l.bench,l.bench==='modbus'?energyIndex(index):undefined)
+   helpers.prepend(sim)
+  }
+  if(c.id==='game'){
+   const lab=document.createElement('button')
+   lab.id='lab15';lab.className='link';lab.innerHTML=icon('gamepad-2')+' Try in Level Studio'
+   lab.onclick=()=>game15(index,step===2&&index===29?ed.state.doc.toString():undefined)
+   helpers.prepend(lab)
+  }
+  helpers.append(extra)
+  school.querySelector('.reader').append(helpers)
+  $('editHere').replaceWith(code);$('cursorHere').replaceWith(location)
+  ed=editor(l.lang,original,onEdit,()=>run(),code,location,lessonFocus)
+  if(!step)teacher=lessonCoach({course:c,index,ed,fmt,icon,gridHTML})
+  $('restore').onclick=()=>{replace(initial());focusCode(initial());if(!step)$('predict').hidden=false}
+  $('execute').onclick=()=>run()
+  school.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>{if(!busy){if(ed.state.doc.toString()!==l.example)replace(l.example);run(+b.dataset.guess)}})
+  nav.commit('lesson/'+c.ci+'/'+index+'/'+step)
+  focusCode(original)
+  if(step&&marks()&(1<<step)){
+    $('feedback').textContent=marks()===7?'Lesson complete. Run again to see the result, or reopen the lesson plan.':'You’ve earned this crystal. Run again or select another stage.'
+    $('continuation').innerHTML='<button class="primary" id="resumeNext">'+(marks()!==7?stages[nextStage(marks())]:'Next lesson')+' '+icon('arrow-right')+'</button>'
+    $('resumeNext').onclick=()=>marks()!==7?lesson(c,index):show26(c.ci,pos+1)
+  }
+  if(!step&&original!==l.example)$('predict').hidden=true
+  refresh()
+ }
+
+
+ function focusCode(original){
+  const selection=step===1&&original===l.example?{anchor:l.offset,head:l.offset+l.old.length}:{anchor:step===2&&l.gap!=null&&original===l.start?l.gap:step===2&&original.includes('\n  \n')?original.indexOf('\n  \n')+3:step===0?0:original.length}
+  ed.dispatch({selection,scrollIntoView:innerWidth>900})
+  if(innerWidth>900){ed.focus();window.scrollTo(0,0)}
+ }
+ function replace(value){ed.dispatch({changes:{from:0,to:ed.state.doc.length,insert:value}})}
+ function onEdit(value){
+  teacher?.edited()
+  if(job){job.cancel();job=null;serial++;busy=false;$('execute').disabled=false;redraw()}
+  if(value===initial())delete state.drafts[slot()]
+  else if(value.length<=16000)state.drafts[slot()]=value
+  if(value.length<=16000)saveDraft()
+  else $('saved').textContent='Draft too long'
+  $('predict').hidden=!!step||value!==l.example
+  $('actual13').replaceChildren();$('traceLab').hidden=true;$('sqlOutput').replaceChildren();$('printed').textContent='';$('statusText').textContent=''
+  $('continuation').replaceChildren()
+  $('feedback').className='feedback'
+  $('feedback').textContent=value===l.example&&!step?'':'Run again to see your changes.'
+ }
+function explainExample(stop=0){
+ const steps=walkthrough(c,index)
+ const current=steps[stop]
+ const lines=l.example.split('\n').map((line,i)=>{
+   const matched=i+1===current.line
+   const from=line.indexOf(current.fragment)
+   const html=matched?esc(line.slice(0,from))+'<mark>'+esc(current.fragment)+'</mark>'+esc(line.slice(from+current.fragment.length)):esc(line)
+   return '<div class="'+(matched?'highlight':'')+'"><i>'+num(i)+'</i><span>'+html+'</span></div>'
+ }).join('')
+ open('<div class="overline">'+icon(c.icon,c.color)+' '+c.name+' · Example</div><h2>'+esc(l.title)+'</h2><div class="trace">'+lines+'</div><div class="walkNote" aria-live="polite"><strong>Step '+(stop+1)+' of '+steps.length+' &nbsp; · &nbsp; Line '+current.line+'</strong><p>'+esc(current.note)+'</p></div><div class="row"><button id="earlier" class="subtle" '+(stop===0?'disabled':'')+'>'+icon('chevron-left')+' Back</button><div class="stretch"></div><button id="later" class="primary">'+(stop===steps.length-1?'Back to editor':'Next step')+icon('arrow-right')+'</button></div>')
+ $('earlier').onclick=()=>explainExample(stop-1)
+ $('later').onclick=()=>stop+1<steps.length?explainExample(stop+1):$('modal').close()
+ $('later').focus({preventScroll:true})
+}
+
+ function objectHelp(){
+  return 'The same class exercise is available in five languages. Switch using Compare languages. Each course remembers its own drafts. '+(isLab(l.lang)?'The class lab supports the lesson syntax for integer fields, constructors, methods and simple inheritance. It translates this subset in a local worker. Use the supplied class and member names.':'Use the class and method names in the starter. Check which values belong to one instance.')
+ }
+ function compareLanguages(){
+  const peers=courses.filter(k=>extension[k.name])
+  open('<div class="overline">Language comparison · Lesson '+num(index)+'</div><h2>'+esc(l.title)+'</h2><p>Compare the instructions and the value each program displays. Each course saves your work separately.</p>'+peers.map(k=>{
+   const t=k.lessons[index]
+   return '<section class="languageSample"><button class="subtle" data-peer="'+k.ci+'" '+(k===c?'disabled':'')+'>'+icon(k.icon,k.color)+k.name+(k===c?' · Current':icon('arrow-right'))+'</button><pre>'+esc(t.example)+'</pre><p>Output <code>'+esc(t.options[0])+'</code></p></section>'
+  }).join(''))
+  document.querySelectorAll('[data-peer]').forEach(b=>b.onclick=()=>lesson(courses[+b.dataset.peer],index,step))
+ }
+ function compareObjects(which){
+  const target=courses.find(x=>x.id===ids[which]),item=target.lessons[index]
+  open('<div class="overline">'+icon('braces')+' Object design · Lesson '+num(index)+'</div><h2>'+esc(item.title)+'</h2><div class="pathTabs">'+langs.map((lang,i)=>'<button class="'+(i===which?'selected':'')+'" data-object="'+i+'">'+lang+'</button>').join('')+'</div><p>'+fmt(item.read.split('|')[0])+'</p><pre class="standalone">'+esc(item.example)+'</pre><p>'+esc(item.because)+'</p><button class="primary" id="openObject">Practice in '+item.lang+'</button>')
+  document.querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>compareObjects(+b.dataset.object))
+  $('openObject').onclick=()=>lesson(target,index,step)
+ }
+ function vocabulary(){
+  const terms=references(l)
+  if(!terms.length)return ''
+  return '<h3>Terms in this lesson</h3>'+terms.map(([term,def,sample])=>'<details class="review"><summary>'+esc(term)+'</summary><p>'+esc(def)+'</p><pre>'+esc(sample)+'</pre></details>').join('')
+ }
+ function compareCases(){
+   const cases=l.test.rows
+   const show=x=>l.lang==='Python'&&typeof x==='boolean'?(x?'True':'False'):JSON.stringify(x)
+   const columns=l.samples?['Arguments','Example','Your target']:['Arguments','Your target']
+   const values=cases.map(([a,v],j)=>[a.map(show).join(', '),...(l.samples?[show(l.samples[j])]:[]),show(v)])
+   open('<div class="overline">'+icon('table-properties')+' Test cases</div><h2>'+esc(l.title)+'</h2><p>'+fmt(l.goal)+'</p>'+gridHTML({columns,values})+'<h3>Trace a case</h3><p>'+esc(l.contrast||'The arguments on the left go to your function in order. Compare its return value with the target on the right.')+'</p><p>'+fmt(l.why)+'</p><button class="primary" id="backCode">Back to editor</button>')
+   $('backCode').onclick=()=>{$('modal').close();ed.focus()}
+ }
+ function guide(){
+  open(`<div class="overline">${icon(c.icon,c.color)} ${c.name} · Lesson ${num(index)}</div><h2>${esc(l.title)}</h2>
+  <p>${fmt(l.why)}</p><pre>${esc(l.example)}</pre>
+  ${l.read.split(/(?<!\|)\|(?!\|)/).map(s=>'<p>'+fmt(s)+'</p>').join('<br>')}
+  <h3>What happens when it runs?</h3><p>${fmt(l.because)}</p>
+  ${vocabulary()}<h3>How the lab works</h3><p>${l.poly?objectHelp():c.guide||guidance[c.id]}</p>
+  <h3>Progress</h3><p>Run the example, practice the edit, then solve the mission. Each stage earns a crystal. Collect all three to open the portal. Switch stages at any time. Your drafts are saved separately.</p>`)
+ }
+ function hint(){
+  v.notes[l.key]=true;refresh()
+  const spec=step===1?l.practice:l.test
+  const answer=step===1?l.trial:l.answer
+  open(`<div class="overline">${icon("lightbulb")} Hint</div><h2>${esc(l.title)}</h2><p>${fmt(spec.hint||l.read.split(/(?<!\|)\|(?!\|)/)[1])}</p>
+   <h3>Recall the example</h3><pre>${esc(l.example)}</pre><p>${fmt(l.read.replace(/(?<!\|)\|(?!\|)/g,' '))}</p><p>${fmt(l.because)}</p>
+   <details class="review"><summary>Show a worked solution</summary><pre>${esc(answer)}</pre><p>${esc(step===2&&l.contrast?l.contrast:l.changed||l.because)}</p><p>Trace one input through this code. Close the solution and try making the change yourself.</p></details>`)
+ }
+ function coach(error){
+  if(l.poly)return objectHelp()
+  if(isLab(l.lang))return step===2?l.test.hint:'Compare your code to the walkthrough. Full program shows which lines the practice lab supplies.'
+  if(l.lang==='TypeScript'&&/Line \d+/.test(error))return 'Check the declared type on that line and the value being supplied. The compiler checks types before running your code.'
+  if(l.lang==='SQL'){
+   if(/no such (table|column)/i.test(error))return 'Open Data and compare your names to the column and table names there. Use single quotes around text values.'
+   if(/syntax error|incomplete input/i.test(error))return 'Look just before the reported error for a missing comma, quote or closing parenthesis. End each instruction with a semicolon.'
+   if(/readonly/i.test(error))return 'Query missions are read only. Use SELECT to report a value. You can change records in Database Design.'
+   return (step===1?l.practice:l.test).hint
+  }
+  if(/NameError|is not defined/.test(error))return 'A name was used before the program knew its value. Check capitalization. Put literal text in quotes.'
+  if(/Indentation|indent|bad input/i.test(error))return 'Check the preceding line and indentation. After a colon, indent the lines that belong to that block.'
+  if(/SyntaxError|unexpected token|unterminated/i.test(error))return 'The computer could not read that instruction. Compare matching quotes, brackets and punctuation with the example.'
+  if(/TypeError|AttributeError/.test(error))return l.view?'Check that your selector finds an element and that its name matches the page.':'Check the type of each value. Numbers and strings have different operations.'
+  if(/IndexError/.test(error))return 'Positions begin at zero. The last valid index is one less than the length.'
+  return (step===1?l.practice:l.test).hint||l.read.split(/(?<!\|)\|(?!\|)/)[1].replaceAll('~','')
+ }
+ async function run(guess){
+  if(busy||$('modal').open)return
+  job?.cancel()
+  const token=++serial
+  busy=true
+  $('execute').disabled=true
+  const value=ed.state.doc.toString()
+  const spec=step===0?undefined:step===1?l.practice:l.test
+  $('predict').hidden=true
+  $('statusText').textContent=l.science?'Running Python · first load can take a moment…':'Running…'
+  $('continuation').replaceChildren()
+  let res
+  try{
+   job=executeLesson($('previewPane'),l,value,spec)
+   res=await job.result
+  }catch(e){res={error:String(e)}}
+  if(token!==serial)return
+  const out=$('printed'),msg=$('feedback'),after=$('continuation')
+  if(l.lang==='SQL')$('sqlOutput').innerHTML=gridHTML(res.grid)+(res.goal?'<details class="review"><summary>Compare expected rows</summary>'+gridHTML(res.goal)+'</details>':'')
+  offerReplay($('traceLab'),open,l,value,spec,res)
+  out.textContent=res.output||''
+  $('actual13').innerHTML=step===0&&!res.error&&!l.view&&!res.grid?visualResult(res.output):''
+  if(l.view&&job)job.onTitle=title=>{if(serial===token)out.textContent=title?'Page title · '+title:''}
+  const custom=!step&&value!==l.example
+  if(res.error){
+   if(step){v.miss[l.key]=(v.miss[l.key]||0)+1;refresh()}
+   $('statusText').textContent='Try again'
+   msg.className='feedback problem'
+   feedbackCoach({l,step,ed,res,code:value,spec,fallback:coach(res.error)})
+   tone(230,.1)
+   after.innerHTML='<button class="link" id="helpStudy">'+icon('lightbulb')+' '+(step?'See hint':'Review the example')+'</button>'
+   $('helpStudy').onclick=step?hint:guide
+  }else{
+   teacher?.completed()
+   if(step===2&&!v.notes[l.key])delete v.miss[l.key]
+   const before=marks()
+   state.marks[l.key]=before|(1<<step)
+   const gain=score(marks())-score(before)
+   paintStages();refresh()
+   $('statusText').textContent=(custom?'Experiment':step?'Passed':'Example ran')+(gain?'  ·  +'+gain+' XP':'')
+   msg.className='feedback correct'
+   msg.textContent=custom?'Your experiment ran. Compare its effect with the example, then try the practice task.':
+    step===0?(guess===undefined?'':guess===0?'Correct! ':'You predicted “'+l.options[guess]+'”. The program gives “'+l.options[0]+'”. ')+l.because:
+    step===1?(l.changed||'That change worked. Now try using the same idea in a new situation.'):
+    marks()===7?'Portal open! You completed all three stages.':'Mission passed. Collect the other crystals to finish the lesson.'
+   const full=marks()===7
+   const next=full?index+1:nextStage(marks())
+   const label=full?'Next lesson':stages[next]
+   after.innerHTML=`<button id="proceed" class="primary">${label} ${icon('arrow-right')}</button>`
+   if(!step&&guess>0){
+    const why=document.createElement('button');why.id='why13';why.className='subtle';why.textContent='Show me why'
+    why.onclick=()=>teacher?.review()
+    after.prepend(why)
+   }
+   if(step===2){
+    const reviewButton=document.createElement('button')
+    reviewButton.className='subtle';reviewButton.id='quality8';reviewButton.textContent='Improve my code'
+    reviewButton.onclick=()=>voyage.review(value,l.lang,l.key,l,()=>practice16.begin(...practice16.related(c,index)))
+    after.prepend(reviewButton)
+   }
+   $('proceed').onclick=()=>{
+    if(!full)return lesson(c,index,next)
+    return show26(c.ci,originalPos(c.ci,index)+1)
+   }
+   if(gain)await walk(full?4:count(marks()),token)
+  }
+  if(token!==serial)return
+  $('execute').disabled=false;busy=false
+ }
+ function start(){
+  $('town').onclick=()=>voyage.show('bay')
+  $('studio').onclick=()=>voyage.show('studio')
+  $('courses').onclick=home
+  $('courses').ariaLabel='Courses'
+  document.addEventListener('keydown',e=>{if(active&&ed&&!$('modal').open&&!e.defaultPrevented&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}})
+  if(!state.page||state.page==='world')voyage.show(v.view)
+  else if(state.page==='project11')buildRoom(v.notes.projectCourse,v.notes.projectStage)
+  else if(state.page==='study26')show26(v.notes.active26-1,v.notes['recent26_'+(v.notes.active26-1)]-1)
+  else if(state.page==='arcade')classic()
+  else if(state.page==='lesson'&&courses[state.course])lesson(courses[state.course],state.recent[courses[state.course].id],state.step)
+  else home()
+ }
+ async function autoTest(validate){
+  const shot=async index=>{await pause(1200);send('shot',{index});await pause(750)}
+  try{
+   save.sound=false
+   console.log('School resume '+JSON.stringify([state.page,state.course,state.step,state.marks.py0,state.drafts['py0-2']]))
+   if(state.marks.py0===7){await shot(5);return}
+   await pause(1400);await shot(0);await voyage.nativeTest();home()
+   if(document.querySelectorAll('.course').length!==65)throw Error('Academy totals')
+   show26(104,4)
+   if(!$('live27'))throw Error('AI lab')
+   console.log('AI course lab ready')
+   outline(library[49])
+   if(document.querySelectorAll('[data-pos26]').length!==library[49].mainCount)throw Error('DevOps map')
+   show26(49,0)
+   Array.from(document.querySelectorAll('[data-choice26]')).find(b=>b.textContent.includes('sam@bay')).click()
+   $('continue26').click()
+   if(!$('editor26')?.querySelector('.cm-content'))throw Error('DevOps editor')
+   show26(99,99)
+   if(!$('editor26')?.querySelector('.cm-content'))throw Error('Studio capstone')
+   console.log('100 lesson paths and DevOps editor loaded')
+   lesson(courses[0],0,0);await shot(1);explainExample(0);await shot(6);$("modal").close()
+   await run(1);await shot(2)
+   for(const phase of [1,2]){
+    lesson(courses[0],0,phase);replace(phase===1?l.trial:l.answer);await run()
+    console.log('Study '+phase+' '+$('feedback').textContent)
+   }
+   await shot(3)
+   voyage.show('town')
+   if(!$('port20')?.innerText.toLowerCase().includes('beacon lit'))throw Error('Expected the Python beacon to light')
+   console.log('Python beacon lit after lesson')
+   lesson(courses[5],9,2);replace(l.answer);await run();await shot(4)
+   console.log('React project '+$('feedback').textContent)
+   lesson(courses[8],10,0);await run(0);await shot(7);dataPanel();await shot(8);$('modal').close()
+   lesson(courses[9],13,2);replace(l.answer);await run();console.log('Design project '+$('feedback').textContent);await shot(9)
+   lesson(courses[12],8,0);await run(0);await shot(10);program();await shot(11);$('modal').close()
+   lesson(courses[18],1,0);explorer(open,l,index,icon,false,1);await shot(12);$('modal').close()
+   lesson(courses[15],0,0);await run(0);console.log('TS check '+$('feedback').textContent)
+   lesson(courses[22],26,2);replace(l.answer);await run();console.log('Data workshop '+$('feedback').textContent);compareCases();await shot(13);$('modal').close()
+   lesson(courses[23],0,0);outline(courses[23]);await shot(14);$('modal').close()
+   lab17.show('modbus',0)
+   for(const [k,n] of [[0,1],[1,0],[2,1]])document.querySelector('[data-part17="'+k+'"][data-val17="'+n+'"]').click()
+   $('check17').click()
+   console.log('Signal Lab '+$('readout17').textContent+' '+$('status17').textContent)
+   await shot(17);$('modal').close()
+   lab17.show('modbus',5)
+   $('start22').value='300';$('link22').value='0';$('link22').dispatchEvent(new Event('input'))
+   $('check17').click()
+   if(!$('readout17').textContent.includes('68% SOC')||!$('status17').textContent.includes('verified'))throw Error('Rack BMS decode')
+   console.log('Microgrid BMS '+$('readout17').textContent)
+   await shot(26);$('modal').close()
+   practice16.begin('java',0)
+   document.querySelector('[data-choice16="1"]').click()
+   document.querySelector('[data-wallet16="write"]').click()
+   console.log('Code practice '+$('result16').textContent+' '+$('balances16').textContent)
+   await shot(16);$('modal').close()
+   game15()
+   $('start15').click()
+   for(const k of 'rrruruuullrdrdruru')$('pad15').children['uldr'.indexOf(k)].click()
+   console.log('Level Studio '+$('status15').textContent)
+   await shot(15);$('modal').close()
+   lesson(courses[18],1,0)
+   await validate(s=>console.log('ACADEMY '+s))
+  }catch(e){console.error('Academy error '+e+' '+e.stack)}
+  finally{send('quit')}
+ }
+ return {get active(){return active},start,redraw,autoTest,arcadeVisit(i){nav.commit('arcade/'+i)}}
+}

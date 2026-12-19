@@ -1,0 +1,71 @@
+#modal:has(.fit14){max-width:min(94vw,792px)}
+#modal:has(.fit14 .pair){max-width:min(95vw,980px)}
+.fit14{--line14:#384360;overflow-wrap:anywhere}
+.fitTop,.fitTitle,.fitBottom,.fitFilters,.fit14 h3,.fitPick,.coursesHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fitTop{margin-right:46px;border-bottom:1px solid var(--line14);padding:0 0 12px}
+.fitTop span,.fitTitle small{margin-left:auto;color:#aab5d6;font:500 13px Mono}
+.fit14 .fitTab,.fitFilters button{padding:8px 11px;border-radius:9px;font-size:14px;color:#bbcae7;background:transparent}
+.fit14 button[aria-pressed=true]{color:var(--mint);background:#193940;box-shadow:inset 0 0 0 1px #357071}
+.fit14 h2{margin:18px 0 8px;font-size:clamp(23px,2vw,30px)}
+.fit14 p{line-height:1.5;font-size:15px;color:#c5cee5;margin:0}
+.fit14 h3{font-size:16px;margin:16px 0 6px}
+.fitFilters{gap:4px;margin:13px 0}
+.fitList,.fitPanels.pair,.fitOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fitTile,.fit14 .fitOption{display:flex;gap:12px;background:#10162b;border:1px solid #323d5c;text-align:left;justify-content:flex-start;color:#eff3ff;padding:13px 14px;border-radius:12px;align-items:center}
+.fit14 button:hover:not(:disabled){border-color:var(--tint,var(--mint));filter:brightness(1.13)}
+.fitTile i,.fitOption i{display:grid;place-items:center;width:37px;height:37px;background:#222e47;border-radius:10px;flex:none}
+.fit14 i svg,.fitPick svg{width:24px;height:24px;flex:none}
+.fitTile>svg{margin-left:auto;color:#89b9c9;width:16px}
+.fitTile span{min-width:0}
+.fitTile b,.fitOption b{display:block;font:650 16px Space}
+.fitTile small,.fitOption span{display:block;margin-top:4px;color:#aebbd9;font:500 13px/1.38 Body}
+.fitTitle{justify-content:space-between;margin:12px 0}
+.fitTitle h2{margin:0}
+.fitProfile{background:#10172c;border:1px solid #354463;border-top:3px solid var(--tint);padding:18px;border-radius:14px}
+.fitPick{flex-wrap:nowrap}
+.fitPick select{font:650 19px Space;color:var(--tint);border:1px solid #394762;background:#19233d;border-radius:8px;padding:5px 10px;min-width:0;flex:1}
+.fitRole{font:600 14px Body;color:var(--tint);margin:10px 0}
+.fitStory,.fitBrief{background:#22304b;padding:14px 16px;border-radius:10px;margin-top:16px}
+.fitStory strong,.fitBrief strong{display:block;color:#9dd6ff;font-size:14px;margin-bottom:5px}
+.fitBrief p{font-size:17px;color:#f1f5ff}
+.fitTask summary{cursor:pointer;color:var(--mint);font-weight:600;margin:15px 0 8px}
+.fit14 .link{text-align:left;white-space:normal;font-size:14px}
+.fitBottom{justify-content:space-between;margin-top:16px}
+.fit14 .fitBottom button{white-space:normal}
+.fitOptions{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.fit14 .fitOption{align-items:flex-start;flex-direction:column;gap:5px}
+.fit14 .fitOption.hit{border-color:#57ecbb;background:#153239;opacity:1}
+.fit14 .fitOption.miss{border-color:#da8c68}
+#result14:not(:empty){border:1px solid #3f5277;border-radius:10px;padding:14px;background:#10172c;scroll-margin:10px}
+#result14 strong{color:var(--mint);display:inline-block;margin-bottom:4px}
+#result14.miss14 strong{color:#ffc094}
+#result14 .link{margin:8px 0 0;padding:0}
+.coursesHead #fit14{font-size:14px;padding:8px 12px;margin-right:auto;color:var(--mint)}
+#school .helper13 #use14{color:var(--mint)}
+#outline14{margin:6px 0}
+@media(max-width:680px){
+ #modal:has(.fit14) .dialog{padding:20px}
+ #modal:has(.fit14) #close{margin:-12px -13px -25px 0}
+ .fitList,.fitPanels.pair,.fitOptions{grid-template-columns:1fr}
+ .fit14 .fitOption{display:grid;grid-template-columns:38px 1fr;gap:0 10px;padding:9px 12px}
+ .fitOption i{grid-row:1/3}
+ .fit14 .fitTab,.fitFilters button{font-size:13px;padding:7px}
+ .fitTop{gap:5px;margin-right:37px}
+ .fitTop .fitTab svg{display:none}
+ .fitTitle{align-items:flex-start;gap:6px}
+ .fit14 p,.fitBrief p{font-size:15px}
+ .fit14 .fitProfile{padding:13px}
+ .coursesHead span{width:100%}
+ .fit14 .fitBottom button{font-size:13px;padding:9px}
+ .fit14 .fitBottom{gap:6px}
+ .fit14 .fitTop span{font-size:12px}
+ .fit14 .fitFilters{margin:12px 0}
+ .fit14 .fitTile{padding:11px}
+ .fit14 .fitTitle small{margin:0}
+}
+
+.fitTerms summary{cursor:pointer;font:600 14px Body;color:#b8beff;margin-top:10px}
+.fit14 .fitTerms p{font-size:14px;margin-top:8px;color:#c9d6ef}
+.fitTerms b{color:#f1f5ff}
+@media(max-width:390px){.fit14 .fitTab{font-size:12px;padding-inline:5px}.fit14 .fitTop{margin-right:40px}}
+

@@ -1,0 +1,126 @@
+import {
+  EditorView,
+  keymap,
+  drawSelection,
+  lineNumbers,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+} from "@codemirror/view";
+import {
+  indentUnit,
+  bracketMatching,
+  HighlightStyle,
+  syntaxHighlighting,
+  StreamLanguage,
+} from "@codemirror/language";
+import { tags as t } from "@lezer/highlight";
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  indentWithTab,
+} from "@codemirror/commands";
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import {sql,SQLite} from "@codemirror/lang-sql";
+import { python } from "@codemirror/lang-python";
+import { javascript } from "@codemirror/lang-javascript";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
+import { java } from "@codemirror/lang-java";
+import { cpp } from "@codemirror/lang-cpp";
+import { csharp } from "@codemirror/legacy-modes/mode/clike";
+import { rust } from "@codemirror/legacy-modes/mode/rust";
+import { go } from "@codemirror/legacy-modes/mode/go";
+import { php } from "@codemirror/lang-php";
+import { ruby } from "@codemirror/legacy-modes/mode/ruby";
+import { lua } from "@codemirror/legacy-modes/mode/lua";
+const styles = HighlightStyle.define([
+  { tag: t.comment, color: "#8696b5" },
+  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword], color: "#d4a4ff" },
+  { tag: [t.number, t.bool], color: "#ffc878" },
+  { tag: [t.typeName, t.className, t.tagName], color: "#7ce4d1" },
+  { tag: [t.string, t.attributeValue], color: "#b7e68a" },
+  { tag: [t.variableName, t.name], color: "#b3ccff" },
+  {
+    tag: [t.function(t.variableName), t.function(t.propertyName)],
+    color: "#67d9ff",
+  },
+  { tag: [t.operator, t.punctuation], color: "#f6f4ff" },
+]);
+export function editor(lang, doc, onEdit, onRun, parent=document.getElementById("code"), loc=document.getElementById("location"),extra=[]) {
+  const mode =
+    {
+      Python: python,
+      SQL: () => sql({dialect:SQLite,upperCaseKeywords:true}),
+      HTML: html,
+      CSS: css,
+      Java: java,
+      Rust:()=>StreamLanguage.define(rust),
+      Go:()=>StreamLanguage.define(go),
+      PHP:()=>php({plain:true}),
+      Ruby:()=>StreamLanguage.define(ruby),
+      Lua:()=>StreamLanguage.define(lua),
+      TypeScript:()=>javascript({typescript:true}),
+      "C++": cpp,
+      "C#": () => StreamLanguage.define(csharp),
+      React: () => javascript({ jsx: true }),
+    }[lang] || javascript;
+  function showPosition(state) {
+    const head = state.selection.main.head;
+    const line = state.doc.lineAt(head);
+    loc.textContent = "Ln " + line.number + "   Col " + (head - line.from + 1);
+  }
+  const view = new EditorView({
+    parent,
+    doc,
+    selection: {
+      anchor: Math.max(
+        0,
+        doc.includes("move(1)")
+          ? doc.indexOf("move(1)") + 6
+          : doc.indexOf("\n") + 1,
+      ),
+    },
+    extensions: [
+      extra,lineNumbers(),
+      drawSelection({ cursorBlinkRate: 0 }),
+      highlightActiveLine(),
+      highlightActiveLineGutter(),
+      EditorView.lineWrapping,
+      history(),
+      bracketMatching(),
+      closeBrackets(),
+      lang==="Text"?[]:mode(),
+      indentUnit.of(
+        ["Python", "JavaScript", "C++", "C#", "Java", "Rust", "Go"].includes(lang)
+          ? "    "
+          : "  ",
+      ),
+      syntaxHighlighting(styles),
+      EditorView.contentAttributes.of({
+        "aria-label": lang + " code",
+        autocapitalize: "off",
+        spellcheck: "false",
+      }),
+      keymap.of([
+        {
+          key: "Mod-Enter",
+          run: () => {
+            onRun();
+            return true;
+          },
+        },
+        ...closeBracketsKeymap,
+        ...defaultKeymap,
+        ...historyKeymap,
+        indentWithTab,
+      ]),
+      EditorView.updateListener.of((u) => {
+        if (u.docChanged || u.selectionSet) showPosition(u.state);
+        if (u.docChanged) onEdit(u.state.doc.toString());
+      }),
+    ],
+  });
+  showPosition(view.state);
+  return view;
+}

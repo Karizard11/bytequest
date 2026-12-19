@@ -1,0 +1,256 @@
+@studio1
+assert gate(0)==False^Reproduce the smallest invalid booking.
+print(i,total)^Compare the running total at each step.
+return n>0^Replace equivalent branches with one Boolean.
+assert gate(1)^Pair the rejected zero case with a valid booking.
+@studio2
+echo "$?"^Check the previous command's result.
+cat pyproject.toml^Inspect declared project settings.
+python -m pytest^Use the chosen interpreter for tests.
+python -m venv fresh^Rehearse installation in a clean environment.
+@studio3
+git diff --cc^Read both conflicting contributions.
+git diff main...topic^Inspect changes since the shared base.
+git revert fix^Undo through a new commit.
+git switch -c release^Isolate the release candidate.
+@studio4
+Path(root).rglob("*.csv")^Visit matching input files recursively.
+if key in imported: continue^Avoid importing the same record twice.
+rejects.append((line,reason))^Give an operator a useful reason.
+if __name__=="__main__": main()^Provide a repeatable command entry point.
+@studio5
+if(id!==latest) return^Ignore an outdated response.
+localStorage.setItem("draft",value)^Keep a local draft while offline.
+assert saved==displayed^Compare persisted and rendered values.
+await refreshBookings()^Read the server state after a successful write.
+@studio6
+ALTER TABLE trips ADD COLUMN note TEXT^Add an optional column compatible with old rows.
+EXPLAIN SELECT * FROM trips^Inspect how a query will read data.
+SELECT COUNT(*) FROM seats^Compare restored and expected totals.
+UNIQUE(trip_id,seat_id)^Prevent two bookings for one trip seat.
+@studio7
+tabindex="0"^Include a custom control in keyboard order.
+max-width:100%^Let content fit a narrow zoomed viewport.
+role="status"^Announce changing feedback politely.
+<button>Book ferry</button>^Use a named control with built-in keyboard support.
+@studio8
+low <= estimate <= high^Place the estimate within its interval.
+events/group_size^Normalize before comparing different populations.
+chart.alt=summary^Give the main finding in words.
+report(rate,low,high)^Show a rate with uncertainty.
+@studio9
+series.shift(7)^Compare the same weekday on daily data.
+train=rows[:cut]^Fit only on earlier history.
+np.quantile(errors,[.1,.9])^Inspect a range of historical errors.
+mae=abs(pred-actual).mean()^Report typical absolute misses.
+@studio10
+available.clip(upper=rating)^Limit modeled power at the rated ceiling.
+measured-modeled^Compute signed yield residuals.
+samples.reindex(expected)^Make missing times explicit.
+report(kwh,coverage)^Pair estimated yield with data coverage.
+@studio11
+model_version="v2"^Identify which model made a prediction.
+features.isna().mean()^Measure missing inputs by field.
+active=previous^Reinstate the known model.
+shadow.predict(X)^Observe a candidate without changing user decisions.
+@studio12
+dt=Math.min(dt,.05)^Cap a large movement interval.
+if(overlap) resolve()^Correct contact before drawing.
+performance.now()^Measure frame cost with a monotonic clock.
+distance<radius && speed<limit^Require both position and slow approach.
+@studio13
+reports/junit.xml^Preserve machine-readable test evidence.
+stage.digest==release.digest^Promote exactly tested bytes.
+if ! smoke; then rollback; fi^Restore a working version after failure.
+verify(previous_version)^Check behavior after restoration.
+@studio14
+ThreadPoolExecutor(max_workers=4)^Limit concurrent workers.
+future.result()^Surface an exception from a task.
+Barrier(2)^Coordinate two workers at the same point.
+list(pool.map(dispatch,jobs))^Collect one outcome per job.
+@studio15
+return render(request,"trips.html",ctx)^Combine template and data.
+class Trip(models.Model):^Map a type to persistent records.
+form.is_valid()^Check fields before saving.
+client.get("/trips/")^Exercise routing and view together.
+with transaction.atomic():^Group seat reservation and ticket creation.
+@studio16
+def create_app():^Create fresh application state per test.
+app.register_blueprint(routes)^Attach a reusable route group.
+abort(404)^Report an unknown resource.
+app.test_client()^Make local requests without a live server.
+jsonify(free=limit-used)^Return remaining capacity as structured data.
+@studio17
+db=Depends(get_db)^Supply storage through a dependency.
+status_code=201^Report a newly created reservation.
+app.openapi()^Inspect the generated service contract.
+await asyncio.gather(a(),b())^Overlap requests in an async test.
+class Booking(BaseModel):^Validate request structure at the boundary.
+@studio18
+optimizer.step()^Update model parameters using gradients.
+DataLoader(rows,batch_size=32)^Read training examples in batches.
+with torch.no_grad():^Avoid recording gradients during evaluation.
+model.load_state_dict(weights)^Restore learned parameter values.
+model.eval()^Switch layers to evaluation behavior.
+@studio19
+validation_split=0.2^Reserve part of a suitable array for validation.
+history.history["val_loss"]^Compare error across epochs.
+EarlyStopping(patience=3)^Stop after stalled validation progress.
+keras.models.load_model(path)^Restore a saved network.
+model.evaluate(x_test,y_test)^Measure final performance on held-out data.
+@studio20
+a.align(b)^Match indexed series before plotting.
+ax.axvspan(start,end)^Shade an interval lacking evidence.
+plt.subplots(2,sharex=True)^Use the same horizontal scale.
+linestyle="--"^Distinguish series without relying on color.
+fig.savefig("daily.pdf")^Export a printable daily chart.
+@studio21
+df.loc[start:end]^Select a time range by index.
+fig.update_xaxes(matches="x")^Link zoom across related panels.
+fig.add_hline(y=limit)^Draw a horizontal cutoff.
+df.to_html(index=False)^Keep values available as a table.
+fig.write_html("traffic.html")^Export an interactive chart.
+@studio22
+@pytest.fixture^Prepare independent setup.
+@pytest.mark.parametrize("n",[0,1])^Repeat a test around a boundary.
+monkeypatch.setattr(app,"now",fixed)^Make time deterministic.
+assert book(0)==False^Preserve a bug as a failing example.
+pytest -q^Run the local test collection.
+@studio23
+export default async function Page()^Load data in a server-rendered page.
+await fetch(url)^Await the route response.
+<Suspense fallback={<Loading/>}>^Display a pending state while children load.
+revalidatePath("/trips")^Invalidate cached route data.
+return <Board rows={trips}/>^Pass the current departures to a view.
+@studio24
+app.use(express.json())^Parse JSON before handlers.
+(err,req,res,next)=>respond(err,res)^Use the four-argument error handler signature.
+await repo.save(validated)^Persist only checked input.
+expect(res.status).toBe(201)^Check the creation contract.
+res.json({id:job.id})^Return a traceable dispatch identifier.
+@studio25
+computed(()=>limit.value-used.value)^Derive availability from reactive data.
+<SeatRow :seat="seat" />^Pass a record into a child view.
+emit("change",id)^Notify the parent of a selection.
+mount(Board)^Render the component tree in a test.
+:disabled="free===0"^Prevent boarding when no seats remain.
+@studio26
+d3.extent(times)^Read the earliest and latest values.
+d3.axisBottom(x)^Build a horizontal axis.
+.data(rows,d=>d.id)^Preserve identity across updates.
+.attr("tabindex",0)^Make individual marks keyboard reachable.
+d3.bin()(times)^Group numeric arrivals into intervals.
+@studio27
+try {store()} catch(e) {showError(e)}^Explain persistence failure.
+new ResizeObserver(redraw)^React to size changes.
+controller.abort()^Cancel an obsolete request.
+JSON.parse(saved)^Decode a stored session before validation.
+localStorage.setItem("note",text)^Keep a small non-sensitive note locally.
+@studio28
+config.Bind(options);^Populate typed settings.
+DateOnly.ParseExact(s,"yyyy-MM-dd")^Use an unambiguous date format.
+yield return row;^Stream one row at a time.
+Assert.False(Valid(bad));^Check a malformed record is rejected.
+Console.WriteLine(summary);^Print a report for the operator.
+@studio29
+record Booking(int Seats);^Describe request data.
+IBookingService service^Receive behavior through an interface.
+TypedResults.Ok(result)^Return a typed successful response.
+await client.GetAsync("/seats")^Exercise the HTTP boundary.
+Results.Conflict()^Report a reservation conflict.
+@studio30
+rows.ToList()^Materialize a query once.
+rows.Join(fees,r=>r.Id,f=>f.Id,Combine)^Match records on shared identity.
+row.Fee ?? 0m^Choose an explicit missing fee policy.
+var snapshot=query.ToArray();^Avoid rerunning expensive enumeration.
+rows.Sum(r=>r.Amount)^Total the selected payments.
+@studio31
+HasMany(t=>t.Seats)^Describe a trip's seat collection.
+dotnet ef migrations add Seats^Generate a schema change for review.
+query.ToQueryString()^Read translated database commands.
+catch(DbUpdateConcurrencyException)^Handle a conflicting update.
+await db.SaveChangesAsync();^Commit tracked seat changes.
+@studio32
+Trips(TripService service)^Require a service when constructing a controller.
+@Valid @RequestBody Booking dto^Check incoming fields.
+@ExceptionHandler(Full.class)^Translate a domain failure into HTTP feedback.
+mockMvc.perform(get("/trips"))^Exercise a mapped route in a test.
+return ResponseEntity.ok(trips);^Return a successful departure listing.
+@studio33
+mvn dependency:tree^Inspect transitive libraries.
+mvn test^Run the unit test phase.
+mvn -Pdemo verify^Select a named build profile.
+mvn install^Place the artifact in a local repository.
+./mvnw clean verify^Use the project's chosen Maven version.
+@studio34
+@ParameterizedTest^Repeat one contract over multiple inputs.
+@AfterEach^Clean up after each example.
+assertAll(checks)^Report related failures together.
+new FakeClock()^Replace time with predictable behavior.
+assertThrows(Full.class,action)^Check a full booking fails specifically.
+@studio35
+mappedBy="trip"^Name the owning relationship field.
+FetchType.LAZY^Request loading on access.
+join fetch t.seats^Load related seats in the same query.
+assertEquals(before,repo.count());^Verify no extra row survived a failed operation.
+@Transactional^Group related writes into one transaction.
+@studio36
+{ Mesh mesh; }^Limit ownership to a block.
+std::unique_ptr<Mesh>^Release an owned mesh automatically.
+std::make_unique<Mesh>()^Construct directly into a managed owner.
+weak.lock()^Try borrowing shared ownership while available.
+cache.erase(key);^Drop the cache's claim on an entry.
+@studio37
+std::span<const Stop>^Borrow a contiguous route without copying.
+std::variant<Route,Error>^Represent alternative results.
+rows ¦ std::views::filter(open)^Select lazily with a range view.
+template<std::integral T>^Limit a helper to integer types.
+std::ranges::distance(stops)^Count steps in the selected route.
+@studio38
+Rules.CanBoard(ticket)^Keep admission logic independent of the actor.
+UFUNCTION(BlueprintImplementableEvent)^Expose a visual behavior hook.
+ResetRound();^Restore transient level state.
+TestEqual(TEXT("Seats"),Loaded,Expected);^Verify a saved checkpoint round trip.
+if(bAllowed) OpenGate();^Drive the visible result from a rule.
+@studio39
+fixedSeed=42^Compare implementations on identical input.
+allocationCount++^Track how often storage is requested.
+sizeof(Vertex)^Inspect the size of one packed record.
+stddev(frameTimes)^Report run-to-run variation.
+frameMs<=16.67^Check against an approximate 60 Hz budget.
+@studio40
+package dispatch^Extract dispatching from the executable.
+type Sender interface{ Send() error }^Describe only the behavior needed.
+defer cancel()^Signal cleanup at scope exit.
+for _,tc:=range tests {}^Iterate over named cases.
+if err!=nil {return err}^Propagate a dispatch failure.
+@studio41
+let row=parse(s)?;^Pass a typed parse failure to the caller.
+lines.map(parse)^Transform records lazily.
+trait ReadRow {}^Define a common parsing contract.
+assert_eq!(parse(input),Ok(expected));^Check the borrowed parser result.
+collect::<Result<Vec<_>,_>>()^Gather values while preserving the first error.
+@studio42
+data class Trip(val id:Int)^Generate value operations.
+trips.map { it.id }^Extract identifiers in order.
+sealed interface Outcome^Restrict result variants.
+scope.launch { load() }^Start work tied to a scope.
+trips.filter { it.open }^Keep available departures.
+@studio43
+struct Trip { let id:Int }^Model a trip with value semantics.
+protocol TripStore {}^Define a storage abstraction.
+try store.read()^Propagate a possible failure.
+try await load()^Wait for asynchronous work that may fail.
+trips.filter { $0.open }^Show only available trips.
+@studio44
+final int id;^Set a field once.
+rows.map((r)=>r.id).toList()^Extract a typed list of identifiers.
+final rows=await load();^Wait for a future result.
+stream.listen(onData)^Receive successive updates.
+notifyListeners();^Tell observers that displayed arrivals changed.
+@studio45
+$request->validate(['name'=>'required']);^Check fields at entry.
+new EventId($id)^Wrap an identifier in a domain type.
+$repo->save($event);^Keep storage behind a separate dependency.
+$response->assertJson(['ok'=>true]);^Check the response structure.
+return response()->json($event,201);^Report creation with the accepted event.

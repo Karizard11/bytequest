@@ -1,0 +1,45 @@
+#v8 .yTop,#v8 .yControls,#v8 .yNav,.ySwitch,.yInput,.yResult{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.yTop{margin:18px 0 19px}.yLine{width:1px;height:24px;background:#39415b}
+.yGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:25px;align-items:start}
+.yGrid>*{min-width:0}.yRight,.yLeft{display:grid;gap:12px}
+.yard .wDesk{min-width:0}.yard .wDesk .card{min-width:0}
+#v8 .yard h2{margin:0;font-size:clamp(26px,2.4vw,38px)}
+#v8 .yard p{margin:0;font-size:clamp(15px,1.12vw,18px);line-height:1.45}
+.ySwitch{gap:3px;border-radius:13px;border:1px solid var(--wl);padding:4px;background:#11172a}
+.ySwitch button{padding:7px 13px;font-size:15px;border-radius:9px}
+.ySwitch button[aria-pressed=true]{background:#303b5a;color:var(--mint)}
+.yardArt{display:block;width:100%;height:auto;color:#5ef2cd;background:#151d33}
+.cargoBox{transform:translateX(310px)}
+.yardBot{animation:yardHover 2.8s ease-in-out infinite}
+@keyframes yardHover{50%{transform:translateY(7px)}}
+.yCalm .yardBot{animation:none}
+.yWorld[data-status=miss] .yardArt{color:#ff9e85}
+.yWorld .yPads{display:flex;gap:6px;background:#10172c;padding:12px 14px 10px}
+#v8 .yPads button{flex:1;padding:8px 0;font:600 14px Mono,monospace;border-radius:8px;color:#afbedf;background:#1e2945}
+#v8 .yPads button[data-ok=yes]{background:#14383c;color:#60f4c9}
+#v8 .yPads button[data-ok=no]{background:#4a2937;color:#ffb39b}
+#v8 .yPads button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px;color:white}
+.yControls{padding:5px 15px;border-bottom:1px solid #323957;font-size:15px}
+.yControls .link{font-size:14px;padding:7px 4px}
+#yProbe{padding:13px 16px 17px;overflow-wrap:anywhere}
+.yInput{color:#b7d7ff;font:15px Mono,monospace;white-space:pre-wrap;gap:6px 20px}
+.yResult{margin:12px 0;color:#a7b5cf;align-items:stretch}
+.yResult>div{padding:9px 13px;border-radius:10px;background:#0e1426;flex:1;font-size:14px;min-width:0}
+.yResult b{display:block;color:#76efd1;margin:4px 0 0;font:600 17px Mono,monospace;white-space:pre-wrap}
+.yWorld[data-status=miss] .yResult div+div b{color:#ffab95}
+.yLearn,.yHint{background:#151d33;border:1px solid var(--wl);border-radius:16px;padding:14px 18px}
+#v8 .yard .yLearn p,#v8 .yard .yHint p{margin:7px 0}
+.yard summary{cursor:pointer;color:#bcc8ff;font-weight:650;padding:3px 0}
+.yard pre{font:14px/1.5 Mono,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#0e1426;border-radius:10px;padding:12px;margin:8px 0}
+.yard #workCode .cm-scroller{min-height:155px;max-height:39vh;font-size:var(--code-size,17px);line-height:1.55}
+.yard .out8{padding:15px 17px;margin:12px 0 0}
+#v8 .yard #feedback8 p{margin:6px 0}
+.yList{display:grid;gap:6px}.yList h3{margin:12px 0 4px}
+.yList .subtle{width:100%;justify-content:flex-start;text-align:left}
+.yNav{margin:-5px 0}.yNav .link{padding-inline:0}
+#v8 button.yEntry{background:#473876;border-color:#725abb;color:#f2eaff}#v8 button.yEntry:hover{background:#604998}
+@media(max-width:1000px){.yGrid{gap:14px}.yWorld .yPads{padding:9px;gap:4px}.yResult b{font-size:15px}}
+@media(max-width:850px){.yGrid{grid-template-columns:100%}.yNav{display:none!important}.yTop{gap:5px!important}.yLine{display:none}.yTop .link{padding-left:0}}
+@media(max-width:550px){.yTop .stretch{display:none}.ySwitch{width:100%}.ySwitch button{flex:1}.yControls{padding:6px 10px}.yControls svg{display:none}.yInput{font-size:13px}#v8 .yPads button{font-size:12px}.yHint,.yLearn,#yProbe{padding:11px}.yControls b,.yControls .link{font-size:13px}#v8 .yard .wDesk .primary{padding:9px 13px}.yard #workCode .cm-scroller{font-size:var(--code-size,14px)}}
+
+@media(max-width:980px){header .top #courses,header .top #map,header .top #town,header .top #studio{font:700 13px Body,sans-serif;padding:8px 4px;min-height:36px;flex:1 1 21%}}

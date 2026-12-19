@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+ports/node_modules/
+
+# Generated web / desktop / Unreal UI bundles (rebuilt by `node build.cjs`)
+outputs/
+ByteQuest.html
+ports/ByteQuest.html
+UE/Content/UI/index.html
+UE/Content/UI/labs/
+
+# Unreal Engine build & local state
+UE/Binaries/
+UE/DerivedDataCache/
+UE/Intermediate/
+UE/Saved/
+UE/.vs/
+UE/*.sln
+UE/*.xcworkspace/
+
+# Python / OS / Editor
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.sav
+*.log
+.vscode/
+.idea/

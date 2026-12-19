@@ -1,0 +1,48 @@
+dialog.traceWide{max-width:min(1040px,95vw);width:100%;background:#121932;border:1px solid #3b4b72}
+.tracePanel{min-width:0}.tracePanel h2{font:700 32px/1.15 Space,sans-serif;letter-spacing:-1px}
+.tracePanel .overline{color:var(--mint)}
+.traceCall,.traceLabel,.traceTrack,.tButtons,.newRound,.guess10{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.traceCall{background:#101529;border:1px solid #384769;padding:13px 18px;border-radius:12px;justify-content:space-between;margin-bottom:18px}
+.traceCall span{color:#afbdda}.traceCall b{color:var(--mint)}
+.tracePanel code,.tracePanel b,.tNew del,.tracePanel pre,.guess10 button{font:500 15px/1.5 Mono,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.traceLayout{display:grid;grid-template-columns:1.48fr 1fr;gap:14px}
+.traceLayout>div{background:#0b1124;border:1px solid #303d5a;border-radius:14px;min-width:0;overflow:hidden}
+.traceLabel{background:#1d2746;padding:12px 16px;font-weight:700}
+.traceLabel svg{color:var(--mint)}
+.traceRows,#tVars{position:relative;min-height:194px;max-height:32vh;overflow:auto;padding:9px 0}
+.traceRows button{justify-content:flex-start;text-align:left;border:0;border-radius:0;padding:3px 6px;width:100%;gap:0;align-items:flex-start;color:#bfd5fc;line-height:1.65}
+.traceRows code{padding:0;color:inherit;background:none;border:none;min-width:0}
+.traceRows button.hit{color:#effeff;background:#16414b;box-shadow:inset 4px 0 var(--mint)}
+.traceRows small{font:14px/1.65 Mono,monospace;color:#7c92bd;min-width:37px;text-align:right;padding-right:12px}
+.traceRows .hit small{color:var(--mint)}
+#tVars>div{margin:0 9px 5px;display:flex;align-items:flex-start;gap:12px;justify-content:space-between;padding:8px 11px;border-radius:9px;color:#c2d2f3}
+#tVars code{color:inherit;background:none;padding:0;border:none}#tVars b{color:#fcce86;min-width:0}
+#tVars .tNew{background:#16353e;color:#82ffdc}#tVars del{color:#a5b6cb}#tVars p{padding:0 15px}
+.traceNote{font:500 16px/1.45 Body,sans-serif;overflow-wrap:anywhere;margin:15px 0;padding:13px 16px;border-radius:10px;background:#212d4d;color:#d3e1f8}
+.traceNote strong{display:inline-block;margin-right:10px;color:#92ccff}.traceNote.tOK strong{color:var(--mint)}.traceNote.tBad strong{color:#ffaf8d}
+.traceTrack{gap:18px;margin:18px 0;color:#a6bcda;font:14px Mono,monospace}
+.traceTrack input{flex:1;min-width:90px;accent-color:var(--mint);cursor:pointer}
+.tracePanel p.tHelp{font-size:14px;line-height:1.5;margin:14px 0 0;color:#a0b1d1}
+.tracePanel pre{max-height:120px;overflow:auto}
+#v8 .bonus10{color:#ffd17d;background:#382c37;border-color:#6b5050;justify-content:center}
+#v8 .newRound{padding:9px 14px;border:1px solid #776049;border-radius:12px;justify-content:space-between;background:#302737}
+#v8 .newRound .overline{color:#ffd17d}
+.guess10{padding:0 16px 15px;font-size:15px}.guess10 button{max-width:100%;text-align:left}
+#trace10{font-size:14px;color:#bbd1ff;padding:8px 12px}
+@media(max-width:1050px){.yard #line8{display:none}}
+@media(max-width:760px){dialog.traceWide .dialog{padding:18px 14px}.traceLayout{grid-template-columns:100%;gap:9px}.tracePanel h2{font-size:24px}
+.traceRows,#tVars{min-height:0;max-height:23vh;padding:5px 0}.traceLabel{padding:6px 11px}
+#tVars>div{padding:3px 7px;margin-bottom:1px}.tracePanel code,.tracePanel b,.tNew del{font-size:13px}.tracePanel .overline{font-size:11px;padding-right:32px}.traceCall,.traceNote{padding:9px;margin:8px 0;font-size:14px}.traceTrack{margin:10px 0}
+.tButtons{gap:4px}.tButtons button,#v8 #trace10{font-size:13px;padding:8px}.tButtons svg{display:none}}
+@media(max-width:390px){#v8 .yard .deskFoot{gap:4px;padding-inline:8px}#v8 .yard .deskFoot button{font-size:13px;padding:9px}.deskFoot svg{display:none}}
+
+#prediction10:empty{display:none}
+#prediction10{padding:14px 18px;border:1px solid #60533d;background:#282434;border-radius:15px;color:#fae5b8;line-height:1.55;overflow-wrap:anywhere}
+#v8 #prediction10 .overline{color:#ffcd7f}
+#v8 #prediction10 p{margin:6px 0;color:#f9f1e3}
+#prediction10 .guess10{padding:12px 0 0}
+#prediction10 .guess10 button{color:#ffdfad;border-color:#856650;background:#3a303c;min-width:56px;justify-content:center}
+#prediction10 .guess10 button:hover{background:#685050}
+#prediction10 code{font:500 15px/1.4 Mono,monospace;white-space:pre-wrap}
+#v8 .yard #line8{margin-left:10px}
+@media(max-width:850px){.yGrid:has(#prediction10:not(:empty)) .yLeft{display:contents}.yGrid:has(#prediction10:not(:empty)) .yRight{display:contents}#prediction10:not(:empty){grid-row:5}}

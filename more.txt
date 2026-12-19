@@ -1,0 +1,69 @@
+#regex s str
+>Reading a pattern
+hasBay Literal matches~Slashes delimit a pattern. test looks anywhere in the supplied string, and case matters by default.~Detect Bay with an uppercase B anywhere.~ /@a@Bay@/.test(s)
+ignore Ignore case~An i flag after the closing slash allows different letter cases without changing the source text.~Detect bay with any capitalization.~/bay/@@i@.test(s)~["bay","Bay","a"]
+start Start anchor~A caret at the start of a pattern pins the match to the beginning of the input.~Does the text begin with B?~/@B@^B@/.test(s)~["Bay","AB","B","x"]
+end End anchor~A dollar sign pins the preceding pattern to the end.~Does the text end with a digit?~/\d@@$@/.test(s)
+whole Match the whole value~Using both anchors prevents a valid fragment from hiding extra characters.~Match exactly two digits and nothing else.~/@\d\d@^\d\d$@/.test(s)
+dot One wildcard~An unescaped dot matches one character other than a line terminator by default.~Find B followed by one character and y.~/B@a@.@y/.test(s)~["Buy","Bay","By","Bye"]
+literal Escape punctuation~A backslash removes the wildcard meaning of a dot. Use it for file extensions.~Detect a literal dot anywhere.~/@.@\.@/.test(s)
+choices Character classes~Brackets describe a choice for one character. Additional letters in the brackets provide alternatives.~Find either lowercase a or e.~ /[@a@ae@]/.test(s)
+range Letter ranges~A hyphen between endpoints specifies a range. ASCII uppercase letters run from A through Z.~Find any uppercase English letter.~ /[@a-z@A-Z@]/.test(s)
+except Negated classes~A caret just inside brackets excludes the listed characters. It consumes one character when successful.~Find a character other than a decimal digit.~ /[@0-9@^0-9@]/.test(s)
+>Repetition and groups
+space Whitespace escapes~Backslash s matches a whitespace character including tabs. Uppercase S is its complement.~Detect any whitespace.~/\@S@s@/.test(s)
+word Word characters~The common JavaScript word class includes ASCII letters, digits and underscore. Punctuation falls outside it.~Return true for one or more word characters only.~ /^[@a-zA-Z0-9@\w@]+$/.test(s)
+many One or more~A plus repeats its preceding unit at least once. A global search returns all matching runs.~Return a list of digit runs or an empty array.~s.match(/\d@@+@/g)||[]
+optional Optional unit~A question mark makes just the previous unit optional. Put both anchors around a whole code.~Match AB followed by two digits with an optional hyphen before the digits.~ /^AB-@@?@\d\d$/.test(s)~["AB12","AB-12","AB","AB---12"]
+times Exact repetition~Braces specify a repeat count for the preceding atom. They avoid manually duplicating a long class.~Detect two consecutive uppercase letters.~/[A-Z]{@1@2@}/.test(s)
+bounded Bounded repetition~Two numbers in braces define inclusive lower and upper lengths.~Match whole lowercase words of length two through four.~ /^[a-z]{@1,3@2,4@}$/.test(s)~["a","hi","camp","cabin","AB"]
+either Alternatives~A vertical bar separates complete alternatives. Group choices if they share a prefix or suffix.~Find Bay or Ice.~/Bay@|Sea@|Ice@/.test(s)
+group Noncapturing groups~A group lets anchors apply to both alternatives. A question mark and colon avoid storing a capture.~Accept only Bay or Ice as whole values.~ /@Bay|Ice@^(?:Bay|Ice)$@/.test(s)
+boundary Word boundaries~A word boundary matches a position between word and nonword regions without consuming a character.~Match the whole word Bay anywhere.~/@Bay@\bBay\b@/.test(s)~["Bayview","Bay","at Bay!","sea"]
+repeat Backreferences~Parentheses remember a match. A numbered backreference requires the exact same characters again.~Detect a repeated adjacent lowercase letter.~ /([a-z])@[a-z]@\1@/.test(s)~["book","bay","a","noon","42"]
+>Extract and transform
+first First capture~Without a global flag match returns the full match followed by the captures. Index one retrieves the first group.~Extract the first digit run as text or an empty string.~s.match(/(@[A-Za-z]@\d@+)/)?.[1]??""
+count Global searches~With g the match method collects all nonoverlapping results. An empty fallback handles no matches.~Count individual digits.~(s.match(/\d/@ @g@)||[]).length
+mask Replace all~Replacement without g stops after the first match. Global replacement keeps scanning after each edit.~Replace every digit with a star.~s.replace(/\d/@ @g@,"*")
+normalize Trim and compress~Trim first so separators at the ends disappear. The plus groups consecutive spaces into one match.~Trim text and replace each internal whitespace run with a hyphen.~s.trim().replace(/\s+/g,"@_@-@")~[" Sky  port ","Blue","a  b  c",""]
+tokens Split on separators~A pattern can handle more than one delimiter. Filtering removes empty tokens at the edges.~Split on runs of spaces or commas. Drop empty pieces.~s.split(/[@,@, @]+/).filter(Boolean)~["a, b c","x,y"," hi ",""]
+swap Reuse captured text~Dollar numbers in replacement strings insert captured text without parsing fields manually.~Turn AB-12 into 12/AB for a two-letter uppercase code and two digits. Leave other text unchanged.~s.replace(/^([A-Z]{2})-(\d{2})$/,"$2@-@/@$1")~["AB-12","ZZ-09","abc"]
+lazy Shortest span~A question mark after a quantifier makes it stop at the first possible endpoint. Greedy matching reaches the last one.~Extract each bracketed span including brackets. No nested brackets.~s.match(/\[.*@@?@\]/g)||[]~["[a][b]","[one] x [two]","abc"]
+look Look ahead~A positive lookahead asserts what comes next without including it in the returned match.~Collect digit runs immediately before h without the h.~s.match(/\d+@h@(?=h)@/g)||[]~["2h 4m","12h","abc","1h 5h"]
+clean Strip a prefix~An anchored replacement removes only a leading label. A matching word inside the content stays intact.~Remove ID- only from the beginning.~s.replace(/@ID-@^ID-@/,"")~["ID-7","new-ID-8","9","ID-ID-"]
+manifest Project · Route parser~Validate the complete line before using captured fields. Preserve leading zeros by keeping digits as text.~Match exactly three uppercase letters, a hyphen and two digits. Return the two captures as a list or an empty list.~s.match(/^([A-Z]{@2@3@})-(\d{2})$/)?.slice(1)??[]~["BAY-04","AB-12","bad","ICE-20"]
+#fp xs a
+>Transform without mutation
+pure Pure calculations~A pure function depends only on its arguments. A caller can reuse it without resetting hidden state.~Return three times the supplied number.~n*@2@3@~n~n
+copy A fresh collection~Spread copies the outer array. New items can be added without changing the caller’s array.~Return a copy with zero at the end.~[@0,...xs@...xs,0@]
+prepend Insert at the front~Place the extra entry before the spread to preserve the original tail.~Return a new array starting with 9 followed by the input.~[@...xs,9@9,...xs@]
+drop Skip a prefix~Slice copies a range and leaves its source untouched. Short arrays yield an empty remainder.~Skip the first two values.~xs.slice(@1@2@)
+mapAll Pointwise mapping~A callback receives each current value. One result is returned at every original position.~Square each value.~xs.map(x=>x@+x@*x@)
+keep Predicates~A predicate answers a yes or no question. Filter retains values whose answers are true.~Keep even values only.~xs.filter(x=>x%2===@1@0@)
+none Negate a condition~Negating an existence test expresses absence. Empty arrays contain no counterexamples.~Return true if no value exceeds four.~@@!@xs.some(x=>x>4)
+find Match with fallback~Find returns the first matching value or undefined. Zero is a possible successful result.~Return the first even value or minus one.~xs.find(x=>x%2===0)@||@??@-1
+compact Remove only missing values~A truthy filter also drops valid zeros. Explicit comparisons preserve meaningful falsy data.~Remove only null items.~xs.filter(x=>@x@x!==null@)~[[0,null,4],[null],[],[2,0]]
+combine Compose steps~Each array method passes its result to the next. Order matters when a condition depends on a transformed value.~Double the numbers and then keep results above 5.~xs.@filter(x=>x>5).map(x=>x*2)@map(x=>x*2).filter(x=>x>5)@
+>Folds and collections
+sum Additive fold~The initial value defines the empty result. On each step a callback returns the next total.~Return the sum starting at zero.~xs.reduce((a,b)=>a+b,@1@0@)
+max Largest value~A maximum can be folded from the first value when the input is guaranteed nonempty.~Return the largest value in a nonempty array.~xs.reduce((a,b)=>Math.@min@max@(a,b))~b
+count Count with a fold~A condition can determine whether each step increases a count. No intermediate list is needed.~Count all values greater than 2.~xs.reduce((a,b)=>a+Number(b@>=@>@2),0)
+freq Build a dictionary~A computed key picks the bucket to update. Spread carries unaffected keys forward. Copying many keys per item can be expensive.~Count every word in an object.~xs.reduce((d,k)=>({...d,[k]:(d[k]??0)+@2@1@}),{})~w
+bucket Partition values~Two output arrays let a single pass classify all items. Keep their internal order stable.~Return a pair of lists, evens followed by odds.~[xs.filter(x=>x%2===@1),xs.filter(x=>x%2===0@0),xs.filter(x=>x%2===1@)]
+expand Zero or many outputs~A flatMap callback may produce an empty array to omit an item or many entries to expand one.~Duplicate every positive item and omit zero.~xs.flatMap(x=>x>0?@ [x]@[x,x]@:[])
+index Map with an index~The second map argument is the zero-based position. Derive a display number without altering the data.~Return pairs of one-based position and value.~xs.map((x,i)=>[i@+0@+1@,x])
+zip Pairwise mapping~The current index can look up another value. Stop at the shorter array when pairing unequal lists.~Return the sums of neighboring pairs.~xs.slice(1).map((v,i)=>v@-@+@xs[i])
+order Copy before sorting~Sort mutates its receiver. Copy first and supply a numeric comparator.~Return a descending numeric copy.~[...xs].sort((a,b)=>@a-b@b-a@)
+reverse Fold from the right~A right fold starts at the final item. Appending on each visit reverses encounter order.~Return the reversed values using a right fold.~xs.@reduce@reduceRight@((a,x)=>[...a,x],[])
+>Higher-order functions
+apply Functions as values~A named callback can be passed without calling it. Map supplies each value later.~Define a callback that adds three and apply it to each item.~:const shift=x=>x+@1@3@;\nreturn xs.map(shift);
+twice Repeated application~A function can accept another function. The second call receives the output of the first.~Define twice and use it to double n twice.~:const twice=(f,x)=>f(f(x));\nreturn twice(x=>x@+2@*2@,n);~n~n
+curry Currying~A sequence of one-argument functions lets a caller supply parameters at different times.~Create a curried multiply function and use it to triple n.~:const multiply=a=>b=>a*b;\nreturn multiply(@2@3@)(n);~n~n
+threshold Capture a threshold~A closure remembers its outer parameter after its creator returns. Reuse that parameter as a filter rule.~Create a predicate factory and retain entries above 3.~:const above=k=>x=>x>k;\nreturn xs.filter(above(@1@3@));
+compose Composition order~Function composition feeds one result to another function. Read nested calls from the inside out.~First add one, then square the result.~:const inc=x=>x+1;\nconst sq=x=>x*x;\nreturn @inc(sq(n))@sq(inc(n))@;~n~n
+pipeline A pipeline of functions~A fold over functions treats a value as the accumulator. Each stage transforms that value for the next stage.~Apply add one, double, then subtract three to n.~[x=>x+1,x=>x*2,x=>x-@1@3@].reduce((v,f)=>f(v),n)~n~n
+update Immutable record updates~Spreading an object creates a shallow copy. Override only fields that are changing.~Add 10 to every xp value while keeping ids.~xs.map(x=>({...x,xp:x.xp+@1@10@}))~r
+branch Conditional mapping~A conditional in map can keep some records unchanged. Filter would remove them entirely.~Double only values above 3 and preserve other positions.~xs.map(x=>x>3?x*2:@0@x@)
+fold State reducers~A reducer computes a next state from the current state and one event. Replaying the same events reconstructs the same result.~Add one for up and subtract one for every other word, starting at zero.~xs.reduce((n,x)=>x==="up"?n+1:n@+0@-1@,0)~w
+score Project · Score pipeline~Filter invalid entries, compute weighted points and fold to one total. Each step has a single job.~Keep even numbers, square them, then return their sum with zero for empty input.~xs.filter(x=>x%2===0).map(x=>x@*2@*x@).reduce((a,b)=>a+b,0)
+

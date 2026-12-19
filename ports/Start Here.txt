@@ -1,0 +1,146 @@
+BYTEQUEST 13.0 preview   /   OFFLINE DESKTOP
+65 Academy courses with 7,869 course lessons, 130 portfolio paths and 45 separate Studio workshops.
+Open the course plan for starting skills. Optional practice is separate from the main course.
+OFFLINE LABS
+Keep the extracted folder together. The desktop game and the included HTML
+launcher share local lab files. For a single movable file, use the standalone
+browser download. No internet service or account is needed.
+
+AI WORKSHOP
+Open Courses and choose AI & agents. Try a model lab or start with Working with AI.
+Open AI workshop.md for the ten courses, practical checks and project exports.
+
+SUNRISE BAY
+Select Island. Build the Harbor, choose Try it with Pip and change the
+cargo counts. Make two predictions. Write the code and run checks.
+Send the passing rule to Harbor, then choose Next shift
+to see how many coins your rule earned. Open Sunrise Bay.md for the ten
+chapters, community jobs, creative mode and six graduation projects.
+
+CAPTAIN’S CHART
+Choose Island → Sailing.
+Pick a port and a course, then play Reef Rally. Sail with arrows or WASD,
+queue moves or code the autopilot in Python or JavaScript. Light a beacon
+with one completed route and one full lesson or course capstone. Select
+3D city to visit the original districts. See Sailing guide.md for controls.
+
+COURSE CAPSTONES
+Open a course outline and choose 3 course capstones. Or open Projects →
+Browse course capstones. Run checks, take the client trial and submit a
+handover. Your notes are self-assessed. See Course capstones.md.
+
+FIELD CAPSTONES
+Open Projects → 10 field capstones. Start with Produce depot monitor
+after Python functions or Daylight dimmer after C++. Write the components,
+integrate them, add a test and hand over the work. Portfolio keeps the
+last accepted version while you revise a draft. See Capstones.md.
+Each delivery includes a runnable CLI, regression checks and a CSV tool.
+
+SIGNAL LAB
+Try Courses → Signal Lab for seven offline hardware and network models.
+Choose Hardware & networks in Courses for 230 Python and C++ lessons.
+The simulations use fictional inputs and never connect to physical devices.
+In Modbus, open Microgrid lab for the inverter, BESS, BMS, site EMS and weather station. See Signal Lab.md for projects, assumptions and reference manuals.
+
+CODE PRACTICE
+Use Courses → Code practice to compare two approaches and test your reasoning
+against an edge case. Try Java for a wallet simulation. Follow Related lesson
+to protect the balance yourself in Object design, lesson 12.
+
+DESIGN A GAME
+Open Courses → Level Studio. Build a map, tune the move limit and play with
+arrows or WASD. Choose Inside ByteQuest to see how the game works. Select
+30 lessons for Game Design. Open Level Studio from the final Mission to
+check your JavaScript against your own playtest.
+
+CHOOSING A TOOL
+Open Courses and select Which language? or choose Real-world uses in a lesson.
+Compare tools or play 19 project challenges. Each of the 38 decisions awards
+10 XP once. You can retry freely. Open your XP counter to see progress.
+
+LESSON GUIDE
+Explore the code highlights one part at a time. Try a change runs a sample
+without editing your draft. Guide has the full notes. Feedback points out
+output differences and can take you to the relevant line of code.
+
+LANGUAGES
+Ruby and PHP run locally. Use puts or echo and leave off the PHP opening tag.
+Find Rust, Go or Lua in Courses or Sandbox. The first 15 lessons offer a
+five-language comparison. Rust and Go support the lesson syntax in a
+practice interpreter. Lua runs locally in Fengari with selected libraries.
+
+NAVIGATION
+Find opens a search across the whole game. Press Ctrl or Command + K,
+then use the arrows and Enter. The XP counter shows your progress and
+the last eight activities. Alt + Left or the back arrow returns to the
+previous screen. Your recent activities are saved across sessions.
+
+CARGO YARD
+Open Island → Challenges → Cargo Yard. Try all 20 missions in Python or JavaScript.
+Run belt checks each crate. Replay shows the results one at a time.
+Code steps opens a recording of your own function on one crate. Use
+the left and right arrows to step through it. After a win choose Mystery
+shipment and predict a result for a new batch. Each star earns 10 XP.
+Portfolio exports your working programs. Drafts stay separate by language.
+
+FIRST SHIFT
+Choose Island → Sailing and start Last Ferry or select any district. Projects
+contains 14 project courses and 31 specialist workshops. The beginner debugging
+project runs Python. Other repairs compare the guided source. Use Export for full framework
+projects. Sandbox and district challenges run within the game.
+Progress and draft files are stored locally. This upgrade reads version 7 and 8
+profiles. Use Portfolio to export code, Settings to back up your save.
+
+ACADEMY LABS
+Use Courses > New labs for all eleven additions. The first scientific
+Python run loads local packages. Allow a little extra time. In either
+3D course, run a sample and drag the model to orbit. The Blender lab
+simulates a subset of bpy. The separate 3D Workshop includes native
+scripts. In the five Objects courses, switch languages at the same lesson.
+
+APPLE SILICON MAC
+Unzip the archive. Open ByteQuest.app or drag it into Applications first.
+This is a local arm64 build. Apple has not notarized it. If macOS declines
+to open it, open the separate ByteQuest.html in Safari or Chrome instead.
+No change to your Mac's security settings is necessary. Use ⌘ + Return
+to run code. Use Control + ⌘ + F for full screen.
+
+LINUX x86-64
+Extract the entire .tar.gz archive. Open the ByteQuest folder and launch
+the executable named ByteQuest. In a terminal inside that folder you can
+run ./ByteQuest. Keep the files together. The app uses GTK 3, NSS and
+audio libraries on a graphical Linux system. If your distribution restricts
+the runtime, open ByteQuest.html in Chromium or Chrome. Keep the system
+sandbox enabled. Use Ctrl + Enter to run code and F11 for full screen.
+
+HOW TO PLAY
+Start Python if you are new to programming. Choose Courses for the course
+library and Learning paths. Each lesson has Learn, Practice and Mission.
+The game works offline. Your computer does not need Unreal, Node or Python.
+These editions share the Windows course engine and 3D town. The original
+native Unreal city stage remains in the Windows build.
+
+YOUR PROGRESS
+Settings → Reset progress starts a new game after confirmation.
+It clears XP, towns and code drafts in this edition. Export first if needed.
+Progress and drafts autosave in each app or browser profile. The desktop
+and browser editions keep separate saves. Moving a browser file or clearing
+site data may affect browser saves. Keep a backup before moving machines.
+
+1. In Settings choose Export save and keep the JSON file private. It
+   includes the code you have written. Use your own saves only.
+2. On the other computer choose Settings, Import save and select the JSON.
+3. Check the summary. Replace progress and reopen restores the imported
+   profile on this device. This replaces the current save without merging.
+
+Moving from the Windows Unreal game? Use Save and exit on Windows first.
+Copy your Adventure.sav from ByteQuest-Windows/ByteQuest/Saved/SaveGames
+or from the ByteQuest/Saved/SaveGames folder under %LOCALAPPDATA%.
+You can select that file directly in Import save. Keep the original.
+Windows Unreal imports are one-way. The JSON backups transfer between
+the desktop editions and the updated browser game.
+
+LAB NOTES
+The exercises use local teaching runtimes. Node and backend services are
+simulated. C#, C++ and Java accept a limited subset. The included course
+guide lists the chapters and goals. Settings also lists software credits.

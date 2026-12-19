@@ -1,0 +1,82 @@
+{
+  "scikit-learn": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/scikit_learn-1.7.0-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "212ae2f90eb1f017421c44e51468fcf4eb9d9a2d7f262cd7dda35b3919032b6a"
+  ],
+  "scipy": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/scipy-1.14.1-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "6c4277bb1902f2064f5f4bd0ffbea67cf9aaf89a3fdc49e9ac1e078d9b574ef0"
+  ],
+  "numpy": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/numpy-2.2.5-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "3db3c4f3e0448f4d62a85c262692f1260ccd8a91335442bd2442f21ffeddb558"
+  ],
+  "libopenblas": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/libopenblas-0.3.26.zip",
+    "15c2c82b0fdfdde83a81190f35f5f4a0d15bf236a7e93944c433ae5ac6bf3ee5"
+  ],
+  "joblib": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/joblib-1.4.2-py3-none-any.whl",
+    "55a8ee286a30916ba70189b59a494d5d7df160c2709f04d9e28f464bd159d2c0"
+  ],
+  "threadpoolctl": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/threadpoolctl-3.5.0-py3-none-any.whl",
+    "6b8ba5df6d6de2cf40a29c0b5f858b3479782dcdeb31aa3345e432dbc2a0c84a"
+  ],
+  "pandas": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pandas-2.3.1-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "01d16ef68eb333f3ac18e370aa352660f8f8d432f607ff1272a16cd2ea2e87ce"
+  ],
+  "python-dateutil": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+    "26b50ce706a17abdde09dbb95745a44f9320dfdb99e950c52b1a62a3d99e452c"
+  ],
+  "six": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/six-1.17.0-py2.py3-none-any.whl",
+    "618e0357f1724d937c20b75d691f0ba9e404de2701084e3c4f35995cfb879665"
+  ],
+  "pytz": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pytz-2025.2-py2.py3-none-any.whl",
+    "1d7f409837318a3a234a6394253a77900072616a42e5dba89c3214f70e77f31b"
+  ],
+  "h5py": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/h5py-3.13.0-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "db93b8e6367f5f0689b36d8c42ae6f70c04924daf6970b70abe0701da5120e7a"
+  ],
+  "pkgconfig": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pkgconfig-1.5.5-py3-none-any.whl",
+    "b7fd172d3e5c5f4d197871f1ed8a42478ca9892532072cf4a0d541b0a5a1aded"
+  ],
+  "libhdf5": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/libhdf5-1.12.1.zip",
+    "cd6d06f434550d665cc917b05a02605b2d8ed415768cab3419d87b3868d0deb8"
+  ],
+  "requests": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/requests-2.32.4-py3-none-any.whl",
+    "2a5c13c71315e4f4453723cbef19e6a11017519b57f381f6888636fc1f7bef1e"
+  ],
+  "charset-normalizer": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/charset_normalizer-3.4.2-py3-none-any.whl",
+    "747b3fcff9eefacc2d19c75e7b8926ccebdcb78271a7b821af87eb367c43ccfe"
+  ],
+  "idna": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/idna-3.10-py3-none-any.whl",
+    "03afc91d39e676e8684c421beb900c09269148d67b137c3fb45b7f319e8cd8b4"
+  ],
+  "urllib3": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/urllib3-2.5.0-py3-none-any.whl",
+    "6b830b2ec3add37f3922547568ec78aab8a9665a1a652f1dcf667020f8a1d6e3"
+  ],
+  "certifi": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/certifi-2025.7.14-py3-none-any.whl",
+    "50bf375b50d4673993570099f044348ee5a0ff66ed9e9489f4bdf5182f2f0b7f"
+  ],
+  "tzdata": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/tzdata-2025.2-py2.py3-none-any.whl",
+    "2106b3c5034e0c2ecc1c320f167a3c69f544493f113a3a6ca01df5b1d9fcf5d3"
+  ],
+  "pvlib": [
+    "https://files.pythonhosted.org/packages/e9/d5/f82a98fa41b709541ee435e0868dd9fdb0ff39a22bd7dca76fec0a23195b/pvlib-0.13.0-py3-none-any.whl",
+    "ed0ffdd703aa12ef13f5bd34a2d57675da0c000305fdf7709207b7b08120ffd0"
+  ]
+}

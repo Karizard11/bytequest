@@ -1,0 +1,313 @@
+@Debugging for beginners|0|0|gate.py|Repair a gate that refuses the final valid group. Turn the failure into a test so it cannot come back unnoticed.|Add a third test for a completely full boat and one waiting passenger.|python gate.py
+def can_board(aboard, party, seats):
+    if ~party <= 0~party < 0~:
+        return ~False~True~
+    ~total~Total~ = aboard + party
+    return total ~<=~<~ seats
+
+assert can_board(5, 3, 8) ~is True~is False~
+assert can_board(4, ~5~4~, 8) is False
+assert can_board(2, 0, 8) is False
+print("Gate verified")
+?Find the smallest failure|Try a party of zero. A negative-only guard lets zero through, even when the boat has room. Include the boundary in the guard.|A booking for nobody opens the gate.
+?Read a branch|A guard clause ends the function early. The first branch runs only for an invalid party. Return the Boolean that keeps that party out.|The invalid case approves a passenger.
+?Trace a missing name|A NameError points to the first use of an unknown name. Look one line earlier for the assignment. Python treats uppercase and lowercase as different letters.|Reading total fails before a comparison can run.
+?Check the exact limit|Trace five aboard and three arriving. The sum equals the capacity. Everyone fits, so equality must count.|The last seat stays empty.
+?Test the test|An assertion describes what should be true. Calculate the result by hand before trusting a failing assertion. Five plus three fills eight places.|The test reports an error for a correct gate.
+?Keep a regression case|A regression test preserves an important example. With four aboard and eight seats, choose the smallest party that exceeds capacity.|The supposed overflow test is actually another exact fit.
+@Terminal and developer tools|7|0|dispatch.sh|Find a timetable in a practice directory, examine the text and run the report with the project interpreter. Commands are studied as text here. The package contains a disposable example workspace.|Change the sample route and compare the first row to the report.|sh dispatch.sh
+~pwd~pwdx~
+~ls~list~ data
+~head~tail~ -n 1 data/routes.csv
+~grep~echo~ Harbor data/routes.csv
+python3 -m ~venv~env~ .venv
+~.venv/bin/python~python-global~ report.py
+?Where am I|The terminal is a text interface to a shell. Print the current working directory before relying on a relative path. The shell starts every relative lookup here.|The prompt offers no reliable directory check.
+?Explore first|Use the short Unix list command to see the files inside data. A path after the command tells it which directory to inspect.|The shell looks for an unavailable command.
+?Inspect the header|A CSV is a table written as text. Read its first line to discover column names. Reading the end gives the last record instead.|A passenger record is mistaken for column names.
+?Filter a stream|Search the file for the word Harbor. Printing your arguments would only echo the word and filename, without opening the data.|The dispatch list contains a filename instead of matching lines.
+?Separate environments|Run the Python standard library module that creates a virtual environment. This establishes a local interpreter and package directory for this project.|Dependencies may be installed into an unrelated environment.
+?Select an interpreter|A virtual environment on Unix places its Python executable under bin. Call it directly to avoid depending on shell activation.|The report cannot start with the invented global command.
+@Git and collaboration|7|0|review.sh|Follow two contributors from a clean project to a reviewed merge. This is a practice script for a fresh copy. Each change is local.|Use a scratch branch to edit the same line twice. Resolve the conflict, stage the reviewed file and complete the merge.|sh review.sh
+git ~init~status~ -b main
+git add route.txt
+git ~commit~add~ -m "Record the original timetable"
+git ~switch -c~switch~ later
+echo "18:00 Harbor" >> route.txt
+git ~diff~log~ -- route.txt
+git ~add~show~ route.txt
+git commit -m "Schedule the evening sailing"
+git switch main
+echo "Quay" > stop.txt
+git add stop.txt
+git commit -m "Add the quay"
+git ~merge~log~ later
+git log --oneline --graph
+?Start a repository|A repository records history for a directory. Initialize one with main as its starting branch before asking for the working tree status.|There is no history database to inspect.
+?Create a snapshot|Staging selects content. A commit records that content with a message. Use the operation that creates a permanent point in local history.|The original schedule never enters history.
+?Make a branch|A branch is a movable name for a line of work. The creation flag tells switch to make a branch that does not exist yet.|Git tries to check out a missing branch.
+?Review the diff|An unstaged change lives in your working file. Compare it to the index to see added and removed lines. History only knows previous commits.|The proposed departure is invisible during review.
+?Stage selectively|The evening line must enter the index before the next commit. Select only the changed timetable file.|A commit runs without the intended departure.
+?Combine histories|The main branch gained a stop while later gained a departure. Merge the later branch into main and read the graph. To undo an already published change, review a revert commit.|The departure stays on its own branch.
+@Python automation|0|1|manifest.py|Load two passenger lists, skip bad rows, deduplicate IDs and write a daily report in JSON. Use pathlib and a testable function.|Move load into its own module. Write a pytest test with a duplicate and a malformed row.|python manifest.py
+import csv, json, logging
+from pathlib import Path
+
+def load(paths):
+    seen = ~set()~[]~
+    for path in paths:
+        with Path(path).open(encoding="utf-8", newline="") as source:
+            for row in csv.~DictReader~reader~(source):
+                name = row["id"].~strip()~upper()~
+                if ~not name~name~:
+                    logging.warning("Missing passenger ID")
+                    ~continue~break~
+                seen.add(name)
+    return sorted(seen)
+
+if __name__ == "__main__":
+    passengers = load(["morning.csv", "evening.csv"])
+    Path("passengers.json").write_text(json.~dumps~loads~(passengers), encoding="utf-8")
+    print(passengers)
+?Pick a collection|Two people can share a name, so use the unique booking ID. An empty set supports add and stores each ID only once.|A list has no add method.
+?Parse tabular input|A CSV reader handles quoted commas. Choose its dictionary variant so a header such as id becomes a key instead of a position.|Indexing a list with the word id raises an error.
+?Clean the boundary|Remove whitespace at both ends before comparing identifiers. Changing case would also change case-sensitive IDs.|A booking with spaces appears twice.
+?Preserve sound rows|An empty string is false in Python. Negate that test to enter the warning branch only when the cleaned ID is empty.|Valid bookings are discarded.
+?Recover locally|One malformed record should skip a single iteration. Breaking would discard the rest of the current file. The context manager still closes the file.|Every later passenger in the file disappears.
+?Serialize safely|A list is a Python object. Convert it into JSON text before calling write_text. The reverse operation reads JSON text into Python objects.|The output file receives no serialized list.
+@Full-stack applications|1|2|api.py|Connect a React ticket form to a FastAPI route and SQLite. Retry the same booking ID and inspect the stored record. The companion project includes the client.|Add a list endpoint and display confirmed reservations after a page reload.|python -m uvicorn api:app
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+import sqlite3
+from contextlib import closing
+
+app = ~FastAPI()~FastAPI~
+class Booking(BaseModel):
+    code: str = Field(min_length=1)
+    party: int = Field(~gt=0~ge=0~)
+
+@app.~post~get~("/book")
+def book(item: Booking):
+    with closing(sqlite3.connect("tickets.db")) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS booking (code TEXT PRIMARY KEY, party INTEGER)")
+        db.execute("INSERT OR ~IGNORE~REPLACE~ INTO booking VALUES (?, ?)", (item.code, item.party))
+        row = db.execute("SELECT party FROM booking WHERE code = ?", ~(item.code,)~(item.code)~).fetchone()
+        return {"code": item.code, "party": ~row[0]~item.party~}
+?Application boundary|FastAPI is a class. Instantiate it before attaching routes. The resulting app handles HTTP requests while the browser manages the interface.|A decorator is called on the class instead of an app.
+?Validate input|A request body is untrusted input. Require a positive integer. Greater than zero rejects an empty booking, whereas greater than or equal permits one.|A zero-sized party is stored.
+?Choose an HTTP method|Create a booking with POST. The accompanying client sends JSON to the same path. A GET handler would be a different route.|The browser receives a method error.
+?Keep the first write|A primary key makes a booking code unique. Use the conflict policy that leaves the original record unchanged if the browser repeats a submission.|A retry silently changes a saved party.
+?Bind parameters|The query uses one placeholder. A comma makes a one-element Python tuple. Parentheses alone leave code as a string of individual characters.|A multi-letter booking code binds too many arguments.
+?Return persisted data|The client needs the saved result. Read the first column of the selected row so a repeated request cannot claim an update that never occurred.|The response disagrees with the database.
+@PostgreSQL and production data|2|2|booking.sql|Build a repeatable transaction for a one-seat route in PostgreSQL. Launch the booking statement from two sessions to distinguish locking from a read followed by a write.|Add a migration that records the booking time. Inspect a query plan and rehearse a rollback on a fresh practice database.|psql -f booking.sql
+CREATE TABLE IF NOT EXISTS route (
+  id integer ~PRIMARY KEY~NULL~,
+  seats integer NOT NULL CHECK (seats ~>=~>~ 0)
+);
+CREATE TABLE IF NOT EXISTS ticket (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  route_id integer ~REFERENCES route(id)~DEFAULT 1~
+);
+INSERT INTO route VALUES (1, 1) ON CONFLICT DO NOTHING;
+CREATE INDEX IF NOT EXISTS ticket_route ON ticket (~route_id~id~);
+BEGIN;
+WITH reserved AS (
+  UPDATE route SET seats = seats - 1
+  WHERE id = 1 AND seats ~>~>=~ 0 RETURNING id
+)
+INSERT INTO ticket(route_id) SELECT id FROM reserved;
+~COMMIT~ROLLBACK~;
+EXPLAIN SELECT * FROM ticket WHERE route_id = 1;
+?Stable keys|Identify each departure once. A primary key enforces uniqueness and prevents missing identifiers. ON CONFLICT needs a real uniqueness rule here.|Repeated setup inserts another route with the same identifier.
+?Allow sold out|The count may reach zero, but cannot become negative. A check constraint enforces the invariant for every writer.|Selling the last seat violates the constraint.
+?Connect tables|A foreign key requires the ticket to point to an existing route. A default value only fills in a missing field.|A ticket can point to a route that does not exist.
+?Support a lookup|The primary key already indexes ticket IDs. Add a second index on the column used by the final route filter. A small table can still favor a sequential scan.|The extra index duplicates the lookup you already have.
+?Reserve atomically|Use one conditional UPDATE so a competing writer rechecks the remaining count under the default read committed isolation. Only a changed row can produce a ticket.|A second buyer tries to reserve a seat when none remain.
+?Finish the transaction|BEGIN groups the operations. Commit confirms the seat change and ticket together. A rollback is useful when rehearsing changes that should be discarded.|The sale disappears after the script exits.
+
+@Accessible interface design|1|1|tickets.html|Make a ticket form operable by keyboard. Use Tab to reach the input, submit an empty name, then fix the error and retry.|Test at double text size and in reduced motion. Add a second field without breaking the label link.|Open tickets.html
+<!doctype html>
+<html lang="en">
+<title>Harbor booking</title>
+<style>
+body { font: 1.2rem system-ui; max-width: 35rem; margin: auto; color: ~#192039~#ededed~; background: white }
+:focus-visible { outline: ~3px solid blue~none~ }
+</style>
+<main><h1>Book a seat</h1>
+<form>
+<label for="~name~person~">Your name</label>
+<input id="name" aria-describedby="note">
+<~button~span~>Reserve</button>
+<p id="note" role="~status~presentation~"></p>
+</form></main>
+<script>
+const field = document.querySelector("input");
+document.querySelector("form").onsubmit = event => {
+  event.preventDefault();
+  const ok = field.value.trim().length > 0;
+  document.querySelector("#note").textContent = ok ? "Reserved" : "Enter your name";
+  if (!ok) field.~focus~blur~();
+};
+</script>
+</html>
+?Readable contrast|Use dark text against the white surface. A pale gray makes labels difficult to distinguish, especially in bright light.|The heading nearly disappears.
+?Visible focus|Keyboard users need to see the active control. Give the focused element a clear outline that does not change layout.|Tab moves without showing where it landed.
+?Connect the label|Match the label target to the input identifier exactly. Clicking the words should place the cursor inside the field.|The name input has no linked label.
+?Native controls|Use a submit button inside the form. A plain span has no built-in keyboard activation or submission behavior.|Pressing Space on the apparent button has no effect.
+?Announce changes|A status region announces updated text without moving focus away from the form. Create the region before the message arrives.|A successful booking can go unnoticed by a screen reader.
+?Recover from errors|Move focus to the invalid input. Keeping the previous contents lets the traveler repair just the mistake.|The user must hunt for the field again.
+@Data visualization and statistics|4|1|delays.py|Build a chart and a text summary that show how one unusually late ferry changes the mean. Make the raw values available too.|Remove the 45-minute delay. Compare how much each statistic changes and explain your choice of headline.|python delays.py
+from statistics import mean, median
+import matplotlib.pyplot as plt
+
+raw = [0, 2, None, 4, 5, 45]
+minutes = [x for x in raw if ~x is not None~x~]
+print("Typical", ~median~mean~(minutes))
+print("Average", mean(minutes))
+fig, ax = plt.subplots()
+ax.~bar~scatter~(range(1, len(minutes)+1), minutes)
+ax.set_ylim(bottom=~0~5~)
+ax.set_ylabel("~Delay (minutes)~Distance~")
+for row in enumerate(minutes, 1):
+    print(*row)
+fig.~savefig~show~("delays.png")
+?Missing or zero|A zero records an on-time arrival. None records a missing measurement. Filter out only the missing value before summarizing.|The on-time ferry vanishes from the sample.
+?Resistant summary|The median is the middle of the ordered list. A single long delay moves the arithmetic mean more strongly. Use the middle value for Typical.|One delay dominates both numbers.
+?Encode magnitude|Each sailing is a separate category. Use bars to compare lengths from a shared baseline and keep the printed table for exact values.|The intended length comparison becomes a set of points.
+?Honest baseline|Bar length represents minutes of delay. Start at zero so a four-minute delay appears twice as long as a two-minute delay.|Small delays are cut off the chart.
+?Make units explicit|The label must explain both the measured quantity and its unit. A number by itself cannot tell a passenger whether to wait seconds or minutes.|A reader cannot tell what the values measure.
+?Share the chart|Saving a figure to a file works even when the report runs without an interactive display. Use the method that accepts a destination filename.|The report directory has no exported chart.
+@Time-series forecasting|4|2|demand.py|Compare a daily seasonal forecast against actual demand without reading future rows during training. Each index is a consecutive hour.|Replace the 24-hour lag with a 168-hour weekly lag on a longer series and compare absolute errors on common hours.|python demand.py
+import pandas as pd
+clock = pd.date_range("2026-04-02", periods=72, freq="h", tz="~Africa/Johannesburg~UTC~")
+series = pd.Series([3, 4, 8, 12, 9, 4] * 12, index=clock)
+days = series.resample("D").~sum()~mean()~
+print(days)
+forecast = series.shift(~24~-24~)
+test = series.iloc[~-24:~:24~]
+errors = test - forecast.reindex(test.index)
+print("MAE", errors.~abs()~round()~.mean())
+assert forecast.loc[test.index[0]] == series.iloc[24]
+assert errors.~notna~isna~().all()
+?Local clocks|The source records local civil time in Johannesburg. Attach the matching time zone before grouping by day. Relabeling local values as UTC shifts their meaning.|A report assigns readings to the wrong local hours.
+?Aggregate by interval|Each value counts passengers in one hour. A daily total combines these counts. The mean would answer a different question about a typical hour.|The report understates the daily passenger count.
+?Create a baseline|A positive shift brings past values forward. Use the observation one day earlier to forecast the matching hour. Reading tomorrow produces leakage.|The model appears to know the future.
+?Reserve the future|Set aside the last day for evaluation. A negative slice start counts back from the end. The first day has no prior-day history.|The test uses the hours with no forecast.
+?Measure magnitude|Early and late estimates can cancel. Take the absolute error for every hour before averaging to get MAE.|Positive and negative errors hide one another.
+?Check coverage|A mean may silently skip missing values. Assert that every hour in the test period has a forecast before reporting the score.|The report accepts only missing results.
+@Solar systems engineering|3|2|yield_model.py|Follow sunlight to AC energy for two teaching designs using the same hourly profile. Compare estimates and state the missing site assumptions.|Try a lower inverter limit. Measure the clipped hours and explain which periods contribute most to the change.|python yield_model.py
+import numpy as np
+import pvlib as pv
+g = np.array([0, 180, 570, 920, 760, 340, 0])
+def energy(nameplate):
+    temp = pv.temperature.faiman(g, 25, ~2~20~)
+    dc = pv.pvsystem.pvwatts_dc(g, ~temp~25~, nameplate, ~-0.004~0.004~)
+    ac = pv.inverter.pvwatts(dc * ~0.96~0.04~, 350)
+    return float(ac.~sum~mean~()) / ~1000~100~
+for watts in (350, 410):
+    print(watts, round(energy(watts), 3), "kWh")
+?Read a weather series|Irradiance is incoming power per unit area. The example holds air temperature at 25 degrees Celsius and wind at two metres per second. Use that wind input consistently.|Excess wind makes the estimated module too cool.
+?Estimate cell temperature|A module in sunlight can be warmer than the surrounding air. Use the Faiman estimate as a teaching approximation for cell temperature instead of repeating the ambient value.|Heating no longer affects the power estimate.
+?Apply a coefficient|For this example the power rating falls by 0.4 percent per degree above reference. A fraction of 0.004 needs a negative sign for that decline.|Higher temperature increases the modeled power.
+?Retain useful energy|After four percent DC losses, retain ninety-six percent for conversion. The inverter model also accounts for conversion losses and a power limit.|Only four percent of useful power reaches the inverter.
+?Power into energy|A watt measures power. One watt over one hour contributes one watt-hour. These seven values are hourly means, so total their contributions across the sample.|The mean power is mistaken for total energy.
+?Scale the output|There are one thousand watt-hours in one kilowatt-hour. For half-hour steps you would also multiply the sum by 0.5 hours.|The displayed energy is ten times too large.
+@Machine learning in production|4|3|release.py|Package preprocessing and a predictor, compare the candidate against yesterday’s baseline and keep a previous model if the candidate regresses.|Change the decision threshold and add a check for a missing feature. Explain which version should remain active.|python release.py
+import numpy as np
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_absolute_error
+
+x = np.arange(12).reshape(~-1, 1~1, -1~)
+y = np.arange(12) * 3 + 2
+cut = 9
+model = make_pipeline(~StandardScaler()~"passthrough"~, Ridge(alpha=0.1))
+model.fit(x[~:cut~:~], y[:cut])
+candidate = model.predict(x[~cut:~:cut~])
+score = mean_absolute_error(y[cut:], candidate)
+baseline = mean_absolute_error(y[cut:], np.full(3, y[cut-1]))
+print("deploy" if score ~<~>~ baseline else "keep previous")
+print("drift check", float(x[cut:].mean() - x[~:cut~cut:~].mean()))
+?Feature contracts|A row is one observation. Twelve observations with a single feature need twelve rows and one column. Let NumPy infer the row count.|A request appears to contain one observation with twelve features.
+?Keep preprocessing|Bundle the scaler and estimator in one pipeline. A deployed prediction must use the same learned scaling as training.|The deployed preprocessing step is missing.
+?Training boundary|Fit only the rows before the cutoff. Pair each feature with its own target and leave later rows untouched for evaluation.|The feature and target counts disagree.
+?Score unseen rows|Predict only on the held-out suffix. Evaluating on training examples cannot tell you how the next service period behaves.|Predictions and future observations refer to different hours.
+?Deployment rule|For mean absolute error, smaller is better. Promote only a model that beats the baseline. An exact tie leaves the previous model active.|A worse model is promoted.
+?Monitor a shift|Compare a recent feature mean to the training mean. A large difference suggests investigating drift, but does not prove an error on its own.|Comparing a period with itself always reports zero.
+@Real-time 3D and game design|6|2|ferry.mjs|Build an animated Three.js ferry. Use elapsed seconds for motion and keep a vessel inside a short route. Import your Blender model in the companion files.|Swap the box for ferry.glb from Blender. Verify the orientation and keep the same speed on a slower display.|Serve the folder over local HTTP and open index.html
+import * as THREE from "three";
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 2, 0.1, 100);
+camera.position.z = ~8~0~;
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(800, 400);
+document.body.appendChild(renderer.domElement);
+const boat = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 1, 1),
+    new THREE.~MeshStandardMaterial~MeshDepthMaterial~({color: 0x52daba})
+);
+scene.~add~remove~(boat, new THREE.HemisphereLight(0xffffff, 0x5588ff, 2));
+let last = 0, direction = 1;
+renderer.setAnimationLoop(now => {
+    const dt = Math.min((now - last) / ~1000~1~, 0.1);
+    last = now;
+    boat.position.x += direction * 2 * ~dt~1~;
+    if (Math.abs(boat.position.x) > 3) direction = -Math.sign(boat.position.x);
+    renderer.render(~scene, camera~camera, scene~);
+});
+?Frame the target|A default camera looks down the negative Z axis. Move it back far enough to see an object centered at the origin.|The camera begins inside the ferry.
+?Choose a material|Use a light-responsive surface with a color parameter. A depth material encodes camera distance for technical uses.|The ferry loses its teal surface.
+?Build a scene graph|Constructing a mesh does not put it in the scene. Attach both vessel and light to the root before drawing.|The renderer sees an empty scene.
+?Measure time|The browser supplies timestamps in milliseconds. Divide the elapsed value by a thousand before applying a speed in units per second.|The movement interval hits the maximum on every frame.
+?Use a velocity|Multiply two units per second by the measured interval. At sixty frames per second each step should cover about one thirtieth of a unit.|A faster display changes the crossing time.
+?Draw a frame|The renderer takes the scene first and the camera second. The scene owns the world and the camera determines the view.|The renderer receives the wrong object as a camera.
+@Testing and delivery|7|2|workflow.yml|Build a continuous integration job for the gate, run tests before packaging, and retain a versioned artifact. The project kit includes a Dockerfile and rollback exercise.|Make the gate reject an exact fit and run the tests locally. Restore the passing revision before building a new image.|Use the supplied workflow in a practice repository
+name: harbor
+on: [push, ~pull_request~pull~]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ~ubuntu-latest~ubuntu-local~
+    steps:
+      - uses: actions/~checkout~download-artifact~@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: python -m ~pytest~test~ -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gate-${{ github.~sha~actor~ }}
+          path: ~gate.py~missing.txt~
+?Choose an event|Validate contributions while they are being reviewed. Use the pull request event alongside pushes so the job has a recognized trigger.|Review changes do not trigger the intended checks.
+?Choose a runner|A job needs a machine to run its commands. Use the supplied hosted Ubuntu label. A custom name needs a matching self-hosted machine.|The job waits for a runner that does not exist.
+?Fetch the revision|The runner begins without the project files. Use the action that checks out the repository before trying to run tests.|The build has no source tree.
+?Run the tests|Install pytest and invoke its module through the selected interpreter. A nonzero exit stops the later packaging step.|The gate suite is never discovered.
+?Identify an artifact|Use the revision hash so the team can identify the exact source of the build. Many releases may come from the same contributor.|Two versions share an ambiguous author-based name.
+?Ship a known file|Choose the module that passed the tests. A rollback should use the artifact attached to a previous passing revision.|The packaged artifact is missing.
+@Concurrent programming|5|2|board.mjs|Resolve two requests out of order. Keep the latest timetable, stop waiting for stale results and cancel a slow request.|Add a deadline with AbortController and surface an explicit timeout message without discarding the last good value.|node board.mjs
+let current = 0, board = "";
+async function refresh(route, delay, signal) {
+    const ticket = ~++current~current~;
+    await new ~Promise~Object~(resolve => setTimeout(resolve, delay));
+    if (signal.~aborted~active~) return;
+    if (ticket ~===~!==~ current) board = route;
+}
+const control = new AbortController();
+await Promise.~all~race~([
+    refresh("old", 50, control.signal),
+    refresh("live", 5, control.signal)
+]);
+const late = refresh("cancelled", 5, control.signal);
+control.~abort~reset~();
+await late;
+console.log(board);
+?Number each request|Increment before storing the ticket. Every refresh needs a distinct number to identify the newest request.|Two updates share one version.
+?Yield control|A promise resolves when its timer completes. Await lets other requests make progress while this one is suspended.|A delay completes immediately instead of waiting.
+?Honor cancellation|Check the standard Boolean on the signal before changing state. Aborting here prevents stale results from being applied but does not stop the timer.|A cancelled result overwrites the timetable.
+?Protect shared state|Only the response matching the newest ticket is allowed to publish. An earlier request can finish last.|The slowest response wins.
+?Wait for the batch|The two promises start together. Wait for both to settle successfully before starting the cancellation example.|The demonstration advances before one result has arrived.
+?Send the signal|An AbortController issues cancellation through its abort method. A fresh operation needs a new controller once this one has been aborted.|The code calls an operation that does not exist.
+

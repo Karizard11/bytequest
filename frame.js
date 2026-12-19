@@ -1,0 +1,76 @@
+const {React,useState,useEffect,createRoot,flushSync,transform}=window.jsxLab||{flushSync:fn=>fn()}
+const {lang,code,fixture,spec}=window.PAYLOAD
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],txt=e=>e?.textContent.trim().replace(/\s+/g,' ')||'',text=s=>txt($(s)),texts=s=>all(s).map(txt)
+const style=(s,k)=>$(s)?getComputedStyle($(s))[k].replace(/^flow-end$/,"flex-end"):'',num=(s,k)=>parseFloat(style(s,k))
+function click(s){if(!$(s))return false;flushSync(()=>$(s).click());return true}
+function type(s,v){
+ const input=$(s)
+ if(!input)return false
+ flushSync(()=>{
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,v)
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+ })
+ return true
+}
+function submit(){
+ if(!$('form'))return false
+ const event=new Event('submit',{bubbles:true,cancelable:true})
+ flushSync(()=>$('form').dispatchEvent(event))
+ return event.defaultPrevented
+}
+let root,issue=''
+function report(error=''){parent.postMessage({error:String(error).slice(0,350),output:document.title?'Page title · '+document.title.slice(0,120):'',rendered:text('body').slice(0,300)},'*')}
+window.addEventListener('error',e=>{issue=e.message;report(issue)})
+document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()})
+async function render(){
+ if(root){flushSync(()=>root.unmount());root=null}
+ document.body.innerHTML=fixture||''
+ document.title=''
+ if(lang==='HTML'){
+  const page=new DOMParser().parseFromString(code,'text/html')
+  page.querySelectorAll('script,iframe,frame,meta,object,embed,base,link,style').forEach(el=>el.remove())
+  page.querySelectorAll('*').forEach(el=>{for(const attr of [...el.attributes])if(/^on|href$|action$/i.test(attr.name)&&!(/^href$/i.test(attr.name)&&attr.value.startsWith('#')))el.removeAttribute(attr.name)})
+  document.documentElement.lang=page.documentElement.lang
+  document.title=page.title
+  document.body.replaceChildren(...page.body.childNodes)
+  await Promise.all(all('img').map(async img=>{
+   if(img.getAttribute('src')==='gem.svg'){
+    img.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><path fill="#2978ff" d="M10 2h20l9 13-19 23L1 15Z"/><path fill="#65daff" d="M10 2h20L20 15H1Z"/><path fill="#1742b3" d="M20 15h19L20 38Z"/></svg>')
+    await img.decode()
+   }
+  }))
+ }else if(lang==='CSS'){
+  const el=document.createElement('style')
+  el.textContent=code
+  document.head.append(el)
+ }else{
+  if(/\b(while|for)\s*\(|\bdo\s*\{/.test(code))throw Error('Use map or forEach in a live page. Try loops in the JavaScript course.')
+  if(lang==='React'){
+   const js=transform(code,{transforms:['jsx'],production:true}).code
+   const App=new Function('React','useState','useEffect','"use strict";\n'+js+'\nreturn App;')(React,useState,useEffect)
+   const mount=document.createElement('div')
+   document.body.append(mount)
+   root=createRoot(mount)
+   flushSync(()=>root.render(React.createElement(App)))
+  }else new Function('"use strict";\n'+code)()
+ }
+}
+async function main(){
+ try{
+  await render()
+  // A new preview iframe can be evaluated while its CSS layout is still pending.
+  // Wait for layout, with a fallback when the page is offscreen.
+  if(lang==='CSS')await new Promise(resolve=>{
+   const fallback=setTimeout(resolve,120)
+   requestAnimationFrame(()=>{clearTimeout(fallback);resolve()})
+  })
+  let pass=true
+  if(spec?.check){
+   pass=new Function('$','all','text','texts','style','num','click','type','submit','source','return ('+spec.check+')')($,all,text,texts,style,num,click,type,submit,code)
+   if(lang==='React'||lang==='JavaScript')await render()
+  }
+  if(lang==='React')new MutationObserver(()=>parent.postMessage({titleUpdate:document.title.slice(0,120)},'*')).observe(document.head,{childList:true,subtree:true,characterData:true})
+  report(issue||(pass?'':'The page did not pass the check yet.'))
+ }catch(e){report(e)}
+}
+main()

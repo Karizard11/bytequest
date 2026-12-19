@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Last Ferry · ByteQuest</title><style>/*CSS*/</style></head>
+<body>
+<header><div class="wrap top"><div class="brand"><canvas width="26" height="21" id="face"></canvas>Byte<span>Quest</span></div>
+<div class="route"><span>Last Ferry</span><nav id="stops" aria-label="Choose a mission"></nav></div>
+<div class="prefs"><span id="saved">Saved here</span><button id="sound" title="Enable audio"></button><button id="motion" title="Pause animation"></button><button id="help" title="How to play"></button></div></div></header>
+<main class="wrap">
+<div class="columns">
+<div>
+<div id="world"><canvas width="400" height="174" id="stage" aria-label="A dock with a ferry, eight passenger windows and Byte the pilot"></canvas>
+<div class="station"><span id="marker"></span><span id="dock"></span></div><div id="flag">AT DOCK</div></div>
+<section class="meter"><div><small>Seats</small><strong id="cap"></strong></div><div><small>Aboard</small><strong id="count"></strong></div><div><small>Waiting</small><strong id="wait"></strong></div><button id="switch" class="soft"></button></section>
+<section class="story">
+<div class="kicker" id="kicker"></div><h1 id="title"></h1><p id="scene"></p>
+<div id="explain"></div>
+<div class="helpActions"><button id="walk" class="soft"></button><button id="hint"></button></div>
+<div id="tip" hidden></div>
+</section>
+</div>
+<div>
+<section class="panel studio"><div class="head"><b id="filename"></b><span class="grow"></span><button id="reset"></button></div>
+<div id="values"></div><div id="code"></div>
+<div class="bottom"><span id="location">Ln 1 &nbsp; Col 1</span><span class="grow"></span><button class="cta" id="run"></button></div>
+</section>
+<section class="panel output"><div class="head"><b id="loglabel"></b><span class="grow"></span><span id="score"></span></div>
+<div id="result" aria-live="polite"></div></section>
+</div>
+</div>
+<footer><span id="summary"></span><button id="credits">Software credits</button></footer>
+</main>
+<dialog id="modal"><div class="head"><b id="modalTitle"></b><span class="grow"></span><button id="close" title="Close"></button></div><article id="details"></article></dialog>
+<script>/*JS*/</script></body></html>

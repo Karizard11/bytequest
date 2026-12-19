@@ -1,0 +1,564 @@
+import {controls} from './case-lab13'
+import {offerReplay} from './replay13'
+import {orient} from './orientation13'
+import {label13} from './curriculum13'
+import {connectLesson} from './project-lesson'
+import {gates} from './project-briefs'
+import { addStepper } from './stepper';
+import { prepareGuide } from './teaching';
+import { showLive, labControls } from "./ai-view";
+import { editor } from "./editor";
+import { executeLesson } from "./runner";
+import { crewArrival } from "./application";
+import { archive, audit, langFile } from "./voyage";
+import { library, cleared, earned, plan, studyTasks } from "./paths26";
+const $ = (id) => document.getElementById(id);
+const esc = (x) =>
+  String(x ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+const clean = (s) => String(s || "").replace(/~([^~\n]+)~/g, "$1");
+export function workshop({
+  ci,
+  p,
+  state,
+  v,
+  mount,
+  show,
+  outline,
+  refresh,
+  saveDraft,
+  icon,
+  tone,
+  send,
+  open,
+  moveTo,
+  celebrate,
+  buildRoom,
+  returnProject,
+}) {
+  const c = library[ci],
+    r = c.lessons[p],
+    u = c.units[r.j],
+    model = plan(ci, p),
+    tasks = studyTasks(model, state, v.notes, r.key);
+  const gate=gates.indexOf(p),begin=r.optional?c.mainCount:0,endPos=r.optional?c.lessons.length:c.mainCount;
+  const key = r.key,
+    stage = "step26_" + key + (model.revision || ""),
+    help = "help26_" + key;
+  let i = tasks[v.notes[stage]] ? v.notes[stage] : 0,
+    ed,
+    job,
+    busy = false,
+    closed = false;
+  const narrow = matchMedia("(max-width:910px)");
+  function placePreview() {
+    const editor = $("editor26"),
+      preview = $("live27");
+    if (!preview || closed) return;
+    if (narrow.matches && editor && tasks[i].lab) editor.after(preview);
+    else $("more26").before(preview);
+  }
+  const won = () => cleared(state, v, r);
+  // Preserve previous fragment drafts separately so a new activity never opens
+  // with an unrelated snippet from an older installation.
+  const changedExercise = (ci===0 && [3,8,41,43].includes(p)) || (ci===1 && p>=13 && p<=31) || (ci===36 && p===3);
+  const draftKey = (n) => key + (model.revision || "") + (changedExercise ? "_sequence" : "") + (tasks[n].application && c.id==="rust" ? "_rover" : tasks[n].application || tasks[n].linked || tasks[n].repair ? "_app" : "_s") + n;
+  const saved = (n) => v.drafts[draftKey(n)];
+  const nameKey = key + "_binding";
+  if (tasks[2]?.spec?.crewInput && v.drafts[nameKey]) tasks[2] = crewArrival(v.drafts[nameKey]);
+  const work = (n) => saved(n) ?? tasks[n].start;
+  function exportWork() {
+    const report = [
+      c.name,
+      "Module " + (r.j + 1) + "  /  " + u.title,
+      r.title,
+      "",
+      ...tasks.flatMap((t, n) => [clean(t.prompt || t.caption), saved(n) ?? t.answer, clean(t.why), ""]),
+    ];
+    const files = { "Review.txt": report.join("\n") };
+    tasks.forEach((t, n) => {
+      if (!t.choices && !t.lab)
+        files["Part-"+(n+1)+"-"+(
+          t.l
+            ? "Solution." +
+              ({
+                Python: "py",
+                JavaScript: "js",
+                SQL: "sql",
+                HTML: "html",
+                CSS: "css",
+                React: "jsx",
+                "Node.js": "js",
+                TypeScript: "ts",
+                "C++": "cpp",
+                "C#": "cs",
+                Java: "java",
+                Rust: "rs",
+                Go: "go",
+                Lua: "lua",
+                Ruby: "rb",
+                PHP: "php",
+              }[t.l.lang] || "txt")
+            : c.kit && t.answer === c.kit.script
+              ? c.kit.file
+              : "Step-" + (n + 1) + ".txt")
+        ] = (t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "") + (saved(n) ?? t.answer);
+    });
+    tasks.forEach((t, n) => {
+      if (!t.lab) return;
+      const s = saved(n) ?? t.answer;
+      
+      if (t.file !== "SKILL.md") files[t.field?"Test-"+(n+1)+".txt":t.file] = s;
+      if (t.files) Object.assign(files, t.files(s));
+    });
+    if (tasks[2]?.spec?.crewInput)
+      files["Solution.py"] = (saved(1) ?? tasks[1].answer) + "\n" + (saved(2) ?? tasks[2].answer);
+    archive(files, send, (a, b) => open("<h2>" + esc(a) + "</h2><p>" + esc(b) + "</p>"));
+  }
+  mount(`<div class="lab26 ${c.ai || tasks.some(t=>t.lab) ? "ai27" : ""}" style="--accent:${c.color}">
+  <div class="rail"><button id="outline" class="subtle">${icon(c.icon, c.color)} ${esc(c.name)} ${icon("chevron-down")}</button>
+  <div class="pager11"><button id="prev11" aria-label="Previous lesson" ${p===begin ? "disabled" : ""}>${icon("chevron-left")}</button><span>${label13(c,p)}</span><button id="next11" aria-label="Next lesson" ${p === endPos-1 ? "disabled" : ""}>${icon("chevron-right")}</button></div>
+  <div class="stretch"></div><span id="progress26"></span></div>
+  <div class="grid26"><div><div id="viewport"></div><section class="card brief26">
+   <div class="overline">${icon("compass")} Module ${r.j + 1} · ${esc(u.title)}</div>
+   <div id="overview26"><h1>${esc(r.title)}</h1><p>${esc(model.lead)}</p></div>
+   <section id="teach26" hidden aria-label="Lesson explanation"></section>
+   ${model.facts ? '<details class="review" id="terms27"><summary>Ideas so far</summary>' + model.facts.map(([name, desc, eg]) => "<p><b>" + esc(name) + "</b> · " + esc(desc) + "<br><small>" + esc(eg) + "</small></p>").join("") + "</details>" : ""}
+   <details id="demo26" class="review"><summary>${icon("lightbulb")} Worked example · ${esc(model.focus)}</summary><pre>${esc(model.example)}</pre><p>${esc(model.meaning)}</p></details>
+   <div id="live27"></div><div id="more26"></div>
+  </section></div>
+  <section class="card task26"><div id="steps26"></div><div id="challenge26"></div><div id="feedback26" role="status" aria-live="polite"></div><div id="actions26"></div></section>
+  </div></div>`);
+  $("outline").onclick = () => outline(c,!!r.optional);
+  if(v.notes['back13_'+ci]&&!r.optional){
+    const back=document.createElement("button")
+    back.className="link"
+    back.textContent="‹ Portfolio checkpoint"
+    back.onclick=returnProject
+    $("overview26").before(back)
+  }
+  $("prev11").onclick = () => show(ci, p - 1);
+  if(gate>=0){
+    $("next11").disabled=false;
+    $("next11").setAttribute("aria-label","Open capstone "+(gate+1));
+  }
+  $("next11").onclick = () => gate>=0?buildRoom(ci,gate):show(ci, p + 1);
+  if (c.kit) {
+    $("more26").innerHTML =
+      '<button id="kit26" class="link">' + icon("hammer") + " Open project files &amp; repairs</button>";
+    $("kit26").onclick = () => moveTo("kit/" + (ci - 55) + "/" + Math.min(c.kit.units.length, r.j));
+  }
+  const progress = () => {
+    $("progress26").textContent = (r.optional?c.lessons.slice(begin).filter(item=>cleared(state,v,item)).length:earned(state,v,c)) + " / " + (endPos-begin) + (r.optional?" practice":" complete") + (won() ? "  ·  ✓ Cleared" : "");
+  };
+  function feedback(text, good = false) {
+    $("feedback26").textContent = text;
+    $("feedback26").className = good ? "good26" : "";
+  }
+  function assist() {
+    if (!busy && !v.notes[help]) {
+      v.notes[help] = 1;
+      refresh();
+    }
+  }
+  $("demo26").ontoggle = () => {
+    if ($("demo26")?.open) assist();
+  };
+  function resetCode(s) {
+    ed.dispatch({ changes: { from: 0, to: ed.state.doc.length, insert: s } });
+    selectGap();
+  }
+  function selectGap() {
+    const doc = ed.state.doc.toString(),
+      gap = doc.indexOf("___");
+    ed.dispatch({ selection: gap >= 0 ? { anchor: gap, head: gap + 3 } : { anchor: doc.length } });
+    if (!matchMedia("(pointer: coarse)").matches) ed.contentDOM.focus({ preventScroll: true });
+  }
+  function destroy() {
+    ed?.destroy();
+    ed = null;
+    job?.cancel();
+    job = null;
+  }
+  // Worked examples are instruction. Only requesting an actual solution
+  // marks an attempt as guided.
+  const grid = $("teach26").closest(".grid26");
+  let lastGuide;
+  function teach(t) {
+    // Resuming on a coding step must also restore its teaching example.
+    const visible = {...model,tasks};
+    const current = prepareGuide(c,r,visible,i);
+    const guide = current || (!lastGuide && i ? prepareGuide(c,r,visible,i-1) : null);
+    if (!guide) {
+      grid.removeAttribute("data-teaching");
+      return;
+    }
+    if(guide===lastGuide){grid.removeAttribute("data-teaching");return}
+    lastGuide = guide;
+    const root = $("teach26");
+    $("overview26").hidden = true;
+    $("demo26").hidden = !c.ai || !!r.studio;
+    root.hidden = false;
+    const variants = [["Original", guide.sample, guide.trace], ...(guide.changes || [])];
+    root.innerHTML = '<h1>'+esc(clean(guide.title))+'</h1><p>'+esc(clean(guide.idea))+'</p>'+
+      '<div class="demoBox26"><pre></pre><p aria-live="polite"></p></div>'+
+      '<div class="variants26"></div>'+
+      '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':'Try the activity')+icon("arrow-right")+'</button>';
+    orient(root,c,r,library,show)
+    if(!r.depth)connectLesson(root,c,r)
+    if(r.kind==='Shared'){
+      const source=library[u.from],info=document.createElement('details')
+      info.className='review'
+      const language=tasks.find(t=>t.l)?.l.lang || source.kit?.file || (source.ai?'Offline AI lab':'Operations lab')
+      info.innerHTML='<summary>Shared workshop \u00b7 '+esc(language)+'</summary><p>'+esc(source.name)+' \u00b7 '+esc(source.prior||source.desc)+'</p><p>This exercise counts wherever the workshop appears. Completing the original lesson also earns credit here.</p><button type="button" class="subtle">Explore '+esc(source.name)+'</button>'
+      info.querySelector('button').onclick=()=>outline(source)
+      root.querySelector('.demoBox26').before(info)
+    }
+    if(guide.excerpt){
+      const label=document.createElement("small")
+      label.textContent="Excerpt · part of a larger program"
+      root.querySelector(".demoBox26").before(label)
+    }
+    if(guide.decision)controls(root,guide.decision)
+    const tabs=root.querySelector(".variants26");
+    function select(index) {
+      const [,snippet,description]=variants[index];
+      const pre=root.querySelector("pre"),note=root.querySelector(".demoBox26 p");
+      pre.textContent=snippet || "";
+      pre.hidden=!snippet;
+      if(guide.simulate)addStepper(root.querySelector(".demoBox26"),snippet);
+      note.textContent=clean(description);
+      note.hidden=!description;
+      [...tabs.children].forEach((b,n)=>b.setAttribute("aria-pressed",n===index));
+    }
+    if(variants.length>1)variants.forEach(([label],n)=>{
+      const button=document.createElement("button");
+      button.className="subtle";
+      button.textContent=label;
+      button.type="button";
+      button.onclick=()=>select(n);
+      tabs.append(button);
+    });
+    select(0);
+    $("try26").onclick=()=>{
+      grid.removeAttribute("data-teaching");
+      $("steps26").scrollIntoView({block:"nearest"});
+    };
+    grid.setAttribute("data-teaching","");
+    if (grid.hasAttribute("data-panel"))
+      document.querySelector("#jumps11 [data-jump11='0']")?.click();
+  }
+  function paint() {
+    destroy();
+
+    busy = false;
+    const t = tasks[i];
+    progress();
+    $("steps26").innerHTML =
+      `<div class="overline">${icon("zap")} ${esc(model.mode)} · ${i + 1} of ${tasks.length}</div><div>${tasks.map((_, n) => '<i class="' + (n < i ? "passed" : n === i ? "here" : "") + '"></i>').join("")}</div>`;
+    $("actions26").innerHTML = "";
+    feedback("");
+    const host = $("challenge26");
+    const live = $("live27");
+    $("more26").before(live);
+    live.replaceChildren();
+
+    if (c.ai && !r.studio) {
+      $("demo26").querySelector("summary").textContent =
+        t.l || t.lab ? "Show a worked solution" : "Review a worked example";
+      $("demo26").querySelector("pre").textContent = t.lab || t.l ? t.answer : model.example;
+      $("demo26").querySelector("p").textContent = t.why;
+    }
+    teach(t);
+    if (t.choices) {
+      const [prompt, ...source] = t.prompt.split("\n");
+      host.innerHTML =
+        "<h2>" +
+        esc(clean(prompt)) +
+        "</h2>" +
+        (source.length ? "<pre>" + esc(clean(source.join("\n"))) + "</pre>" : "") +
+        '<div class="options26">' +
+        t.choices
+          .map(
+            (a, n) =>
+              '<button class="subtle" data-choice26="' +
+              n +
+              '"><b>' +
+              String.fromCharCode(65 + n) +
+              "</b><span>" +
+              esc(a) +
+              "</span></button>",
+          )
+          .join("") +
+        "</div>";
+      host.querySelectorAll("button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (busy) return;
+            if (t.choices[+b.dataset.choice26] === t.answer) {
+              b.classList.add("right26");
+              pass(t);
+            } else {
+              b.disabled = true;
+              b.classList.add("wrong26");
+              const chosen = t.choices[+b.dataset.choice26];
+              feedback(clean(t.feedback?.[chosen] || t.why) + " Try again.");
+              if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
+              tone(230, 0.08);
+            }
+          }),
+      );
+    } else {
+      const expected = t.target ??
+        t.spec?.output ??
+        t.spec?.rows
+          ?.slice(0, 3)
+          .map(([x, y]) => (t.spec.expr ? t.spec.expr + "(" + x.map(arg=>JSON.stringify(arg)).join(", ") + ")" : JSON.stringify(x)) + " → " + JSON.stringify(y))
+          .join("\n");
+      const hint = t.customHint ? esc(t.customHint) : t.columns===3 ? "Use three numbers per line. Spaces and commas both work." : t.field ? "Use one pair of numbers per line. Spaces and commas both work." : t.lab
+        ? "Offline lab · " +
+          (t.file === "prompt.md" || t.file === "SKILL.md"
+            ? "Structure checks only. Review the meaning yourself."
+            : "Change the input and check the live preview.")
+        : t.l
+          ? t.spec.crewAssignment ? "Keep print available for the next step. Spaces around = are optional."
+            : t.spec.capacity ? "The last check changes the limit to 12. Use your named constant so the calculation adapts."
+            : t.spec.inputs ? "C# practice subset · The input changes between tests. Use the supplied variable." : t.application ? "Try your own solution. Run it to see what happens." : "Run your solution against the lesson checks."
+          : "Guided repair · Checks the supplied file structure without running a compiler. Keep its names and change only the faulty operations.";
+      const repairs = t.repair ? '<details class="review"><summary>Repair brief</summary>' +
+        t.repair.units.filter(x=>t.start.split("\n")[x.line-1]!==t.answer.split("\n")[x.line-1])
+          .map(x=>'<p>Line '+x.line+' · '+esc(x.lesson)+'</p>').join("") + '</details>' : "";
+      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p>${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
+    <div id="tune27"></div><div class="bar26"><span>${esc(t.file || t.l?.lang || "Repair")}</span><span id="pos26"></span></div>
+    <div id="editor26"></div><p class="note26">${hint}</p>
+    <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
+    <div id="hintText26"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
+      if(t.context){
+        const info=document.createElement("details")
+        info.className="review"
+        info.innerHTML="<summary>"+esc(t.context[0])+"</summary><pre>"+esc(t.context[1])+"</pre>"
+        host.querySelector(".bar26").before(info)
+      }
+      if(t.spec?.inputs){
+        const setup=document.createElement("div");
+        setup.className="input11";
+        setup.innerHTML="<small>Given by the lab · "+t.spec.inputs.length+" test cases</small>"+esc(t.spec.inputs[0][0]);
+        host.querySelector(".bar26").before(setup);
+      }
+      ed = editor(
+        t.l?.lang || (t.repair ? langFile(t.file) : "Text"),
+        work(i),
+        (s) => {
+          if (busy && !job) return;
+          if (t.lab) showLive(t, s);
+          if (s.length > 16000) {
+            feedback(
+              "Draft too long to save. Shorten it to 16,000 characters or fewer. Your previous draft is still saved.",
+            );
+            return;
+          }
+          if (s === t.start) delete v.drafts[draftKey(i)];
+          else v.drafts[draftKey(i)] = s;
+          if (!busy) {
+            feedback("");
+            $("result26").hidden = true;
+            $("replay26").hidden=true;
+          }
+          saveDraft();
+        },
+        run,
+        $("editor26"),
+        $("pos26"),
+      );
+      if (t.lab) {
+        placePreview();
+        labControls(
+          t,
+          () => ed.state.doc.toString(),
+          resetCode,
+          () => busy,
+        );
+      }
+      selectGap();
+      $("check26").onclick = run;
+      $("reset26").onclick = () => {
+        if (!busy) {
+          resetCode(t.start);
+          feedback("Starting text restored.");
+        }
+      };
+      let hints = 0;
+      $("hint26").onclick = () => {
+        hints = (hints + 1) % 3;
+        if (hints === 2) assist();
+        $("hintText26").innerHTML =
+          hints === 2
+            ? "<p>One possible solution</p><pre>" + esc((t.spec?.inputs?t.spec.inputs[0][0]+"\n":"")+t.answer) + "</pre>"
+            : hints === 1
+              ? "<p>" + esc(clean(t.spec?.inputs?t.guide.idea:t.why)) + "</p>"
+              : "";
+        $("hint26").textContent = ["Hint", "Example", "Hide"][hints];
+      };
+    }
+  }
+  async function run() {
+    if (closed || busy || !ed || $("modal").open) return;
+    const t = tasks[i],
+      src = ed.state.doc.toString();
+    if (src.length > 16000)
+      return feedback("Shorten the draft to 16,000 characters or fewer before checking it.");
+    let error = "", binding;
+    if (src.includes("___") && t.start.includes("___") && src === t.start) {
+      feedback("The blank is a placeholder. Replace ___ with your idea, then try again.");
+      return;
+    }
+    if (t.lab) {
+      const evaluation = t.evaluate(src);
+      if (!evaluation.ok) error = evaluation.error;
+    } else if (!t.l) {
+      const line = audit(src, t.repair);
+      if (line) {
+        const fault = t.repair.units.find(x=>x.line===line);
+        error = "Line "+line+" · "+(fault ? fault.lesson : "Keep the supplied structure on this line. Use Reset to restore the original file.");
+      }
+    } else {
+      busy = true;
+      $("check26").disabled = true;
+      feedback("Running lesson checks…");
+      job?.cancel();
+      try {
+        job = executeLesson($("previewPane"), t.l, src, t.spec);
+        const res = await job.result;
+        if (closed) return;
+        error = res.error || "";
+        binding = res.binding;
+        if(t.l.view && error==='The page did not pass the check yet.'&&t.guide?.trace)error+=' '+t.guide.trace;
+        if (error && t.application) {
+          if (c.id==="py" && p===8 && /SyntaxError|ParseError|bad input|Unexpected token|EOF|incomplete input/.test(error)) {
+            const open = src.indexOf("("), close=src.lastIndexOf(")");
+            error = "SyntaxError · " + (open>=0 && close<open ?
+              "The call starts with ( but does not finish. Close the message with its matching quote, then put ) after it." :
+              "Check the two pairs. Match the quotes around the message and the parentheses around the argument.");
+          } else if (/SyntaxError|ParseError|bad input|Unexpected token/.test(error))
+            error += "\nCheck the assignment sign, matching quotes and parentheses.";
+          else if (/NameError|is not defined/.test(error))
+            error += t.spec.crewInput ? "\nYour starting count is called "+t.spec.crewInput+". Use that name exactly as you defined it." :
+              "\nDefine a name before reading it. Check for a leftover ___ or a spelling change.";
+          else if (t.spec.crewInput && /TypeError/.test(error)) error += "\nYou have a number. To add two people, use the number 2 without quotes.";
+        }
+        const output = res.output || (res.grid ? JSON.stringify(res.grid) : "");
+        offerReplay($("replay26"),open,t.l,src,t.spec,res);
+        $("result26").textContent = output;
+        $("result26").hidden = !output;
+      } catch (e) {
+        error = String(e);
+      }
+      if (closed) return;
+      busy = false;
+      $("check26").disabled = false;
+      if (src !== ed.state.doc.toString())
+        return feedback("Your code changed during the run. Check the new version.");
+    }
+    if (error) {
+      tone(230, 0.08);
+      feedback(error);
+      if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
+      return;
+    }
+    if (binding === "print" && t.spec?.crewAssignment) {
+      feedback("You stored 3 successfully. This name hides Python’s print function, which you need next. Choose a different name so you can still call print().");
+      return;
+    }
+    if (binding && t.spec?.crewAssignment) {
+      if (v.drafts[nameKey] !== binding) delete v.drafts[draftKey(2)];
+      v.drafts[nameKey] = binding;
+      tasks[2] = crewArrival(binding);
+    }
+    if (src === t.answer) delete v.drafts[draftKey(i)];
+    else v.drafts[draftKey(i)] = src;
+    pass(t);
+  }
+  function pass(t) {
+    busy = true;
+    tone(705, 0.12);
+    if (ed) {
+      $("tune27")
+        .querySelectorAll("button")
+        .forEach((b) => (b.disabled = true));
+      $("hint26").disabled = true;
+      ed.contentDOM.setAttribute("contenteditable", "false");
+      $("check26").disabled = true;
+      $("reset26").disabled = true;
+    }
+    const final = i === tasks.length - 1,
+      first = !won();
+    if (!final) celebrate((i + 1) / tasks.length);
+    if (final) {
+      if(first)v.wins[r.creditKey||key] = true;
+      delete v.notes[stage];
+      if (v.notes[help] && first) v.notes["guided_" + key] = 1;
+      else if (!first && !v.notes[help]) delete v.notes["guided_" + key];
+      delete v.notes[help];
+      celebrate(1);
+    } else v.notes[stage] = i + 1;
+    refresh();
+    progress();
+    document.querySelectorAll("#steps26 i")[i].className = "passed";
+    feedback(
+      (final
+        ? (first
+            ? "Lesson clear  ·  +" + (r.kind === "Studio anchor" ? 15 : 10) + " XP"
+            : "Practice complete") + (v.notes["guided_" + key] ? "  ·  Guided" : "")
+        : "Check passed") +
+        "\n" +
+        (t.spec?.crewAssignment ? "You can now reuse "+v.drafts[nameKey]+" whenever the crew changes." :
+          t.spec?.inputs ? "Your code passed all "+t.spec.inputs.length+" inputs.\n"+t.spec.inputs.map(([line,out])=>line+" → "+(out||"No output").replaceAll("\n"," then ")).join("\n") :
+          t.spec?.crewInput ? "Your calculation worked for all three starting crews, including an empty boat." : clean(t.why)),
+      true,
+    );
+    const end = $("actions26");
+    end.innerHTML =
+      '<button class="primary" id="continue26">' +
+      (!final ? "Continue" : gate>=0 ? "Start capstone "+(gate+1) : p === endPos-1 ? "Course review" : "Next lesson") +
+      icon("arrow-right") +
+      "</button>";
+    $("continue26").onclick = () => {
+      if (!final) {
+        i++;
+        $("demo26").open = false;
+        paint();
+        if (innerWidth < 910) {
+          const target=grid.hasAttribute("data-teaching") ? $("teach26") : $("steps26");
+          if(target.offsetHeight)target.scrollIntoView({ block: "start" });
+        }
+        return;
+      }
+      if (gate>=0)return buildRoom(ci,gate);
+      if (p < endPos-1) {
+        let next=p+1;
+        while(next<endPos-1&&c.lessons[next].creditKey&&cleared(state,v,c.lessons[next]))next++;
+        show(ci, next);
+      }
+      else outline(c,!!r.optional);
+    };
+    if (final) {
+      end.insertAdjacentHTML(
+        "beforeend",
+        '<button class="subtle" id="export26">' + icon("download") + " Export work</button>",
+      );
+      $("export26").onclick = exportWork;
+    }
+    if (end.getBoundingClientRect().bottom > innerHeight - 75) end.scrollIntoView({ block: "nearest" });
+  }
+  paint();
+  if (i > 0) celebrate(i / tasks.length);
+  narrow.addEventListener("change", placePreview);
+  return () => {
+    closed = true;
+    narrow.removeEventListener("change", placePreview);
+    destroy();
+  };
+}

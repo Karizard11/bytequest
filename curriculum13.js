@@ -1,0 +1,138 @@
+import {plans} from './blueprints13'
+import {extensions} from './extension13'
+import {projectFor} from './project-briefs'
+
+const tidy=x=>String(x||'').replace(/~([^~\n]+)~/g,'$1').replace(/\s+/g,' ').trim()
+const short=x=>tidy(x).split(/(?<=[.!?])\s(?=[A-Z])/)[0]
+const optional=r=>r.kind==='Shared'||r.kind==='Applied lab'||r.studio?.id?.startsWith('analytics_')&&r.creditKey
+
+// Compile one index for search, saves, the phone chapter chooser and the audit.
+// The initial 100 positions stay stable. Only the optional material and the
+// sign-off move. Positions are transport addresses, progress lives on keys.
+export function organise(library){
+ const byId=new Map(library.map(c=>[c.id,c]))
+ for(const c of library){
+  if(c.kit){c.mainCount=c.lessons.length;continue}
+  const design=plans.get(c.id)
+  c.design=design
+  design.entry.forEach(ref=>{ref.ci=byId.get(ref.course)?.ci})
+  const before=c.lessons.slice(),units=c.units
+  const groups=units.map((unit,j)=>[unit,before.filter(r=>r.j===j)])
+  const main=[],extras=[]
+  let last
+  for(const g of groups){
+   if(!g[1].length)continue
+   const r=g[1][0]
+   if(r.kind==='Final review'){last=g;continue}
+   // Analytical SQL is a SQL course unit. Its DB cross-list is optional.
+   const extra=optional(r)&&!(c.id==='sql'&&r.kind==='Language lab')
+   ;(extra?extras:main).push(g)
+  }
+  c.extensionStart=main.reduce((n,g)=>n+g[1].length,0)
+  for(const unit of extensions(c)){
+   if(!unit.items.length)continue
+   main.push([{title:unit.title,kind:unit.kind,items:[],depth:true,track:unit.track},
+    unit.items.map((studio,k)=>({studio,title:studio.title,key:'advanced13_'+c.ci+'_'+studio.id,group:unit.title,kind:unit.kind,k,depth:true,track:unit.track}))])
+  }
+  c.units=[];c.lessons=[]
+  function attach([unit,list],extra=false){
+   const j=c.units.length
+   c.units.push({...unit,optional:extra})
+   for(const r of list){
+    r.p=c.lessons.length;r.j=j;r.optional=extra
+    c.lessons.push(r)
+   }
+  }
+  main.forEach(g=>attach(g))
+  attach(last)
+  c.mainCount=c.lessons.length
+  c.legacyStart=c.practicumStart
+  c.practicumStart=c.mainCount
+  extras.forEach(g=>attach(g,true))
+  c.positions12=before.map(r=>r.p)
+ }
+ // References are resolved only after every original unit is in its final slot.
+ for(const c of library){
+  for(const r of c.lessons){
+   const refs=[]
+   const link=(course,p,reason)=>{
+    const prev=course.lessons[p]
+    if(!prev||prev===r||refs.some(x=>x.key===prev.key))return
+    refs.push({ci:course.ci,p,key:prev.key,title:prev.title,reason})
+   }
+   const u=c.units[r.j],l=c.base?.lessons[r.old]
+   if(r.kind==='Shared'){
+    const from=library[r.studio.source]
+    link(from,r.studio.original,'Source lesson')
+   }else if(!r.p){
+    for(const entry of c.design?.entry||[])link(library[entry.ci],entry.p,'Starting skill')
+   }else if(r.kind==='Final review'){
+    link(c,99,'Course handoff')
+    for(const b of [0,1]){
+     const last=c.lessons.slice(0,r.p).reverse().find(x=>x.track===b)
+     if(last)link(c,last.p,'Optional practice')
+    }
+   }else if(r.depth&&r.k===0){
+    if(r.track!=null){
+     const chapter=c.design.branches[r.track].chapters[r.studio.chapter??0]
+     link(c,chapter*10+9,'Foundation')
+     link(c,99,'Before advanced work')
+    }else{
+     link(c,99,'Foundation')
+    }
+   }else if(r.k===0){
+    link(c,r.p-1,'Previous chapter')
+   }else{
+    const begin=c.lessons.find(x=>x.j===r.j).p
+    if(!r.depth&&r.k>=6){
+     const learned=c.lessons.slice(begin,r.p).filter(x=>x.kind==='Existing'||x.info||c.ai&&x.k<3)
+     for(const prev of learned)link(c,prev.p,'Used in this task')
+     if(r.kind==='Recall')link(c,Math.max(0,r.j-(r.j<3?1:3))*10,'Earlier example')
+    }
+    if(!refs.length)link(c,r.p-1,'Previous skill')
+    if(r.studio?.release)link(c,begin,'Project brief')
+   }
+   let teaches=short(l?.why||r.info?.[1]||r.studio?.objective)
+   if(c.ai&&!r.studio&&u.facts?.[r.k])teaches=u.facts[r.k][1]
+   if(c.kit)teaches=c.kit.units[r.j]?.lesson||u.extra?.[0]?.[1]
+   const pending=!teaches&&r.depth
+   if(!teaches){
+    const verbs={Checkpoint:'Defend a decision and check an edge case in',Recall:'Recall an earlier skill and apply it to',Build:'Combine the chapter skills to build',Trace:'Predict the change in'}
+    teaches=(verbs[r.kind]||'Apply the worked example to')+' '+u.title+'.'
+   }
+   r.skill={get teaches(){
+    if(pending&&!this.measured){
+     const model=r.studio.make((prompt,answer,choices,why)=>({prompt,answer,choices,why}))
+     this.measured=short(model.tasks[0].guide?.idea||model.lead||model.meaning)||tidy(teaches)
+    }
+    return this.measured||tidy(teaches)
+   },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,goal:tidy(l?.goal||r.studio?.goal||r.title)}
+  }
+  if(c.design){
+   const p=projectFor(c)
+   c.design.branches.forEach((b,index)=>{
+    b.index=index
+    b.milestones=b.chapters.map((j,i)=>({
+     at:j*10+9,
+     title:c.units[j].title,
+     concept:c.lessons[j*10].skill.teaches,
+     lab:c.lessons.find(r=>r.track===index&&r.studio?.chapter===i)?.p
+    }))
+    b.base=p.title
+   })
+  }
+ }
+}
+
+export function migrate12(v,library){
+ if(v.notes.curriculum13)return
+ const move=(ci,p)=>library[ci]?.positions12?.[p]??p
+ for(const c of library){
+  const key='recent26_'+c.ci
+  if(v.notes[key])v.notes[key]=1+move(c.ci,v.notes[key]-1)
+ }
+ v.links=v.links.map(s=>s.replace(/^study26\/(\d+)\/(\d+)$/,(_,id,p)=>'study26/'+id+'/'+move(+id,+p)))
+ v.notes.curriculum13=1
+}
+export const label13=(c,p)=>p>=c.mainCount?'Practice '+(p-c.mainCount+1)+' / '+(c.lessons.length-c.mainCount):'Lesson '+(p+1)+' / '+c.mainCount
+

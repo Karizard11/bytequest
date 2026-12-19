@@ -1,0 +1,43 @@
+# ByteQuest 13.0 learning preview
+
+## Your first session
+
+Open Courses, select Python and start at lesson 1. Read the example, predict the result, then change one thing and run it. If a term is new, open Learning goal & earlier skills. The links take you back to a worked example. In a code mission, use the supplied function or field name when another piece of code calls it. Pick your own descriptive name when the exercise permits it.
+
+Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. On a phone, switch between Learn, Activity and Review. The Menu button returns you to Courses.
+
+## Plan an independent project
+
+1. Read Starting skills & course plan in the course outline. Work through the first chapters and the five integrated project milestones.
+2. Select Specialisations. You can explore both branches. Each has a brief, five stages, an incident, required checks and its own drafts. The advanced work assumes the foundations in the first 100 lessons.
+3. Submit an initial design, build a working version, handle the new failure, integrate the parts and prepare a handoff. Write what you tested and what actually happened. Pass the marked checks and submit each stage before moving to the next. You can switch branches and return later.
+4. Export your work from the project. The game checks the exercises. Your portfolio files and observations are self-reviewed. Have another person run the instructions and try a new input before relying on a project as evidence of competence.
+
+For example, Python's Automation project imports station reports. At lesson 133, change the inputs to a validation rule. At 143, find records with the wrong number of fields. At 152, return valid records and a ledger of rejected line numbers. At 201, decide whether a cleaned log is ready to publish. Optional practice is available in its own list.
+
+## What the counts mean
+
+65 Academy courses contain 7,869 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
+
+Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 3,068 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
+
+- Course coverage.csv breaks down each path and separate practice counts.
+- Curriculum review.csv gives each Academy course's first concept, goal, teaching risks, chapter sequence and assessment mix.
+- Lesson directory.csv records the objectives, prerequisites, associated lesson keys and branch of each course lesson or Studio activity.
+- Optional workshops.csv is the separate practice catalogue. Shared placements may refer to the same source lesson.
+- Specialisation projects.csv maps every project stage to its brief, change request and checks.
+- Capstone directory.csv and Advanced projects.csv list the existing course projects and release exercises.
+
+## Execution and limits
+
+Use Replay execution after running supported lessons to inspect a particular input, source line and changing values. Some exercises offer only test results, row inspection or a simulated decision. Replays are bounded and can omit internal operations. The offline runtimes support teaching subsets. Node services, AI workflows and devices are simulations. A correct project may exceed the subset supported by the lesson. The included project exercises are educational examples.
+
+## Devices and saves
+
+- Open ByteQuest.html in a desktop browser to play offline.
+- Back up your Android save in Settings before updating. Install the APK over your existing copy. Uninstalling can erase local data.
+- On Windows, extract the entire ZIP and start ByteQuest.exe. This edition updates the course content in the existing Unreal shell.
+- On Linux x64, extract the archive and follow Start Here.txt.
+- The Apple silicon app is locally signed without Apple notarization. If macOS blocks it, use the standalone browser file.
+- Progress stays on the device. Export and import a save in Settings to move it between editions. Version 12 practice and final-review locations move to their new positions. Keep a backup before upgrading. A work export is a separate record of your project.
+

@@ -1,0 +1,111 @@
+.picture24{display:block;width:100%;height:auto}
+.chain23 .picture24{height:auto;width:100%}
+#bay10 .guide23{padding:15px 18px}
+#bay10 .guide23 h2{margin:6px 0 8px}
+.guide23 .path23{margin:6px 0 8px}
+.guide23 .mentor23{margin:8px 0;font-size:15px}
+.guide23 .in23{padding:5px!important}
+.guide23 .in23 b{display:inline-block;font-size:16px;margin-right:4px;color:#ffce55}
+.guide23 .in23 span+span b{color:#65ffcf}
+.guide23 .pay23,.guide23 .call23{padding:6px}
+#bay10 .skip23{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+#bay10 .skip23 button{padding:6px}
+#bay10 .pin10.built24:not(.lit,.selected){border:2px solid #ffd06b}
+#bay10 .pin10.lit:not(.selected){background:#08475c;border:2px solid #5effbe}
+#bay10 .atlas24{padding:0;margin:0;position:relative;border:0;z-index:6}
+#bay10 .atlas24 summary{display:flex;align-items:center;gap:6px;background:#24334e;border-radius:10px;padding:10px 12px}
+.atlas24 svg{width:17px;height:17px}
+.atlas24>div{position:absolute;top:calc(100% + 8px);left:0;border-radius:14px;padding:10px;box-shadow:0 18px 44px #071126aa;background:#10172b;border:1px solid #44587b;display:grid;gap:5px;width:min(375px,90vw);max-height:65vh;overflow:auto}
+#bay10 .atlas24 button{font-size:14px;justify-content:flex-start}
+.atlas24 button span{font-size:13px;margin-left:auto;font-weight:500}
+#learn24{max-width:1160px;margin:auto}
+.bar24,.stages24,.choices24,.actions24,.math24,.pair24,.pair24>div>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar24{margin:15px 0;flex-wrap:wrap}
+.bench24{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start;margin:5vh 0 0}
+.bench24>*{min-width:0}
+.view24{border-radius:20px;background:#151f35;overflow:hidden;border:1px solid #334562}
+.pair24{padding:15px;gap:8px}
+.pair24>div{flex:1;background:#0f1529;text-align:center;border-radius:12px;padding:12px 8px;font-size:14px;color:#c5d3e8;min-width:0}
+.pair24>div>div{margin-top:8px;justify-content:space-evenly;gap:3px}
+#v8 .pair24 code{background:transparent;color:#ffce55;font-size:16px;padding:0;white-space:nowrap}
+#v8 .pair24>div+div code{color:#65ffcf}
+#v8 .pair24 button{font-size:22px;border-radius:9px;padding:3px;width:34px;min-height:36px;color:white;background:#233d60;border:1px solid #456592}
+#v8 .pair24 button:hover{background:#315676}
+#v8 .pair24 button:disabled{opacity:.45}
+.math24{background:#233451;padding:16px 24px;font:700 20px Space}
+.math24 strong,.math24 b{color:#7efcdb}
+#guide24 h1{font-size:clamp(24px,2.6vw,34px);line-height:1.15;margin:12px 0}
+#guide24 p{line-height:1.55;margin:14px 0}
+.stages24{margin:0 0 22px;gap:5px}
+.stages24 span{flex:1;border-top:4px solid #324365;padding:8px 0 0;font-size:14px;color:#bfcae1}
+.stages24 span.lit24{color:#6df4d8;border-color:currentColor}
+.teach24{padding:14px;border-radius:12px;line-height:1.5;background:#233451;color:#def0ff}
+.teach24 b{color:#7efcdb}
+.actions24{justify-content:flex-start;flex-wrap:wrap;margin-top:18px}
+.choices24{margin-bottom:16px}
+#guide24 .choices24 button{flex:1;font:700 22px Space}
+.wrong24{background:#6d3342;color:#fff;border:1px solid #fb9575;padding:10px;border-radius:10px}
+.goal24{background:#19313f;border-radius:16px;padding:14px 18px;margin-bottom:12px;border:1px solid #255764;line-height:1.55;color:#ecf5ff}
+.goal24>b{display:block;color:#7efcdb;margin-bottom:3px}
+#lab10 .goal24 details{margin:8px 0 0;padding-top:7px}
+#lab10.work24 .wBrief{padding:16px}
+#lab10 .bar24,#lab10 .bar24 h2{margin:0}
+#live24{border-radius:12px;overflow:hidden}
+#live24 .pair24{padding:6px 0 0}
+#live24 .pair24>div{padding:7px}
+#live24 .pair24>div>div{margin-top:3px}
+#lab10.work24 .trace10 .math24{padding:4px 10px;font:700 16px Space;margin:7px 0;justify-content:space-between;border-radius:10px}
+#lab10.work24 .trace10 .math24 b{margin:0;padding:5px;background:transparent}
+#lab10.work24 .trace10 small{text-align:left}
+#lab10.work24 .trace10 strong{color:#91fbe2;font:600 14px Mono}
+#lab10.work24 #workCode .cm-scroller{min-height:140px}
+#lab10 .rows10{margin-top:7px}
+@media(prefers-reduced-motion:no-preference){
+ .cargo24{animation:dock24 .38s ease-out}
+ .celebrate24 b{animation:dock24 .4s ease-out}
+ @keyframes dock24{from{transform:translateY(6px);opacity:.55}}
+}
+@media(max-width:1100px){
+ .bench24{grid-template-columns:1fr 1fr;gap:12px}
+ .pair24{padding:8px}
+ .pair24>div{padding:10px 4px}
+ #v8 .pair24 code{font-size:14px}
+}
+@media(max-width:940px){
+ .bench24{grid-template-columns:100%;margin:12px 0}
+ #learn24{max-width:620px}
+ #bay10 .atlas24{position:static}
+ #bay10 .head10{position:relative}
+ .atlas24>div{left:0}
+ #bay10 .guide23 .chain23{display:grid;grid-template-columns:1fr 1fr}
+ #bay10 .guide23 .picture24{grid-row:span 3;align-self:center}
+ #bay10 .guide23 .pay23{grid-column:auto}
+}
+@media(max-width:640px){
+ .bar24{gap:4px;margin:8px 0}
+ .bar24>.overline{width:100%;order:-1;justify-content:center}
+ #v8 .bar24 button{font-size:13px;padding:6px 8px}
+ .stages24{margin:0 0 10px}
+ .math24{font-size:17px;padding:10px}
+ #guide24 p{margin:8px 0}
+ #v8 .pair24 code{font-size:12px}
+ #v8 .pair24 button{width:27px;min-height:32px}
+ .pair24{gap:4px;padding:5px}
+ .pair24>div{font-size:12px}
+ #bay10 .guide23 .chain23{display:block}
+ #bay10 .atlas24 button{font-size:12px;padding:9px 4px}
+ .atlas24 button span{font-size:12px}
+ #bay10 .skip23 button{font-size:13px}
+}
+#lab10 .trace10 .math24 b{flex:0 0 auto}
+.earned24{position:absolute;background:#122538ed;border:1px solid #fcd879;color:#ffdc82;font-weight:700;display:flex;align-items:center;gap:7px;bottom:15px;left:50%;transform:translateX(-50%);padding:10px 16px;z-index:3;white-space:nowrap;border-radius:12px;pointer-events:none}
+.earned24 svg{width:18px;height:18px}
+#guide24 pre{background:#0d1427;color:#7df3d5;padding:14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ .earned24{animation:earn24 .5s ease-out}
+ @keyframes earn24{from{transform:translate(-50%,30px);opacity:0}}
+}
+@media(max-width:1050px){.earned24{top:62px;bottom:auto}}
+@media(min-width:851px){#lab10 .jump24{display:none}}
+@media(max-width:640px){#lab10 .wTools button{padding:7px;font-size:13px}#lab10 .jump24 svg{display:none}}
+

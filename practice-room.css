@@ -1,0 +1,54 @@
+#modal:has(.room16){max-width:min(94vw,870px);max-height:94dvh;background:linear-gradient(140deg,#1a2440,#15192e 76%)}
+.room16 [hidden]{display:none!important}
+.room16{overflow-wrap:anywhere}
+.room16 .overline{padding-right:40px;flex-wrap:wrap}
+.room16 .score16{color:var(--gold);margin-left:auto;white-space:nowrap}
+.room16 #earned16{margin-left:auto}
+.room16 h2{font-size:clamp(23px,3vw,30px);margin:14px 0 8px;line-height:1.14}
+.room16 p,.room16 li{color:#ced7f2;font-size:15px;line-height:1.48;margin:5px 0 9px}
+.room16 button{white-space:normal;font-size:14px}
+.library16,.cards16,#sample16>div,#balances16>div{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.library16{margin:18px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.library16 button{background:#10172b;border:1px solid #344260;justify-content:flex-start;padding:12px 13px}
+.library16 button:hover{border-color:var(--tint);background:#25304b}
+.library16 button b{text-align:left}
+.library16 small{margin-left:auto;color:var(--tint);white-space:nowrap}
+.tabs16,.foot16{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs16 button{background:#252d49;border:1px solid #3c486a;color:#becbea;padding:7px 12px;font-size:13px}
+.tabs16 button:hover,.room16 button[aria-pressed=true]{color:var(--mint);border-color:#348978;background:#173737}
+.tabs16 .link{margin-right:auto;background:none;border:0;padding:6px 0}
+.cards16{margin-top:15px}
+.cards16 button{display:block;text-align:left;align-content:start;padding:14px;border-radius:12px;border:1px solid #455375;background:#0f1529}
+.cards16 button>span{display:flex;align-items:center;gap:10px;color:#c1b4ff;font-size:16px}
+.cards16 button small{font-size:13px;color:#acbadd}
+.cards16 button code{display:block;margin:10px 0 3px;font:500 14px/1.55 Mono,monospace;white-space:pre-wrap;color:#f0f4ff}
+.cards16 button:hover:not(:disabled),.cards16 button.chosen16{border-color:#49dfbb;background:#152e37;opacity:1}
+.cards16 button.miss16{border-color:#f69371;background:#392833}
+#result16{color:#aebadc;font-size:14px;line-height:1.45;margin-top:12px}
+#result16.ok16{color:var(--mint)}
+#result16.bad16,.room16 .bad16{color:#ffbc90}
+#trace16{margin-top:12px;border-top:1px solid #36415f}
+#trace16 b{font-size:15px}
+#sample16{padding:14px;background:#0f1529;border-radius:10px;margin:9px 0}
+#sample16>div,#balances16>div{margin-top:8px;color:#d0dcf3;font-size:14px}
+#sample16 strong{color:var(--mint);margin-right:6px}
+.wallet16{padding:14px 16px;background:#222b45;border-radius:12px;margin-top:14px}
+.wallet16 button{background:#161e36}
+#balances16 b:first-child{color:var(--mint)}
+.foot16{justify-content:space-between;margin:16px 0 0}
+.foot16 button{text-align:left}
+#practices16{color:#d5c7ff;font-size:14px;padding:8px 12px}
+@media(max-width:735px){
+ #modal:has(.room16) .dialog{padding:21px 15px}
+ .library16{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .library16 button{padding:10px 7px;gap:5px;font-size:13px}
+ .cards16{grid-template-columns:1fr}
+ .cards16 button{padding:10px 12px}
+ .cards16 button code{font-size:13px;margin-top:6px}
+ .room16 .overline{font-size:11px;gap:6px}
+ .room16 .tabs16 button{font-size:12px;padding:7px}
+ .room16 .tabs16{gap:5px}
+ .tabs16>b{width:100%}
+ .room16 p{font-size:14px}
+ #practices16{padding:8px;font-size:13px}
+}

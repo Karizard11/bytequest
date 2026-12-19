@@ -1,0 +1,563 @@
+@Django|1|2|manage.py|Build a tiny timetable service in one file. Map a URL to a view, read a query parameter and return a JSON response.|Create a second view for a single sailing. Move each view to a separate module.|python manage.py runserver
+import sys
+from django.conf import settings
+from django.http import JsonResponse
+from django.urls import path
+from django.core.management import execute_from_command_line
+
+settings.configure(SECRET_KEY="local-example", DEBUG=True,
+                   ~ROOT_URLCONF~STATIC_URL~=__name__, ALLOWED_HOSTS=["localhost","127.0.0.1"])
+def departures(request):
+    port = request.~GET~POST~.get("port", "Harbor")
+    return ~JsonResponse~str~({"port": port, "time": "18:00"})
+urlpatterns = [path("departures/", ~departures~departures()~)]
+if __name__ == "__main__":
+    execute_from_command_line(~sys.argv~[]~)
+?URL configuration|Django locates routes through a module name. In this teaching project the module also holds the settings.|The server cannot locate the routes.
+?Query strings|A browser request for /departures/?port=Bay passes the port in the URL. Read the dictionary for query parameters.|The view ignores the chosen port.
+?Build a response|The view must return a response object. Use the JSON response class to encode the dictionary and declare the content type.|The framework receives a plain string.
+?Pass a callable|A route needs the function itself. Django supplies the request later when a client visits the page.|The function runs during setup without a request.
+?Start the server|Forward the terminal arguments so the management command sees runserver. This configuration is only for local learning.|The requested command is missing.
+@Flask|1|1|app.py|Expose a small route that returns available seats, including a clear response for invalid input.|Add a second route that accepts a party and returns a boarding decision.|python -m flask --app app run
+from flask import Flask, request, jsonify
+app = Flask(~__name__~None~)
+
+@app.~get~post~("/seats")
+def seats():
+    aboard = request.~args~form~.get("aboard", 0, type=int)
+    if not 0 <= aboard <= 8:
+        return jsonify(error="bad count"), ~400~200~
+    return jsonify(free=~8 - aboard~8 + aboard~)
+?Application name|Flask uses the module name to locate application resources. Use the standard Python module variable.|The runtime cannot identify a module.
+?Read-only route|Reading a count does not change it. Register a GET endpoint for browser navigation.|Entering the address gives a method error.
+?Parse query values|Use the URL arguments collection for /seats?aboard=3. The type converter requests an integer.|A query value is ignored.
+?Reject impossible counts|A negative count is a client input error. Return a client error status along with the explanation.|A caller treats a rejected count as success.
+?Compute free seats|Occupied seats consume capacity. Return the remaining places as a JSON number.|The ferry gains seats when passengers board.
+@FastAPI|2|2|main.py|Build a typed request model, validate values, return a predictable schema and inspect the local API in /docs.|Add an endpoint that returns the ferry capacity and write a client test for zero passengers.|python -m uvicorn main:app
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+app = FastAPI()
+class Request(~BaseModel~object~):
+    party: int = Field(~gt=0~lt=0~)
+class Result(BaseModel):
+    fits: bool
+@app.post("/check", response_model=~Result~Request~)
+def check(item: ~Request~str~):
+    return {"fits": item.party ~<=~<~ 8}
+?Declare a schema|Inherit from the validation model so field annotations define the expected JSON shape.|The request object has no validation schema.
+?Constrain a value|A valid party is a positive integer. Configure the greater-than constraint with zero as its lower boundary.|All positive parties fail validation.
+?Response contract|The service returns fits rather than party. Use the output model for the returned object.|The response schema asks for an input field.
+?Bind the body|The handler needs a structured item with a party attribute. Type the parameter with the input model.|The framework treats the input as plain text.
+?Include capacity|Accept a party of exactly eight when the boat is empty. Inspect the Boolean in the response.|An exact fit is refused.
+@PyTorch|4|2|demand.py|Train a one-input regression model and predict demand for a later hour. Inspect tensor dimensions and gradients.|Measure the effect of a smaller learning rate on the final loss.|python demand.py
+import torch
+torch.manual_seed(5)
+x = torch.arange(5, dtype=torch.float32).reshape(~5, 1~1, 5~)
+y = 2*x + 1
+model = torch.nn.Linear(~1~5~, 1)
+opt = torch.optim.SGD(model.parameters(), lr=0.05)
+for epoch in range(300):
+    opt.~zero_grad~step~()
+    loss = ((model(x) - y) ** 2).~mean~sum~()
+    loss.~backward~detach~()
+    opt.step()
+with torch.no_grad():
+    print(model(torch.tensor([[5.0]])).item())
+?Shape a batch|Five training observations each have one input feature. Put examples on the first axis.|A prediction has five features instead of one.
+?Configure a layer|Linear expects the feature count before the output count. One scalar should predict one scalar.|Matrix multiplication uses incompatible dimensions.
+?Reset accumulated gradients|Gradients accumulate across backward passes. Clear the previous values at the start of each iteration.|Old updates influence the next step.
+?Reduce the loss|Average the squared differences so a larger batch does not multiply the gradient scale.|The learning rate is too large for the summed error.
+?Reverse differentiation|Backpropagation computes derivatives. The optimizer reads them to update each parameter. Detaching creates no gradients.|Training cannot move the weights.
+@TensorFlow and Keras|4|2|training.py|Train a small Keras model for a single continuous output, then make a prediction for one unseen example.|Hold out the final two rows and report absolute errors.|python training.py
+import tensorflow as tf
+from tensorflow import keras
+keras.utils.set_random_seed(9)
+x = tf.reshape(tf.range(6, dtype=tf.float32), (~6, 1~1, 6~))
+model = keras.Sequential([keras.Input(shape=(1,)), keras.layers.Dense(~1~3~)])
+model.compile(optimizer=keras.optimizers.SGD(0.04), loss="~mse~accuracy~")
+model.~fit~evaluate~(x, 2*x+1, epochs=200, verbose=0)
+print(model(tf.constant([[6.0]]), training=~False~True~).numpy())
+?Rows and columns|The model expects one measurement per row. Reshape the six numbers into six separate examples.|The model receives one row with six columns.
+?Output dimension|A scalar target calls for a single output unit. Several units would create separate predictions per sample.|Each input produces three candidate numbers.
+?Choose a loss|Mean squared error penalizes continuous deviations. Accuracy is a classification metric here.|The training objective cannot guide regression as intended.
+?Train the parameters|Fitting performs optimization over epochs. Evaluation only measures the current model.|The network never learns from the samples.
+?Inference mode|Set training mode off when predicting. This matters as soon as the network contains dropout or normalization layers.|Future training-only behavior could affect forecasts.
+@Matplotlib|4|1|trend.py|Plot hourly solar generation against demand, label the units and save a legible comparison.|Shade the hours when generation is lower than consumption.|python trend.py
+import matplotlib.pyplot as plt
+fig, ax = plt.~subplots~figure~()
+hours = [8, 10, 12, 14, 16]
+ax.~plot~pie~(hours, [1, 4, 7, 5, 2], label="Solar")
+ax.plot(hours, [3, 3, 4, 4, 3], label="Demand")
+ax.~set_xlabel~set_title~("Hour")
+ax.set_ylabel("Power (kW)")
+ax.~legend~clear~()
+fig.savefig("trend.~png~txt~")
+?Figure and axes|Request both a figure and one plotting area. The figure owns the file and the axes own plotted data.|There is no pair of objects to unpack.
+?Time on an axis|Ordered hours work well as connected points. A pie chart describes part-to-whole relationships.|The intended time axis disappears.
+?Label the input|Label the horizontal axis with the observation hour. Keep the vertical axis for power.|Readers only see a chart title.
+?Show the series key|Display the labels from each line in a legend. Clearing would erase the observations.|Both traces disappear.
+?Export a chart|Use an image extension recognized by the renderer. Use CSV separately for raw numbers.|The figure writer cannot select a format.
+@Plotly|4|1|interactive.py|Build a portable interactive chart with hover labels and a selectable time interval.|Add a second trace for predicted output and label the forecast interval.|python interactive.py
+import plotly.graph_objects as go
+fig = go.~Figure~Scatter~()
+fig.~add_trace~add_shape~(go.Scatter(
+    x=[8,10,12,14], y=[2,5,8,6],
+    mode="~lines+markers~text~",
+    hovertemplate="%{x} h · %{~y~x~} kW<extra></extra>"))
+fig.update_xaxes(rangeslider_visible=True)
+fig.~write_html~write_image~("solar.html", include_plotlyjs=True)
+?Use a container|A figure owns the chart layout and its data traces. Create it before adding a trace.|An individual series has no chart container.
+?Attach data|A trace holds x and y arrays. Shapes describe annotations such as reference lines.|The measured values never attach as data.
+?Make points visible|Show markers for observations and lines between successive hours. Text mode needs separate labels.|The plotted series has no visible samples.
+?Inspect a tooltip|The second placeholder should display measured power. The first already reports the hour.|The tooltip repeats the hour as power.
+?Offline export|Write self-contained HTML so dragging and hovering still work without a Python process.|A static image cannot provide hover feedback.
+@pytest|0|1|test_gate.py|Turn a booking bug into repeatable tests. Parameterize boundaries and isolate files with a temporary directory.|Run against a broken strict comparison, then restore the passing implementation.|python -m pytest -q
+import pytest
+def board(n):
+    if n < 0:
+        raise ValueError("negative party")
+    return 0 < n <= 8
+
+@pytest.mark.~parametrize~skip~("party, expected", [(0, False), (8, ~True~False~), (9, False)])
+def ~test_limit~limit~(party, expected):
+    assert board(party) is expected
+
+def test_negative():
+    with pytest.~raises~warns~(ValueError):
+        board(-1)
+
+def test_log(~tmp_path~tmp_folder~):
+    log = tmp_path / "counts.txt"
+    log.write_text("8")
+    assert log.read_text() == "8"
+?Reuse a test|A parameterized test runs once for each pair. The mark must supply values rather than skip execution.|Boundary checks are silently bypassed.
+?Define the boundary|Eight fits exactly. A correct assertion should reveal a strict inequality bug.|The test demands a faulty rejection.
+?Let pytest discover it|Use the normal test_ prefix for functions in a test module. Discovery happens before assertions run.|The important test is missing from the run.
+?Expect an exception|Negative input raises ValueError. A warning is a separate mechanism and does not catch that exception.|An expected exception is reported as a failure.
+?Isolate file writes|The built-in temporary path fixture supplies a separate directory for each test. Use the correct fixture parameter name.|The runner cannot resolve the requested fixture.
+@Next.js|1|2|app/page.jsx|Create a client component with a booking count and a derived display in the App Router.|Move static layout into a server component and leave the button interactive.|npm run dev
+"~use client~use server~";
+import { ~useState~useRef~ } from "react";
+export default function Home() {
+  const [aboard, setAboard] = useState(~0~8~);
+  return <main>
+    <h1>{8 - aboard} places left</h1>
+    <button disabled={aboard ~>=~<~ 8}
+      onClick={() => setAboard(n => ~n + 1~n - 1~)}>Board</button>
+  </main>;
+}
+?Interactive boundary|A component with state and click handlers runs on the client. Place its directive before the imports.|A server-only boundary contains browser interactions.
+?Stateful values|Import the React hook that triggers rendering when its value changes. A ref has a different shape and purpose.|The hook used by the component is undefined.
+?Initial state|The first sailing starts empty. State counts passengers, while the heading derives the remaining capacity.|The component starts sold out.
+?Disable the full boat|An HTML disabled property is true when an action cannot run. Stop accepting clicks once all seats are occupied.|The button is disabled while seats remain.
+?Update from prior state|A functional update receives the previous count. Add one per passenger without storing a second copy of the total.|The available count increases on boarding.
+@Express|2|1|server.mjs|Expose a local JSON service with routing and input validation.|Add a JSON client and verify that a missing value returns a client error.|node server.mjs
+import express from "express";
+const app = ~express()~express~;
+app.use(express.~json~text~());
+app.~post~get~("/book", (req, res) => {
+  const n = req.~body~params~?.party;
+  if (!Number.isInteger(n) || n <= 0) return res.status(~400~200~).json({error:"Bad party"});
+  res.json({fits:n <= 8});
+});
+app.listen(3000, "127.0.0.1");
+?Create the server|Call the factory to receive a configured application instance. The imported function itself does not hold these routes.|Middleware registration fails.
+?Decode JSON|A client submits an application/json payload. Use the middleware that parses an object before the route runs.|The handler receives an unparsed payload.
+?Route an action|Match the POST method sent by the booking form. Other methods may share the same URL for different operations.|The booking submission misses the handler.
+?Extract the field|Read the parsed request body. Route parameters are values captured by patterns in the path.|Every party appears to be missing.
+?Reject invalid input|A client input error needs an appropriate status. Return immediately so the success handler cannot send a second response.|Callers see an error message with a success status.
+@Vue|1|1|src/App.vue|Use reactive state, a computed value and a click handler to run a ticket counter.|Add an undo button and prevent the count from going negative.|npm run dev
+<script setup>
+import { ref, computed } from "vue";
+const aboard = ~ref~computed~(0);
+const free = computed(() => 8 - aboard.~value~length~);
+function board() {
+  if (free.value > 0) aboard.value~++~--~;
+}
+</script>
+<template>
+  <h1>{{ free }} places left</h1>
+  <button :disabled="free ~===~!==~ 0" @~click~hover~="board">Board</button>
+</template>
+?Store state|Use a mutable reference for the number aboard. A computed expression is better for data derived from that count.|The counter cannot take a normal initial number.
+?Read a ref|JavaScript reads a ref through its value property. The template automatically unwraps it for display.|Remaining capacity becomes NaN.
+?Mutate deliberately|Boarding increases the number of passengers by one. Change the source state and let the computed value update.|A boarding action adds a free seat.
+?Bind a property|The colon evaluates a JavaScript expression for the disabled property. Only zero remaining seats should disable the button.|Available sailings cannot accept passengers.
+?Listen to an event|A standard button emits click for pointer and keyboard activation. Attach the function to that event.|The button looks active but never boards.
+@D3.js|1|2|bars.mjs|Bind route data to SVG rectangles and use scales to convert values into screen coordinates.|Add a keyed update so routes keep their identity when the data changes order.|Serve the folder over local HTTP and open index.html
+import * as d3 from "d3";
+const counts = [3, 8, 5];
+const width = d3.~scaleLinear~scaleBand~().domain([0,8]).range([0,240]);
+const svg = d3.select("body").append("~svg~div~").attr("viewBox","0 0 270 100");
+svg.selectAll("rect").~data~datum~(counts).join("rect")
+   .attr("y", (d,i) => ~i * 32~0~)
+   .attr("height", 24).attr("width", d => ~width(d)~d~)
+   .attr("fill", "#1ca783");
+?Scale a measurement|A quantitative scale maps numbers in a domain to a continuous range. A band scale is designed for categories.|The intermediate values have no position.
+?Create an SVG root|Rectangles require the SVG namespace. Start with the element that provides a vector drawing surface.|The page receives plain HTML children.
+?Join multiple observations|Bind the array as separate rows before join. A single datum would assign one object to each existing node.|There are no entering rectangles.
+?Separate rows|Use the second callback argument, the index. A 24-unit bar and an 8-unit gap require 32 units between starts.|All three bars overlap.
+?Convert units|The data is measured in people. Use the scale to produce a width in drawing units. Eight should occupy 240 units.|The largest bar is only eight units long.
+@Browser APIs|1|1|index.html|Remember a selected stop in local storage and restore it on reload. Observe input events and update text safely.|Handle a browser where storage is unavailable by keeping the selection in memory.|Open index.html in a local web server
+<!doctype html><html lang="en"><title>Dock</title>
+<label>Stop <input id="dock"></label><output></output>
+<script>
+const field = document.~querySelector~getElementById~("#dock");
+const result = document.querySelector("output");
+field.value = localStorage.~getItem~removeItem~("bq-demo") ?? "Bay";
+function update() {
+  result.~textContent~valueAsNumber~ = field.value;
+  localStorage.~setItem~getItem~("bq-demo", field.value);
+}
+field.addEventListener("~input~load~", update);
+update();
+</script></html>
+?Find a control|A CSS selector starting with a hash identifies an ID. Use the method that expects CSS rather than a raw identifier.|The lookup returns null.
+?Read a stored value|Read the value under the same key on each visit. A missing key falls back to Bay through nullish coalescing.|Reloading clears the old selection.
+?Display text|Use a plain-text DOM property to show the exact text that was entered. The output here is a name, not a numeric input.|The stop label stays blank.
+?Persist a change|Write the current field value with its key. Reading an item again would leave the previous selection stored.|The next visit restores the old choice.
+?Observe edits|Listen for changes while the person types. A load event describes a different moment in the page lifecycle.|The display does not respond to typing.
+
+@.NET|5|1|Program.cs|Read a JSON departure record into a typed object and display a formatted local report.|Read several records and report the first invalid row.|dotnet run
+using System.~Text.Json~Text~;
+var json = File.~ReadAllText~ReadAllLines~("trip.json");
+var trip = JsonSerializer.~Deserialize~Serialize~<Trip>(json);
+if (trip ~is null~is not null~) return;
+Console.WriteLine($"{trip.Port} has {8 ~-~+~ trip.Aboard} seats free");
+record Trip(string Port, int Aboard);
+?Import the serializer|Use the namespace that contains the built-in JSON serializer. A using directive puts its types in scope.|The serializer name cannot be resolved.
+?Read one document|The parser accepts the entire JSON document as a string. A line-based call returns an array.|The parser receives a collection instead of one document.
+?Choose a direction|Convert text into a typed Trip record. Serialization would convert an object back into JSON.|The application cannot read the trip properties.
+?Guard missing values|JSON can represent null. Stop only when the parser did not return a record. The rest of the code can then access its properties.|Every valid record exits early.
+?Derive a report|Interpolate the difference between capacity and passengers. Deriving this from the record avoids inconsistent copies.|Occupied places are counted as available.
+@ASP.NET Core|2|2|Program.cs|Expose a typed minimal HTTP endpoint in C# and return a result with a deliberate status.|Add a POST route for a group booking and validate the request body.|dotnet run
+var builder = WebApplication.~CreateBuilder~Create~(args);
+var app = builder.~Build~Run~();
+app.~MapGet~MapPost~("/free/{aboard:int}", (int aboard) =>
+    aboard < 0 || aboard > 8
+        ? Results.~BadRequest~Ok~()
+        : Results.Ok(new { free = 8 - aboard }));
+app.~Run~StopAsync~();
+?Start configuration|A builder collects configuration before the application is created. Select the builder factory on WebApplication.|There is no builder to configure.
+?Build the pipeline|Construct the app after configuring services. Route mapping operates on this result.|The route is attached to the wrong object.
+?Map a request|Use GET for this read-only value. The route pattern binds the integer segment to aboard.|The browser cannot read a simple address.
+?Validate bounds|A count outside the range zero through eight should return a client error instead of a success.|Invalid input receives a success status.
+?Listen locally|After declaring routes, start the host and keep it running to accept requests.|The application immediately stops.
+@LINQ|2|1|Program.cs|Turn a list of bookings into totals for each port. Filter, group, project and order the output.|Add a second sort key to break ties alphabetically.|dotnet run
+var tickets = new[] { ("Bay",2), ("Bay",3), ("Port",1), ("Dock",0) };
+var totals = tickets
+    .~Where~Select~(t => t.Item2 > 0)
+    .~GroupBy~OrderBy~(t => t.Item1)
+    .Select(g => new { Port = g.~Key~Count~, People = g.~Sum~Max~(t => t.Item2) })
+    .~OrderByDescending~OrderBy~(p => p.People);
+foreach (var entry in totals) Console.WriteLine(entry);
+?Filter records|Keep the original tuples whose second item is positive. Projecting the test would return a sequence of Booleans.|The following step loses both port and count.
+?Create groups|Collect bookings with the same port. Ordering tuples alone does not produce one group per key.|The summary sees single rows instead of groups.
+?Preserve a label|Each grouping exposes the common value used to build it. Read that value to label the output.|The result does not identify its port.
+?Aggregate passengers|Add every party in a group. Bay has two parties with a combined size of five.|The largest individual booking replaces the total.
+?Sort the report|Display the busiest port first using the projected People property. Iteration evaluates the query.|The quietest port appears first.
+@Entity Framework Core|2|2|Program.cs|Map a booking class to a local SQLite file. Save one row and query persisted values with LINQ.|Introduce a migration for a route code and inspect its SQL before applying it to a disposable database.|dotnet run
+using Microsoft.EntityFrameworkCore;
+using var db = new Harbor();
+db.Database.~EnsureCreated~CanConnect~();
+if (!db.Tickets.Any()) {
+    db.Tickets.~Add~Remove~(new Ticket { Party = 4 });
+    db.~SaveChanges~ToString~();
+}
+Console.WriteLine(db.Tickets.Sum(t => t.Party));
+class Ticket { public int Id {get; set;} public int Party {get; set;} }
+class Harbor : ~DbContext~Object~ {
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+        => options.~UseSqlite~UseSqlServer~("Data Source=harbor.db");
+}
+?Initialize a sample|Use the creation helper for a new disposable demo database. Checking connectivity alone does not create missing tables.|The first query cannot find the tickets table.
+?Track a new entity|Mark the new Ticket for insertion. The context tracks its state until a save.|The change tracker requests deletion instead.
+?Persist changes|Flush pending operations before running the aggregate against the database.|The sum query cannot see the new row.
+?Define the context|Inherit the base class that supplies tracking, database access and typed sets.|The context has no data access methods.
+?Select a provider|Configure the SQLite provider installed by the project. A local filename is the data source.|The project attempts to use a missing SQL Server provider.
+@Spring Boot|2|2|src/main/java/port/App.java|Start a Java REST application with a query parameter and a JSON response.|Add a response for negative inputs and test it with a local request.|mvn spring-boot:run
+package port;
+import org.springframework.boot.*;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+import java.util.Map;
+
+@~SpringBootApplication~Deprecated~
+@~RestController~Deprecated~
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+    @~GetMapping~PostMapping~("/seats")
+    public Map<String,Integer> seats(@~RequestParam~RequestBody~("aboard") int n) {
+        return Map.of("free", 8 ~-~+~ n);
+    }
+}
+?Start auto-configuration|Mark the application entry point so Spring discovers components and configures a web service.|The application lacks its expected auto-configuration.
+?Publish a controller|Register this class as a controller whose return values are sent as response bodies.|The methods are absent from the HTTP routes.
+?Map a URL|Use a GET handler for /seats?aboard=2. A POST would require a different request method.|A normal browser request misses the route.
+?Bind a named value|The integer comes from the aboard query parameter. A request body is a separate source.|The parameter cannot be read from the URL.
+?Build an immutable response|Map.of creates a small response map. Subtract occupied seats from the total before encoding.|The endpoint overstates capacity.
+@Maven|7|1|pom.xml|Describe a Java artifact, target a language version and configure a test dependency.|Add one failing test and inspect target/surefire-reports after running Maven.|mvn test
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+ <modelVersion>~4.0.0~3.0.0~</modelVersion>
+ <groupId>academy.harbor</groupId>
+ <artifactId>~tickets~tickets and trips~</artifactId>
+ <version>1.0.0</version>
+ <properties>
+   <maven.compiler.source>~17~6~</maven.compiler.source>
+   <maven.compiler.target>17</maven.compiler.target>
+ </properties>
+ <dependencies><dependency>
+   <groupId>junit</groupId><artifactId>junit</artifactId>
+   <version>~4.13.2~4.x~</version><scope>~test~runtime~</scope>
+ </dependency></dependencies>
+</project>
+?Project metadata|The model version describes the structure of a POM. Use the conventional 4.0.0 model for this project.|The project model is unsupported.
+?Artifact identity|Use a short identifier with no spaces. The group, artifact and version identify a build.|The project identifier fails validation.
+?Language level|Configure the source level to match the Java 17 target used by the sample.|The compiler rejects older source settings.
+?Reproducible resolution|Select the specific JUnit 4 release used by this exercise. A wildcard string is not a published version.|Maven cannot resolve the dependency.
+?Limit visibility|Keep the testing framework on the test classpath. The main application has no dependency on test assertions.|Tests cannot compile against the framework.
+@JUnit|5|1|src/test/java/port/GateTest.java|Make the exact-fit bug visible in a Java test suite with a separate invalid-input test.|Extract the gate into a production class and keep the failing example as a regression test.|mvn test
+package port;
+import org.junit.jupiter.api.~Test~Tag~;
+import static org.junit.jupiter.api.Assertions.*;
+class GateTest {
+    boolean fits(int party) {
+        if (party < 0) throw new IllegalArgumentException();
+        return party > 0 && party <= 8;
+    }
+    @Test void exactFit() { ~assertTrue~assertFalse~(fits(8)); }
+    @Test void empty() { ~assertFalse~assertTrue~(fits(0)); }
+    @Test void overflow() { assertFalse(fits(~9~8~)); }
+    @Test void negative() {
+        assertThrows(~IllegalArgumentException~NullPointerException~.class, () -> fits(-1));
+    }
+}
+?Discover tests|Import the method annotation that tells JUnit which methods to execute.|The annotations do not compile.
+?Name a valid case|All eight people fit. Assert that this boundary returns true.|A correct implementation fails the exact-fit test.
+?Name an empty case|Zero uses no seats but is not a valid party. Expect false.|The suite accepts an empty booking.
+?Use the nearest invalid value|Use one passenger above the allowed maximum. This distinguishes greater-than from greater-than-or-equal errors.|The test repeats the exact-fit input with the opposite expectation.
+?Verify the error type|The method deliberately throws an argument exception. Supply the class token and a lambda so JUnit can catch it.|The runner expects a different exception.
+@Hibernate|2|3|src/main/java/port/App.java|Persist a Java entity inside a transaction using an in-memory H2 database.|Add a second ticket and query the combined party size using HQL.|mvn compile exec:java -Dexec.mainClass=port.App
+package port;
+import jakarta.persistence.*;
+import org.hibernate.cfg.Configuration;
+@~Entity~Transient~
+class Ticket {
+    @~Id~Transient~ @GeneratedValue Long id;
+    int party;
+    public Ticket() {}
+}
+public class App {
+ public static void main(String[] args) {
+  var config = new Configuration().~addAnnotatedClass~addResource~(Ticket.class)
+      .setProperty("hibernate.connection.url","jdbc:h2:mem:harbor")
+      .setProperty("hibernate.hbm2ddl.auto","create");
+  try(var factory=config.buildSessionFactory(); var session=factory.openSession()){
+    var transaction=session.beginTransaction();
+    var ticket=new Ticket(); ticket.party=3;
+    session.~persist~detach~(ticket);
+    transaction.~commit~rollback~();
+    System.out.println(ticket.id);
+  }
+ }
+}
+?Declare an entity|A mapped class represents a database record. Mark the class with the Jakarta Persistence entity annotation.|The class has no mapped table.
+?Identify a row|The generated key needs an identifier annotation. A transient field is excluded from persistence.|Hibernate has no persistent identifier.
+?Register metadata|Tell the configuration to read annotations from the Java class. A resource lookup expects a path.|The schema does not include the intended entity.
+?Schedule the insert|Attach the new instance for persistence during the open transaction.|The ticket remains outside the session.
+?Confirm the write|Finish the transaction with a commit. A rollback cancels changes even if an ID was allocated.|No booking survives the transaction.
+@C++ memory management|5|2|lifetime.cpp|Use RAII and unique ownership to keep a ticket alive while transferring responsibility between functions.|Explain why a moved-from owner must be checked before being dereferenced.|c++ -std=c++17 lifetime.cpp -o lesson
+#include <iostream>
+#include <~memory~map~>
+#include <utility>
+struct Ticket { int party; };
+int count(const Ticket~&~*~ ticket) { return ticket.party; }
+int main() {
+    auto first = std::~make_unique~make_shared~<Ticket>();
+    first->party = 3;
+    std::unique_ptr<Ticket> next = std::~move~forward~(first);
+    if (~next~first~) std::cout << count(*next) << "\\n";
+}
+?Choose the header|Include the standard header that declares smart pointers and their factories.|The pointer type is unavailable.
+?Borrow for a call|The counting function reads without taking ownership. A const reference accepts the object and supports member access with a dot.|A pointer would need different access syntax.
+?Express exclusive ownership|Create one owner for the new ticket. A shared pointer cannot be converted into a unique owner here.|The allocation has an incompatible ownership type.
+?Transfer responsibility|Move the pointer to transfer ownership. The resource will be released automatically when its new owner ends its scope.|The transfer expression cannot deduce its type.
+?Inspect the active owner|The source unique pointer is empty after the move. Check the destination before reading the ticket.|The program prints nothing.
+@Modern C++|5|2|routes.cpp|Combine a vector, a range loop, a lambda and an optional result to find the first suitable sailing.|Return the route name and its available seats as a pair.|c++ -std=c++17 routes.cpp -o lesson
+#include <vector>
+#include <optional>
+#include <iostream>
+std::~optional~vector~<int> find_trip(const std::vector<int>& free, int party) {
+    auto fits = [~party~~](int n) { return n ~>=~>~ party; };
+    for (int seats : free) if (fits(seats)) return ~seats~party~;
+    return std::~nullopt~nullptr~;
+}
+int main() { std::cout << find_trip({1,4,6},4).value_or(-1); }
+?Represent absence|The result can contain a single seat count or no match. Use the standard optional wrapper.|A collection cannot represent the expected return directly.
+?Capture a value|The lambda reads the party size from the surrounding scope. Capture it by value between the brackets.|The variable is unavailable in the lambda.
+?Test capacity|Seats equal to the party size are sufficient. Include that boundary.|A later sailing is chosen unnecessarily.
+?Return the observation|The caller asks for the matching available seat count. The party size is merely the filter.|The result always repeats the requested party.
+?No result|Return the standard empty optional marker. An empty optional differs from a null pointer.|The fallback cannot be constructed.
+@Unreal Engine C++|6|3|FerryBeacon.h|Build a small Unreal actor whose light responds to a booking count. Add the header to a C++ game module, compile and place the actor in a practice level.|Expose a capacity property and call UpdateGate from a Blueprint button.|Compile in an Unreal C++ game module
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Components/PointLightComponent.h"
+#include "~FerryBeacon.generated.h~Beacon.generated.h~"
+
+UCLASS()
+class AFerryBeacon : public ~AActor~UObject~ {
+    GENERATED_BODY()
+public:
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UPointLightComponent> Lamp;
+    AFerryBeacon() {
+        Lamp = ~CreateDefaultSubobject~FindComponentByClass~<UPointLightComponent>(TEXT("Lamp"));
+        SetRootComponent(Lamp);
+    }
+    UFUNCTION(~BlueprintCallable~BlueprintPure~)
+    void UpdateGate(int32 Party) {
+        Lamp->SetIntensity(Party > 0 && Party ~<=~<~ 8 ? 5000.f : 0.f);
+    }
+};
+?Generated metadata|The generated header must match the filename and appear after the other includes. Unreal Header Tool supplies it during compilation.|Reflection metadata cannot be located.
+?Choose an actor|An actor can be placed in a level and own a root component. A generic object does not provide that scene interface.|The class cannot serve as a placed beacon.
+?Construct a component|Create a named default light in the constructor. Searching a new actor would not create one.|The actor has no usable light component.
+?Expose a command|A command that changes the scene should be callable from a Blueprint execution pin. It is not a pure calculation.|The Blueprint interface describes a side effect as a query.
+?Apply the gate rule|Use the accepted capacity boundary when selecting intensity. The ternary expression picks a bright or dark lamp.|The light is off for eight passengers.
+@C++ performance|5|3|measure.cpp|Measure one data transformation with a monotonic clock, preallocate storage and preserve an observable result.|Repeat the experiment with and without reserve. Compare several runs before drawing a conclusion.|c++ -std=c++17 -O2 measure.cpp -o lesson
+#include <chrono>
+#include <vector>
+#include <iostream>
+int main() {
+    using Clock = std::chrono::~steady_clock~system_clock~;
+    constexpr int count = 200000;
+    std::vector<int> data;
+    data.~reserve~resize~(count);
+    const auto start = Clock::now();
+    for(int i=0; i<count; ++i) data.~push_back~pop_back~(i%8);
+    const auto elapsed = ~Clock::now() - start~start - Clock::now()~;
+    std::cout << data.size() << " items in "
+        << std::chrono::duration_cast<std::chrono::~microseconds~seconds~>(elapsed).count() << " us";
+}
+?Time a duration|A steady clock is monotonic. Wall time can move when the system clock changes.|The benchmark uses an adjustable clock.
+?Avoid excess work|Reserve capacity without constructing elements. Resizing first would add default entries before the loop.|The final vector contains twice as many entries.
+?Keep the workload observable|Append one remainder per iteration. Reading the final size makes the intended workload visible.|The vector operation has the wrong signature.
+?Subtract in order|Elapsed time equals finish minus start. Use two readings of the same clock.|The elapsed value is negative.
+?Label the units|The output suffix means microseconds. Cast the duration to matching units before taking the count.|A quick operation appears to take zero whole seconds.
+
+@Go|0|1|main.go|Build a command-line manifest checker using functions, slices and explicit errors.|Add a duplicate booking check using a map, then write a table-driven test.|go run main.go
+package ~main~port~
+import ("fmt"; "errors")
+func free(aboard int) (int, ~error~bool~) {
+    if aboard < 0 || aboard > 8 { return 0, errors.New("invalid count") }
+    return 8 - aboard, ~nil~true~
+}
+func main() {
+    for ~_ , n~n~ := range []int{3,8,12} {
+        left, err := free(n)
+        if err ~!=~==~ nil { fmt.Println(err); continue }
+        fmt.Println(left)
+    }
+}
+?Entry point|A runnable Go command declares the main package and a main function. Other packages provide importable libraries.|The file is not a runnable command.
+?Two return values|A function can return both a number and a failure. The second type must accept a value from errors.New.|The signature rejects the failure object.
+?Signal success|Use the zero value of the error interface to indicate no failure. A Boolean is a different type.|The caller cannot distinguish success with the intended contract.
+?Read a slice|Range returns an index first and the value second. Ignore the index with the blank identifier and capture the passenger count.|The program checks positions zero, one and two.
+?Handle errors|Print an error when it is non-nil and skip that calculation. Valid results then fall through to the remaining-seat display.|Valid requests take the error branch.
+@Rust|0|2|main.rs|Use a borrowed slice, pattern matching and a Result to validate booking counts without copying the entire manifest.|Return a custom error enum that distinguishes invalid capacity from an empty group.|rustc main.rs
+fn free(aboard: u32) -> ~Result~Option~<u32, &'static str> {
+    if aboard > 8 { return ~Err~Ok~("invalid count"); }
+    Ok(8 - aboard)
+}
+fn report(counts: ~&[u32]~Vec<u32>~) {
+    for &n in counts {
+        ~match~if~ free(n) {
+            Ok(left) => println!("{}", left),
+            Err(reason) => println!("{}", reason),
+        }
+    }
+}
+fn main() {
+    let counts = [3,8,12];
+    report(~&counts~counts~);
+}
+?Describe outcomes|Use a type with both a success payload and a reason for failure. Option represents absence without a reason.|The return type has the wrong number of parameters.
+?Reject invalid values|Return the error variant before subtracting a larger unsigned number. The successful variant holds a count.|A string is placed in a numeric result.
+?Borrow a sequence|A borrowed slice can inspect an array or vector without owning it. The loop then reads individual referenced values.|The function requests an owned vector.
+?Handle both variants|Pattern matching selects a branch based on the result variant and binds the contained value.|The conditional syntax cannot express these two arms.
+?Create the borrow|Pass a reference to the array. It can coerce to the shared slice expected by report.|The call sends an array value instead of a reference.
+@Kotlin|0|1|Main.kt|Compute remaining places using a data class and handle missing or invalid input without throwing.|Add a list of possible sailings and use firstOrNull to find a match.|kotlinc Main.kt -include-runtime -d ferry.jar
+data class Trip(~val~fun~ seats: Int)
+fun free(raw: String, trip: Trip): ~Int?~Int~ {
+    val count = raw.~toIntOrNull~toInt~() ?: return null
+    return if (count in ~0..trip.seats~1 until trip.seats~) trip.seats - count else null
+}
+fun main() {
+    for (raw in listOf("3", "8", "?")) {
+        println(free(raw, Trip(8)) ~?:~!!~ "Invalid")
+    }
+}
+?Define a property|A data class constructor declares a read-only property with val. It stores the capacity on the object.|The constructor cannot expose its capacity.
+?Represent missing data|A nullable integer can represent invalid input without mistaking it for zero places remaining.|The function cannot return null.
+?Parse input|Choose the conversion that yields null for a question mark. The Elvis operator then returns early.|One malformed row stops the program.
+?Include both ends|A closed range includes an empty boat and an exactly full one. An exclusive upper end would reject the full boat.|Boundary counts are rejected.
+?Choose a fallback|Use the Elvis operator to supply text when the function returns null. A non-null assertion would remove this recovery path.|The fallback is not applied.
+@Swift|0|1|main.swift|Validate text with optional binding and use a struct to group the capacity and its behavior.|Add an initializer that refuses negative capacity and a test for the full ferry.|swift main.swift
+struct Trip {
+    ~let~func~ seats: Int
+    func free(_ text: String) -> ~Int?~Int~ {
+        guard let n = ~Int(text)~String(text)~, n >= 0, n ~<=~<~ seats else { return nil }
+        return seats - n
+    }
+}
+let route = Trip(seats: 8)
+for text in ["3", "8", "?"] {
+    if ~let~varx~ count = route.free(text) { print(count) }
+    else { print("Invalid") }
+}
+?Store capacity|A stored constant property belongs to each Trip. Declare a value, not a method.|The structure cannot store the seat count.
+?Use an optional|The result can be a number or nil. An optional lets the caller distinguish invalid input from zero free seats.|The return type rejects the early exit.
+?Bind a parsed integer|Integer conversion of a string can fail. Bind a successful conversion in the guard before checking numeric limits.|A string is compared to an integer.
+?Accept a full boat|When occupied seats equal capacity the valid answer is zero. Include the upper boundary.|Eight passengers produce Invalid.
+?Unwrap safely|Optional binding gives the successful value a local name and sends missing results to the else block.|The conditional has no valid binding.
+@Dart|0|1|main.dart|Parse a list of passenger counts with sound null safety and named constructor parameters.|Turn the output into a stream of arriving groups and report valid counts only.|dart run main.dart
+class Trip {
+  ~final~const~ int seats;
+  Trip({~required~late~ this.seats});
+  int? free(String text) {
+    final n = int.~tryParse~parse~(text);
+    if (n == null || n < 0 || n ~>~>=~ seats) return null;
+    return seats - n;
+  }
+}
+void main() {
+  final trip = Trip(seats: 8);
+  for (final text in ['3', '8', '?']) {
+    print(trip.free(text) ~??~&&~ 'Invalid');
+  }
+}
+?One assignment|Each instance has its own capacity assigned in the constructor. Use a field that can be assigned once.|The instance field requires invalid constant initialization.
+?Named argument|Require a seat count in the named parameter list so every Trip starts with capacity.|A required value could be omitted.
+?Parse a number|Use the integer conversion that returns null on malformed input. The next guard can handle it.|The program throws on the question mark.
+?Promote after a guard|After null and invalid values return early, the remaining n is an integer. Reject only counts exceeding capacity.|A valid full ferry becomes an error.
+?Coalesce missing results|Provide fallback text only for null. The number zero must remain visible.|The program attempts a Boolean operation on a count.
+@PHP|0|1|index.php|Build a strict PHP manifest report and encode its result as JSON for another service.|Read a CSV file and report invalid identifiers separately.|php index.php
+<?php
+declare(strict_types=~1~0~);
+function freeSeats(int $aboard): ~?int~int~ {
+    if ($aboard < 0 || $aboard > 8) return ~null~0~;
+    return 8 - $aboard;
+}
+$report = [];
+foreach ([3, 8, 12] as $n) {
+    $report~[]~[0]~ = freeSeats($n);
+}
+echo ~json_encode~json_decode~($report, JSON_THROW_ON_ERROR);
+?Scalar types|Choose strict scalar checking for calls from this file. Incorrect argument types should not silently become integer counts.|A caller may pass unintended scalar types.
+?Nullable return|The question mark allows an integer or null. Invalid counts need a distinct result.|Returning null violates the declared type.
+?Preserve meaning|Zero means the ferry is full. Use null for an impossible passenger count so a client can tell the outcomes apart.|Bad data looks like a sold-out trip.
+?Build a list|Assign through an empty bracket pair to append a new result for each iteration.|Every assignment replaces the first entry.
+?Send JSON|Encoding converts a PHP array to JSON text. The inverse operation consumes an existing JSON string.|The receiving application gets no serialized report.
+

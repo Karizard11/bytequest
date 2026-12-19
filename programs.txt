@@ -1,0 +1,113 @@
+#py xs a
+>Python idioms
+tail Slice from either end~A slice stops before its end index. Negative positions count back from the right, so short lists still work.~Return up to the last two items in order.~xs[@:2@-2:@]
+alternate Slice strides~The third slot is the step. A negative step walks backwards when both ends are omitted.~Return a reversed copy without changing xs.~xs[::@2@-1@]
+pairs Numbered entries~enumerate gives a position and its value together. Supplying a start changes the labels without changing which elements are read.~Build a list of [number, value] pairs starting at one.~[[i,x] for i,x in enumerate(xs,@0@1@)]
+indexBy Dictionary comprehensions~A colon separates each key from its value. Repeated keys replace earlier entries, which matters when tracking positions.~Map each word to its last zero-based position.~{x:@len(x)@i@ for i,x in enumerate(xs)}~w
+positive Generator expressions~A generator produces values on demand. any can stop at the first success and all at the first failure.~Report whether every number is positive. An empty list passes.~@any@all@(x>0 for x in xs)
+order Sort by a key~A key computes what to compare. Equal keys retain their original order in a stable sort.~Sort words by length, longest first. Preserve ties.~sorted(xs,key=len,reverse=@False@True@)~w
+>Text and records
+slug Split and join~Splitting without an argument collapses whitespace. join puts a separator only between words.~Return lowercase words joined with hyphens.~"@_@-@".join(s.lower().split())~t~s
+pad Number formatting~The digit before d sets a minimum width. A leading zero requests padding without losing larger numbers.~Make a three-digit zero-padded label for n.~"{:0@2@3@d}".format(n)~n~n
+tally Default lookups~dict.get can supply a starting count when a word is absent. Updating one key leaves the others untouched.~Count each word, including repeats.~:d = {}\nfor x in xs:\n    d[x] = @1@d.get(x, 0) + 1@\nreturn d~w
+report Project · Reading report~zip aligns corresponding entries and stops at the shorter input. Pairing a sequence with its tail makes neighbors easy to compare.~Return the list of changes from each reading to the next, later minus earlier.~[b @+@-@ a for a,b in zip(xs,xs[1:])]
+#js xs a
+>Collection methods
+last Searching from the end~indexOf reports the first matching position. A failed search has the sentinel value minus one.~Find the last position of 4 or return minus one.~xs.@indexOf@lastIndexOf@(4)
+check Quantifiers~some looks for a witness. every looks for a counterexample and passes an empty array.~Check that every number is below 6.~xs.@some@every@(x=>x<6)
+total Reduce with a seed~The first callback argument carries the previous result. A starting value also handles an empty array.~Accumulate the product, starting at one.~xs.reduce((a,b)=>a@+b,0@*b,1@)
+unique Set and spread~A Set keeps the first occurrence of each distinct value. Spread converts its iteration order into a new array.~Return unique numbers in original order.~[...new Set(xs)]@.length@@
+small Numeric sorting~Default sorting compares strings. A comparator returns a negative value to place its first argument earlier.~Return a copy sorted from smallest to largest.~[...xs].sort((a,b)=>@b-a@a-b@)~[[10,2,1],[3,1],[],[2,2,10]]
+flat Expand with flatMap~map can produce nested arrays. flatMap removes one level as it combines the callback results.~Emit each number followed by its negative in a single flat list.~xs.@map@flatMap@(x=>[x,-x])
+rest Destructuring~Array destructuring binds by position. Rest collects everything that has not been assigned yet.~Drop the first two items and return the remaining array.~:const [first,@...tail@second,...tail@] = xs;\nreturn tail;
+>Objects and functions
+boost Copy an object~Later fields override earlier ones when spreading. Put calculated changes after the original fields.~Return a copy with xp increased by two.~{...u, xp: u.xp @* 2@+ 2@}~o~u
+keys Object inspection~Object.keys lists own enumerable names. Object.values follows the same order and reads their contents.~Return an array of property values.~Object.@keys@values@(u)~[{"a":1},{"a":5,"b":2},{}]~u
+fallback Missing versus empty~A nullish default handles null or undefined. A truthiness check would also replace zero.~Return xp, defaulting only missing or null values to 10.~u.xp @||@??@ 10~[{"xp":0},{},{"xp":4},{"xp":null}]~u
+lookup Optional chaining~A missing intermediate object usually stops execution with an error. A question mark before the dot gives undefined instead.~Read team.name or supply Solo if absent.~u.team?.name ?? "@None@Solo@"~[{},{"team":{"name":"Red"}},{"team":null}]~u
+counter Closures~The nested function remembers the binding created by its enclosing call. Separate calls start with fresh state.~Start at n and increment twice. Return both updated counts.~:let k=n;\nconst next=()=>@k++@++k@;\nreturn [next(),next()];~n~n
+double Destructure a parameter~A local alias can give a domain name to a short property. Arithmetic then uses the alias like any other binding.~Read xp as score and double it.~:const {xp:score}=u;\nreturn score @+ 1@* 2@;~o~u
+board Project · Leader list~Chain smaller transformations in data order. Filtering before sorting also gives sort a fresh array to rearrange.~Keep positive xp records, sort highest xp first and return only their IDs.~xs.filter(u=>u.xp>0)\n  .sort((a,b)=>@a.xp-b.xp@b.xp-a.xp@)\n  .map(u=>u.id)~r
+#ds xs a
+>Choosing a representation
+bounded Bounded history~Retain a small suffix when only recent actions matter. A slice is simple for small buffers but copies entries.~Return the newest three actions in time order.~xs[-@2@3@:]
+undo Undo with a stack~A stack exposes its newest entry. Slicing can model a pop without changing the original stack.~Discard the last action then return the new top or minus one if none remains.~xs[@-1] if xs@-2] if len(xs)>1@ else -1
+rotate Circular queues~A queue can be represented by two consecutive slices. Rotating changes the front while preserving the circular order.~Move the final item to the front. Empty stays empty.~xs[@1:] + xs[:1@-1:] + xs[:-1@]
+distinct Cardinality~Sets collapse equal values and discard position. Compare sizes to learn how much duplication was present.~Return the number of entries beyond the first copy of each distinct value.~@@len(xs) - @len(set(xs))
+inter Sorted set intersection~Set operations express membership without pairwise scans. Sort the answer so callers receive a predictable order.~Return sorted distinct values shared with 1, 2 and 4.~sorted(set(xs) @-@&@ {1,2,4})
+missing Difference and coverage~Subtraction on sets is directional. Put required items on the left when looking for gaps.~Which of 1, 2 and 4 are absent? Return them sorted.~sorted(@set(xs)-{1,2,4}@{1,2,4}-set(xs)@)
+groups Buckets~A list per key lets multiple entries share a category. Starting a fresh list prevents unrelated groups sharing state.~Group words under their first letter, preserving duplicates.~:d = {}\nfor x in xs:\n    d.setdefault(x[@-1@0@], []).append(x)\nreturn d~w
+invert Reverse indexes~An inverted index answers where a value occurs. A list of positions preserves repeated matches.~Return every zero-based position of each word, grouped by word.~:d = {}\nfor i,x in enumerate(xs):\n    d.setdefault(x, []).append(@i+1@i@)\nreturn d~w
+dense Direct addressing~For small bounded integers the key itself can be an array position. Empty positions must stay zero.~Build counts at positions 0 through 9 for these digits.~:counts = [0]*10\nfor x in xs:\n    counts[x] @= 1@+= 1@\nreturn counts
+runs Run-length encoding~Runs compress adjacent duplicates. Repeated values separated by a different value start new runs.~Encode consecutive equal values as [value,count] pairs.~:out = []\nfor x in xs:\n    if out and out[-1][0] == x:\n        out[-1][1] += @2@1@\n    else:\n        out.append([x,1])\nreturn out~[[2,2,3],[1,1,1],[],[0,1,0]]
+>Grids and networks
+$grid [[[1,2],[3,4]],[[6,2,1],[4,1,0]],[[3]],[[0],[2]]]
+columns Columns via zip~A star unpacks a grid into separate rows. zip collects items at equal positions into a column.~Transpose a rectangular grid into lists of columns.~[list(x) for x in @xs@zip(*xs)@]~grid
+flatten Flatten rows~The first for chooses a row. The second visits only entries in that row, giving row-major order.~Return all cells in row order as one list.~[v for row in xs for v in row@[::-1]@@]~grid
+rowTotals Reduce one axis~Summing rows and summing columns answer different questions. Check a nonsquare grid to expose swaps.~Return a total for each row.~[sum(row) for row in @zip(*xs)@xs@]~grid
+border Sparse coordinates~Storing positions alone can save space when only a few cells are active.~List [row,column] for nonzero cells in row order, starting at zero.~[[i,j] for i,row in enumerate(xs) for j,v in enumerate(row) if v@>2@!=0@]~grid
+$edges [[["a","b"],["b","c"]],[["z","a"]],[],[["a","a"],["a","b"]]]
+nodes Edge lists~An edge stores two endpoints. A vertex may appear in either position or in several edges.~Return all distinct endpoints in sorted order.~sorted({x for pair in xs for x in pair@[:1]@@})~edges
+incoming Directed degrees~Counting arrivals measures incoming edges. Reversing a pair would measure departures instead.~Count arriving edges per destination. Omit places with no arrivals.~:d = {}\nfor a,b in xs:\n    k = @a@b@\n    d[k] = d.get(k,0)+1\nreturn d~edges
+adjacent Adjacency lists~A map from a vertex to its neighbors avoids scanning every edge on each lookup.~Group destinations by source in encounter order. Only include sources.~:d = {}\nfor a,b in xs:\n    d.setdefault(@b,[]).append(a@a,[]).append(b@)\nreturn d~edges
+swap Reverse an edge~Reversing every link answers who can reach a destination. Reversing the list order alone leaves directions unchanged.~Swap source and destination in each edge without reordering edges.~[[@a,b@b,a@] for a,b in xs]~edges
+pairs Consecutive links~A path stores each stop once. Sliding a pair of positions along it recovers individual links.~Build [from,to] edges between consecutive stops.~[[a,b] for a,b in zip(xs,xs[@2@1@:])]
+network Project · Two-way routes~An undirected link can be traveled from either end. Store both directions, using sets to collapse repeats and self-links.~Return sorted neighbor lists for every endpoint of the undirected edges.~:d = {}\nfor a,b in xs:\n    d.setdefault(a,set()).add(b)\n    @# one direction@d.setdefault(b,set()).add(a)@\nreturn {k:sorted(v) for k,v in d.items()}~edges
+#algo xs b
+>Searching and ordering
+first Search with an early exit~Returning inside the loop stops the scan. Keep the failure return outside so later entries get a chance.~Find the first even index or return minus one.~:for i,x in enumerate(xs):\n    if x%2 == @1@0@:\n        return i\nreturn -1
+lower Lower bound~A sorted insertion point counts the entries strictly smaller than the target. Ties belong to the right of that position.~Return the insertion position before any 4 in a sorted copy.~sum(1 for x in xs if x @<=@<@ 4)~a
+closest Nearest neighbor~A distance function lets min compare by closeness. Stable tie breaking favors the earliest match.~Find the value closest to 5, taking the first tie.~min(xs,key=lambda x: abs(x-@2@5@))
+second Distinct rank~Remove duplicates before ranking so tied winners share a position. Guard short inputs.~Return the second highest distinct number or minus one.~:a=sorted(set(xs))\nreturn a[@-1@-2@] if len(a)>1 else -1
+bubble One bubble pass~Swapping adjacent out-of-order pairs moves an extreme value to the end. One pass may leave other pairs unsorted.~Make one left-to-right pass swapping when the left number is larger.~:a=xs[:]\nfor i in range(len(a)-1):\n    if a[i] @<@>@ a[i+1]:\n        a[i],a[i+1]=a[i+1],a[i]\nreturn a
+select Selection step~Selection sort places one chosen value at its final index per pass. A swap moves the displaced value back.~Swap the first minimum with position zero.~:a=xs[:]\ni=a.index(@max@min@(a))\na[0],a[i]=a[i],a[0]\nreturn a
+pivot Stable partition~Two passes can preserve encounter order within each partition. Assign ties to exactly one side.~Place numbers below 4 first, followed by the rest. Keep each group stable.~[x for x in xs if x@>=4]+[x for x in xs if x<4@<4]+[x for x in xs if x>=4@]
+merge Merge sorted halves~Two sorted streams only need their current heads compared. Slicing off whole tails preserves any unconsumed numbers.~Merge two ascending lists into one ascending list, keeping duplicates.~:i=j=0\nout=[]\nwhile i<len(a) and j<len(b):\n    if a[i] @>@<=@ b[j]:\n        out.append(a[i])\n        i+=1\n    else:\n        out.append(b[j])\n        j+=1\nreturn out+a[i:]+b[j:]~*[[[1,4],[2,3]],[[5],[1]],[[],[2]],[[1,1],[1]]]~a,b
+>Accumulation and optimization
+prefix Running totals~Maintain one total as you walk. Recording after addition includes the current entry.~Return inclusive prefix sums.~:s=0\nout=[]\nfor x in xs:\n    @out.append(s)\n    s+=x@s+=x\n    out.append(s)@\nreturn out
+peak Running maximum~The best value so far summarizes a prefix. Start with real data so negative inputs work.~Return the running maximum at each position.~:m=xs[0]\nout=[]\nfor x in xs:\n    m=@min@max@(m,x)\n    out.append(m)\nreturn out
+windows Best adjacent pair~Consider each possible start only once. A default covers inputs without any pair.~Return the largest adjacent pair sum, or zero without pairs.~:s=[a+b for a,b in zip(xs,xs[1:])]\nreturn @min@max@(s) if s else 0
+rises Count transitions~A change needs two observations. Pair a sequence with its tail to avoid a special first iteration.~Count strictly increasing steps.~sum(1 for a,b in zip(xs,xs[1:]) if b @<@>@ a)
+unique Stable deduplication~A membership set gives quick lookups while a separate list keeps insertion order.~Keep just the first copy of each number in original order.~:seen=set()\nout=[]\nfor x in xs:\n    if x not in seen:\n        out.append(x)\n        @# no record@seen.add(x)@\nreturn out
+pairSum Complement search~For a target sum each value determines its missing partner. Check earlier entries before storing the current one.~Do two different positions sum to 6?~:seen=set()\nfor x in xs:\n    if @4@6@-x in seen:\n        return True\n    seen.add(x)\nreturn False~a
+factor Factorial by iteration~Each multiplication extends the product by one factor. The empty product is one.~Return n factorial for nonnegative n.~:v=1\nfor i in range(1,n@+0@+1@):\n    v*=i\nreturn v~n~n
+gcd Euclidean algorithm~Replacing a larger value by its remainder preserves common divisors. Eventually the remainder becomes zero.~Return the greatest common divisor of a and b.~:while b:\n    a,b=b,a%b\nreturn @a*2@a@~*p~a,b
+fib Rolling state~A recurrence that reads two prior results only needs two slots. Simultaneous assignment reads both old values first.~Return Fibonacci number n with first values 0 and 1.~:a,b=0,1\nfor i in range(n):\n    a,b=b,a+b\nreturn @b@a@~n~n
+greedy Pack small items~With equal reward per item, choosing the lightest first leaves the most space. That assumption matters for greedy choices.~Count the most items that fit capacity 9 using these nonnegative weights.~:room=9\ncount=0\nfor x in sorted(xs,reverse=@True@False@):\n    if x<=room:\n        room-=x\n        count+=1\nreturn count~a
+best Maximum segment~At each position choose between restarting and extending. Track the global winner separately from the current segment.~Find the biggest nonempty contiguous sum.~:cur=best=xs[0]\nfor x in xs[1:]:\n    cur=max(x,cur+x)\n    best=max(best,cur)\nreturn @cur@best@~[[2,-4,3,-1],[-4,-2],[1,2],[5,-3,1]]
+profit Project · Best trade~Keep the cheapest earlier price. Comparing today with that minimum respects time order without testing every pair.~Find the maximum single buy-then-sell profit. Return zero if no gain is possible.~:low=xs[0]\ngain=0\nfor price in xs:\n    gain=max(gain,price-low)\n    low=@max@min@(low,price)\nreturn gain~[[5,1,7],[4,3,2],[1],[2,6,1,8]]
+#data xs d
+>Descriptive statistics
+size Sample size~Each reading contributes one observation. A sum measures quantity, while len counts observations.~Return the number of readings.~sum(xs)@len(xs)
+mean Arithmetic mean~The mean redistributes the total equally across all observations. Python division keeps fractions.~Return the average of the readings.~sum(xs) @//@/@ len(xs)
+span Range~Extreme values describe the endpoints. Their difference measures spread but ignores the middle.~Return maximum minus minimum.~max(xs) @+@-@ min(xs)
+middle Median of odd samples~Sorting puts the central rank at half the length rounded down for an odd count.~Return the middle value after sorting.~sorted(xs)[@0@len(xs)//2@]~[[1,7,3],[9],[0,0,4],[8,5,6,1,2]]
+median Even and odd medians~For odd lengths both central indices coincide. For even lengths they straddle the midpoint.~Average the two central ranks, including odd samples.~:a=sorted(xs)\nn=len(a)\nreturn (a[@0@ (n-1)//2@]+a[n//2])/2
+above Threshold counts~Each comparison can contribute a one. Equality changes the count when a reading sits exactly on a threshold.~Count readings at least 4.~sum(1 for x in xs if x@>@>=@4)
+share Proportions~Divide a matching count by the full sample size to compare groups with different sizes.~Return the fraction of values greater than 3.~sum(1 for x in xs if x>3) @* 1@/ len(xs)@
+center Centering observations~Subtracting the mean puts zero at the center. A negative residual lies below average.~Return each reading minus the mean.~:avg=sum(xs)/len(xs)\nreturn [x@+@-@avg for x in xs]
+variance Population variance~Squaring deviations prevents opposite signs canceling. Divide by population size when every member is present.~Compute the mean squared distance from the mean.~:m=sum(xs)/len(xs)\nreturn sum(@x**2@(x-m)**2@ for x in xs)/len(xs)
+distance Absolute deviations~Absolute distance treats opposite directions equally without amplifying large errors as strongly as squaring.~Return mean absolute distance from the value 3.~sum(abs(x-@0@3@) for x in xs)/len(xs)
+>Cleaning and grouping
+clean Normalize labels~Outer whitespace and case can split one category into several. Standardize before counting.~Trim every word and convert it to lowercase.~[x.strip().@upper@lower@() for x in xs]~f
+vocab Unique categories~A set collapses equivalent labels. Normalize before removing duplicates, then sort for reproducible output.~Return sorted unique trimmed lowercase labels.~sorted({x.strip()@.upper()@.lower()@ for x in xs})~f
+valid Remove sentinels~A placeholder for a missing measurement should be removed before averaging. Zero can be a real observation.~Drop only minus one from these nonnegative readings and placeholders.~[x for x in xs if x@>0@>=0@]~[[0,-1,4],[1,2],[-1],[]]
+fill Imputation~Filling a missing observation preserves the time index. A fixed replacement can affect the resulting average.~Replace minus one with zero and keep other values.~[@5@0@ if x==-1 else x for x in xs]~[[-1,4],[2],[-1,-1],[]]
+clamp Cap extremes~Clipping keeps one unusually large value from dominating a chart. It also loses information about the extreme.~Cap each reading at 5.~[@max@min@(x,5) for x in xs]
+bins Histogram bins~Integer division assigns equal width intervals. The left endpoint belongs to the new interval.~Count readings in bins 0–2, 3–5, 6–8 and 9–11.~:out=[0]*4\nfor x in xs:\n    out[x//@4@3@]+=1\nreturn out
+rank Competition rank~The number of strictly higher observations determines rank. Equal readings receive the same number.~Return one-based ranks in input order, highest first in rank.~[1+sum(1 for y in xs if y@<@>@x) for x in xs]
+fields Column projection~A record holds several fields about one entity. Selecting one key across records gives a column.~Collect xp values in row order.~[x["@id@xp@"] for x in xs]~r
+active Row filtering~A filter keeps whole records so the relationship between fields survives.~Keep only rows with positive xp.~[x for x in xs if x["xp"]@>=@>@0]~r
+leader Top records~Choose the record by a numeric field and then read its identity. A default handles empty input.~Return the ID of the highest xp row or minus one.~@min@max@(xs,key=lambda x:x["xp"])["id"] if xs else -1~r
+>Time series and reports
+growth Absolute change~The first and last readings define net change even when the path between them fluctuates.~Return last minus first.~xs[-1]@+@-@xs[0]
+change Relative change~Express a change relative to its starting size. Division by zero needs an explicit reporting convention.~Return net change divided by the first value or zero if it is zero.~(xs[-1]-xs[0])@*1@/xs[0]@ if xs[0] else 0
+rolling Moving average~A sliding mean smooths local noise. Each complete pair produces one result so a singleton yields no output.~Return the arithmetic mean of each adjacent pair.~[(a+b)@*1@/2@ for a,b in zip(xs,xs[1:])]
+smooth Trailing window~A three-reading window that ends today uses no future data. Begin at the third reading.~Return sums of all complete consecutive triples.~[sum(xs[i-@1@2@:i+1]) for i in range(2,len(xs))]
+scale Min-max normalization~Subtract the minimum before dividing by the range. Constant data has no range and needs a convention.~Map values to the interval zero to one. Use zeros for constant lists.~:lo=min(xs)\nr=max(xs)-lo\nreturn [(x-lo)@*1@/r@ if r else 0 for x in xs]
+errors Forecast errors~Compare a forecast with the next observed value. Using the previous value is a useful baseline.~Return absolute differences between successive readings.~[@b-a@abs(b-a)@ for a,b in zip(xs,xs[1:])]
+trend Trend direction~The sign of change describes direction even when the magnitude varies. Model ties explicitly.~Label each step 1 for up, 0 for flat or -1 for down.~[1 if b>a else @0@(-1 if b<a else 0)@ for a,b in zip(xs,xs[1:])]
+weighted Weighted mean~A weighted mean divides by total weight. A record with weight two counts twice.~Weight each reading by its position starting at one and compute the weighted mean.~:w=list(range(1,len(xs)+1))\nreturn sum(a*b for a,b in zip(xs,w))/@len(xs)@sum(w)@
+peaks Local peaks~A local peak exceeds both neighbors. Endpoints lack one of the comparisons and are skipped.~Return zero-based positions of strict local maxima.~[i for i in range(1,len(xs)-1) if xs[i-1]@>xs[i]<@<xs[i]>@xs[i+1]]
+summary Project · Sensor bulletin~A useful report labels statistics and records the sample size so a reader can judge the result.~Return a dictionary with count, low, high and mean for the readings.~{"count":len(xs),"low":min(xs),"high":max(xs),"mean":sum(xs)@*1@/len(xs)@}
+
