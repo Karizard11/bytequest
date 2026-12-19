@@ -220,3 +220,24 @@
 #challenge26 #previewPane:has(.sqlReport){min-height:0}
 
 .sqlReport .sqlChanges{padding:8px 12px 8px 28px;color:#a6f3df;background:#163632;border-radius:8px;font-size:14px}
+
+/* Temporary Linux workspace and separate, ungraded command prompt */
+.shellBox{min-width:0;max-width:100%;margin:14px 0;border:1px solid #35516a;border-radius:14px;background:#0c1c2b;padding:14px;color:#cfdee9;font-size:14px;overflow-wrap:anywhere}
+.shellBox :is(pre,code,input,label){font:14px/1.55 Mono,monospace}
+.shellBox code,.shellBox small{white-space:pre-wrap;display:block;color:#b3c9dc;margin-top:6px}
+.shellBox summary{cursor:pointer;color:#83e8ce;line-height:1.5;padding-block:4px}
+.shellBox .shellTree details{margin:3px 0 3px 10px;border-left:2px solid #395269;padding-left:9px}
+.shellTree details summary{font:13px/1.5 Mono,monospace;white-space:pre-wrap}
+.shellBox pre{color:#dbf5fc;background:#081423;font-size:14px;max-height:180px;white-space:pre-wrap;overflow:auto;padding:10px;border-radius:7px;margin:7px 0}
+.shellBox .shellError{color:#ffb292}
+.shellBox b{color:var(--mint)}
+.shellBox form,.shellTop,.shellTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.shellBox form{margin:10px 0 2px}
+.shellBox label{flex:1 1 140px;display:flex;gap:8px;align-items:center;color:var(--mint);background:#081322;border:1px solid #364960;border-radius:9px;padding:8px 10px;min-width:0}
+.shellBox label:focus-within{outline:2px solid var(--mint)}
+.shellBox label span{max-width:44%;overflow-wrap:anywhere}
+.shellBox label input{min-width:0;flex:1;padding:0;color:white;background:none;border:0;outline:0}
+.shellTools .link{font-size:13px;min-height:36px;padding-inline:0}
+.shellHelp{border-top:1px solid #263b52;padding-top:5px}
+.shellBox .shellHelp p{font-size:14px;line-height:1.5}
+#challenge26 #previewPane:has(.shellBox){min-height:0}

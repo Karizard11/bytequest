@@ -26,7 +26,7 @@ changes={
  'py':'Lesson 4 runs two lines in order. Repair comes at 9. Lessons 42 and 44 print totals and field lookups before functions at 45.',
  'js':'Lessons 14–16, 19, 24–26, 29 and 32 use console output and varied inputs. Functions start at lesson 33.',
  'rust':'Lesson 4 fills a message with a value. Learn numeric types and constants before diagnosing a mismatch at 9. Lessons 64, 84 and 86 avoid writing functions before lesson 91.',
- 'linux':'Start with a prompt, then the user, current folder, listing, relative paths and help. The navigation scenario is in lesson 9.',
+ 'linux':'Run commands in an isolated shell. Lesson 9 repairs a quoted path, lesson 40 compares job snapshots and lesson 100 automates a report with a backup.',
  'objjava':'Start with a wallet’s private balance. Decide where to validate a withdrawal before studying constructor inputs.',
  'modbus':'Compare two simulated device maps before deciding which table and offset identify a point.',
  'ml':'Distinguish the target from information known at prediction time. Learn about late inputs before testing for leakage.',

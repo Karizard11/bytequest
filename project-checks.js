@@ -1,3 +1,4 @@
+import {linuxCapstone} from './linux-course'
 import {sqlCapstone} from './sql-foundations'
 import {cssCapstone} from './css-foundations'
 import {htmlCapstone} from './html-foundations'
@@ -8,18 +9,6 @@ import {projectFor,projectKey} from './project-briefs'
 // Operations tracks use the simulator. Each control changes a real property
 // of this delivery plan. All previously introduced rules remain active.
 const policies={
- linux:[
- ['Keep paths with spaces together','Split each path on spaces','A file called Bay Logs must reach the command as one argument.'],
- ['Save errors separately','Send all output to the report','A reader needs clean data and a visible failure log.'],
- ['Handle an empty setting','Set a default only when absent','An empty value is present but still unusable in this job.'],
- ['Propagate the failing exit status','Always report success','Automation depends on a nonzero status when the report fails.'],
- ['Pass the supplied filename','Use a fixed private path','The next operator supplies another filename.'],
- ['Count only matching records','Count headers as records','A title would inflate the daily total.'],
- ['Set the scheduled environment','Rely on interactive settings','The job runs without a person opening a terminal.'],
- ['Record the last successful run','Record start time as success','A job can start and still fail.'],
- ['Restore to a practice location','Replace the only copy first','An incomplete backup would destroy the remaining good copy.'],
- ['Compare the rebuilt report with known data','Accept any nonempty file','A partial report can have plenty of text.']
- ],
  gitops101:[
  ['Inspect the proposed snapshot','Assume all edits are related','The working folder contains a separate fix.'],
  ['Stage one purpose at a time','Combine the two changes','The reviewer must be able to undo one change alone.'],
@@ -135,6 +124,7 @@ function stationChecks(stage){
 }
 
 export function projectChecks(c,n){
+ if(c.id==='linux')return linuxCapstone(n)
  if(c.id==='sql')return sqlCapstone(n)
  if(c.id==='css')return cssCapstone(n)
  if(c.id==='html')return htmlCapstone(n)

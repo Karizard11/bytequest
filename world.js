@@ -376,7 +376,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
    Object.assign(out,portfolioCaps(v),clientPortfolio(v),bayFiles(v))
    for(const course of library)for(const item of course.lessons){
     const src=v.deployed['chapter_'+item.key]
-    if(src && item.foundation?.mode==='Mini-project')out['Chapters/'+course.id+'/'+pad(item.j)+'.'+course.id]=src
+    if(src && item.foundation?.mode==='Mini-project')out['Chapters/'+course.id+'/'+pad(item.j)+'.'+(course.id==='linux'?'sh':course.id)]=src
    }
    for(const k of keys){
     const i=+k.slice(1)

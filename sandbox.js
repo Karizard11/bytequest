@@ -1,3 +1,4 @@
+import {checkShell} from './shell'
 import {pythonLiteral,assignment} from './python-values'
 import {classLab} from './objectlab'
 import {runC} from './clab'
@@ -23,6 +24,7 @@ const ordered=v=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.f
 import _ from 'lodash'
 import * as d3 from 'd3-array'
 self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
+ if(lang==='Shell')return postMessage(checkShell(code,spec.shell))
  if(['C#','Java','C++'].includes(lang)){
   if(!poly)return postMessage(runC(code,lang,spec))
   try{

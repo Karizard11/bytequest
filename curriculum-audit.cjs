@@ -123,5 +123,6 @@ assert.equal(plan(0,3).tasks[1].spec.output,"Welcome\nAboard");
 assert.match(plan(0,8).tasks[0].prompt,/Python run this line/);
 assert.equal(plan(36,3).tasks[1].spec.swaps[0][2],"Seats 7");
 assert.equal(plan(49,0).tasks.length,1);
-assert.equal(plan(49,8).tasks.at(-1).prompt,cases[0][0][0]);
+assert.equal(plan(49,8).tasks[0].l.lang,"Shell");
+assert.equal(plan(49,8).tasks[0].spec.shell.fixtures.length,3);
 console.log("Output before repair, first incidents and JS pattern examples passed");

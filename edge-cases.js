@@ -1,6 +1,18 @@
 // Each follow-up is a prediction, followed by the correct response, two
 // distractors and a debrief. Python and JS also run this input in the worker.
 export const cases = {
+  linux: [
+    ["After cd logs, what does cd .. select?", "/work", "/work/logs", "/", "Two dots select the parent of the current folder."],
+    ["A log contains only OK rows. What will wc -l < alerts print after filtering?", "0","1","No output","The redirect still creates an empty file. wc reports a zero count."],
+    ["REGION is set to empty text. Which test succeeds?", '[ -z "$REGION" ]','[ -n "$REGION" ]','[ -f "$REGION" ]',"The -z test checks for a zero-length string, even when the variable exists."],
+    ["A job is listed as [2] 38 Running watch. Which number identifies its process?", "38","2","Both","The bracketed number is local to the job list. The next number is the PID."],
+    ["A file has just one line. How many lines do head -n 1 and tail -n 1 print together?", "2","1","0","Each command reads the same line independently."],
+    ["A warning appears twice with an OK row between. What lets uniq -c count both together?", "Sort the labels first","Run uniq first","Use head -n 1","uniq groups neighbours. Sorting puts equal labels together."],
+    ["What time does 5 0 * * * specify?", "00:05","05:00","Every five minutes","The minute comes first. Hour zero is midnight."],
+    ["An empty ready file exists. Which test succeeds?", "[ -f ready ]","[ -s ready ]","[ ! -f ready ]","A zero-byte file still exists. The size test fails."],
+    ["Why put manifest outside the restored folder?", "To keep it out of its own listing","To sort the names","To make the backup writable","The shell creates a redirected output file before find starts listing."],
+    ["The input exists but has no bytes. Which file should supply the report?", "backup/service","The empty input","reports/old","The size test fails for empty and missing inputs. Both use the fallback."]
+  ],
   py: [
     ["Mia Rose boards at Pier 7. How many output lines are there?", "4","6","2","A space inside a reply stays on the same line. Two labels and two replies make four lines.",
       [["Mia Rose","Pier 7"],"Welcome\nMia Rose\nDock\nPier 7"]],

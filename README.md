@@ -30,7 +30,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS and SQL. Run `npm run audit:courses` to see the remaining courses.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces the eight course targets for Python, HTML, CSS, SQL and Linux. Run `npm run audit:courses` to see the remaining courses.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 
@@ -41,6 +41,7 @@ python3 -m venv .venv
 .venv/bin/python html-check.py
 .venv/bin/python css-check.py
 .venv/bin/python checkxp26.py
+.venv/bin/python shell-check.py
 .venv/bin/python smoke.py
 .venv/bin/python offline-check.py
 .venv/bin/python offline-check.py ../outputs/ByteQuest.html
@@ -65,6 +66,16 @@ Use `.venv/bin/python css-check.py` to run Chrome and add `webkit` for WebKit. T
 SQL keeps its 30 three-stage lessons in `sqlcourse.js`. The other 70 core positions and five staffing projects live in `sql-foundations.js`. Each workshop uses a new in-memory SQLite database for each of three datasets. `sqlworker.js` compares rows by value and type, preserves duplicates and checks order when requested. `sql-grid.js` renders tables, differences, transaction snapshots and query plans. For a write exercise, set the target table and operation in `spec.change` and specify COMMIT or ROLLBACK for a transaction. The worker checks the intermediate state as well as the final table.
 
 Run `node sql-check.cjs` to verify the predictions, query and write tasks, alternative solutions and common mistakes in the same SQLite engine used offline. This check runs in `npm test`. The standalone tests in `maintenance-check.py` also cover mobile predictions, changed records, the query plan, rollback and a downloaded SQL script.
+
+## Linux terminal and scripts
+
+All 104 main Linux lessons and the five Operations report capstones use the bounded interpreter in `shell.js`. `linux-course.js` supplies the teaching material and three starting workspaces per task. `shell-view.js` renders practice sessions, file previews and submitted results. The runner sends scripts to the bundled worker. Learner text is parsed as data and never passed to a host shell.
+
+The practice prompt replays accepted commands on a fresh first workspace in order. **Copy to script** replaces the editor contents. **Check script** starts over for each workspace. The grader compares output, errors, exit status, final folder, directories, file contents, modes and simulated processes against the reference script. A different sequence of supported commands can reach the same result. Independent tests also check the ten chapter projects against explicit output and file expectations.
+
+Run `node --test shell.test.cjs` for the worker, grading and isolation tests. After building, run `.venv/bin/python shell-check.py` for Chrome or add `webkit` for WebKit. Use `node course-quality-audit.cjs --course=linux --strict=linux` to check the lesson structure. Keep the first 100 titles and worked examples in sync with `review25/tracks.json` and `ops26.txt`.
+
+## Runtime and course banks
 
 Most Python lessons use Skulpt. Lessons 86–90, 96 and 100 use the bundled Pyodide core for CSV, local files and statistics. Scientific Python and the Blender simulation also use Pyodide. For `spec.fileInput` the first argument is file contents. The grader writes each fixture into a new temporary directory in the worker and passes its path to the learner’s function. `pythonTrial` provides the same setup in custom runs and exported programs. Use `node python-foundations.test.cjs` to run both graders without the browser.
 

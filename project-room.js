@@ -1,3 +1,4 @@
+import {terminal,shellResult} from './shell-view'
 import {cssDocument} from './css-checks'
 import {gem} from './html-asset'
 import {gates,projectFor,stageNames,projectKey,projectScore} from './project-briefs'
@@ -71,8 +72,9 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
  const next=()=>todo()<0?tasks.length:todo()
  const earlier=gates.slice(0,n).map((_,i)=>snapshot(c,i,v))
  const won=()=>!!v.wins[id]
- let edit,job,token=0,busy=false
+ let edit,job,practice,token=0,busy=false
  function dispose(){
+  practice?.cancel();practice=null
   token++;busy=false;job?.cancel();job=null;edit?.destroy();edit=null
  }
  mount('<div hidden><div id="viewport"></div></div><div class="build11" style="--accent:'+c.color+'">'+
@@ -168,6 +170,10 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   }else{
    inputs.innerHTML='<div class="fileBar11"><b>'+esc(code?.lang||t.file)+'</b><span id="where11"></span></div><div id="projectEditor"></div>'
    edit=editor(code?.lang||'Text',src(i),change,run,el('projectEditor'),el('where11'))
+   if(t.spec?.shell){
+    practice=terminal(t.spec.shell,text=>edit.dispatch({changes:{from:0,to:edit.state.doc.length,insert:text}}),()=>busy)
+    inputs.before(practice.box)
+   }
   }
   async function run(){
    if(busy)return
@@ -185,6 +191,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
      job=executeLesson(el('runPreview11'),code,value,t.spec)
      const res=await job.result
      if(my!==token||res.canceled)return
+     if(t.spec?.shell)shellResult(el('runPreview11'),res,t.spec.shell)
      if(code.lang==='SQL')el('runPreview11').innerHTML=sqlResult(res)
      err=res.error||''
      result=res.output|| (res.grid?JSON.stringify(res.grid):'')

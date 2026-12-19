@@ -8,7 +8,7 @@ Two weekly challenges earn three crystals each. Fix three bugs or finish a chapt
 
 ## Chapter projects
 
-Look for the mini-project at the end of each ten-lesson chapter in Python, HTML, CSS and SQL through lesson 100 and JavaScript through lesson 50. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
+Look for the mini-project at the end of each ten-lesson chapter in Python, HTML, CSS, SQL and Linux through lesson 100 and JavaScript through lesson 50. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
 
 Complete all ten lessons in any order for a recap. **Export chapter portfolio** downloads the project source and a chapter record. **Export work** on the project also includes supporting files when needed, such as sample inputs, HTML for CSS or a SQL database setup.
 
@@ -40,6 +40,14 @@ In SQL lesson 4, open **Starting tables**, predict the result, then write your o
 
 Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. In the mobile browser, use Task, Code and Output to move between panels.
 
+## Try the Linux terminal
+
+Choose **Courses → Linux & shell scripting**. Start with lesson 1 or try the first project in lesson 10. In the practice terminal, enter `pwd` and press Enter to see the current folder. Try `ls`, then `cd logs`, then `cat 'last run'`. Open **Workspace** to read a file. A quoted name with a space stays together as one argument.
+
+**Reset terminal** starts the practice session over. **Copy to script** replaces the script in your editor with the commands from practice. You can edit them before choosing **Check script**. Each check starts from the original workspace. The grader uses three scenarios, so make sure your script also handles changes in file contents, settings and names. If a check fails, compare the expected result with the folder and files shown after that run.
+
+This is a teaching simulator. It cannot change your computer’s files or processes. It recognises a limited set of commands, uses literal text searches and records permissions without enforcing them. It checks schedules without running scheduled jobs. Keep the exported scripts in the simulator. A real terminal could change or delete real files.
+
 ## Plan an independent project
 
 1. Open Extras in the course outline and read Starting skills & course plan. Work through the first chapters and the five integrated project milestones.
@@ -53,7 +61,7 @@ For example, Python's Automation project imports station reports. At lesson 133,
 
 65 Academy courses contain 7,869 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
 
-Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 3,068 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
+Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 2,936 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
 
 - Course coverage.csv breaks down each path and separate practice counts.
 - Curriculum review.csv gives each Academy course's first concept, goal, teaching risks, chapter sequence and assessment mix.

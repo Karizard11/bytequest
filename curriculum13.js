@@ -1,3 +1,4 @@
+import {installLinux} from './linux-course'
 import {plans} from './blueprints13'
 import {extensions} from './extension13'
 import {projectFor} from './project-briefs'
@@ -92,6 +93,7 @@ export function organise(library,plan){
   c.practicumStart=c.mainCount
   extras.forEach(g=>attach(g,true))
   c.positions12=before.map(r=>r.p)
+  if(c.id==='linux')installLinux(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

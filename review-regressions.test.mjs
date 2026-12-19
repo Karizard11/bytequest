@@ -213,7 +213,7 @@ test("Targets use Python literals recursively and keep JavaScript spellings else
 test("Prerequisites describe the supported tools and language experience", () => {
   const course=id=>paths.exports.library.find(c=>c.id===id);
   for(const id of ["cpp","go","rust"])assert.match(course(id).prior,/After one language/);
-  assert.match(course("linux").prior,/does not run terminal commands/);
+  assert.match(course("linux").prior,/simulated shell/);
 });
 
 test("React keys, Studio framework examples and Linux checkpoints stay in context", () => {

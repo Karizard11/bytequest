@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Linux terminal workshops
+
+- Replaced the 104 main Linux activities and five Operations report checklists with script exercises in isolated workspaces.
+- Added a practice terminal, file inspector, three scenarios per submission and ten chapter projects with bonus predictions.
+- Added script and sample workspace exports, plus an automatic curriculum check for Linux.
+
 ## Offline learning rewards
 
 - Added optional daily goals, weekly freezes and learning quests, six badges, XP levels and cosmetic rewards.

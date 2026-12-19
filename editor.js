@@ -21,6 +21,7 @@ import {
   indentWithTab,
 } from "@codemirror/commands";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import {shell} from "@codemirror/legacy-modes/mode/shell";
 import {sql,SQLite} from "@codemirror/lang-sql";
 import { python } from "@codemirror/lang-python";
 import { javascript } from "@codemirror/lang-javascript";
@@ -51,6 +52,7 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
   const mode =
     {
       Python: python,
+      Shell: ()=>StreamLanguage.define(shell),
       SQL: () => sql({dialect:SQLite,upperCaseKeywords:true}),
       HTML: html,
       CSS: css,
