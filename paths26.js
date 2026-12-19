@@ -1,3 +1,4 @@
+import {foundation} from './python-foundations'
 import {operations} from './operations13'
 import {organise} from './curriculum13'
 import {addDepth} from './depth'
@@ -22,6 +23,7 @@ import {courses} from './catalog'
 export const library=raw.map(({i,id,name,goal,prior,units})=>{
  const base=courses[i],kit=kits[i-55]
  const lessons=units.flatMap((unit,j)=>unit.items.map(([title,kind,old,info],k)=>({
+  foundation:id==='py'?foundation(j*10+k+1):undefined,
   title:(id==='cs'&&beaconTitle(j*10+k+1))||title,kind,old,info,group:unit.title,j,k,p:j*10+k,
   key:kind==='Existing'?base.lessons[old].key:kind==='Studio anchor'?'r'+(i-55)+'_'+j:'learn26_'+i+'_'+(j*10+k)
  })))
@@ -41,7 +43,7 @@ library.push(...aiCourses)
 for(const c of library){
  if(!c.ai&&!c.kit){
   for(const row of c.lessons){
-   if(row.kind==='Recall' && row.j===2 && !(c.id==='cs'&&row.p===26))row.title='Carry forward · '+c.units[1].title+' to '+c.units[2].title
+   if(!row.foundation && row.kind==='Recall' && row.j===2 && !(c.id==='cs'&&row.p===26))row.title='Carry forward · '+c.units[1].title+' to '+c.units[2].title
   }
  }
  c.coreCount=c.lessons.length
@@ -108,6 +110,13 @@ export function plan(ci,p){
  const c=library[ci],r=c.lessons[p],{j,k,kind}=r,unit=c.units[j],kit=c.kit
  if(r.studio)return r.studio.make(question)
  if(c.id==="cs"&&beaconTitle(p+1))return beaconPlan(p+1,question)
+ if(r.foundation){
+  const {mode,guide}=r.foundation,tasks=[]
+  if(p===8)tasks.push(syntaxCheck(question))
+  if(p===3)tasks.push({...question('Which message appears first?\nprint("Leave")\nprint("Arrive")','Leave',['Arrive','Both on the same line'],'Python runs the top line first. Each print puts its message on a new line.'),guide})
+  tasks.push(application(ci,p))
+  return {mode,example:guide.sample,meaning:guide.trace,focus:guide.title,lead:guide.idea,tasks,revision:'py14'}
+ }
  if(c.ai)return aiPlan(c,p,question)
  const beginner=beginnerPlan(ci,p,question)
  if(beginner)return beginner
@@ -255,9 +264,7 @@ export function plan(ci,p){
   const applied=linked[Math.min(linked.length-1, Math.max(0,now.findIndex(x=>x[0]===f[0])))]
   lead=task?task.why:meaning+' '+(applied?'Use the module workshop to practise '+c.base.lessons[applied.old].title+'.':'Decide which action fits the situation, then check its effect.')
   const first=transferCheck(c.id,p,r.title,meaning,question) || (pool.length===1 && opening(c.id,r.title,meaning,question))
-  if(ci===0 && p===8)tasks.push(syntaxCheck(question))
-  else if(ci===0 && p===3)tasks.push({...question('Which message appears first?\nprint("Leave")\nprint("Arrive")','Leave',['Arrive','Both on the same line'],'Python runs the top line first. Each print puts its message on a new line.'),guide:explain(f)})
-  else if(first)tasks.push(first)
+  if(first)tasks.push(first)
   else match(f,!task && kind==='Stress test'?0:1)
   if(task) {
    tasks.push(task)

@@ -32,7 +32,7 @@ export function orient(host,c,r,library,show){
  const clean=x=>String(x).replace(/~([^~\n]+)~/g,'$1')
  const refs=r.skill.refs
  add('summary','Learning goal & earlier skills')
- add('p',clean(r.skill.teaches))
+ add('p',clean(r.foundation ? r.skill.goal : r.skill.teaches))
  if(!r.p&&c.design)add('p',c.design.primer)
  if(!refs.length)add('small',c.prior)
  else for(const ref of refs){

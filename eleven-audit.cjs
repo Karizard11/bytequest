@@ -14,7 +14,7 @@ for(const c of library){
   const model=plan(c.ci,r.p)
   if(r.kind==='Test lab')bench++
   if(r.kind==='Specialist')custom++
-  const row=[c.name,r.optional?r.p-c.mainCount+1:r.p+1,r.group,r.studio?.release?'Delivery':r.kind,r.title,c.kit?'Studio':'Academy',r.kind==='Shared'?library[r.studio.source].name:'',r.creditKey||r.key,r.skill.requires,r.skill.teaches,r.skill.goal,r.skill.refs.map(x=>x.key).join(' / '),r.track!=null?c.design.branches[r.track].name:'']
+  const row=[c.name,r.optional?r.p-c.mainCount+1:r.p+1,r.group,r.studio?.release?'Delivery':r.foundation?.mode||r.kind,r.title,c.kit?'Studio':'Academy',r.kind==='Shared'?library[r.studio.source].name:'',r.creditKey||r.key,r.skill.requires,r.skill.teaches,r.skill.goal,r.skill.refs.map(x=>x.key).join(' / '),r.track!=null?c.design.branches[r.track].name:'']
   if(r.optional){optional.push(row);continue}
   lessons.push(row)
   if(model.legacy!=null)continue

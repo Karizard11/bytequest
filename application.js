@@ -1,5 +1,7 @@
 // Each task describes an observable outcome. Solutions are examples for hints
 // and export. Only the worker evaluates a submission.
+import {foundation} from "./python-foundations"
+import {pythonLiteral, assignment} from "./python-values"
 const py = "Python", js = "JavaScript";
 function program(lang, caption, topic, start, answer, spec, why) {
   return { l:{lang}, caption, topic, start, answer, spec, why, application:true };
@@ -9,7 +11,7 @@ export function crewPlan(question) {
   return {
     mode:"Harbor shift", focus:"A different count", lead,
     example:"crates_on_deck = 8\nprint(crates_on_deck + 1)",
-    meaning:"The name tells us what the 8 counts. Taking on one crate gives 9. Changing the starting value changes the result without rewriting the calculation.",
+    meaning:"The + sign adds two numbers. The name tells us what the 8 counts. Taking on one crate gives 9. Changing the starting value changes the result without rewriting the calculation.",
     tasks:[
       question("The boat carries both people and crates. Which name makes it easiest to spot how many people are aboard?",
         "people_aboard = 3",["x = 3","cargo_weight = 3"],
@@ -45,55 +47,17 @@ const one = (...pairs)=>pairs.map(([x,y])=>[[x],y]);
 const python = {
   1:()=>program(py,"Fix the greeting","Run the starter code. Python tries to look up a name called Hi. Change the line so it displays the message Hi instead.",
     "print(Hi)",'print("Hi")',{output:"Hi"},"Quotes tell Python to use the letters as text. You can use a matching pair of single or double quotes."),
-  3:()=>program(py,"Send two messages in order","Make the board display Welcome on the first line and Aboard on the second.",
-    'print("Aboard")\nprint("Welcome")','print("Welcome")\nprint("Aboard")',{output:"Welcome\nAboard"},"Each print starts a fresh line. Put the instruction for the first message first."),
-  8:()=>program(py,"Repair the departure sign","The sign should display Ready. Try the broken code to see Python’s error, then repair it.",
-    'print("Ready"','print("Ready")',{output:"Ready"},"A call needs matching parentheses. The quotes mark the start and end of the message."),
-  13:()=>program(py,"Price the trip","Each trip costs 2 coins plus 4 per rider. The game supplies riders. Print the total.",
-    "print(___)","print(2 + riders * 4)",{inputPrint:["riders",[[3,14],[0,2],[5,22]]]},"Multiply riders by 4 before adding the fixed fee once."),
-  14:()=>program(py,"Count one more ticket","The game supplies tickets as text. Print the number after one more sale.",
-    "print(___)","print(int(tickets) + 1)",{inputPrint:["tickets",[["12",13],["0",1],["9",10]]]},"Convert the text to a number with int before adding one."),
-  15:()=>program(py,"Clean a name tag","The game supplies tag. Print it without spaces at either end. Keep spaces between words.",
-    "print(___)","print(tag.strip())",{inputPrint:["tag",[["  Jo ","Jo"],["A B","A B"],[" C  D ","C  D"]]]},"strip() removes outer whitespace without changing the middle."),
-  18:()=>program(py,"Read a padded count","The game supplies count as text with possible spaces or leading zeros. Print its integer value.",
-    "print(___)","print(int(count))",{inputPrint:["count",[[" 7 ",7],[" 012",12],["0 ",0]]]},"int can read a whole number surrounded by spaces."),
-  23:()=>program(py,"Check both boarding rules","The game sets paid and ready to True or False. Print True only when both are true.",
-    "print(___)","print(paid and ready)",{flags:true},"and requires both conditions to hold."),
-  24:()=>program(py,"Choose a ticket","The game supplies age. Print Adult from 18, Teen from 12 to 17, and Child below 12.",
-    'if age >= 18:\n    print("Adult")\nelif ___:\n    print("Teen")\nelse:\n    print("Child")',
-    'if age >= 18:\n    print("Adult")\nelif age >= 12:\n    print("Teen")\nelse:\n    print("Child")',
-    {inputPrint:["age",[[18,"Adult"],[12,"Teen"],[11,"Child"],[16,"Teen"]]]},"An elif runs only if the earlier condition failed. The adult branch already handles ages 18 and up."),
-  25:()=>program(py,"Call the first passenger","The game supplies a list called names. Print its first entry, or None when it is empty.",
-    "print(___)","print(names[0] if names else None)",{inputPrint:["names",[[["Ana","Jo"],"Ana"],[[],"None"],[["Lee"],"Lee"]]]},"Check that the list contains an entry before reading index 0."),
-  28:()=>program(py,"Test the age limit","The game supplies age. Print True if the rider is at least 12, otherwise print False.",
-    "print(age > 12)","print(age >= 12)",{inputPrint:["age",[[13,"True"],[12,"True"],[11,"False"]]]},"At least includes a rider whose age is exactly 12."),
-  33:()=>program(py,"Make a spare list","The game sets stock to a list. Assign an independent copy to spare. Changing the spare list must leave the original alone.",
-    "spare = stock","spare = stock.copy()",{probes:[["spare == stock",true],["spare is stock",false]],setup:"stock = [2, 7, 9]"},"Assigning a list creates another name for the same list. A slice or copy() gives a separate outer list."),
-  34:()=>program(py,"Total the holds","The game supplies counts, a list of cargo counts. Print their sum. An empty list totals zero.",
-    "total = 0\nfor count in counts:\n    total = ___\nprint(total)",
-    "total = 0\nfor count in counts:\n    total += count\nprint(total)",
-    {inputPrint:["counts",[[[3,2],5],[[],0],[[1,2,4],7]]]},"Each step adds to the running total. Replacing the total with the latest count loses earlier cargo."),
-  35:()=>program(py,"Print every tag","The game supplies tags. Print each tag on its own line, including the last. An empty list prints nothing.",
-    "for i in range(len(tags) - 1):\n    print(tags[i])","for tag in tags:\n    print(tag)",
-    {inputPrint:["tags",[[["A","B"],"A\nB"],[[], ""],[["C"],"C"]]]},"A loop over the list visits each item. range already excludes its upper bound."),
-  38:()=>program(py,"Find the last crate","The game supplies a nonempty list called tags. Print the final tag.",
-    "print(___)","print(tags[-1])",{inputPrint:["tags",[[["A","B"],"B"],[["Solo"],"Solo"],[["X","Y","Z"],"Z"]]]},"Index -1 selects the last item regardless of length.")
 };
 
 function pythonTask(n) {
+  const lesson=foundation(n+1);
+  if(lesson)return {...lesson.task};
   const custom=python[n];
   if(custom)return custom();
   const solve=(...a)=>fn(py,...a);
   const ask=(goal,start,answer,probes,why)=>program(py,goal,"Use the names shown in the starter so the tests can call your code.",start,answer,{probes},why);
   const core=(...a)=>({...solve(...a),l:{lang:py,science:"core"}});
   switch(n){
-    case 41:return program(py,"Show the crate total","The game supplies waiting and loaded. Display their combined total.",
-      "print(___)","print(waiting + loaded)",{inputPrint:["waiting, loaded",[[[3,2],5],[[0,5],5],[[2,7],9]]]},"Moving a crate between groups leaves the total unchanged.");
-    case 43:return program(py,"Check the bow","The game supplies a dictionary called boat. Print the count for the key bow.",
-      "print(___)",'print(boat["bow"])',{inputPrint:["boat",[[{bow:3,stern:4},3],[{stern:8,bow:0},0],[{bow:5,stern:2},5]]]},"The key bow identifies the hold regardless of field order.");
-    case 45:case 48:return ask("Return the combined load, including when a hold is empty.",
-      "def unload(bow, stern):\n    print(bow + stern)","def unload(bow, stern):\n    return bow + stern",
-      [["unload(0, 4)",4],["unload(5, 0)",5],["unload(3, 2)",5]],"return sends a number back to the caller. print only displays it.");
     case 53:return solve("Return only positive counts, in their original order.","rows","return [x for x in rows if x > 0]",one([[2,0,-1,4],[2,4]],[[0],[]],[[],[]]),"A filter condition decides whether to keep each row.");
     case 54:return solve("Convert text to an integer. Return None for malformed text.","text","try:\n    return int(text)\nexcept ValueError:\n    return None",one(["12",12],["x",null],["0",0]),"Catch ValueError at the conversion so unrelated failures remain visible.");
     case 55:return ask("Give each Cargo object its own count.",
@@ -197,9 +161,12 @@ export function application(ci,p) {
     const {names,rows}=t.spec.logCases;
     t.target=rows.slice(0,3).map(([args,result])=>names.map((name,n)=>name+" = "+JSON.stringify(args[n])).join(", ")+" → "+String(result)).join("\n");
   }
+  if(t.spec.flags)t.target="paid = True, ready = True → True\npaid = True, ready = False → False";
+  if(ci===0 && t.spec.rows)t.target=t.spec.rows.slice(0,3).map(([args,want])=>
+    t.spec.expr+"("+args.map(pythonLiteral).join(", ")+") → "+pythonLiteral(want)).join("\n");
   if(t.spec.inputPrint) {
     const [name,cases]=t.spec.inputPrint;
-    t.target=cases.map(([x,y])=>name+" = "+JSON.stringify(x)+" → "+String(y).replaceAll("\n"," ↵ ")).join("\n");
+    t.target=cases.map(([x,y])=>assignment(name,x)+" → "+(y===""?(t.spec.blankLine?"blank line":"no output"):String(y).replaceAll("\n"," ↵ "))).join("\n");
   }
   return t;
 }

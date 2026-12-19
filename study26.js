@@ -9,6 +9,7 @@ import { prepareGuide } from './teaching';
 import { showLive, labControls } from "./ai-view";
 import { editor } from "./editor";
 import { executeLesson } from "./runner";
+import { assignment, pythonLiteral } from "./python-values";
 import { crewArrival } from "./application";
 import { archive, audit, langFile } from "./voyage";
 import { library, cleared, earned, plan, studyTasks } from "./paths26";
@@ -82,6 +83,16 @@ export function workshop({
     ];
     const files = { "Review.txt": report.join("\n") };
     tasks.forEach((t, n) => {
+      let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
+      let example = "";
+      if (t.l?.lang === "Python") {
+        const spec=t.spec;
+        if(spec.inputPrint)setup=assignment(spec.inputPrint[0],spec.inputPrint[1][0][0])+"\n";
+        if(spec.crewInput)setup=spec.crewInput+" = 3\n";
+        if(spec.flags)setup="paid, ready = True, False\n";
+        if(spec.stdin)files["Sample-input.txt"]=spec.stdin[0][0].join("\n")+"\n";
+        if(r.foundation && spec.rows)example="\n\nprint("+spec.expr+"("+spec.rows[0][0].map(pythonLiteral).join(", ")+"))\n";
+      }
       if (!t.choices && !t.lab)
         files["Part-"+(n+1)+"-"+(
           t.l
@@ -107,7 +118,7 @@ export function workshop({
             : c.kit && t.answer === c.kit.script
               ? c.kit.file
               : "Step-" + (n + 1) + ".txt")
-        ] = (t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "") + (saved(n) ?? t.answer);
+        ] = setup + (saved(n) ?? t.answer) + example;
     });
     tasks.forEach((t, n) => {
       if (!t.lab) return;
@@ -208,7 +219,7 @@ export function workshop({
     root.innerHTML = '<h1>'+esc(clean(guide.title))+'</h1><p>'+esc(clean(guide.idea))+'</p>'+
       '<div class="demoBox26"><pre></pre><p aria-live="polite"></p></div>'+
       '<div class="variants26"></div>'+
-      '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':'Try the activity')+icon("arrow-right")+'</button>';
+      '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':model.mode==='Mini-project'?'Start the project':model.mode==='Debug'?'Debug the program':'Try the activity')+icon("arrow-right")+'</button>';
     orient(root,c,r,library,show)
     if(!r.depth)connectLesson(root,c,r)
     if(r.kind==='Shared'){
@@ -328,6 +339,7 @@ export function workshop({
         : t.l
           ? t.spec.crewAssignment ? "Keep print available for the next step. Spaces around = are optional."
             : t.spec.capacity ? "The last check changes the limit to 12. Use your named constant so the calculation adapts."
+            : t.spec.stdin ? "Try your own replies or run all "+t.spec.stdin.length+" checks to complete this lesson."
             : t.spec.inputs ? "C# practice subset · The input changes between tests. Use the supplied variable." : t.application ? "Try your own solution. Run it to see what happens." : "Run your solution against the lesson checks."
           : "Guided repair · Checks the supplied file structure without running a compiler. Keep its names and change only the faulty operations.";
       const repairs = t.repair ? '<details class="review"><summary>Repair brief</summary>' +
@@ -343,6 +355,25 @@ export function workshop({
         info.className="review"
         info.innerHTML="<summary>"+esc(t.context[0])+"</summary><pre>"+esc(t.context[1])+"</pre>"
         host.querySelector(".bar26").before(info)
+      }
+      if(t.spec?.stdin){
+        const [lines, expected]=t.spec.stdin[0];
+        const sample=document.createElement("div");
+        sample.className="sample26";
+        sample.innerHTML='<div><strong>Example input</strong><pre>'+esc(lines.join("\n"))+'</pre></div>'+
+          '<div><strong>Expected output</strong><pre>'+esc(expected)+'</pre></div>';
+        host.querySelector(".bar26").before(sample);
+        const trial=document.createElement("details");
+        trial.className="trial26";
+        trial.innerHTML='<summary>Try my input</summary><label for="replies26">One reply per line · '+lines.length+' per run</label>'+
+          '<textarea id="replies26" spellcheck="false" maxlength="2000" rows="'+Math.max(2,lines.length)+'"></textarea>'+
+          '<button type="button" class="subtle" id="trial26">Run with my input</button>';
+        host.querySelector(".tools26").before(trial);
+        $("replies26").value=lines.join("\n");
+        $("trial26").onclick=()=>run(true);
+        $("replies26").oninput=()=>{
+          if(!busy){feedback(""); $("result26").hidden=true; $("replay26").hidden=true;}
+        };
       }
       if(t.spec?.inputs){
         const setup=document.createElement("div");
@@ -385,7 +416,7 @@ export function workshop({
         );
       }
       selectGap();
-      $("check26").onclick = run;
+      $("check26").onclick = () => run();
       $("reset26").onclick = () => {
         if (!busy) {
           resetCode(t.start);
@@ -400,16 +431,18 @@ export function workshop({
           hints === 2
             ? "<p>One possible solution</p><pre>" + esc((t.spec?.inputs?t.spec.inputs[0][0]+"\n":"")+t.answer) + "</pre>"
             : hints === 1
-              ? "<p>" + esc(clean(t.spec?.inputs?t.guide.idea:t.why)) + "</p>"
+              ? "<p>" + esc(clean(t.hint || (t.spec?.inputs?t.guide.idea:t.why))) + "</p>"
               : "";
         $("hint26").textContent = ["Hint", "Example", "Hide"][hints];
       };
     }
   }
-  async function run() {
+  async function run(trial = false) {
     if (closed || busy || !ed || $("modal").open) return;
     const t = tasks[i],
       src = ed.state.doc.toString();
+    const preview = trial === true && !!t.spec?.stdin;
+    const spec = preview ? {previewInput:$("replies26").value.split("\n")} : t.spec;
     if (src.length > 16000)
       return feedback("Shorten the draft to 16,000 characters or fewer before checking it.");
     let error = "", binding;
@@ -429,10 +462,11 @@ export function workshop({
     } else {
       busy = true;
       $("check26").disabled = true;
-      feedback("Running lesson checks…");
+      if(t.spec.stdin)$("trial26").disabled=$("replies26").disabled=true;
+      feedback(preview ? "Trying your input…" : "Running lesson checks…");
       job?.cancel();
       try {
-        job = executeLesson($("previewPane"), t.l, src, t.spec);
+        job = executeLesson($("previewPane"), t.l, src, spec);
         const res = await job.result;
         if (closed) return;
         error = res.error || "";
@@ -453,10 +487,15 @@ export function workshop({
           else if (/NameError|is not defined/.test(error))
             error += t.spec.crewInput ? "\nYour starting count is called "+t.spec.crewInput+". Use that name exactly as you defined it." :
               "\nDefine a name before reading it. Check for a leftover ___ or a spelling change.";
+          else if (r.foundation && /IndexError/.test(error)) error += "\nIs the list empty? Check its length before reading an item.";
+          else if (t.spec.stdin && /TypeError/.test(error)) error += "\nEach reply starts as text. Use int() for whole numbers before doing arithmetic.";
+          else if (t.spec.stdin && /ValueError/.test(error)) error += "\nCheck which line you are converting. A whole number can contain digits and a leading sign.";
+          else if (r.foundation && t.spec.rows && /Got None/.test(error)) error += "\nCheck that your function returns a value on every path. Printing alone leaves the caller with None.";
           else if (t.spec.crewInput && /TypeError/.test(error)) error += "\nYou have a number. To add two people, use the number 2 without quotes.";
         }
         const output = res.output || (res.grid ? JSON.stringify(res.grid) : "");
-        offerReplay($("replay26"),open,t.l,src,t.spec,res);
+        if(preview)$("replay26").hidden=true;
+        else offerReplay($("replay26"),open,t.l,src,t.spec,res);
         $("result26").textContent = output;
         $("result26").hidden = !output;
       } catch (e) {
@@ -465,8 +504,14 @@ export function workshop({
       if (closed) return;
       busy = false;
       $("check26").disabled = false;
+      if(t.spec.stdin)$("trial26").disabled=$("replies26").disabled=false;
       if (src !== ed.state.doc.toString())
         return feedback("Your code changed during the run. Check the new version.");
+    }
+    if (preview) {
+      feedback(error || ($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases.");
+      if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
+      return;
     }
     if (error) {
       tone(230, 0.08);
@@ -494,6 +539,7 @@ export function workshop({
       $("tune27")
         .querySelectorAll("button")
         .forEach((b) => (b.disabled = true));
+      if(t.spec?.stdin)$("trial26").disabled=$("replies26").disabled=true;
       $("hint26").disabled = true;
       ed.contentDOM.setAttribute("contenteditable", "false");
       $("check26").disabled = true;

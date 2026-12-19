@@ -4,6 +4,10 @@
 
 A new game opens Python lesson 1. Use Courses to switch paths or Island to visit Sunrise Bay. Read the example, predict the result, then change one thing and run it. If a term is new, open Extras and select Learning goal & earlier skills. The links take you back to a worked example. In a code mission, use the supplied function or field name when another piece of code calls it. Pick your own descriptive name when the exercise permits it.
 
+In Python lesson 8, open **Try my input** to run your program with your own replies. Enter one reply per line without quotes. Choose **Run code** when you want the game to check several inputs and award credit. The first hint gives a clue. The next shows a solution and marks the attempt as guided.
+
+Build a crew welcome board in lesson 10, a supply receipt in 20, a boarding gate in 30, a cargo summary in 40 and a ferry manifest in 50. Each project starts with an empty editor. Use **Export work** after passing to keep your program. For programs that read replies, the archive includes sample input.
+
 Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. In the mobile browser, use Task, Code and Output to move between panels.
 
 ## Plan an independent project

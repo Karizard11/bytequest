@@ -1,3 +1,4 @@
+import {pythonLiteral,assignment} from './python-values'
 import {classLab} from './objectlab'
 import {runC} from './clab'
 function nodeLab(){
@@ -29,23 +30,46 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
    if(lang==='C++'&&spec.probes)spec.probes=spec.probes.map(([expr,...rest])=>[expr.startsWith(poly.name+'(')?'new '+expr:expr,...rest])
   }catch(e){return postMessage({error:e.message})}
  }
- const literal=x=>lang!=='Python'?JSON.stringify(x):Array.isArray(x)?'['+x.map(literal).join(',')+']':x===null?'None':x===true?'True':x===false?'False':typeof x==='object'?'{'+Object.entries(x).map(([k,v])=>JSON.stringify(k)+':'+literal(v)).join(',')+'}':JSON.stringify(x)
+ const literal=lang==='Python'?pythonLiteral:x=>JSON.stringify(x)
  const tasks=spec.probes||spec.rows?.map(([args,want])=>[spec.expr+'('+args.map(literal).join(', ')+')',want])||[]
+ let offset=0, context=''
  let printed='',error='',checks=[],evidence=[],binding
  const write=x=>{printed=(printed+String(x).slice(0,3000)).slice(0,3000)}
+ const display=lang==='Python'?x=>(pythonLiteral(x)??'no value').slice(0,240):show
  function assess(i,value){
   const [expr,want,init,label]=tasks[i]
   const pass=JSON.stringify(ordered(value))===JSON.stringify(ordered(want))
-  if(spec.observe)evidence.push({pass,got:show(value),index:i})
-  checks.push((pass?'✓ ':'× ')+(label?label+' → '+(value===true?'accepted':value===false?'rejected':'no boolean'):(init&&lang==='Python'?init+' → ':'')+expr+' → '+show(value)))
-  if(!pass&&!error)error=label?(label+(want?' should pass your test.':' should fail your test.')):'Expected '+show(want)+' from '+expr+'. Got '+show(value)+'.'
+  if(spec.observe)evidence.push({pass,got:display(value),index:i})
+  checks.push((pass?'✓ ':'× ')+(label?label+' → '+(value===true?'accepted':value===false?'rejected':'no boolean'):(init&&lang==='Python'?init+' → ':'')+expr+' → '+display(value)))
+  if(!pass&&!error)error=label?(label+(want?' should pass your test.':' should fail your test.')):'Expected '+display(want)+' from '+expr+'. Got '+display(value)+'.'
  }
  try{
   if(lang==='Python'){
-   Sk.configure({output:write,__future__:Sk.python3,execLimit:1000,read:name=>{if(!Sk.builtinFiles.files[name])throw Error('Module unavailable');return Sk.builtinFiles.files[name]}})
+   let replies=[]
+   function readReply(){
+    if(!replies.length)throw Error('There are no more input lines. Check how many times you call input().')
+    return replies.shift()
+   }
+   Sk.configure({output:write,inputfun:readReply,inputfunTakesPrompt:true,__future__:Sk.python3,execLimit:1000,read:name=>{if(!Sk.builtinFiles.files[name])throw Error('Module unavailable');return Sk.builtinFiles.files[name]}})
    Sk.builtins.quest_probe=new Sk.builtin.func((i,value)=>{assess(Sk.ffi.remapToJs(i),Sk.ffi.remapToJs(value));return Sk.builtin.none.none$})
    const execute=source=>Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,source+'\n',true))
-   if(spec.crewAssignment){
+   if(spec.previewInput){
+    replies=spec.previewInput.slice()
+    await execute(code)
+   }else if(spec.stdin){
+    for(const [lines,want] of spec.stdin){
+     replies=lines.slice()
+     printed=''
+     context='Input · '+lines.map(show).join(' / ')
+     await execute(code)
+     const got=printed.replace(/\n$/,'')
+     const ok=got===want&&!replies.length
+     checks.push((ok?'✓ ':'× ')+context+' → '+(printed?(got.replaceAll('\n',' ↵ ')||'blank line'):'no output'))
+     if(!ok&&!error)error=context+(replies.length?' · '+replies.length+(replies.length===1?' unread line.':' unread lines.')+' Read each reply with input().':
+       '\nExpected\n'+want+'\nYour output\n'+(printed?got:'(nothing)'))
+    }
+    printed=''
+   }else if(spec.crewAssignment){
     const module=await execute(code)
     const names=Object.entries(module.$d).filter(([key])=>!['__name__','__doc__','__file__','__package__'].includes(key))
     const count=names.find(([,value])=>value instanceof Sk.builtin.int_ && value.v===3)
@@ -66,14 +90,15 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
     const [name,pairs]=spec.crewInput?[spec.crewInput,[[3,5],[0,2],[7,9]]]:
       spec.flags?['paid, ready',[[[true,true],'True'],[[true,false],'False'],[[false,true],'False'],[[false,false],'False']]]:spec.inputPrint
     for(const [input,want] of pairs){
-     const literal=spec.flags?input.map(x=>x?'True':'False').join(', '):JSON.stringify(input)
-     const setup=name+' = '+literal
+     const setup=assignment(name,input)
+     context=setup
+     offset=1
      printed=''
      await execute(setup+'\n'+code)
      const got=printed.replace(/\n$/,'')
-     const ok=want==='' ? printed==='' : got===String(want)
-     checks.push((ok?'✓ ':'× ')+setup+' → '+(got||'no output'))
-     if(!ok&&!error)error='With '+setup+', expected '+show(want)+', got '+(got?show(got):'no output')+'. '+(spec.crewInput?'Use the starting value each time. A fixed total only works for one crew.':'Check how this input changes the result.')
+     const ok=want==='' ? printed===(spec.blankLine?'\n':'') : got===String(want)
+     checks.push((ok?'✓ ':'× ')+setup+' → '+(got.replaceAll('\n',' ↵ ')||(printed?'blank line':'no output')))
+     if(!ok&&!error)error='With '+setup+', expected '+show(want)+', got '+(printed?show(got):'no output')+'. '+(spec.crewInput?'Use the starting value each time. A fixed total only works for one crew.':'Check how this input changes the result.')
     }
     printed=''
    }else{
@@ -117,7 +142,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
   if(!error&&spec.output!==undefined&&printed!==String(spec.output))error='Expected '+show(spec.output)+'. '+(printed?'Got '+show(printed)+'. Compare spelling, spaces and line breaks.':'Nothing was displayed. Send a value to '+(lang==='Python'?'print':'console.log')+'.')
   if(!error&&spec.need&&!new RegExp(spec.need).test(spec.need.startsWith('#')?code:code.replace(lang==='Python'?/^\s*#.*$/gm:/\/\*[\s\S]*?\*\/|\/\/.*$/gm,'')))error='The result looks right. Try using the technique from this lesson too.'
  }catch(e){
-  error=String(e).slice(0,350).replace(/ on line (\d+)/,(s,n)=>+n>code.split('\n').length?'':s)
+  error=String(e).slice(0,350).replace(/ on line (\d+)/,(s,n)=>n-offset>code.split('\n').length||n<=offset?'':' on line '+(n-offset))
   if(lang==='Python'){
    const line=Number(error.match(/on line (\d+)/)?.[1])
    const statement=code.split('\n')[line-1]?.trim()||''
@@ -127,6 +152,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
     const module=error.match(/(?:No module named |NotImplementedError: )([\w.]+)/)?.[1]||statement.split(/\s+/)[1]
     error='Line '+line+' · This offline lab could not load '+module+'. Check the spelling. Only part of the Python standard library is available here.'
    }
+   if(context)error=context+'\n'+error
   }else if(lang==='Node.js'&&/Cannot use import statement/.test(error)){
    error='This offline simulation uses require() for Node.js modules. ES module imports are unavailable here.'
   }

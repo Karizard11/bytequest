@@ -61,7 +61,9 @@ export function organise(library){
     refs.push({ci:course.ci,p,key:prev.key,title:prev.title,reason})
    }
    const u=c.units[r.j],l=c.base?.lessons[r.old]
-   if(r.kind==='Shared'){
+   if(r.foundation){
+    for(const n of r.foundation.requires)link(c,n-1,'Practise this skill')
+   }else if(r.kind==='Shared'){
     const from=library[r.studio.source]
     link(from,r.studio.original,'Source lesson')
    }else if(!r.p){
@@ -92,7 +94,7 @@ export function organise(library){
     if(!refs.length)link(c,r.p-1,'Previous skill')
     if(r.studio?.release)link(c,begin,'Project brief')
    }
-   let teaches=short(l?.why||r.info?.[1]||r.studio?.objective)
+   let teaches=r.foundation?.guide.idea||short(l?.why||r.info?.[1]||r.studio?.objective)
    if(c.ai&&!r.studio&&u.facts?.[r.k])teaches=u.facts[r.k][1]
    if(c.kit)teaches=c.kit.units[r.j]?.lesson||u.extra?.[0]?.[1]
    const pending=!teaches&&r.depth
@@ -106,7 +108,9 @@ export function organise(library){
      this.measured=short(model.tasks[0].guide?.idea||model.lead||model.meaning)||tidy(teaches)
     }
     return this.measured||tidy(teaches)
-   },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,goal:tidy(l?.goal||r.studio?.goal||r.title)}
+   },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,goal:tidy(r.foundation?.task.topic||
+    (c.id==='py'&&r.p===1?'Repair an unquoted greeting and explain how quotes change its meaning.':
+     c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||l?.goal||r.studio?.goal||r.title)}
   }
   if(c.design){
    const p=projectFor(c)

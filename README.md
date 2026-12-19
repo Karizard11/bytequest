@@ -38,7 +38,9 @@ python3 -m venv .venv
 
 ## Edit lessons
 
-The first Python examples live in `basics.js`, `first-steps.js` and `walkthrough.js`. Guided questions and runnable exercises live in `opening-workshops.js` and `application.js`. The main Python course uses Skulpt. Scientific Python and the Blender simulation use Pyodide.
+The first Python examples live in `basics.js`, `first-steps.js` and `walkthrough.js`. Guided questions and runnable exercises live in `opening-workshops.js` and `application.js`. Python lessons 1–50 include 33 workshops in `python-foundations.js`. Use one-based lesson numbers there. Keep their titles and task briefs in sync with `review25/tracks.json` and their indexed examples in `concepts26.txt`. Run `python3 compile26.py` followed by `node python-foundations.test.cjs` to check the course, including both early capstone stages.
+
+The main Python course uses Skulpt. Scientific Python and the Blender simulation use Pyodide.
 
 After editing the course banks in `concepts26.txt`, `ops26.txt`, `studio26.txt` or the outline in `review25/tracks.json`, run
 

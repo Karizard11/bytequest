@@ -79,6 +79,29 @@ const policies={
 }
 export function projectChecks(c,n){
  const j=2*n+1
+ if(c.id==='py' && n<2){
+  const field=(title,caption,answer,stdin,why)=>({
+   title,caption,type:'code',l:{lang:'Python'},start:'',answer,spec:{stdin},why,
+   source:'Example input\n'+stdin[0][0].join('\n')+'\n\nExpected output\n'+stdin[0][1]
+  })
+  if(n===0)return [field('Record station supplies',
+   'Read three lines with input() — a site name, the number delivered and the number used. Print the site in uppercase without outer spaces. On the next line print how many supplies remain.',
+   'site = input()\ndelivered = int(input())\nused = int(input())\nprint(site.strip().upper())\nprint(delivered - used)',
+   [[[' Bay ','7','2'],'BAY\n5'],[['Pine Hill','10','10'],'PINE HILL\n0'],[[' quay','02','0'],'QUAY\n2']],
+   'Clean the label as text. Convert both counts before subtracting. Keep the site name on its own line.')]
+  return [
+   field('Check one reading',
+    'Read two whole numbers on separate lines with input(). Print True if the first reading is at least the second number, the threshold. Otherwise print False.',
+    'reading = int(input())\nthreshold = int(input())\nprint(reading >= threshold)',
+    [[['4','5'],'False'],[['5','5'],'True'],[['10','3'],'True']],
+    'Try a reading that equals the threshold before testing higher and lower ones.'),
+   field('Count readings at the station',
+    'Read the threshold with input(), then a line of space-separated whole numbers. Print the count at or above the threshold. A blank second line means zero readings.',
+    'threshold = int(input())\ncount = 0\nfor reading in input().split():\n    if int(reading) >= threshold:\n        count += 1\nprint(count)',
+    [[['5','2 5 9'],'2'],[['10','9 10 10 8'],'2'],[['3',''],'0'],[['0','-1 0 1 2'],'3'],[['8','7 6'],'0']],
+    'Split the second reply into words. Convert each word to a number and apply the same rule as in the first check.')
+  ]
+ }
  if(c.kit){
   const k=c.kit
   const count=Math.min(k.units.length,j+1)

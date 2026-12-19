@@ -18,7 +18,7 @@ export function offerReplay(button,open,l,source,spec,res){
  const recorded=res.trace?.length
  const language=['Python','JavaScript'].includes(l.lang)&&!l.science&&!l.model&&!l.poly&&!l.view&&!l.toolbox
  const target=spec?.rows&&spec.expr||''
- const usable=!res.error&&language&&!spec?.probes&&!spec?.inputPrint&&!spec?.crewInput&&!spec?.flags&&!spec?.logCases&&!spec?.scoreChange&&(!target||/^[a-zA-Z_]\w*$/.test(target))
+ const usable=!res.error&&language&&!spec?.probes&&!spec?.stdin&&!spec?.inputPrint&&!spec?.crewInput&&!spec?.flags&&!spec?.logCases&&!spec?.scoreChange&&(!target||/^[a-zA-Z_]\w*$/.test(target))
  const observations=res.grid?.values||res.output?.split('\n').filter(x=>/^[✓×]/.test(x))
  button.hidden=!(recorded||usable||observations?.length)
  button.textContent=recorded||usable?'▷ Replay execution':res.grid?'Inspect rows':'Inspect test runs'

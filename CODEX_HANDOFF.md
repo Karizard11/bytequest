@@ -4,6 +4,7 @@
 
 Phases 1 and 2 are implemented. The original findings below describe the previous behavior. For setup and current commands see [README.md](README.md).
 
+- The Python follow-up covers lessons 1–50. The first five chapters end in independent projects. Run `node python-foundations.test.cjs` to check the lesson sequence, starter programs, solutions, alternate answers and first two Field station log stages.
 - Regenerating the 100 base paths now reproduces the reviewed catalog. The audit covers 65 Academy courses, 7,869 numbered lessons and 45 Studio tracks.
 - All 14 review regressions, the full npm suite, both web builds and the separate Ferry build passed.
 - Offline Chrome checks at desktop and phone widths covered Lesson 1 through Mission and Lesson 2 through its prediction and code repair. The checks exercised errors, replay, navigation, keyboard focus, recovery and export. All 14 sandbox starters passed on each web build. Native packages were not tested.

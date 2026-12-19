@@ -45,6 +45,7 @@ function exportProject(c,v,until,send,open){
    const path=root+'Check-'+(j+1)+'/'
    if(t.type==='patch')for(const [name,content] of Object.entries(c.kit.files||{}))files[path+name]=content
    if(t.files)for(const [name,content] of Object.entries(t.files(src)))files[path+name]=content
+   if(t.spec?.stdin)files[path+'Sample-input.txt']=t.spec.stdin[0][0].join('\n')+'\n'
    files[path+'Readme.txt']=[t.caption,t.source,t.l?.fixture,t.l?.lang==='SQL'?seed:''].filter(Boolean).join('\n')
    if(t.type==='patch')files[path+c.kit.file]=t.script(src)
    else if(t.rows)files[path+'Plan.txt']=t.rows.map(([good,,,name])=>name+' — '+good).join('\n')

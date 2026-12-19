@@ -136,11 +136,52 @@ def check(p):
     assert not errors,errors
     print('Embedded ferry, final rule, saved progress and ZIP passed',flush=True)
 
+def check_python_projects(p):
+    """Check a custom run, changed inputs, independent work and export offline."""
+    import zipfile
+    errors = []
+    p.on("pageerror", lambda error: errors.append(str(error)))
+    p.set_default_timeout(15000)
+    p.goto(url, timeout=120000)
+    p.wait_for_selector('#predict')
+    p.click('#outline')
+    p.click('[data-pos26="9"]')
+    p.click('#try26')
+    p.click('#editor26 .cm-content')
+    p.keyboard.insert_text('who = input()\nwhere = input()\nprint("Welcome")\nprint(who)\nprint("Dock")\nprint(where)')
+    p.click('.trial26 summary')
+    p.fill('#replies26', 'Jo Lee\nPier 3')
+    p.click('#trial26')
+    p.wait_for_selector('#feedback26:has-text("Practice run only")')
+    assert p.inner_text('#result26') == 'Welcome\nJo Lee\nDock\nPier 3'
+    assert not p.is_visible('#continue26')
+    p.click('#check26')
+    p.wait_for_selector('#continue26')
+    assert p.inner_text('#result26').count('✓') == 3
+    with p.expect_download() as export:
+        p.click('#export26')
+    with zipfile.ZipFile(export.value.path()) as archive:
+        assert archive.read('Sample-input.txt') == b'Jo\nWest\n'
+        assert b'who = input()' in archive.read('Part-1-Solution.py')
+
+    p.click('#outline')
+    p.click('[data-pos26="49"]')
+    p.click('#try26')
+    p.click('#editor26 .cm-content')
+    p.keyboard.insert_text('def manifest(rows, cap):\n    return [r["tag"] for r in rows if 0 < r.get("weight", 0) <= cap]')
+    p.click('#check26')
+    p.wait_for_selector('#continue26')
+    assert p.inner_text('#result26').count('✓') == 5
+    assert not errors, errors
+    print('Python projects, custom input, independent solution and ZIP passed', flush=True)
+
+
 with sync_playwright() as pw:
     webkit = 'webkit' in sys.argv
     browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel='chrome')
     try:
         check(browser.new_page(viewport=dict(width=1366,height=820),offline=not webkit,reduced_motion='reduce'))
+        check_python_projects(browser.new_page(viewport=dict(width=1366,height=820),offline=not webkit,reduced_motion='reduce'))
     finally:
         browser.close()
 

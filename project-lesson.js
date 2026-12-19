@@ -4,6 +4,10 @@ const tidy=s=>String(s??'').replace(/~([^~\n]+)~/g,'$1').replace(/\.{2}$/,'.')
 // A second, ungraded view into each subject. Only use material already
 // introduced in this chapter or during a preceding chapter.
 export function demonstration(c,r){
+ if(r.foundation){
+  const {guide,task}=r.foundation
+  return [r.title,guide.idea,['Example',guide.sample,guide.trace],['Your task',task.topic,task.hint]]
+ }
  if(r.depth){
   const model=r.studio.make((prompt,answer,choices,why)=>({prompt,answer,choices,why}))
   const a=model.tasks[0].guide

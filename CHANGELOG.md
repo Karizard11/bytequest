@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Python lessons 1–50
+
+- All 50 lessons include coding. The 33 new workshops include 14 debugging exercises and 17 starts from an empty editor, including five mini-projects.
+- Learners can test their own replies before submitting code for grading. Python exports include sample inputs, variable assignments or a sample call where needed.
+- The first two Field station log capstones now test the supply calculation and reading counts described in the brief.
+
 ## 13.0 beginner experience update
 
 - A fresh game starts with Python. Lesson 1 separates the demo from the prediction and Lesson 2 asks the learner to repair a name error.
