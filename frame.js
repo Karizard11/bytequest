@@ -87,8 +87,14 @@ async function main(){
    // On a busy phone the frame script can run before the host commits its
    // actual viewport. A zero-width probe would resolve the wrong media rules.
    const deadline=performance.now()+2000
-   while(innerWidth!==spec.width && performance.now()<deadline)
+   // innerWidth can be correct before the frame has a layout tree.
+   // Measure a neutral element before grading either version of the CSS.
+   const marker=document.createElement("div")
+   marker.style.cssText="display:block!important;position:fixed!important;width:1px!important;height:1px!important"
+   document.documentElement.append(marker)
+   while((innerWidth!==spec.width || !marker.offsetWidth) && performance.now()<deadline)
     await new Promise(resolve=>setTimeout(resolve,30))
+   marker.remove()
    return inspectCss(document.head.querySelector("style:last-of-type"),code,spec.cssProbe)
   }
   if(lang==="HTML" && spec?.html){
