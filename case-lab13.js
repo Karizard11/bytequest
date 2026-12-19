@@ -61,14 +61,34 @@ function build(entry,id,i){
  }
  const test={lab:true,file:'Regression.txt',caption:'Expose a missing check',source:brief+'\n'+problem+'\nEnter A B C expected on each line. Use 1 for yes and 0 for no.',answer:[control,witness].map(x=>[...x,marker(x)].join(' ')).join('\n'),start:'',guide,why,evaluate,customHint:'Use a space or comma between values. Try both values of '+bit+'.'}
  return {id:'case_'+i,title,chapter:Math.floor((i%10)/2),objective:idea,goal:problem,practical:i%2===1,make:ask=>{
-  const challenge=inputs[(inputs.indexOf(witness)+5)%8]
-  const val=marker(challenge)
-  const q=ask('Does this case meet the stated rule?\n'+rule+'\n'+describe(names,challenge),val?'Yes':'No',[val?'No':'Yes'],observe(challenge)+'\n'+rule)
+  // Predict a change to a different fact from the one tested in the repair.
+  // Vary the direction and include cases where the other facts mask the change.
+  const column=(j+1)%3
+  const seed=i+id.charCodeAt(0)+key.length
+  const delta=seed%3-1
+  const candidates=inputs.filter(x=>marker(invert(x,column))-marker(x)===delta)
+  if(!candidates.length)throw Error('No example for '+title+' when changing '+letters[column])
+  const before=candidates[Math.floor(seed/3)%candidates.length]
+  const after=invert(before,column)
+  const answers=['Yes → No','No change','No → Yes']
+  const correct=answers[delta+1]
+  const flip=letters[column]+' changes from '+(before[column]?'yes to no':'no to yes')
+  const prompt='How does the decision change when only '+flip+'?\n'+rule+'\n'+
+    before.map((v,k)=>letters[k]+' · '+names[k]+' = '+(v?'yes':'no')).join('\n')
+  const decision=x=>marker(x)?'Yes':'No'
+  const q=ask(prompt,correct,answers.filter(x=>x!==correct),
+    'Before → '+decision(before)+'. After → '+decision(after)+'. '+rule+'\n'+
+    (delta===0?'The other two facts already settle the decision.':letters[column]+' makes the difference with the other two facts fixed.'))
+  q.feedback={
+   'Yes → No':marker(before) ? 'Which requirement would have to stop holding after the switch?' : 'Check the original facts first. Is the rule satisfied before the switch?',
+   'No → Yes':marker(before) ? 'Check the starting decision before considering the new value.' : 'Look for a requirement that might still block approval after the switch.',
+   'No change':'Evaluate the rule twice. Which requirement could depend on '+letters[column]+' in this situation?'
+  }
   q.guide=guide
   const tasks=[q]
   if(modes[id]&&i%3===1)tasks.push(code(id,expr,brief,guide,rows))
   else tasks.push(test)
-  return {mode:'Case investigation',focus:title,lead:idea,meaning:brief,example:sample,tasks}
+  return {mode:'Case investigation',revision:'compare1',focus:title,lead:idea,meaning:brief,example:sample,tasks}
  }}
 }
 export function caseUnits(c){

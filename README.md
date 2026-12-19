@@ -24,7 +24,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It runs `node course-quality-audit.cjs --course=py --strict=py` to enforce Python’s eight course targets. Run `npm run audit:courses` to see the remaining courses.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 

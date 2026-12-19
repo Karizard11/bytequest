@@ -362,6 +362,44 @@ test("JavaScript projects reject sample-only answers and handle custom data",asy
   }
 });
 
+test("Case investigations compare one changed fact against the actual decision rule",()=>{
+  const {library,plan}=paths.exports;
+  const outcomes=new Set();
+  for(const c of library)for(const r of c.lessons.filter(r=>r.kind==="Case investigation")){
+    const [q,practice]=plan(c.ci,r.p).tasks;
+    const {names,marker,rule}=q.guide.decision;
+    const [prompt,stated,...lines]=q.prompt.split("\n");
+    assert.equal(rule,stated);
+    const [,letter,from,to]=prompt.match(/only ([ABC]) changes from (yes|no) to (yes|no)/);
+    const before=lines.map((line,k)=>{
+      const v=line.endsWith(" = yes");
+      assert.equal(line,"ABC"[k]+" · "+names[k]+" = "+(v?"yes":"no"));
+      return Number(v);
+    });
+    assert.equal(before.length,3);
+    const index="ABC".indexOf(letter);
+    assert.equal(before[index],Number(from==="yes"));
+    assert.notEqual(from,to);
+    const after=before.slice();
+    after[index]=Number(to==="yes");
+    const first=marker(before),second=marker(after);
+    assert.equal(q.answer,first===second?"No change":first?"Yes → No":"No → Yes");
+    assert.equal(new Set(q.choices).size,3);
+    for(const choice of q.choices.filter(x=>x!==q.answer)){
+      assert.equal(choiceHint(q,choice),q.feedback[choice]);
+    }
+    outcomes.add(q.answer);
+    assert.ok(practice.lab || practice.l);
+  }
+  assert.equal(outcomes.size,3);
+  for(let p=100;p<105;p++){
+    const [q]=plan(0,p).tasks;
+    assert.equal(new Set(q.choices).size,3);
+    const misses=q.choices.filter(x=>x!==q.answer);
+    assert.equal(new Set(misses.map(x=>choiceHint(q,x))).size,2);
+  }
+});
+
 test("All main paths have goals, distinct neighbours, explained repairs and aligned checkpoints",()=>{
   const {library,plan}=paths.exports;
   for(const c of library){

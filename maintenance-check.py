@@ -231,6 +231,21 @@ def check_projects(p):
                    '["Pier,9","Pier,4"]', "{'Pier': [6.5, -5]}", 6)
     p.set_viewport_size(dict(width=1366,height=820))
 
+    p.click('#outline')
+    p.click('[data-pos26="132"]')
+    p.click('.sandbox13 summary')
+    p.click('.sandbox13 button')
+    p.click('#try26')
+    assert p.locator('[data-choice26]').count() == 3
+    assert 'B changes from no to yes' in p.inner_text('#challenge26')
+    p.click('[data-choice26]:has-text("No change")')
+    assert 'Evaluate the rule twice' in p.inner_text('#feedback26')
+    assert not p.is_visible('#continue26')
+    p.click('[data-choice26]:has-text("No → Yes")')
+    p.wait_for_selector('#continue26')
+    assert 'Before → No. After → Yes.' in p.inner_text('#feedback26')
+    print('Case comparison, retry clue and corrected prediction passed', flush=True)
+
     p.click('#courses')
     p.click('[data-course="1"]')
     p.click('[data-pos26="9"]')

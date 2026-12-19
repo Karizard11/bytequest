@@ -4,8 +4,9 @@ const studios={}
 function lab(id,title,idea,sample,trace,change,changed,question,answer,wrong,reason,coding) {
  const guide={title,idea,sample,trace,changes:[['Change one thing',change,changed]]}
  const item={title,id:'focus_'+title.toLowerCase().replace(/[^a-z0-9]+/g,'_'),make(ask){
-   const q=ask(question,answer,[wrong],reason)
-   q.feedback={[wrong]:reason}
+   const feedback=typeof wrong==="string" ? {[wrong]:reason} : wrong
+   const q=ask(question,answer,Object.keys(feedback),reason)
+   q.feedback=feedback
    q.guide=guide
    const tasks=[q]
    if(coding)tasks.push({...coding,guide,application:true})
@@ -60,26 +61,41 @@ lab('cs','Supply a dependency','A dependency is something a class needs to work.
 lab('py','Build a list with a comprehension','A comprehension builds a new list. Read the for part first to find the source, then the if part to see what survives, then the expression on the left.',
 'xs = [1, 4, 7]\nprint([x * 2 for x in xs if x > 3])','1 is skipped. Double 4 and 7 to get [8, 14]. xs stays unchanged.',
 'print([x * 2 for x in xs if x >= 1])','Now all three pass and the new list is [2, 8, 14].',
-'You need the squares of positive readings. If the source is [-2, 0, 3], which list should you build?','[9]','[4, 9]','Test the sign of the original number before squaring it.',
+'You need the squares of positive readings. If the source is [-2, 0, 3], which list should you build?','[9]',{
+ '[4, 9]':'Check the sign of each reading before multiplying. Would a negative reading qualify?',
+ '[0, 9]':'Compare greater than zero with greater than or equal to zero.'
+},'Test the sign of the original number before squaring it.',
 py('Return the squares of only the positive numbers.','squares','xs','[x*x for x in xs if x > 0]',[[[[-2,0,3]],[9]],[[[4,1]],[16,1]],[[[]],[]]],'Test each x first. Multiplying x by itself gives its square.'))
 lab('py','Pause a generator','yield gives one result and remembers where to continue. Calling a generator function gives you an iterator. next asks it for a single result.',
 'def readings():\n    yield 4\n    yield 9\nstream = readings()\nprint(next(stream))','The first next pauses at yield 4. The second line in the function has yet to run.',
 'print(next(stream))\nprint(next(stream, -1))','Continuing the same stream gives 9. Asking again after it ends gives the chosen default -1.',
-'You need the first reading above five, or zero if none qualify. What avoids building a whole list?','Pass a generator expression to next with a default.','Build a list and take [0] unconditionally.','A list with no matches has no first item. next can stop at the first match and use a default when exhausted.',
+'You need the first reading above five, or zero if none qualify. Which approach handles both cases without building a whole list?','Pass a generator expression to next with a default.',{
+ 'Build a list and take [0] unconditionally.':'Try an input with no qualifying readings. Is there an item at index zero?',
+ 'Use next on a filtered generator without a default.':'What happens when the iterator runs out before finding a match?'
+},'A list with no matches has no first item. next can stop at the first match and use a default when exhausted.',
 py('Return the first number above five. With no match return zero. A generator expression uses parentheses around x for x in xs if ...','first_high','xs','next((x for x in xs if x > 5), 0)',[[[[5,7,10]],7],[[[4]],0],[[[]],0]],'Use next(iterator, default) or return immediately from a loop when a value qualifies.'))
 lab('py','Make a safe copy','Two names can point at the same list. A slice with no start or end takes a shallow copy of all its entries. Changing which entries belong to that copy leaves the original list intact.',
 'a = [1, 2]\nb = a\nb.append(3)\nprint(a)','There is only one list. Its contents are now [1, 2, 3].',
 'a = [1, 2]\nb = a[:]\nb.append(3)\nprint(a)','Appending to b leaves a at [1, 2]. Nested objects would still be shared.',
-'Which expression keeps the original order while making a reversed copy?','a[::-1]','a.reverse()','A slice with step -1 visits entries backwards. reverse changes the original list in place.',
+'Which expression returns a reversed list while leaving a unchanged?','a[::-1]',{
+ 'a.reverse()':'Check the original list after this method runs. What did the method return?',
+ 'a[:]':'This creates a copy. Which direction does a slice take by default?'
+},'A slice with step -1 visits entries backwards. reverse changes the original list in place.',
 py('Return the items in reverse order as a new list.','backwards','xs','xs[::-1]',[[[[1,2,3]],[3,2,1]],[[[8]],[8]],[[[]],[]]],'Use a slice with a negative step.'))
-lab('py','Manage a file with with','A context manager handles setup and cleanup for a block. with asks the file to close when you leave its indented block, including when an error occurs.',
+lab('py','Read a file before it closes','A context manager handles setup and cleanup for a block. with asks the file to close when you leave its indented block, including when an error occurs.',
 'with open("notes.txt", encoding="utf-8") as file:\n    title = file.readline()\nprint(title)','The first line is saved in title before the file closes. Printing the stored string still works.',
 'with open("notes.txt") as file:\n    pass\nprint(file.read())','The unindented read comes too late. The file has already closed.',
-'Where should you read a second line?','Inside the same with block.','After with to avoid keeping the file open.','Obtain the data while the file is open. Work with the saved result after leaving the block.')
+'After reading the first line, how can you read the second line from the same file handle?','Inside the same with block.',{
+ 'Call readline after leaving the block.':'Follow the indentation. When does the context manager close this handle?',
+ 'Call read on the saved title.':'Check the type of title. Which object still knows the current file position?'
+},'Obtain the data while the file is open. Work with the saved result after leaving the block.')
 lab('py','Wrap a function with a decorator','A decorator takes a function and gives back what callers should use in its place. A wrapper can add work before or after calling the original.',
 'def double_result(fn):\n    def wrapped(x):\n        return 2 * fn(x)\n    return wrapped\n\n@double_result\ndef add_one(x):\n    return x + 1\nprint(add_one(3))','The original adds one to make 4. The wrapper doubles that return value to give 8.',
 'def add_one(x):\n    return x + 1\nadd_one = double_result(add_one)','This assignment explains what the @ line did. The wrapper keeps the original function in its surrounding scope.',
-'What does the decorated add_one(5) return?','12','11','The wrapper doubles the returned 6. Doubling the input first would give 11.')
+'What does the decorated add_one(5) return?','12',{
+ '11':'Follow the inner call first. Does the wrapper double the input or the returned value?',
+ '6':'You have the inner result. Which operation still runs in the wrapper?'
+},'The wrapper doubles the returned 6. Doubling the input first would give 11.')
 lab('js','Keep state in a closure','A closure is a function that remembers the surrounding variables where it was created. Each call to the factory below creates a separate count.',
 'function counter() {\n  let n = 0;\n  return () => ++n;\n}\nconst a = counter();\nconsole.log(a(), a());','The arrow defines the returned function. ++n adds one before returning. Two calls produce 1 and 2.',
 'const b = counter();\nconsole.log(a(), b());','After the first example, a reaches 3. The new counter b starts at 1.',

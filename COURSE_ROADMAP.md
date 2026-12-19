@@ -120,3 +120,13 @@ The first 100 lessons now include 30 three-stage lessons, 68 authored workshops 
 Python uses the existing offline Pyodide runtime for lessons 86–90, 96 and 100. Other foundation exercises keep Skulpt. File exercises use temporary files in the worker. Custom runs and exports use the same sample data. The first 100 lessons and all five capstone stages passed their automated checks. Offline Chrome also ran alternate solutions for each new project, verified ungraded runs and ZIPs, and tested lesson 100 at phone width.
 
 The 201-lesson audit now reports 43 empty starts among 155 coding tasks outside the three-stage lessons, up from 18. Matching cards fell from 36 to zero. The 27 two-option questions stayed constant as the total question count fell from 82 to 35. Seven of eight targets pass. Twenty of the 27 binary questions come from shared case investigations.
+
+## Sixth delivery · Predict a change in a case
+
+The shared case investigations now ask what happens when one fact changes. Learners compare two decisions, then write a regression test or implement a rule. The question changes a different fact from the practical exercise. In Python 133, for example, the learner predicts how a successful conversion changes the decision before testing the field validation rule. The revised questions have a fresh task revision so an earlier yes-or-no attempt cannot count as a comparison.
+
+The change covers 224 cases across 65 courses. All three results occur in the set. Regression tests check the displayed facts against each decision rule, the individual retry hints and the follow-up exercise. The offline walkthrough includes an incorrect prediction and a corrected retry. Python specialist lessons 101–105 also gained a third plausible answer and individual hints.
+
+Python now passes all eight existing audit targets. Two of 35 questions still have two options, down from 27. The strict Python audit runs in `npm test`. JavaScript’s two-option share is now 8%, leaving matching questions as its remaining audit gap. The full audit found no course that lost a previously passing target.
+
+The next core batch is HTML, followed by CSS and SQL. Python 101–201 still needs the larger independent project sequence from the review. Passing the audit measures lesson structure and does not establish learner mastery. Beginner playtests and native package checks remain open.
