@@ -14,6 +14,7 @@ const { prepareGuide, library, plan, cleared, audit, originalPos, earned } = obj
 const assert = require("node:assert/strict");
 const { shelves, academyPaths, searchCourses, filters } = obj.exports;
 const ids = (list) => list.map((c) => c.id).sort();
+assert.deepEqual(shelves.slice(0,2).map(([title])=>title), ["Programming languages", "Data & markup"]);
 assert.deepEqual(ids(shelves.flatMap(([, list]) => list)), ids(academyPaths));
 assert.equal(new Set(library.map((c) => c.id)).size, library.length);
 assert.equal(

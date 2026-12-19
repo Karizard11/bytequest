@@ -29,12 +29,12 @@ export const filters = [
 const byId = new Map(academyPaths.map((course) => [course.id, course]));
 // Group order controls presentation only. Filter membership travels with each shelf.
 const groups = [
-  ["AI & agents", academyPaths.filter((c) => c.ai).map((c) => c.id), ["AI & agents"]],
   ["Programming languages", "py js cs cpp java ts rust go lua ruby php", ["Languages"]],
-  ["Electronics & networks", "pi arduino stm32 i2c rs485 modbus netplus", ["Hardware & networks"]],
+  ["Data & markup", "sql db html css data", []],
   ["Core concepts", "oop ds algo solid regex fp", ["Core concepts"]],
   ["Software design", "arch qa patterns systems game", ["Core concepts"]],
-  ["Data & markup", "sql db html css data", []],
+  ["AI & agents", academyPaths.filter((c) => c.ai).map((c) => c.id), ["AI & agents"]],
+  ["Electronics & networks", "pi arduino stm32 i2c rs485 modbus netplus", ["Hardware & networks"]],
   ["Application development", "front react node back", ["Web & apps"]],
   ["DevOps & infrastructure", "linux gitops101 devops containers iac sre", ["DevOps"]],
   ["Python libraries & machine learning", "science ml solar", ["Specialist labs"]],

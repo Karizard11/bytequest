@@ -439,7 +439,11 @@ export function workshop({
         binding = res.binding;
         if(t.l.view && error==='The page did not pass the check yet.'&&t.guide?.trace)error+=' '+t.guide.trace;
         if (error && t.application) {
-          if (c.id==="py" && p===8 && /SyntaxError|ParseError|bad input|Unexpected token|EOF|incomplete input/.test(error)) {
+          if (c.id==="py" && p===1 && /NameError|SyntaxError|ParseError/.test(error)) {
+            error = /NameError/.test(error)
+              ? "NameError · Without quotes, Python looks for a name you have already defined. Put matching quotes around the message inside print()."
+              : "SyntaxError · Check that the message has a quote at each end and the call ends with a closing parenthesis.";
+          } else if (c.id==="py" && p===8 && /SyntaxError|ParseError|bad input|Unexpected token|EOF|incomplete input/.test(error)) {
             const open = src.indexOf("("), close=src.lastIndexOf(")");
             error = "SyntaxError · " + (open>=0 && close<open ?
               "The call starts with ( but does not finish. Close the message with its matching quote, then put ) after it." :

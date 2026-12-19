@@ -50,6 +50,8 @@ with sync_playwright() as pw:
   b.close()
   sys.exit(0)
  def click(q):
+  if q in ('#swap13','#tree13') and p.is_visible('#content .extras:not([open]) > summary'):
+   p.click('#content .extras > summary')
   item=p.locator(q).first
   if mobile:item.tap()
   else:item.click()

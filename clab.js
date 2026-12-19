@@ -39,6 +39,7 @@ export function runC(source,lang,spec){
  let i=0,budget=30000,logs=[],trace=[],methods=new Map(),vars=new Map(),depth=0
  const peak=()=>pieces[i]?.[0],at=()=>source.slice(0,pieces[i]?.index??source.length).split('\n').length
  const take=()=>pieces[i++]?.[0],eat=s=>peak()===s&&(i++,true)
+ const unsupported=feature=>fail('Line '+at()+' · This offline teaching subset of '+lang+' does not support '+feature+' yet. Try the form in the lesson example.')
  const need=s=>{if(!eat(s))fail('Line '+at()+' needs '+s+' before '+(peak()||'the end')+'.')}
  const ident=()=>{if(!/^[a-zA-Z_]\w*$/.test(peak()||''))fail('Expected a name on line '+at()+'.');return take()}
  const read=k=>vars.get(k)||fail('Unknown name '+k+'. Declare it before using it and check capitalization.')
@@ -56,7 +57,7 @@ export function runC(source,lang,spec){
    need('vector');need('<');need('int');need('>');return 'list'
   }
   if(!cpp&&eat(cs?'List':'ArrayList')){need('<');need(cs?'int':'Integer');need('>');return 'list'}
-  fail('Expected a supported type on line '+at()+'.')
+  unsupported('the type '+(peak()||'at the end of the line'))
  }
  function sequence(close){
   const xs=[]
@@ -129,7 +130,7 @@ export function runC(source,lang,spec){
      if(isString&&((java&&op==='toUpperCase')||(cs&&op==='ToUpper')))return v.toUpperCase()
      if(isString&&((java&&op==='equals')||(cs&&op==='Equals')))return v===xs[0]
      if(isString&&cpp&&op==='substr')return v.slice(xs[0],xs[1]===undefined?undefined:xs[0]+xs[1])
-     fail('The '+lang+' practice lab does not support .'+op+' here.')
+     unsupported('.'+op+'()')
     }
    }
   }
@@ -181,6 +182,8 @@ export function runC(source,lang,spec){
  }
  function statement(){
   const line=at()
+  if(['class','interface','namespace','using','import','package','try','throw','async','await','double','float','decimal','char','enum','struct','#'].includes(peak())&&/^[a-zA-Z_#]/.test(pieces[i+1]?.[0]||''))unsupported(peak()==='#'?'preprocessor directives':peak())
+  if(cpp&&peak()==='std'&&pieces[i+1]?.[0]==='::'&&!['cout','vector','string'].includes(pieces[i+2]?.[0]))unsupported('std::'+pieces[i+2]?.[0])
   if(eat('{')){
    const block=[]
    while(!eat('}')){if(!peak())fail('Close the block with }.');block.push(statement())}
@@ -204,8 +207,8 @@ export function runC(source,lang,spec){
   }
   if((cs&&peak()==='Console')||(java&&peak()==='System')||(cpp&&pieces[i+2]?.[0]==='cout')){
    if(cpp){need('std');need('::');need('cout');need('<<')}
-   else if(java){need('System');need('.');need('out');need('.');need('println');need('(')}
-   else{need('Console');need('.');need('WriteLine');need('(')}
+   else if(java){need('System');need('.');need('out');need('.');if(['print','printf'].includes(peak()))unsupported('System.out.'+peak());need('println');need('(')}
+   else{need('Console');need('.');if(peak()==='Write')unsupported('Console.Write');need('WriteLine');need('(')}
    const display=[expr()]
    if(cpp){while(eat('<<')){if(eat('std')){need('::');need('endl');display.push(()=>'\n')}else display.push(expr())}}
    else need(')')

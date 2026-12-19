@@ -17,7 +17,7 @@ export function firstStep(id){
  const entry=intros[id]
  if(!entry)return
  const html=id==='html'
- return {intro:html?'HTML describes a page. Change the words between the tags to change the heading.':'Code is a set of instructions for a computer. Output is what you see after those instructions run. Quotation marks tell the computer which characters are text. Choose a message to see the output.',explain:entry[1],make:text=>entry[0].replace('§',text),html}
+ return {intro:id==='py'?'Python follows the instructions you write. The ~print~ instruction shows a message. Choose a word below and watch how the code and its output change.':html?'HTML describes a page. Change the words between the tags to change the heading.':'Code is a set of instructions for a computer. Output is what you see after those instructions run. Quotation marks tell the computer which characters are text. Choose a message to see the output.',explain:entry[1],make:text=>entry[0].replace('§',text),html}
 }
 export function firstDemo(root,card){
  const demo=document.createElement('div')

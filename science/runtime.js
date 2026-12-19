@@ -82,6 +82,12 @@ def _quest_execute(msg):
         stack=[s for s in traceback.extract_tb(e.__traceback__) if s.filename=='editor.py']
         line=(stack[-1].lineno if stack else getattr(e,'lineno',None))
         error=('Line '+str(line)+' · ' if line else '')+type(e).__name__+': '+str(e)[:350]
+        if data['tag']=='blender' and isinstance(e,AttributeError):
+            bpy=env.get('_bpy')
+            for path,obj in [('bpy',bpy),('bpy.ops',getattr(bpy,'ops',None)),('bpy.ops.mesh',env.get('_mesh')),('bpy.context',env.get('_ctx'))]:
+                if obj is not None and e.obj is obj:
+                    error='This offline simulation does not include '+path+'.'+str(e.name)+'. Try the mesh tools in the lesson example.'
+                    break
     finally:
         if data['tag']=='blender':sys.modules.pop('bpy',None)
     return json.dumps({'error':error,'output':'\n'.join([v for v in [log.getvalue().rstrip('\n')]+results if v]),'scene':scene},allow_nan=False)

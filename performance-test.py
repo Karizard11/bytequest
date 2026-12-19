@@ -24,6 +24,7 @@ with sync_playwright() as api:
  p.on('request',lambda r:lab_requests.append(r.url) if '/labs/' in r.url and r.url.endswith('.js') else None)
  for run in range(3):
   p.goto(target.as_uri(),wait_until='domcontentloaded',timeout=120000)
+  if p.is_visible('#predict'):p.click('#town')
   p.wait_for_function("stats.draws>0")
   print('load',p.evaluate("""()=>({readyMs:Math.round(performance.now()),domMs:Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd),heapMB:Math.round(performance.memory.usedJSHeapSize/1e6)})"""),flush=True)
  p.evaluate("""()=>{stats.canvas=0;stats.draws=0}""")
@@ -38,6 +39,7 @@ with sync_playwright() as api:
  p.click('#courses')
  p.click('[data-filter="8"]')
  p.click('[data-jump="104-4"]')
+ if p.is_visible('#try26'):p.click('#try26')
  p.click('#editor26 .cm-content')
  p.keyboard.press('Control+End')
  p.evaluate('stats.writes=stats.chars=0')

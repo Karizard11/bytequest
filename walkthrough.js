@@ -1,7 +1,7 @@
 // Each stop names a source line, an optional fragment and the explanation for that moment.
 const tours={
 py:[
-'1:print|Start with the action. Python already knows how to print, so you can use it in your very first program. / 1:"Hello"|This value has five letters. The two quote marks tell Python to treat them as text. / 1:("Hello")|The parentheses call the action with that value. Look below the editor after you run it. You should see Hello without the quotes.',
+'1:print|Start with the action. Python already knows how to print, so you can use it in your very first program. / 1:"Hello"|This value has five letters. The two quote marks tell Python to treat them as text. / 1:("Hello")|The parentheses call the action with that value. Which characters are the message, and which are instructions for Python?',
 '1|This line is for the person reading the code. A useful comment explains a reason, such as why supplies must be checked. / 2|This is the first instruction Python runs. It writes Map and moves to the next output line. / 3|Now Tent appears below Map. Swap the two instructions and run again to see the order change.',
 '1:"Pip"|Read the right side first. It gives us the text Pip. / 1:name|The equals sign stores that value under the name on the left. A descriptive name such as pilot is easier to understand than x. / 2:name|Without quotes, name asks Python to look up the stored value. Try printing "name" with quotes to see the difference.',
 '1:3 * 4|Multiplication takes priority. This part becomes 12. / 1:2 + 3 * 4|Add 2 to 12. The answer is 14. Try (2 + 3) * 4 to make the addition happen first.',

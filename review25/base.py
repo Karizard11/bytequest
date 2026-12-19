@@ -15,7 +15,7 @@ def play(pw,engine='chrome',width=1366,height=768,reduce=True):
  p.set_default_timeout(14500)
  start=time.monotonic()
  p.goto(Path('../outputs/ByteQuest.html').resolve().as_uri(),timeout=120000)
- p.wait_for_selector('#bay10')
+ p.wait_for_selector('#predict')
  log('start seconds',round(time.monotonic()-start,2))
 def log(*args):print(*args,flush=True)
 def click(s):p.locator(s).first.click()

@@ -9,6 +9,7 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:(errors.append(str(e)),print('ERROR',e,flush=True)))
  p.goto(Path('../outputs/ByteQuest.html').resolve().as_uri(),timeout=120000)
+ p.click('#town')
  def click(s):p.locator(s).first.click()
  def read(s):return p.locator(s).first.inner_text()
  def shot(s):

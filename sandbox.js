@@ -14,7 +14,7 @@ function nodeLab(){
   'fs/promises':{readFile:async name=>readFileSync(name)}
  }))
  return {module:{exports:{}},process:{argv:['node','app.js','Sky','4'],env:{REGION:'east'}},
- require:name=>{const m=modules.get(name.replace(/^node:/,''));if(!m)throw Error('Module unavailable in this simulation.');return m},
+ require:name=>{const m=modules.get(name.replace(/^node:/,''));if(!m)throw Error('This offline simulation does not include the Node.js module '+name+'. Try fs, fs/promises, path, events or http.');return m},
  request:(server,url)=>{let response; server({url,method:'GET'},{statusCode:200,end(body){if(response)throw Error('The response already ended.');response={status:this.statusCode,body}}});return response}}
 }
 const show=v=>(JSON.stringify(v)??'no value').slice(0,240)
@@ -116,6 +116,20 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
   if(!error&&tasks.length&&tasks.length!==checks.length)error='Finish the function so each check can run.'
   if(!error&&spec.output!==undefined&&printed!==String(spec.output))error='Expected '+show(spec.output)+'. '+(printed?'Got '+show(printed)+'. Compare spelling, spaces and line breaks.':'Nothing was displayed. Send a value to '+(lang==='Python'?'print':'console.log')+'.')
   if(!error&&spec.need&&!new RegExp(spec.need).test(spec.need.startsWith('#')?code:code.replace(lang==='Python'?/^\s*#.*$/gm:/\/\*[\s\S]*?\*\/|\/\/.*$/gm,'')))error='The result looks right. Try using the technique from this lesson too.'
- }catch(e){error=String(e).slice(0,350).replace(/ on line (\d+)/,(s,n)=>+n>code.split('\n').length?'':s)}
+ }catch(e){
+  error=String(e).slice(0,350).replace(/ on line (\d+)/,(s,n)=>+n>code.split('\n').length?'':s)
+  if(lang==='Python'){
+   const line=Number(error.match(/on line (\d+)/)?.[1])
+   const statement=code.split('\n')[line-1]?.trim()||''
+   if(/SyntaxError|ParseError/.test(error)&&/^match\s+.+:\s*(?:#.*)?$/.test(statement))
+    error='Line '+line+' · This offline teaching subset does not support Python match/case yet. Try if, elif and else.'
+   else if(/^(?:ImportError|NotImplementedError):/.test(error)&&/^(?:from|import)\s/.test(statement)){
+    const module=error.match(/(?:No module named |NotImplementedError: )([\w.]+)/)?.[1]||statement.split(/\s+/)[1]
+    error='Line '+line+' · This offline lab could not load '+module+'. Check the spelling. Only part of the Python standard library is available here.'
+   }
+  }else if(lang==='Node.js'&&/Cannot use import statement/.test(error)){
+   error='This offline simulation uses require() for Node.js modules. ES module imports are unavailable here.'
+  }
+ }
  postMessage({error,binding,...(spec.observe?{evidence,printed}:{}),output:[printed,...checks].filter(Boolean).join('\n')})
 }

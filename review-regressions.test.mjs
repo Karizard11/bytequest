@@ -77,6 +77,9 @@ test("Bug 5: both first predictions use copyable quotes", async () => {
   assert.deepEqual([...choices].sort(), ['"Bay"', "Bay"]);
   const code = prompt.match(/print\("Bay"\)/)[0];
   assert.equal((await run(code)).output, answer);
+  const repair = paths.exports.plan(0, 1).tasks[1];
+  assert.match((await run(repair.start, repair.spec)).error, /NameError/);
+  assert.equal((await run("print('Hi')", repair.spec)).error, "");
 });
 
 test("Bug 6: Code font ligatures are disabled globally in CSS so != does not render as ≠", () => {
@@ -163,4 +166,25 @@ test("Bug 10: valid variations pass the Python worker, hardcoded output still fa
     assert.equal((await run(code, spec)).error, "", title);
     assert.match((await run("print("+JSON.stringify(spec.output)+")", spec)).error, /technique/);
   }
+});
+
+test("Offline lab limits are distinct from ordinary Python mistakes", async () => {
+  assert.match((await run("match x:\n    case 1:\n        print(1)")).error, /match\/case.*if, elif/);
+  for (const name of ["pathlib", "subprocess"]) {
+    const {error} = await run("import " + name);
+    assert.match(error, /offline lab/);
+    assert.ok(error.includes(name));
+  }
+  assert.match((await run("print(Welcome Byte)")).error, /SyntaxError/);
+  assert.equal((await run("import math\nprint(math.sqrt(9))")).error, "");
+  for (const [lang, code] of [
+    ["C#", "double amount = 1.5;"],
+    ["Java", 'System.out.printf("Hi");'],
+    ["C++", "#include <iostream>"],
+    ["Node.js", 'require("node:os")'],
+  ]) assert.match((await run(code, {}, lang)).error, /offline (teaching subset|simulation)/);
+  const {systemsLab} = await import("./systems-lab.js");
+  assert.throws(() => systemsLab("use std::io;", "Rust"), /offline teaching subset.*use/);
+  assert.throws(() => systemsLab('fmt.Printf("Hi")', "Go"), /offline teaching subset.*fmt.Printf/);
+  assert.equal(systemsLab('fmt.Println("Hi")', "Go").output, "Hi");
 });

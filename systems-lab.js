@@ -27,6 +27,7 @@ export function systemsLab(code,lang,exercise){
  const peek=(n=0)=>tokens[p+n]?.[0], at=()=>tokens[p]?.[1]??line
  const take=()=>tokens[p++]?.[0], eat=t=>peek()===t&&(p++,true)
  const bad=msg=>fail('Line '+at()+'. '+msg)
+ const unsupported=(feature,n=at())=>fail('Line '+n+'. This offline teaching subset of '+lang+' does not support '+feature+' yet. Try the form in the lesson example.')
  const need=t=>eat(t)||bad('Expected '+t+' before '+(peek()||'the end')+'.')
  const name=()=>/^[a-zA-Z_]\w*$/.test(peek()||'')?take():bad('Give this value a name.')
  const end=()=>{if(!eat(';')&&(rust||peek()&&peek()!=='}'&&at()===tokens[p-1]?.[1]))bad(rust?'Finish this instruction with a semicolon.':'Start the next instruction on a new line.')}
@@ -85,7 +86,7 @@ export function systemsLab(code,lang,exercise){
   if(k==='push_str'&&x.owned!==undefined&&typeof value(a)==='string'){writable(owner);x.owned+=value(a);record(n,owner,x);return}
   if(k==='push'&&Array.isArray(v)){writable(owner);v.push(int(a));record(n,owner,v);return}
   if(k==='pop'&&Array.isArray(v)){writable(owner);const some=v.pop();record(n,owner,v);return {some}}
-  fail('Unsupported method '+k+' for this value in the Rust practice lab.')
+  unsupported('.'+k+'() on this value',n)
  }
  function expr(min=1){
   const n=at(),k=take()
@@ -140,7 +141,7 @@ export function systemsLab(code,lang,exercise){
     }
    }else{
     need('.');const key=take()
-    if(!rust)bad('This Go lab supports len, append and fmt.Println.')
+    if(!rust)unsupported(k+'.'+key)
     if(eat('(')){const args=list(')');f=()=>method(prev(),key,args.map(a=>a()),k,n)}
     else f=()=>{const x=prev();return (x.fields?.get(key)??(Array.isArray(x)?x[+key]:undefined))??fail('Unknown field '+key+'.')}
    }
@@ -155,7 +156,7 @@ export function systemsLab(code,lang,exercise){
   if(!t)return x
   if(t==='bool')return bool(x)
   if(t==='string'||t==='&str'){if(typeof x!=='string')fail('Expected quoted text.');return x}
-  if(!['i32','usize','u32','u8','int'].includes(t))fail('Unsupported type '+t+' in this lab.')
+  if(!['i32','usize','u32','u8','int'].includes(t))unsupported('the type '+t)
   if(t.startsWith('u')&&x<0)fail('An unsigned number cannot be negative.')
   if(t==='u8'&&x>255)fail('The largest value a u8 can hold is 255. Use a wider type such as u32 for '+x+'.')
   if(t==='u32'&&x>4294967295)fail('This value is too large for u32.')
@@ -185,10 +186,12 @@ export function systemsLab(code,lang,exercise){
 
  function statement(){
   const n=at()
+  if((rust?['use','impl','enum','trait','async','mod','pub']:['import','package','defer','go','select','type','switch']).includes(peek()))unsupported(peek())
+  if(rust&&peek(1)==='!'&&peek()!=='println'&&peek()!=='vec')unsupported(peek()+'!')
   if(eat(';'))return ()=>{}
   if(rust?eat('println'):eat('fmt')){
    if(rust)need('!')
-   else{need('.');need('Println')}
+   else{need('.');if(peek()&&peek()!=='Println')unsupported('fmt.'+peek());need('Println')}
    need('(');const args=list(')');end()
    return ()=>{
     const xs=args.map(a=>value(a()))

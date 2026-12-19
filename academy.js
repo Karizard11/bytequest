@@ -7,7 +7,7 @@ import {courseBrowser} from './course-browser'
 import {library,academyPaths,originalPos,earned,cleared,resumeAt} from './paths26'
 import {connectLesson} from './project-lesson'
 import {projectRoom,ribbon,milestone} from './project-room'
-import {gates,projectKey} from './project-briefs'
+import {gates,projectKey,projectFor} from './project-briefs'
 import {workshop} from './study26'
 import {programText,extension} from './island-languages'
 import {visualResult} from './visual-result'
@@ -295,18 +295,19 @@ function decision(course,n=0){
   nav.commit('study26/'+ci+'/'+p);refresh()
  }
  function home(){
-  const total=academyPaths.reduce((sum,c)=>sum+c.mainCount,0)
   l=null;state.page='home'
   const recent=library[v.notes.active26-1]||library[state.course],chosen=recent||library[0],i=resumeAt(state,v,chosen)
   const counts=new Map(academyPaths.map(c=>[c,done(c)]))
-  const completed=[...counts.values()].reduce((a,b)=>a+b,0)
+  const completed=counts.get(chosen)??done(chosen)
+  const capstone=pending(chosen)
+  const nextTitle=capstone>=0?projectFor(chosen).title:chosen.lessons[i].title
   mount(`<div class="camp"><div class="welcome">
-    <div class="overline">${icon("compass")} ${recent?'Back at base camp':'Coding academy'}</div>
-    <h1>${recent?'Continue your journey':'Your first line of <em>code.</em>'}</h1>
-    <p>${recent?chosen.name+(pending(chosen)>=0?' · Capstone '+(pending(chosen)+1):(chosen.lessons[i].optional?'  ·  Practice '+num(i-chosen.mainCount):'  ·  Lesson '+num(i))+'  ·  '+esc(chosen.lessons[i].title)):'Never written code before? Start with Python. Run an example, change one thing, then solve a mission to guide Byte through the portal.'}</p>
-    <div class="campActions"><button id="begin" class="primary">${icon(chosen.icon)} ${recent?'Resume '+chosen.name:'Start Python'} ${icon('arrow-right')}</button><button class="subtle" id="paths">${icon('route')} Learning paths</button><button id="how">${icon('circle-help')} How to play</button></div>
+    <div class="overline">${icon("compass")} ${recent?'Continue learning':'Recommended'} · ${esc(chosen.name)} · ${completed} / ${chosen.mainCount} lessons</div>
+    <h1>${recent?esc(nextTitle):'Your first line of <em>code.</em>'}</h1>
+    <p>${recent?esc(chosen.name)+(capstone>=0?' · Capstone '+(capstone+1):(chosen.lessons[i].optional?'  ·  Practice '+num(i-chosen.mainCount):'  ·  Lesson '+num(i))):'Never written code before? Start with Python. Run an example, change one thing, then solve a mission to guide Byte through the portal.'}</p>
+    <div class="campActions"><button id="begin" class="primary">${icon(chosen.icon)} ${recent?'Continue '+esc(chosen.name):'Start Python'} ${icon('arrow-right')}</button><button class="subtle" id="paths">${icon('route')} Learning paths</button><button id="how">${icon('circle-help')} How to play</button></div>
     </div><div id="viewport"></div></div>
-    <div class="coursesHead"><h2>Course library</h2><button class="subtle" id="signalHome17">${icon("circuit-board")} Signal Lab</button><button class="subtle" id="practices16">${icon("git-branch")} Code practice</button><button class="subtle" id="make15">${icon("gamepad-2")} Level Studio</button><button class="subtle" id="fit14">${icon("compass")} Which language?</button><span>${completed} / ${total} lessons complete</span></div>
+    <div class="coursesHead"><h2>Course library</h2><details class="extras"><summary>Extras</summary><div id="courseExtras"><button class="subtle" id="signalHome17">${icon("circuit-board")} Signal Lab</button><button class="subtle" id="practices16">${icon("git-branch")} Code practice</button><button class="subtle" id="make15">${icon("gamepad-2")} Level Studio</button><button class="subtle" id="fit14">${icon("compass")} Which language?</button></div></details></div>
     <div class="catalogTools"><div class="filters"></div>
     <label class="courseSearch">${icon('search')}<input id="searchLessons" type="search" autocomplete="off" placeholder="Find a course or lesson" aria-label="Find a course or lesson"></label></div>
     <div id="matches11" hidden><span role="status"></span><button class="link" id="clearCourse11">Clear filters ${icon('x')}</button></div><div id="library"></div>`)
@@ -322,15 +323,15 @@ function decision(course,n=0){
   const newer=document.createElement('button')
   newer.className='subtle';newer.id='newCourses';newer.innerHTML=icon('hammer')+' 45 project tracks'
   newer.onclick=()=>voyage.show('studio')
-  $('paths').after(newer)
+  $('courseExtras').append(newer)
   nav.commit('home')
-  $('begin').onclick=()=>pending(chosen)>=0?buildRoom(chosen.ci,pending(chosen)):show26(chosen.ci,i)
+  $('begin').onclick=()=>capstone>=0?buildRoom(chosen.ci,capstone):show26(chosen.ci,i)
   $('how').onclick=()=>open(`<div class="eyebrow">${icon('compass')} Getting started</div><h2>Guide Byte to the portal</h2>
   <p>A program is a list of instructions for a computer. The editor is where you write them. The glowing line shows where you’ll type.</p>
   <h3>1 · Learn</h3><p>Read the example and guess what it does. Select an answer to run it. You can change your mind and experiment as often as you want.</p>
   <h3>2 · Practice</h3><p>Type over the selected part, then press Run. The panel below the editor shows what happened.</p>
   <h3>3 · Mission</h3><p>Use the idea in your own code. Each successful stage earns one crystal. All three open the portal and earn 40 XP in total. Your work saves on this device.</p>
-  <h3>Follow a learning path</h3><p>Each module adds guided exercises, tests and a checkpoint. The first 100 lessons include a capstone every 20 lessons. Choose a specialisation for five portfolio stages. Optional practice has its own progress. Your projects build on each other. Open the course outline to revisit a build. Run code uses the lesson runner. The DevOps labs simulate work offline. Use Hint before Reference if you want to try solving a problem yourself.</p><h3>Where should I start?</h3><p>Use Lesson notes &amp; terms to look up new words. In function missions, Compare test cases shows how inputs change the result. Choose Learning paths to see suggested sequences. Try Python for programming, or HTML then CSS to build pages. Learn JavaScript before Frontend, React or Node.js. Take Backend after Node.js. For data modeling, start with SQL and then Database Design. Architecture and Software Testing use JavaScript. Choose Design review in any of the four software design courses to practice decisions. C#, C++ and Java have individual practice labs. Learn JavaScript before TypeScript. Arcade has extra puzzles and object-oriented challenges.</p>`)
+  <h3>Follow a learning path</h3><p>Each module adds guided exercises, tests and a checkpoint. The first 100 lessons include a capstone every 20 lessons. Choose a specialisation for five portfolio stages. Optional practice has its own progress. Your projects build on each other. Open the course outline to revisit a build. Run code uses the lesson runner. The DevOps labs simulate work offline. Use Hint before Reference if you want to try solving a problem yourself.</p><h3>Where should I start?</h3><p>Use Guide to look up new words. In function missions, Compare test cases shows how inputs change the result. Choose Learning paths to see suggested sequences. Try Python for programming, or HTML then CSS to build pages. Learn JavaScript before Frontend, React or Node.js. Take Backend after Node.js. For data modeling, start with SQL and then Database Design. Architecture and Software Testing use JavaScript. Choose Design review in any of the four software design courses to practice decisions. C#, C++ and Java have individual practice labs. Learn JavaScript before TypeScript. Arcade has extra puzzles and object-oriented challenges.</p>`)
   refresh()
  }
  function outline(course,optional=false){
@@ -356,6 +357,7 @@ function decision(course,n=0){
   <h2>${course.name} ${optional?'practice':'course'}</h2>
   <p>${optional?'Shared workshops and cross-course practice. These give separate credit and never change course completion.':esc(course.design?.goal||course.desc)}</p>
   <button class="primary syllabusStart">${start>lo||countDone?'Continue':optional?'Start practice':'Start course'} ${icon('arrow-right')}</button>
+  <details class="extras" ${optional?'open':''}><summary>Extras</summary>
   ${course.kit?'':`<div class="actions13">
   <button class="subtle" id="swap13">${optional?'‹ Course lessons · '+course.mainCount:'Optional practice · '+(course.lessons.length-course.mainCount)}</button>
   <button class="subtle" id="tree13">${icon('git-branch')} ${active?esc(active.name)+' · '+branchStatus(course,v,path)+'/5':'Specialisations'}</button></div>`}
@@ -376,6 +378,7 @@ function decision(course,n=0){
   <button class="subtle" id="outline16">${icon('git-branch')} ${course.id==='java'||course.id==='objjava'?'Encapsulation & code practice':'Code practice'}</button>
   <button class="subtle" id="outline14">${icon('compass')} Real-world uses</button>
 `:course.kit?'<button class="subtle" id="kitShortcut26">Project repairs &amp; build</button>':''}
+  </details>
   <h3>Jump to a chapter</h3><div class="unitList">${units.filter(u=>u.count).map(u=>`<button class="subtle ${start>=u.first&&start<u.first+u.count?'selected':''}" data-unit="${u.first}"><b>${num(u.first-lo)}</b> ${esc(u.name)}</button>`).join('')}</div>
   ${visible.map((item,n)=>{const i=n+lo;return header(i)+`<button class="option ${i===start?'selected':''}" data-pos26="${i}" ${item.kind==='Existing'?'data-index="'+item.old+'"':''}><span class="num">${num(i-lo)}</span>${esc(item.title)}<div class="stretch"></div><small>${cleared(state,v,item)?(v.notes['guided_'+item.key]?'Guided ':'')+icon('circle-check',course.color):item.kind==='Existing'?count(state.marks[item.key])+'/3':item.kind}</small></button>`+milestone(course,v,i)}).join('')}`)
   document.querySelectorAll('[data-build11]').forEach(b=>b.onclick=()=>buildRoom(course.ci,+b.dataset.build11))
@@ -432,7 +435,7 @@ function decision(course,n=0){
      <button id="hintStudy" class="link">${icon('lightbulb')} Get a hint</button>`}
     ${step===2&&l.test.tests?'<details class="review"><summary>What the lab checks</summary><ul>'+l.test.tests.map(t=>'<li>'+esc(t.label)+'</li>').join('')+'</ul></details>':''}
     ${step===2&&l.test.rows?'<button class="link" id="caseStudy">'+icon('table-properties')+' Compare test cases</button>':''}
-    ${step===0?'<button class="link" id="termStudy">'+icon('book-open')+' Lesson notes & terms</button>':''}
+    <details class="extras" id="lessonExtras"><summary>Extras</summary></details>
     ${extension[l.lang]?'<p class="languageNote">'+(({Lua:'Lua 5.3 · Fengari VM',Ruby:'Ruby 3.3 · Offline',PHP:'PHP 8.3 · Opening tag supplied'})[l.lang]||l.lang+' · Practice subset')+'</p>':''}
     ${extension[l.lang]&&index<15?'<button id="across12" class="link">'+icon('braces')+' Compare languages</button>':''}
     ${step===2&&l.test.swaps?.length?'<details class="review"><summary>Try '+l.test.swaps.length+' other input'+(l.test.swaps.length===1?'':'s')+'</summary><p>Keep the first line. The game also runs your solution with these inputs.</p>'+l.test.swaps.map(([,line,result])=>'<pre>'+esc(line)+' → '+esc(result)+'</pre>').join('')+'</details>':''}
@@ -441,17 +444,18 @@ function decision(course,n=0){
     <section class="card workbench">
      <div class="bar"><div class="tab">${icon(c.icon,c.color)} ${l.poly&&l.lang==='Java'?l.poly.name+'.java':({node:'app.js',react:'App.jsx',back:'service.js',sql:'query.sql',db:'schema.sql',arch:'booking.js',qa:'tests.js',cpp:'main.cpp',java:'Main.java',cs:'Program.cs',ts:'ledger.ts',rust:'main.rs',go:'main.go',lua:'game.lua',ruby:'team.rb',php:'event.php'})[c.id]||files[l.lang][0]}</div><div class="stretch"></div><span id="cursorHere"></span>${l.poly?'<button id="switchObject" class="subtle">Compare languages</button>':''}${l.lang==='SQL'?'<button id="dataset" class="subtle">'+icon('table-properties')+' Data</button>':''}${(isLab(l.lang)||['Rust','Go'].includes(l.lang))&&!l.poly?'<button id="program" class="subtle">Full program</button>':''}${c.id==='algo'&&index<10?'<button id="algoLab" class="subtle">Algorithm lab</button>':''}${l.fixture?'<button id="markup" class="subtle">View HTML</button>':''}</div>
      <div id="editHere"></div>
-     <div class="actions"><button id="restore" title="Restore this stage’s starting code">${icon('rotate-ccw')} Reset</button><button id="walkthrough">${icon("list-ordered")} Walkthrough</button><button id="execute" class="primary">${icon("play")} Run ${step===0?'example':'code'} <kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'} ↵</kbd></button></div>
+     <div class="actions"><button id="restore" title="Restore this stage’s starting code">${icon('rotate-ccw')} Reset</button><button id="walkthrough">${icon("list-ordered")} Walkthrough</button><button id="execute" class="${step?'primary':'subtle'}">${icon("play")} Run ${step===0?'example':'code'} <kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'} ↵</kbd></button></div>
     </section>
     <section class="card results"><div class="resultHead">${icon(l.view?'panel-top':'terminal')} ${l.model?'3D preview · drag to orbit':l.view?'Live preview':l.lang==='SQL'?'Query results':c.id==='qa'&&step===2?'Test results':'Output'}<div class="stretch"></div><span id="statusText"></span></div>
-     <div id="predict" ${step?'hidden':''}><h3>What will the original example ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}"><code>${esc(l.options[k])}</code></button>`).join('')}</div><p>Pick an answer to run it. It’s fine to guess.</p></div>
+     <div id="predict" ${step?'hidden':''}><h3>What will ${l.key==='py0'?'<code>'+esc(l.example)+'</code>':'the original example'} ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}"><code>${esc(l.options[k])}</code></button>`).join('')}</div><p>Pick an answer to run it. It’s fine to guess.</p></div>
      <div id="previewPane"></div><div id="sqlOutput"></div><pre id="printed"></pre><div id="actual13"></div><button id="traceLab" hidden class="link">${icon("step-forward")} Follow the values</button>
      <div class="feedback" role="status" id="feedback">${step===1?'Edit the selected text, then choose Run code.':step===2?'Write your code, then run it to check your work.':''}</div>
      <div id="continuation"></div>
     </section></div></div></div>`)
   paintStages()
-  orient(school.querySelector('.reader'),library[c.ci],library[c.ci].lessons[pos],library,show26)
-  connectLesson(school.querySelector('.reader'),library[c.ci],library[c.ci].lessons[pos])
+  const extras=$('lessonExtras')
+  orient(extras,library[c.ci],library[c.ci].lessons[pos],library,show26)
+  connectLesson(extras,library[c.ci],library[c.ci].lessons[pos])
   $('outline').onclick=()=>outline(c)
   $('prev11').onclick=()=>show26(c.ci,pos-1)
   $('next11').onclick=()=>show26(c.ci,pos+1)
@@ -463,13 +467,12 @@ function decision(course,n=0){
   if(c.id==='algo'&&index<10)$('algoLab').onclick=()=>explorer(open,l,index,icon)
   if(l.lang==='SQL')$('dataset').onclick=dataPanel
   if(l.fixture)$('markup').onclick=()=>open(`<div class="eyebrow">Provided by ByteQuest</div><h2>Page HTML</h2><pre>${esc(l.fixture)}</pre><p>${l.poly?objectHelp():c.guide||guidance[c.id]}</p>`)
-  if($('termStudy'))$('termStudy').onclick=guide
   if($('caseStudy'))$('caseStudy').onclick=compareCases
   if(step)$('hintStudy').onclick=hint
   const extra=document.createElement('button');extra.className='link';extra.id='investigate8';extra.innerHTML=icon('scan-search')+' Investigate & debug'
   extra.onclick=()=>voyage.inspect(l,c,index,step,ed.state.doc.toString())
   const helpers=document.createElement('div');helpers.className='helper13'
-  for(const id of ['termStudy','across12'])if($(id))helpers.append($(id))
+  if($('across12'))helpers.append($('across12'))
   const field=document.createElement('button');field.id='use14';field.className='link';field.innerHTML=icon('compass')+' Real-world uses'
   field.onclick=()=>tools14.profile(tools14.profileID(c))
   const good=document.createElement('button')
@@ -490,7 +493,8 @@ function decision(course,n=0){
    helpers.prepend(lab)
   }
   helpers.append(extra)
-  school.querySelector('.reader').append(helpers)
+  helpers.prepend($('walkthrough'))
+  extras.append(helpers)
   $('editHere').replaceWith(code);$('cursorHere').replaceWith(location)
   ed=editor(l.lang,original,onEdit,()=>run(),code,location,lessonFocus)
   if(!step)teacher=lessonCoach({course:c,index,ed,fmt,icon,gridHTML})
@@ -690,7 +694,8 @@ function explainExample(stop=0){
   $('courses').onclick=home
   $('courses').ariaLabel='Courses'
   document.addEventListener('keydown',e=>{if(active&&ed&&!$('modal').open&&!e.defaultPrevented&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}})
-  if(!state.page||state.page==='world')voyage.show(v.view)
+  if(!state.page&&!xp()&&!save.done.length)lesson(courses[0],0,0)
+  else if(!state.page||state.page==='world')voyage.show(v.view)
   else if(state.page==='project11')buildRoom(v.notes.projectCourse,v.notes.projectStage)
   else if(state.page==='study26')show26(v.notes.active26-1,v.notes['recent26_'+(v.notes.active26-1)]-1)
   else if(state.page==='arcade')classic()

@@ -9,6 +9,7 @@ with sync_playwright() as api:
  p.set_default_timeout(18000)
  start=time.monotonic()
  p.goto(Path('../outputs/ByteQuest.html').resolve().as_uri(),timeout=100000)
+ p.click('#town')
  def pause(ms):p.wait_for_timeout(ms)
  def click(s,n=350):p.click(s);pause(n)
  def act(k,n=560):click('[data-bay="'+k+'"]',n)

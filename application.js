@@ -43,8 +43,8 @@ function fn(lang, caption, args, body, rows, why, extra={}) {
 }
 const one = (...pairs)=>pairs.map(([x,y])=>[[x],y]);
 const python = {
-  1:()=>program(py,"Greet the crew","Display Hi on the console. The quotes mark text in your code and should stay off the screen.",
-    "print(___)",'print("Hi")',{output:"Hi"},"print sends a value to the console. Single and double quotes both work."),
+  1:()=>program(py,"Fix the greeting","Run the starter code. Python tries to look up a name called Hi. Change the line so it displays the message Hi instead.",
+    "print(Hi)",'print("Hi")',{output:"Hi"},"Quotes tell Python to use the letters as text. You can use a matching pair of single or double quotes."),
   3:()=>program(py,"Send two messages in order","Make the board display Welcome on the first line and Aboard on the second.",
     'print("Aboard")\nprint("Welcome")','print("Welcome")\nprint("Aboard")',{output:"Welcome\nAboard"},"Each print starts a fresh line. Put the instruction for the first message first."),
   8:()=>program(py,"Repair the departure sign","The sign should display Ready. Try the broken code to see Python’s error, then repair it.",

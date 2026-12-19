@@ -11,6 +11,7 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:(errors.append(str(e)),print('ERROR',e,flush=True)))
  p.goto(Path('../outputs/ByteQuest.html').resolve().as_uri(),timeout=120000)
+ p.click('#town')
  data=json.loads(Path('bay-fixtures.json').read_text())
  def click(s):p.locator(s).first.click()
  def act(k):click('[data-bay="'+k+'"]')

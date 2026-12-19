@@ -474,7 +474,7 @@ function settings() {
   restart.onclick = () => {
     open(`<h2>Start from the beginning?</h2>
       <p>This clears this profile’s XP, lessons, medals, towns, projects and code drafts. Your sound, editor and motion preferences stay the same.</p>
-      <p>${native?"The game will close after saving. Open it again to start at the Harbor.":"The game will reload at the Harbor. To keep a backup, cancel and choose Export save first."}</p>
+      <p>${native?"The game will close after saving. Open it again to start with Python Lesson 1.":"The game will reopen Python Lesson 1. To keep a backup, cancel and choose Export save first."}</p>
       <div class="row"><button id="keep23" class="primary">Cancel</button><button id="confirm23" class="subtle">${native?'Reset and exit':'Reset and restart'}</button></div><p id="resetNote23" role="status"></p>`);
     $("keep23").focus();
     $("keep23").onclick=settings;

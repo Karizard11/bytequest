@@ -127,7 +127,9 @@ export function feedbackCoach({l,step,ed,res,code,spec,fallback}){
  const lines=code.split('\n')
  let tip=fallback,detail=''
  if(!code.trim())tip=hello[l.lang]&&l.start===''&&expected!=null?'Start with the output instruction. A different example is '+hello[l.lang]+'. Change the message to match your goal.':'Start with one instruction. Open the hint if you need a starting point.'
- else if(step===1&&code===l.example){
+ else if(/offline (?:teaching subset|lab|simulation)/i.test(error)){
+  tip=error
+ }else if(step===1&&code===l.example){
   tip='The example is unchanged. Replace '+l.old+' with '+l.change+' on line '+(l.example.slice(0,l.offset).split('\n').length)+'.'
   n=l.example.slice(0,l.offset).split('\n').length
  }else if(error.startsWith('Encapsulation:')){
@@ -172,7 +174,7 @@ export function feedbackCoach({l,step,ed,res,code,spec,fallback}){
  }
  const extra=document.createElement('details')
  extra.className='engine13';extra.innerHTML='<summary>Runner message</summary><pre>'+esc(error)+'</pre>'
- if(error.startsWith('Encapsulation:'))return
- if(!detail&&error.length<135&&error!==tip)node.insertAdjacentHTML('afterbegin','<strong>'+esc(error)+'</strong>')
+ if(error.startsWith('Encapsulation:')||error===tip)return
+ if(!detail&&error.length<135&&!/bad input/i.test(error))node.insertAdjacentHTML('afterbegin','<strong>'+esc(error)+'</strong>')
  else node.append(extra)
 }

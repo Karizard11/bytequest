@@ -11,11 +11,58 @@ def check(p):
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.set_default_timeout(30000)
     p.goto(url, timeout=120000)
-    p.wait_for_selector('#bay10')
+    p.wait_for_selector('#predict')
+    assert p.inner_text('.first11 output') == 'Welcome'
+    assert not p.is_visible('#walkthrough')
+    p.click('#lessonExtras > summary')
+    assert p.is_visible('#walkthrough')
+    p.click('#code .cm-content')
+    p.keyboard.press('Escape')
+    p.keyboard.press('Tab')
+    assert p.evaluate("!document.activeElement.matches('.cm-content')")
+    p.click('[data-guess="1"]')
+    p.wait_for_selector('#proceed')
+    assert p.locator('#feedback code').all_text_contents() == ['"Hello"', 'Hello']
+
+    def replace(selector, source):
+        p.click(selector)
+        p.keyboard.press('ControlOrMeta+a')
+        p.keyboard.insert_text(source)
+        assert p.inner_text(selector) == source
+
+    p.click('#proceed')
+    replace('#code .cm-content', 'print("Ready")')
+    p.click('#execute')
+    p.click('#proceed')
+    replace('#code .cm-content', 'print(Welcome Byte)')
+    p.click('#execute')
+    p.wait_for_selector('#helpStudy')
+    assert 'quotation marks' in p.inner_text('#feedback')
+    assert not p.is_visible('#traceLab')
+    replace('#code .cm-content', 'print("Welcome Byte")')
+    p.click('#execute')
+    p.click('#proceed')
+    assert 'print("Wind")' in p.inner_text('#teach26')
+    p.click('#try26')
+    assert p.inner_text('#challenge26 h2 code') == 'print("Bay")'
+    p.click('[data-choice26="0"]')
+    p.click('#continue26')
+    p.click('#check26')
+    p.wait_for_selector('#feedback26:has-text("NameError")')
+    assert not p.is_visible('#replay26')
+    replace('#editor26 .cm-content', "print('Hi')")
+    p.click('#check26')
+    p.wait_for_selector('#continue26')
+    print('First Python lessons and feedback passed', flush=True)
     p.click('#courses')
     query = p.locator('#searchLessons')
     cards = p.locator('.course')
     assert cards.count() == 65
+    assert p.locator('.courseGroup h3').all_text_contents()[:2] == ['Programming languages', 'Data & markup']
+    assert '2 / 201' in p.inner_text('.welcome')
+    assert not p.is_visible('#make15')
+    p.click('.coursesHead summary')
+    assert p.is_visible('#make15')
     assert len(set(cards.evaluate_all("all => all.map(b => b.dataset.course)"))) == 65
     for term, ci in [('c sharp',12), ('C++',13), ('rs-485',46), ('node js',6), ('i2c',45)]:
         query.fill(term)
@@ -32,6 +79,8 @@ def check(p):
     p.click('#clearCourse11')
     p.click('[data-filter="8"]')
     p.click('[data-jump="104-4"]')
+    if p.is_visible('#try26'):
+        p.click('#try26')
     p.click('#settings')
     p.select_option('#size', '20px')
     p.click('#close')
@@ -47,6 +96,8 @@ def check(p):
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert p.inner_text('#editor26 .cm-content') == draft
     p.reload(timeout=120000)
+    if p.is_visible('#try26'):
+        p.click('#try26')
     p.wait_for_selector('#editor26 .cm-content')
     assert p.inner_text('#editor26 .cm-content') == draft
     assert size(p.locator('#editor26 .cm-content')) == '20px'
@@ -65,16 +116,17 @@ def check(p):
     outputs=['print(seats - aboard)', 'print(aboard + party)', 'print(aboard + party <= seats)',
         'def can_board(aboard, party, seats):\n    return aboard + party <= seats',
         'def can_board(aboard, party, seats):\n    return party > 0 and aboard + party <= seats']
-    for code in outputs:
-        editor.click()
-        p.keyboard.press('Meta+a' if webkit else 'Control+a')
+    for stop, code in enumerate(outputs, 1):
+        assert f'Stop 0{stop}' in boat.locator('#kicker').text_content()
+        editor.focus()
+        p.keyboard.press('ControlOrMeta+a')
         p.keyboard.insert_text(code)
         boat.locator('#run').click()
         boat.locator('#run:enabled').wait_for()
         assert boat.locator('#advance').count(), (code,editor.inner_text(),boat.locator('#result').inner_text()[:350],errors)
-        boat.locator('#advance').click()
+        boat.locator('#advance').press('Enter')
     with p.expect_download() as export:
-        boat.locator('#download').click()
+        boat.locator('#download').press('Enter')
     import zipfile
     with zipfile.ZipFile(export.value.path()) as archive:
         assert outputs[-1] in archive.read('last_ferry.py').decode()
