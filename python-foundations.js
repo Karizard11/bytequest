@@ -7,7 +7,9 @@ const calls = (expr, ...rows) => ({expr, rows});
 function workshop(number, mode, title, requires, idea, sample, trace,
                   topic, start, answer, spec, hint, success) {
   const guide = {title, idea, sample, trace};
-  const task = {l:{lang:"Python"}, caption:title, application:true, guide, topic,
+  const l = {lang:"Python"};
+  if ([86,87,88,89,90,96,100].includes(number)) l.science="core";
+  const task = {l, caption:title, application:true, guide, topic,
     start, answer, spec, hint, why:success};
   workshops.set(number, {mode, requires, guide, task});
 }
@@ -349,6 +351,384 @@ workshop(50, "Mini-project", "Build a ferry manifest", [38,40,44,48,49],
     [[[{tag:"A",weight:3},{tag:"B",weight:5}],5],["A","B"]]),
   "Start with an empty list. Treat a missing weight as zero. Append just the tag when a crate passes both tests. Return after the loop.",
   "You turned the boarding rule into a reusable filter that handles incomplete records and changing limits.");
+
+// Chapters 6–10. Each single-argument case is [input, expected result].
+const examples=(expr,...pairs)=>calls(expr,...pairs.map(([input,want])=>[[input],want]));
+const checks=(...probes)=>({probes});
+
+// Chapter 6 · Accept the sound records even when one line is broken.
+workshop(54,"Debug","Filter the cargo weights",[48,51],
+  "A list comprehension visits every item. The expression before for says what to keep. A final if decides which items qualify.",
+  "sizes = [2, 0, 4]\nprint([n * 2 for n in sizes if n > 0])",
+  "The zero fails the test. Doubling the remaining values gives [4, 8] in the original order.",
+  "Fix valid(weights) to return only positive weights in their original order. Keep repeated weights.",
+  "def valid(weights):\n    return [n for n in weights if n >= 0]",
+  "def valid(weights):\n    return [n for n in weights if n > 0]",
+  examples("valid",[[3,0,-2,3],[3,3]],[[0],[]],[[],[]],[[7,2],[7,2]]),
+  "Check the boundary between an empty crate and a positive weight.",
+  "The filter drops zero without removing duplicate readings.");
+
+workshop(55,"Write","Separate missing data from zero",[45,52],
+  "None represents a missing value. A caller can distinguish it from the integer zero with is None.",
+  'value = None\nif value is None:\n    print("Missing")\nzero = 0\nprint(zero is None)',
+  "The first line of output is Missing. The second is False because zero is a number.",
+  "Define reading(text). Return int(text) for valid whole numbers and None for invalid text. Catch ValueError specifically.",
+  "","def reading(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None",
+  {...examples("reading",["12",12],["bad",null],["0",0],[" -3 ",-3],["",null],["1.5",null]),need:"except\\s+ValueError\\s*:"},
+  "Keep the conversion inside try. A failed conversion must look different from a real zero.",
+  "The caller can now decide what to do with a missing reading.");
+
+workshop(56,"Write","Give each crate its own record",[53],
+  "Two objects made from the same class can hold different values. Store each field on the instance that receives the call.",
+  'class Stop:\n    def __init__(self, name):\n        self.name = name\n\na = Stop("Bay")\nb = Stop("Hill")\nprint(a.name, b.name)',
+  "The second call creates another stop. The first stop still remembers Bay.",
+  "Define class Cargo. Cargo(tag, weight) must store the supplied values as .tag and .weight on each instance. Creating a second crate must leave the first intact.",
+  "","class Cargo:\n    def __init__(self, tag, weight):\n        self.tag = tag\n        self.weight = weight",
+  checks(["a.tag","Bay",'a = Cargo("Bay", 4)\nb = Cargo("Q", 0)'],["b.weight",0],["a.weight",4],["b.tag","Q"],['Cargo("Z", 11).weight',11]),
+  "Which first parameter tells the constructor where to store the fields?",
+  "The checks created several crates and read them in a different order.");
+
+workshop(57,"Mixed review","Read a two-part label",[34,47,52],
+  "split() without an argument treats runs of spaces as one separator. Check the number of parts before looking up a position.",
+  'parts = "  Dock   7 ".split()\nif len(parts) == 2:\n    print(parts[0], parts[1])',
+  "The extra spaces disappear. Dock is at index 0 and the text 7 is at index 1.",
+  "Define label(line). For exactly two whitespace-separated words return the first word in uppercase. Otherwise return None.",
+  "",'def label(line):\n    parts = line.split()\n    if len(parts) == 2:\n        return parts[0].upper()\n    return None',
+  examples("label",["  bay   4 ","BAY"],["dock",null],["",null],["jet 2 kg",null],["a\t5","A"]),
+  "Test the number of words before accessing the first one.",
+  "The label check handles empty and crowded lines before trying to use them.");
+
+workshop(58,"Debug","Keep importing after a bad row",[32,49,52,55],
+  "continue skips the rest of one pass through a loop. A return would end the entire function.",
+  'for tag in ["A", "", "B"]:\n    if tag == "":\n        continue\n    print(tag)',
+  "The empty tag produces no output. The loop still visits B after it.",
+  "Repair total(rows). Sum all integer strings, including negatives. Ignore malformed entries and keep going.",
+  "def total(rows):\n    result = 0\n    for row in rows:\n        try:\n            result += int(row)\n        except ValueError:\n            return result\n    return result",
+  "def total(rows):\n    result = 0\n    for row in rows:\n        try:\n            result += int(row)\n        except ValueError:\n            continue\n    return result",
+  examples("total",[["2","oops","5"],7],[[""," -4 ","10"],6],[[],0],[["bad"],0]),
+  "Which statement should skip only the damaged row?",
+  "Valid numbers after a damaged row still count.");
+
+workshop(59,"Write","Validate one cargo line",[54,55,57],
+  "Separate the shape of a record from the type of each field. A line can have two words and still contain a bad number.",
+  'fields = "quay 03".split()\nprint([fields[0].upper(), int(fields[1])])',
+  "The first field becomes QUAY. The second becomes the number 3, so later code can compare it with a limit.",
+  "Write parse_cargo(line). A valid line has a one-word tag and a positive integer weight separated by whitespace. Return [uppercase tag, weight] or None for any invalid line.",
+  "","def parse_cargo(line):\n    parts = line.split()\n    if len(parts) != 2:\n        return None\n    try:\n        weight = int(parts[1])\n    except ValueError:\n        return None\n    if weight > 0:\n        return [parts[0].upper(), weight]\n    return None",
+  examples("parse_cargo",["dock 03",["DOCK",3]],["A ?",null],["",null],["q 0",null],["a 4 kg",null],[" b  -2 ",null],["X\t7",["X",7]]),
+  "Check the field count before converting the second field. Then decide whether the number qualifies.",
+  "A valid result contains both the cleaned label and a usable number.");
+
+workshop(60,"Mini-project","Import a cargo manifest",[50,54,58,59],
+  "Keep validation inside the loop so that one damaged entry cannot discard the rest of the shipment.",
+  'def open_stops(rows):\n    result = []\n    for row in rows:\n        if len(row) != 2:\n            continue\n        if row[1] == "open":\n            result.append(row[0])\n    return result\n\nprint(open_stops([["Bay"], ["Jet", "open"]]))',
+  "The incomplete row is skipped. The function returns a list containing Jet.",
+  "Write cargo(lines, limit). Each string should have one tag and one integer weight separated by whitespace. Return [uppercase tag, weight] pairs in order for weights above zero up to and including limit. Keep repeats. Skip malformed lines and keep processing.",
+  "","def cargo(lines, limit):\n    result = []\n    for line in lines:\n        parts = line.split()\n        if len(parts) != 2:\n            continue\n        try:\n            weight = int(parts[1])\n        except ValueError:\n            continue\n        if 0 < weight <= limit:\n            result.append([parts[0].upper(), weight])\n    return result",
+  calls("cargo",[[["a 4","bad","b 2"],4],[["A",4],["B",2]]],[[[],5],[]],
+    [[["x 0","y -2","q 6"],5],[]],[[["  bay   03 ","","BAY 3"],3],[["BAY",3],["BAY",3]]],
+    [[["a ?","b 5 kg","c 1.5","d\t1"],2],[["D",1]]],[[["a 4","b 2"],2],[["B",2]]]),
+  "Try a line with too many words, a bad number, then a valid line. Which checks must run before appending?",
+  "The manifest survives broken lines and a changed weight limit without losing order or repeated tags.");
+
+// Chapter 7 · Test changes of state and recover a previous balance.
+workshop(64,"Debug","Keep stock on the right instance",[53,61],
+  "A method can read its arguments and change a field on self. Assigning to a local name only changes that local name.",
+  "class Meter:\n    def __init__(self, n):\n        self.n = n\n    def tick(self):\n        self.n += 1\n\nm = Meter(3)\nm.tick()\nprint(m.n)",
+  "The object keeps the update after tick finishes. Reading m.n now gives 4.",
+  "Repair Store.add(amount). Update this store’s stock and return its new balance. Separate stores must stay independent.",
+  "class Store:\n    def __init__(self, stock):\n        self.stock = stock\n    def add(self, amount):\n        stock = self.stock + amount\n        return stock",
+  "class Store:\n    def __init__(self, stock):\n        self.stock = stock\n    def add(self, amount):\n        self.stock += amount\n        return self.stock",
+  checks(["a.add(2)",5,"a = Store(3)\nb = Store(8)"],["a.stock",5],["a.add(1)",6],["b.stock",8],["b.add(2)",10],["a.stock",6]),
+  "Check what remains on self after the first call returns.",
+  "The new balance survives the call and stays with the correct store.");
+
+workshop(65,"Write","Test both sides of a boundary",[48,52],
+  "An assert statement raises AssertionError when its condition is false. Use it in tests to catch a wrong assumption.",
+  'def check_age(age):\n    assert age >= 0\n\ncheck_age(0)\nprint("Passed")',
+  "Zero satisfies the rule and execution reaches Passed. A negative age would stop the test.",
+  "Write verify(stock, amount) with an assertion. Accept withdrawals from zero through stock inclusive and return None. Raise AssertionError for negative amounts or amounts above stock. The lab checks that each invalid call raises the error.",
+  "","def verify(stock, amount):\n    assert 0 <= amount <= stock",
+  {...checks(["verify(5, 0) is None",true],["verify(5, 5) is None",true],["verify(9, 2) is None",true],
+    ...[[5,6],[3,-1],[0,1]].map(([s,n])=>["caught",true,"caught = False\ntry:\n    verify("+s+", "+n+")\nexcept AssertionError:\n    caught = True"])),need:"\\bassert\\s*[(\\s]"},
+  "Test both boundaries in the assertion. A valid call can finish without an explicit return.",
+  "The test accepts exact stock and rejects requests on either side of the valid range.");
+
+workshop(66,"Write","Keep a separate history",[31,63],
+  "Assigning a list to another name shares it. A full slice creates a separate list, which can grow without changing the original.",
+  "past = [6, 4]\ncopy = past[:]\ncopy.append(2)\nprint(past, copy)",
+  "The first list still holds 6 and 4. Only the second list contains 2.",
+  "Write record(history, value). Return a new list containing every earlier balance followed by value. Leave history unchanged.",
+  "","def record(history, value):\n    updated = history[:]\n    updated.append(value)\n    return updated",
+  checks(["record(old, 3)",[7,4,3],"old = [7, 4]"],["old",[7,4]],["record([], 0)",[0]],["record(old, 4)",[7,4,4]],["old",[7,4]]),
+  "If two names refer to one list, appending through either name changes both views.",
+  "The caller can keep the original snapshot for an undo.");
+
+workshop(67,"Mixed review","Count stock by shelf",[44,50,62],
+  "A dictionary can track a separate total for each key. Read the previous value before replacing it.",
+  'totals = {}\nfor tag in ["A", "B", "A"]:\n    totals[tag] = totals.get(tag, 0) + 1\nprint(totals["A"])',
+  "The second visit to A finds the previous count of one. B has its own entry.",
+  "Define stock_by_tag(rows). Each row is [tag, count]. Return a dictionary of summed counts per tag. Retain tags with a total of zero.",
+  "","def stock_by_tag(rows):\n    totals = {}\n    for tag, count in rows:\n        totals[tag] = totals.get(tag, 0) + count\n    return totals",
+  examples("stock_by_tag",[[["A",3],["B",1],["A",2]],{A:5,B:1}],[[],{}],[[["K",0]],{K:0}],[[["X",4],["X",-4]],{X:0}]),
+  "A repeated tag contributes its count to the value already stored under that tag.",
+  "Counts accumulate separately and a zero total is still recorded.");
+
+workshop(68,"Debug","Undo the latest change",[61,63,66],
+  "pop() removes and returns the last item. An undo history needs at least one remaining entry to represent the starting state.",
+  "past = [8, 5, 2]\nremoved = past.pop()\nprint(removed, past[-1])",
+  "The latest value 2 is removed. The new last value is 5.",
+  "Fix Ledger.undo(). The history starts with the original stock. Undo the most recent addition and return the restored stock. Repeated undo must stop at the starting value.",
+  "class Ledger:\n    def __init__(self, start):\n        self.history = [start]\n    def add(self, n):\n        self.history.append(self.history[-1] + n)\n    def undo(self):\n        return self.history.pop()",
+  "class Ledger:\n    def __init__(self, start):\n        self.history = [start]\n    def add(self, n):\n        self.history.append(self.history[-1] + n)\n    def undo(self):\n        if len(self.history) > 1:\n            self.history.pop()\n        return self.history[-1]",
+  checks(["book.undo()",8,"book = Ledger(5)\nbook.add(3)\nbook.add(2)"],["book.undo()",5],["book.undo()",5],["book.undo()",5,"book.add(1)"],["Ledger(0).undo()",0]),
+  "The removed value and the restored value are different. Which should the caller see?",
+  "Undo now preserves the original entry even after extra requests.");
+
+workshop(69,"Write","Refuse an impossible removal",[61,64,65],
+  "Check the amount before changing state. An invalid request should leave the last valid balance available.",
+  "balance = 6\nrequest = 9\nif 0 <= request <= balance:\n    balance -= request\nprint(balance)",
+  "Nine is too much. The balance stays at six.",
+  "Define Store(stock) with a stock field and a take(amount) method. Subtract only amounts between zero and the remaining stock inclusive. Always return the remaining stock.",
+  "","class Store:\n    def __init__(self, stock):\n        self.stock = stock\n    def take(self, amount):\n        if 0 <= amount <= self.stock:\n            self.stock -= amount\n        return self.stock",
+  checks(["s.take(2)",3,"s = Store(5)"],["s.take(4)",3],["s.take(-1)",3],["s.take(3)",0],["s.stock",0],["Store(8).take(0)",8]),
+  "The second request sees the result of the first. Check both limits before subtraction.",
+  "The same store can now handle a series of valid and refused requests.");
+
+workshop(70,"Mini-project","Replay stock changes with undo",[58,65,68,69],
+  "A history records accepted changes. An undo removes the latest accepted state. Decide what to do when there is nothing to undo.",
+  'past = [7, 9]\nfor action in ["undo", "undo"]:\n    if action == "undo" and len(past) > 1:\n        past.pop()\nprint(past[-1])',
+  "The first undo restores seven. The second leaves the starting entry untouched.",
+  'Write balance(start, changes). An integer adds to the current stock and a negative integer removes stock. Ignore changes that would make stock negative. Store every accepted change, including zero. The string "undo" reverses the last accepted change if one exists. Return the final stock.',
+  "",'def balance(start, changes):\n    history = [start]\n    for change in changes:\n        if change == "undo":\n            if len(history) > 1:\n                history.pop()\n        else:\n            value = history[-1] + change\n            if value >= 0:\n                history.append(value)\n    return history[-1]',
+  calls("balance",[[5,[3,-2,"undo"]],8],[[0,[]],0],[[7,[-7]],0],[[4,[2,-9,"undo"]],4],
+    [[5,["undo",1,0,"undo"]],6],[[3,[4,-1,"undo","undo","undo"]],3],[[10,[-8,"undo",-4]],6]),
+  "Use the last entry as current stock. A refused change must never occupy a history slot.",
+  "Your ledger can recover from repeated undo and refuses invalid withdrawals.");
+
+// Chapter 8 · Trace duplicates back to their source rows.
+workshop(74,"Debug","Select the right column",[31,44,72],
+  "Index a nested list once for the row and again for the value within that row. Both indices start at zero.",
+  'bins = [["A", 5], ["B", 9]]\nprint(bins[1][0])',
+  "The first lookup selects the second row. Position zero within that row holds B.",
+  "Fix first_count(rows). Each row is [tag, count]. Return the first row’s count, or None if there are no rows.",
+  "def first_count(rows):\n    if rows:\n        return rows[0][0]",
+  "def first_count(rows):\n    if rows:\n        return rows[0][1]\n    return None",
+  examples("first_count",[[["A",4],["B",8]],4],[[["X",0]],0],[[],null],[[["Q",3]],3]),
+  "Draw one row and mark the two positions. Which one holds the count?",
+  "The function distinguishes a missing row from a row containing zero.");
+
+workshop(75,"Write","Pair tags with counts",[38,72,74],
+  "zip walks two sequences together and stops when either runs out. A loop can unpack each pair into two names.",
+  'for place, n in zip(["Bay", "Dock"], [4]):\n    print(place, n)',
+  "Only Bay has a matching number. Dock produces no incomplete pair.",
+  "Define pair(tags, counts). Return a list of [tag, count] lists in order. Stop at the shorter input.",
+  "","def pair(tags, counts):\n    return [[tag, n] for tag, n in zip(tags, counts)]",
+  calls("pair",[[["A","B"],[4]],[["A",4]]],[[["B"],[0,5]],[["B",0]]],[[[],[2]],[]],[[["L","L"],[1,2]],[["L",1],["L",2]]]),
+  "Two names in the loop header can read both elements of each pair.",
+  "Unpaired values drop out while complete pairs stay in order.");
+
+workshop(76,"Write","Sum only populated shelves",[35,54,74],
+  "sum adds the values in a collection. A nonempty list can contain nothing but zeros and still represent a real shelf.",
+  "rows = [[], [0], [2, 4]]\nprint([len(row) for row in rows if row])",
+  "Only the empty row is skipped. The two other rows have lengths one and two.",
+  "Write shelf_totals(rows). Return the sum of each nonempty list of numbers, in order. Skip empty rows and keep real zero totals.",
+  "","def shelf_totals(rows):\n    return [sum(row) for row in rows if row]",
+  examples("shelf_totals",[[[2,4],[],[0]],[6,0]],[[[],[]],[]],[[],[]],[[[1,-1],[5]],[0,5]]),
+  "Decide whether to include a row before adding its numbers.",
+  "The report preserves zero totals without creating a value for an empty shelf.");
+
+workshop(77,"Mixed review","Keep the first row number",[47,62,72,73],
+  "Assigning the same key again replaces its old value. Check membership first if the earliest entry matters.",
+  'seen = {}\nfor n, tag in enumerate(["B", "A", "B"], 1):\n    if tag not in seen:\n        seen[tag] = n\nprint(seen["B"])',
+  "B first appears on row 1. The membership test protects that number on row 3.",
+  "Define first_rows(tags). Trim spaces and uppercase each tag. Ignore blanks. Return a dictionary mapping each cleaned tag to its first row number, counting from 1 in the original list.",
+  "","def first_rows(tags):\n    seen = {}\n    for n, raw in enumerate(tags, 1):\n        tag = raw.strip().upper()\n        if tag and tag not in seen:\n            seen[tag] = n\n    return seen",
+  examples("first_rows",[[" a ","B","A"],{A:1,B:2}],[["","q"," q "],{Q:2}],[[],{}],[[" "," A"," b "],{A:2,B:3}]),
+  "Number rows before skipping blanks. Only create a key on the first visit.",
+  "The row numbers now point back to the original list, even across blanks.");
+
+workshop(78,"Debug","Avoid sharing a list across tags",[66,72,77],
+  "When two keys point to one list, appending through either key changes the same list. Create a fresh list for each new key.",
+  'visits = {"A": [], "B": []}\nvisits["A"].append(1)\nprint(visits["B"])',
+  "B still has an empty list. Each pair of brackets created a separate list.",
+  "Fix positions(tags). Return a dictionary of all one-based row numbers for each tag as written. Every tag needs its own list.",
+  "def positions(tags):\n    result = {}\n    shared = []\n    for n, tag in enumerate(tags, 1):\n        if tag not in result:\n            result[tag] = shared\n        result[tag].append(n)\n    return result",
+  "def positions(tags):\n    result = {}\n    for n, tag in enumerate(tags, 1):\n        if tag not in result:\n            result[tag] = []\n        result[tag].append(n)\n    return result",
+  examples("positions",[["A","B","A"],{A:[1,3],B:[2]}],[[],{}],[["X","X"],{X:[1,2]}],[["a","A"],{a:[1],A:[2]}]),
+  "How many lists does the starter actually create? Move list creation to the moment a new tag appears.",
+  "Every key now has its own history.");
+
+workshop(79,"Write","Report each repeat once",[62,72,77],
+  "A set supports quick membership checks. A separate list can preserve the exact order in which events occurred.",
+  'seen = set()\nfor tag in ["A", "A", "B"]:\n    print(tag in seen)\n    seen.add(tag)',
+  "The first A is new. The next A has been seen. B is still new.",
+  "Write repeats(tags). Return each repeated tag once, in the order of its second appearance. Compare the given strings exactly.",
+  "","def repeats(tags):\n    seen = set()\n    result = []\n    for tag in tags:\n        if tag in seen and tag not in result:\n            result.append(tag)\n        seen.add(tag)\n    return result",
+  examples("repeats",[["A","B","B","A"],["B","A"]],[["Q","Q","Q"],["Q"]],[[],[]],[["x","X"],[]]),
+  "A tag can be seen already without having been reported yet.",
+  "The order follows the discovery of each duplicate, even when a tag occurs three times.");
+
+workshop(80,"Mini-project","Trace duplicate tags to their first row",[47,72,77,78,79],
+  "A useful duplicate report includes the original location and each later location. Keep the index separate from the list of findings.",
+  'first = {"A": 2}\nissues = []\nif "A" in first:\n    issues.append(["A", first["A"], 5])\nprint(issues)',
+  "The new finding points from row 5 back to row 2. The index still remembers the first row.",
+  "Write duplicates(tags). Trim spaces and uppercase tags. Skip blanks but count their rows. For every repeat return a [cleaned tag, first row, current row] entry, ordered by current row. Row numbers start at 1. A third occurrence still points to the first.",
+  "","def duplicates(tags):\n    first = {}\n    issues = []\n    for n, raw in enumerate(tags, 1):\n        tag = raw.strip().upper()\n        if not tag:\n            continue\n        if tag in first:\n            issues.append([tag, first[tag], n])\n        else:\n            first[tag] = n\n    return issues",
+  examples("duplicates",[["A","B","A"],[["A",1,3]]],[[],[]],[[" q ","Q","q"],[["Q",1,2],["Q",1,3]]],
+    [["","x"," ", " X "],[["X",2,4]]],[["Y","Z","z","Y"],[["Z",2,3],["Y",1,4]]],[["A","B","C"],[]]),
+  "Give each row its number before cleaning the tag. Save a first location only once.",
+  "The report can locate every repeated entry without losing the original row.");
+
+// Chapter 9 · Read local files and prepare a dispatch CSV.
+workshop(84,"Debug","Read one item at a time",[32,45,81],
+  "An iterator remembers where it is. next takes a single item. list collects what is still available.",
+  "items = iter([4, 8, 9])\nprint(next(items))\nprint(list(items))",
+  "The first call consumes 4. Only 8 and 9 remain for the second line.",
+  "Repair stream(rows). Return an iterator that supplies the original entries one by one. A caller must be able to use next and then collect the rest.",
+  "def stream(rows):\n    return [row for row in rows]",
+  "def stream(rows):\n    return iter(rows)",
+  checks(["next(it)",3,"it = stream([3, 7, 2])"],["next(it)",7],["list(it)",[2]],["list(stream([]))",[]],["next(stream([0]))",0]),
+  "Creating a list and creating an iterator over it are separate operations.",
+  "Different calls now pick up where the last read ended.");
+
+workshop(85,"Write","Break a tie in dispatch priority",[74,82],
+  "A sort key can return a pair. Python compares the first parts first and only uses the second parts for ties. Negating a number puts high values first.",
+  'rows = [["B", 4], ["A", 4], ["C", 7]]\nprint(sorted(rows, key=lambda r: (-r[1], r[0])))',
+  "C has the highest number. A and B tie on four, so the name puts A first.",
+  "Write rank(rows) for [name, priority] pairs. Return the pairs with highest priority first. For equal priorities sort names from A to Z.",
+  "","def rank(rows):\n    return sorted(rows, key=lambda row: (-row[1], row[0]))",
+  examples("rank",[[["Z",3],["B",8],["A",3]],[["B",8],["A",3],["Z",3]]],[[],[]],[[["X",0],["Q",0]],[["Q",0],["X",0]]],[[["B",1],["C",5]],[["C",5],["B",1]]]),
+  "Reverse only the numeric part of the key. Reversing both parts would also reverse alphabetical order.",
+  "Two dispatchers now get the same tie order even if the input order changes.");
+
+workshop(86,"Write","Read a quoted CSV record",[74,83,84],
+  "A comma inside a quoted CSV field is part of the value. Import the csv module and pass an iterable of lines to csv.reader.",
+  'import csv\nrows = csv.reader([\'"North, Bay",4\'])\nprint(next(rows))',
+  "The reader treats North, Bay as one field. The other field is the string 4. CSV does not convert numbers automatically.",
+  "Write fields(line). Return the list of text fields in one valid CSV line. Preserve quoted commas, empty fields and doubled quotes inside a quoted field.",
+  "","import csv\n\ndef fields(line):\n    return next(csv.reader([line]))",
+  examples("fields",['"Bay, East",5',["Bay, East","5"]],["A,,0",["A","","0"]],['"A ""B""",Q',['A "B"',"Q"]],["One",["One"]]),
+  "The reader expects a collection of lines. Put a single line inside a list before reading the first record.",
+  "The CSV reader preserves the commas and quotes that belong to a name.");
+
+workshop(87,"Mixed review","Read a temporary cargo file",[47,57,84],
+  "The lab creates a fresh file and passes its path to your function. with open(path, encoding=\"utf-8\") as source opens it for reading and closes it after the indented block. Each line can include a newline.",
+  'import io\nwith io.StringIO("Bay\\nHill\\n") as source:\n    for line in source:\n        print(line.strip())',
+  "StringIO acts like an open text file in this example. strip removes the line ending. In the task, replace the example source with a file opened from the supplied path.",
+  "Define tags(path). Open the supplied text file. Return the nonblank lines stripped of outer whitespace and converted to uppercase, in order. Preserve spaces inside a name.",
+  "",'def tags(path):\n    result = []\n    with open(path, encoding="utf-8") as source:\n        for line in source:\n            tag = line.strip()\n            if tag:\n                result.append(tag.upper())\n    return result',
+  {...examples("tags",[" bay \n\nHill\n",["BAY","HILL"]],["",[]],["\n  North Jet  \n",["NORTH JET"]],["port\nport",["PORT","PORT"]]),fileInput:true},
+  "Use the path supplied on each call. Iterate over the open file and check each cleaned line before appending it.",
+  "The same program works with a new file, an empty file and a final line without a newline.");
+
+workshop(88,"Debug","Skip an incomplete CSV row",[58,59,86],
+  "A CSV reader handles quoting. Your program still decides which records have enough fields and a usable number.",
+  'import csv\nfor row in csv.reader(["Dock,2", "Empty"]):\n    if len(row) == 2:\n        print(row[0], int(row[1]))',
+  "Only Dock has a second field. The field count prevents a lookup beyond the end of the row.",
+  "Fix loads(lines). Each string contains a CSV record. Sum the integer second fields of rows with exactly two fields. Skip other rows or invalid numbers and continue.",
+  'import csv\n\ndef loads(lines):\n    total = 0\n    for row in csv.reader(lines):\n        total += int(row[1])\n    return total',
+  'import csv\n\ndef loads(lines):\n    total = 0\n    for row in csv.reader(lines):\n        if len(row) != 2:\n            continue\n        try:\n            total += int(row[1])\n        except ValueError:\n            continue\n    return total',
+  examples("loads",[['"Bay, East",5',"bad","C,2"],7],[["A,?","B,4","X,2,3"],4],[[],0],[["","Y,-2","A,0"],-2]),
+  "Count fields before indexing. Where could a conversion fail even in a two-field row?",
+  "A row with a missing field or a damaged number no longer stops the import.");
+
+workshop(89,"Write","Write a CSV row safely",[83,86,87],
+  "csv.writer writes to an open file or to io.StringIO, a text buffer. getvalue() returns the text written so far. Set lineterminator to a newline for predictable output.",
+  'import csv, io\nout = io.StringIO()\nwriter = csv.writer(out, lineterminator="\\n")\nwriter.writerow(["Q", "A, B"])\nprint(out.getvalue())',
+  "The writer adds quotes around A, B to protect the comma. The row ends with a newline.",
+  "Define csv_row(names). Return one CSV row as text, including exactly one final newline. Use standard minimal quoting, and double any quotes inside a quoted field. The list contains at least one name.",
+  "",'import csv, io\n\ndef csv_row(names):\n    out = io.StringIO()\n    csv.writer(out, lineterminator="\\n").writerow(names)\n    return out.getvalue()',
+  examples("csv_row",[["A","B"],"A,B\n"],[["Bay, East","B"],'"Bay, East",B\n'],[['A "B"','Z'],'"A ""B""",Z\n'],[[""],'""\n']),
+  "Give the writer a text buffer and call writerow with the whole list. Check the row ending too.",
+  "A second CSV reader can now recover the original names.");
+
+workshop(90,"Mini-project","Export the dispatch queue",[85,86,87,88,89],
+  "Separate the import, ordering and output steps. Turn priorities into numbers before sorting. Use the CSV writer to protect punctuation in the exported names.",
+  'import csv, io\nsource = io.StringIO("A,2\\nB,10\\n")\nvalues = []\nfor name, raw in csv.reader(source):\n    values.append(int(raw))\nprint(sorted(values))',
+  "The numeric order is 2 then 10. Sorting the original text would place 10 before 2.",
+  "Write dispatch(path). Open a CSV file without a header. Keep rows with exactly two fields, a nonempty name and an integer priority. Preserve names as written. Sort by descending numeric priority, then name A to Z. Return CSV text with minimal quoting and a newline after every row. Write the priority as an integer. Return empty text for no valid rows.",
+  "",'import csv, io\n\ndef dispatch(path):\n    rows = []\n    with open(path, encoding="utf-8", newline="") as source:\n        for row in csv.reader(source):\n            if len(row) != 2 or not row[0]:\n                continue\n            try:\n                rows.append([row[0], int(row[1])])\n            except ValueError:\n                continue\n    out = io.StringIO()\n    writer = csv.writer(out, lineterminator="\\n")\n    for row in sorted(rows, key=lambda r: (-r[1], r[0])):\n        writer.writerow(row)\n    return out.getvalue()',
+  {...examples("dispatch",["A,2\nB,10\n","B,10\nA,2\n"],["",""],['"Bay, East",3\nA,3\n','A,3\n"Bay, East",3\n'],
+    ["bad\n,4\nC,?\nD,02\nX,1,2\n","D,2\n"],['"A ""Q""",0\nZ,-1','"A ""Q""",0\nZ,-1\n'],["Z,1\nZ,1\n","Z,1\nZ,1\n"]),fileInput:true},
+  "Build a list of valid pairs before sorting. Check the numeric tie rule, quoting and final newline separately.",
+  "Your export handles a changed file, quoted names, numeric ties, repeated rows and invalid entries.");
+
+// Chapter 10 · Analyse readings by site and test the result.
+workshop(94,"Debug","Round only the final result",[45,91,93],
+  "Rounding inputs can discard information before a calculation. Keep the original precision and round the result for the report.",
+  "a = 1.24\nb = 1.27\nprint(round(b - a, 2))",
+  "The increase is 0.03. Rounding both readings to whole numbers first would hide it.",
+  "Repair difference(old, new). Return new minus old rounded to two decimal places as a number.",
+  "def difference(old, new):\n    return round(new, 2) - round(old, 2)",
+  "def difference(old, new):\n    return round(new - old, 2)",
+  calls("difference",[[1.234,1.236],0],[[3,1.761],-1.24],[[0,2.346],2.35],[[5,5],0]),
+  "Check which operation runs first. A change can be smaller than the unit you display.",
+  "Only the final change loses precision.");
+
+workshop(95,"Write","Parse one sensor reading",[52,59,86],
+  "Keep parsing in a small function. A clear fallback lets another part of the program decide whether to skip the line.",
+  'name, raw = " Bay , 03".split(",")\nprint([name.strip(), int(raw)])',
+  "Unpacking puts the two parts into separate names. The label loses its outer spaces and the reading becomes 3.",
+  "Define parse(line). Accept exactly two comma-separated fields, a nonblank site name and an integer. Strip the site and return [site, value]. Return None for bad input. Quoted CSV fields are outside this exercise.",
+  "",'def parse(line):\n    parts = line.split(",")\n    if len(parts) != 2 or not parts[0].strip():\n        return None\n    try:\n        return [parts[0].strip(), int(parts[1])]\n    except ValueError:\n        return None',
+  examples("parse",[" Bay , 03",["Bay",3]],["Q,?",null],["missing",null],[",3",null],["A,3,4",null],["Dock,-2",["Dock",-2]]),
+  "Check the field count and trimmed site name before converting the number.",
+  "The caller can separate damaged lines from valid zero readings.");
+
+workshop(96,"Write","Import a statistics tool",[76,86,94],
+  "A module groups reusable tools. Importing a single function lets you call it by name. The median is the middle value after sorting, or the mean of the two middle values.",
+  "from statistics import median\nprint(median([9, 2, 4]))\nprint(median([2, 8]))",
+  "The middle of 2, 4, 9 is 4. With only two readings the midpoint is 5. An empty list has no median.",
+  "Write typical(values). Use the statistics module to return the median of a nonempty list of numbers. Return None for an empty list.",
+  "","from statistics import median\n\ndef typical(values):\n    if not values:\n        return None\n    return median(values)",
+  {...examples("typical",[[8,2,4],4],[[3,6],4.5],[[],null],[[0],0],[[10,1,3,100],6.5]),need:"(?:from\\s+statistics\\s+import|import\\s+statistics)"},
+  "Guard the empty list before asking the module for a middle value.",
+  "The standard library handles both even and odd sample sizes.");
+
+workshop(97,"Mixed review","Group readings by site",[67,78,92,95],
+  "Each site needs its own list. Append in arrival order so the final entry always represents that site’s latest reading.",
+  'data = {"A": [2], "B": [8]}\ndata["A"].append(5)\nprint(data["A"][-1])',
+  "The latest value for A is now 5. The entry for B stays separate.",
+  "Write group(rows). Each row is [site, value]. Return a dictionary whose keys are sites and whose values are lists of readings in arrival order.",
+  "","def group(rows):\n    result = {}\n    for site, value in rows:\n        if site not in result:\n            result[site] = []\n        result[site].append(value)\n    return result",
+  examples("group",[[["A",2],["B",1],["A",0]],{A:[2,0],B:[1]}],[[],{}],[[["Y",4],["Y",4]],{Y:[4,4]}],[[["X",-3]],{X:[-3]}]),
+  "Create the list once per new key. Append further readings to the existing list.",
+  "Interleaved messages keep their order within each site.");
+
+workshop(98,"Debug","Keep a single reading meaningful",[63,93,97],
+  "A change needs two values. Use None when there is no previous reading. Zero means two readings were equal.",
+  "values = [8, 5, 5]\nprint(values[-1] - values[-2])",
+  "The last two values are both five. The earlier eight is outside this comparison, so the latest change is zero.",
+  "Repair latest(values). Return the final reading minus the one immediately before it. Return None if there are fewer than two readings.",
+  "def latest(values):\n    if not values:\n        return 0\n    return values[-1] - values[0]",
+  "def latest(values):\n    if len(values) < 2:\n        return None\n    return values[-1] - values[-2]",
+  examples("latest",[[1,8,5],-3],[[4],null],[[],null],[[3,3],0],[[-3,0],3]),
+  "Check the number of readings first. Count back two positions from the end.",
+  "The result distinguishes no previous data from an unchanged reading.");
+
+workshop(99,"Write","Test the change calculation",[65,94,98],
+  "Test a function by calling it on cases that distinguish correct behaviour from likely mistakes. A constant answer can pass one example.",
+  "def check_double(fn):\n    assert fn(3) == 6\n    assert fn(-2) == -4\n\ndef double(n):\n    return 2 * n\n\ncheck_double(double)\nprint('Passed')",
+  "A function that always returns 6 passes the first check but fails the second. The correct function passes both.",
+  "Write check(change) using assertions. The supplied function should return new minus old for integer arguments change(old, new). Accept a correct function. Catch reversed subtraction, a constant zero, a loss of the minus sign and a wrong answer on equal inputs by raising AssertionError.",
+  "","def check(change):\n    assert change(2, 5) == 3\n    assert change(7, 3) == -4\n    assert change(4, 4) == 0",
+  {...checks(["check(lambda a, b: b - a) is None",true],...["a - b","0","abs(b - a)","b - a if a != b else 1"].map(body=>
+    ["caught",true,"caught = False\ntry:\n    check(lambda a, b: "+body+")\nexcept AssertionError:\n    caught = True"])),need:"\\bassert\\s*[(\\s]"},
+  "Try a rise, a fall and no change. Which mistake could escape if every result were positive?",
+  "Your tests accept the correct calculation and expose four faulty versions.");
+
+workshop(100,"Mini-project","Publish a sensor change bulletin",[80,95,96,97,98,99],
+  "Parse valid readings before grouping by site. Work out the summary for each site only after its full history is available.",
+  'from statistics import median\nrows = {"Bay": [3, 9, 4]}\nfor site, values in rows.items():\n    print(site, median(values), values[-1])',
+  "For Bay the typical reading is 4 and the latest is also 4. The latest change compares 4 with 9, giving −5.",
+  "Write bulletin(lines). Each line contains exactly one comma separating a nonblank site from an integer. Trim site names, preserve case and skip invalid rows. Return a dictionary mapping each site to [median of all its readings, latest change]. Change is last minus previous for that site, or None for a single reading. Return an empty dictionary for no valid readings.",
+  "",'from statistics import median\n\ndef bulletin(lines):\n    groups = {}\n    for line in lines:\n        fields = line.split(",")\n        if len(fields) != 2:\n            continue\n        site = fields[0].strip()\n        if not site:\n            continue\n        try:\n            value = int(fields[1])\n        except ValueError:\n            continue\n        groups.setdefault(site, []).append(value)\n    result = {}\n    for site, values in groups.items():\n        change = None\n        if len(values) >= 2:\n            change = values[-1] - values[-2]\n        result[site] = [median(values), change]\n    return result',
+  examples("bulletin",[["Bay,2","Hill,6","Bay,7"],{Bay:[4.5,5],Hill:[6,null]}],[[],{}],[["Q,3","Q,3"],{Q:[3,0]}],
+    [[" A , 8","B,2","A,bad","A,5","A,6","B,-1"],{A:[6,1],B:[0.5,-3]}],
+    [["oops"," ,3","Q,1,2","x,?"],{}],[["X,0","x,4","X,-2"],{X:[-1,-2],x:[4,null]}]),
+  "Keep a list per site. Check what happens when readings from two sites alternate. Handle the single-reading case before subtracting.",
+  "The bulletin handles damaged rows, interleaved sites, repeated values and a site with no earlier reading.");
 
 export function foundation(number) {
   return workshops.get(number);

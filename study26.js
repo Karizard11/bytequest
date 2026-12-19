@@ -11,7 +11,7 @@ import { prepareGuide } from './teaching';
 import { showLive, labControls } from "./ai-view";
 import { editor } from "./editor";
 import { executeLesson } from "./runner";
-import { assignment, pythonLiteral, previewCases } from "./python-values";
+import { assignment, pythonTrial, previewCases } from "./python-values";
 import { javascriptTrial } from "./javascript-foundations";
 import { crewArrival } from "./application";
 import { archive, audit, langFile } from "./voyage";
@@ -111,7 +111,11 @@ export function workshop({
         if(spec.inputPrint)setup=assignment(spec.inputPrint[0],spec.inputPrint[1][0][0])+"\n";
         if(spec.crewInput)setup=spec.crewInput+" = 3\n";
         if(spec.flags)setup="paid, ready = True, False\n";
-        if(r.foundation && spec.rows)example="\n\nprint("+spec.expr+"("+spec.rows[0][0].map(pythonLiteral).join(", ")+"))\n";
+        if(r.foundation && spec.rows){
+          files["Part-"+(n+1)+"-Solution.py"]=pythonTrial(spec).program(saved(n) ?? t.answer);
+          if(spec.fileInput)files["Sample-input.csv"]=spec.rows[0][0][0];
+          return;
+        }
       }
       if (!t.choices && !t.lab)
         files["Part-"+(n+1)+"-"+(
@@ -383,10 +387,10 @@ export function workshop({
         info.innerHTML="<summary>"+esc(t.context[0])+"</summary><pre>"+esc(t.context[1])+"</pre>"
         host.querySelector(".bar26").before(info)
       }
-      const jsTrial=t.l?.lang==="JavaScript" && r.foundation && javascriptTrial(t.spec);
-      if(t.spec?.stdin || jsTrial){
-        const [lines, expected]=jsTrial ? [jsTrial.lines] : t.spec.stdin[0];
-        if(!jsTrial){
+      const customTrial=trialFor(t);
+      if(t.spec?.stdin || customTrial){
+        const [lines, expected]=customTrial ? [customTrial.lines] : t.spec.stdin[0];
+        if(!customTrial){
           const sample=document.createElement("div");
           sample.className="sample26";
           sample.innerHTML='<div><strong>Example input</strong><pre>'+esc(lines.join("\n"))+'</pre></div>'+
@@ -395,7 +399,7 @@ export function workshop({
         }
         const trial=document.createElement("details");
         trial.className="trial26";
-        trial.innerHTML='<summary>Try my input</summary><label for="replies26">'+(jsTrial ? esc(jsTrial.label) : "One reply per line · "+lines.length+" per run")+'</label>'+
+        trial.innerHTML='<summary>Try my input</summary><label for="replies26">'+(customTrial ? esc(customTrial.label) : "One reply per line · "+lines.length+" per run")+'</label>'+
           '<textarea id="replies26" spellcheck="false" maxlength="2000" rows="'+Math.max(2,lines.length)+'"></textarea>'+
           '<button type="button" class="subtle" id="trial26">Run with my input</button>';
         host.querySelector(".tools26").before(trial);
@@ -473,6 +477,11 @@ export function workshop({
       };
     }
   }
+  function trialFor(t){
+    if(!r.foundation || !t.spec)return;
+    if(t.l?.lang==="Python")return pythonTrial(t.spec);
+    if(t.l?.lang==="JavaScript")return javascriptTrial(t.spec);
+  }
   async function run(trial = false) {
     if (closed || busy || !ed || $("modal").open) return;
     const t = tasks[i],
@@ -484,7 +493,7 @@ export function workshop({
       const lines=$("replies26").value.split("\n");
       if(spec.stdin)spec={previewInput:lines};
       else {
-        try { program=javascriptTrial(spec).program(src,lines,true); }
+        try { program=trialFor(t).program(src,lines,true); }
         catch(e){ return feedback(e.message); }
         spec={};
       }
@@ -543,6 +552,8 @@ export function workshop({
               "\nCheck the order of your replies. prompt() gives you text. Convert points with Number before adding.";
           else if (c.id==="js" && (t.spec.rows || t.spec.loader) && /Got no value/.test(error))
             error += "\nCheck what the function returns. A console message alone leaves the caller with undefined.";
+          else if (r.foundation && /KeyError/.test(error)) error += "\nCheck whether this key has been stored yet. Look at the first occurrence as well as later ones.";
+          else if (r.foundation && /AssertionError/.test(error)) error += "\nWhich input caused the assertion to fail? Check the expected result at the boundary.";
           else if (r.foundation && /IndexError/.test(error)) error += "\nIs the list empty? Check its length before reading an item.";
           else if (c.id==="py" && t.spec.stdin && /TypeError/.test(error)) error += "\nEach reply starts as text. Use int() for whole numbers before doing arithmetic.";
           else if (c.id==="py" && t.spec.stdin && /ValueError/.test(error)) error += "\nCheck which line you are converting. A whole number can contain digits and a leading sign.";

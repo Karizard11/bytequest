@@ -1,3 +1,4 @@
+import {previewCases} from './python-values'
 import {plan} from './paths26'
 import {cases} from './incidents26'
 import {projectFor,projectKey} from './project-briefs'
@@ -77,7 +78,61 @@ const policies={
  ['Verify recovery and assign follow-up','Close on the first good sample','An intermittent fault can return immediately.']
  ]
 }
+// Each station check has a fresh editor and its own data, including unseen rows.
+function stationChecks(stage){
+ const field=(title,caption,expr,rows,answer,why)=>{
+  const task={type:'code',l:{lang:'Python'},start:'',title,caption,spec:{expr,rows},answer,why}
+  task.source=previewCases(task)
+  return task
+ }
+ if(stage===2)return [
+  field('Read a station value','Write value(text). Return the integer reading, including negatives and zero. Return None when the text is invalid.',
+   'value',[[[' -3 '],-3],[['?'],null],[['0'],0],[[''],null],[['4.5'],null],[['07'],7]],
+   'def value(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None',
+   'Keep a failed reading distinct from a real zero.'),
+  field('Account for damaged rows','Write import_log(rows). Return [sum of valid integers, number of invalid rows]. Each row is a string. Include negative values and count blanks as errors.',
+   'import_log',[[[['4','','-1']],[3,1]],[[[]],[0,0]],[[['?','2','x']],[2,2]],[[['0',' 3 ','-4']],[-1,0]],[[['1.2','','5']],[5,2]]],
+   'def import_log(rows):\n    total = 0\n    bad = 0\n    for row in rows:\n        try:\n            total += int(row)\n        except ValueError:\n            bad += 1\n    return [total, bad]',
+   'Keep two counters and handle failures one row at a time.')
+ ]
+ if(stage===3)return [
+  field('Clean the instrument tag','Write clean(tag). Strip outer whitespace and uppercase the tag. Preserve spaces within a tag.',
+   'clean',[[[' x '],'X'],[['a b'],'A B'],[['  '],''],[['q-2'],'Q-2']],
+   'def clean(tag):\n    return tag.strip().upper()',
+   'Only outer whitespace should disappear.'),
+  field('Keep the original value','Write index(rows). Each row is [tag, value]. Strip and uppercase tags, skip blank tags and return a dictionary of first values. Each check runs separately.',
+   'index',[[[[[' x ',0],['X',3]]],{X:0}],[[[]],{}],[[[['A',3],['B',4]]],{A:3,B:4}],[[[[' ',1],[' A ',-2],['a',5]]],{A:-2}]],
+   'def index(rows):\n    result = {}\n    for raw, n in rows:\n        tag = raw.strip().upper()\n        if tag and tag not in result:\n            result[tag] = n\n    return result',
+   'Test membership rather than the truth of an existing reading.'),
+  field('List rejected replacements','Write conflicts(rows) for [tag, value] pairs. Trim and uppercase tags, skipping blanks. For each repeat return [cleaned tag, first value, repeated value] in arrival order. Keep equal repeats.',
+   'conflicts',[[[[['a',1],[' A ',4]]],[['A',1,4]]],[[[]],[]],[[[['Z',0],['Z',0]]],[['Z',0,0]]],
+    [[[['X',3],['',1],['Y',5],['x',2],['x',1],['Y',7]]],[['X',3,2],['X',3,1],['Y',5,7]]]],
+   'def conflicts(rows):\n    first = {}\n    report = []\n    for raw, n in rows:\n        tag = raw.strip().upper()\n        if not tag:\n            continue\n        if tag in first:\n            report.append([tag, first[tag], n])\n        else:\n            first[tag] = n\n    return report',
+   'The original reading must still be available after the second visit.')
+ ]
+ return [
+  field('Find the latest readings','Write latest(rows) for [site, number] pairs. Return a dictionary with the last number received per site.',
+   'latest',[[[[['A',3],['A',0]]],{A:0}],[[[]],{}],[[[['B',1],['Q',2],['B',3]]],{B:3,Q:2}],[[[['X',-1]]],{X:-1}]],
+   'def latest(rows):\n    return {site: n for site, n in rows}',
+   'Later assignments replace earlier values for the same key.'),
+  field('Calculate a change','Write change(old, new). Return new minus old, or None if either reading is None. Zero is a real reading.',
+   'change',[[[4,2],-2],[[0,7],7],[[3,null],null],[[null,0],null],[[0,0],0]],
+   'def change(old, new):\n    if old is None or new is None:\n        return None\n    return new - old',
+   'Check for missing values explicitly before subtraction.'),
+  field('Find silent sites','Write silent(before, after). The inputs are dictionaries of site readings. Return an alphabetical list of sites in before that are missing from after.',
+   'silent',[[[{A:3,B:1},{B:0}],['A']],[[{Z:1,A:0},{}],['A','Z']],[[{},{Q:8}],[]],[[{X:3},{X:3,Y:2}],[]]],
+   'def silent(before, after):\n    return sorted(site for site in before if site not in after)',
+   'A zero reading is present. Compare keys to find a missing site.'),
+  field('Publish the daily changes','Write daily(before, after). Both inputs map sites to numbers. Return a dictionary covering every site. Use the numeric change for sites in both, "new" for arrivals and "missing" for sites that disappeared.',
+   'daily',[[[{A:2},{A:7}],{A:5}],[[{B:0},{}],{B:'missing'}],[[{},{X:0}],{X:'new'}],
+    [[{A:1,B:2,C:4},{A:1,B:0,D:3}],{A:0,B:-2,C:'missing',D:'new'}],[[{},{}],{}]],
+   'def daily(before, after):\n    report = {}\n    for site in before:\n        if site in after:\n            report[site] = after[site] - before[site]\n        else:\n            report[site] = "missing"\n    for site in after:\n        if site not in before:\n            report[site] = "new"\n    return report',
+   'Visit earlier sites for changes and losses. Visit today’s sites for arrivals.')
+ ]
+}
+
 export function projectChecks(c,n){
+ if(c.id==='py' && n>=2)return stationChecks(n)
  const j=2*n+1
  if(c.id==='js' && n<2){
   const check=(title,caption,spec,answer,source,why)=>({

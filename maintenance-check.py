@@ -174,6 +174,63 @@ def check_projects(p):
     assert p.inner_text('#result26').count('✓') == 5
     print('Python projects, custom input, independent solution and ZIP passed', flush=True)
 
+    def python_project(number, program, lines, expected, checks):
+        p.click('#outline')
+        p.click(f'[data-pos26="{number - 1}"]')
+        p.click('#try26')
+        p.click('#editor26 .cm-content')
+        assert p.inner_text('#editor26 .cm-content').strip() == ''
+        p.keyboard.insert_text(program)
+        before = p.inner_text('#xp')
+        p.click('.trial26 summary')
+        p.fill('#replies26', lines)
+        p.click('#trial26')
+        p.wait_for_selector('#feedback26:has-text("Practice run only")')
+        assert p.inner_text('#result26').strip() == expected, p.inner_text('#result26')
+        assert p.inner_text('#xp') == before and not p.is_visible('#continue26')
+        p.click('#check26')
+        p.wait_for_selector('#continue26')
+        assert p.inner_text('#result26').count('✓') == checks, p.inner_text('#result26')
+        with p.expect_download() as export:
+            p.click('#export26')
+        with zipfile.ZipFile(export.value.path()) as archive:
+            source = archive.read('Part-1-Solution.py').decode()
+            assert program in source
+            compile(source, 'Part-1-Solution.py', 'exec')
+            if number == 90:
+                assert archive.read('Sample-input.csv') == b'A,2\nB,10\n'
+                assert 'TemporaryDirectory' in source
+        print(f'Python {number} custom input, alternate solution and export passed', flush=True)
+
+    python_project(60, 'def cargo(rows, cap):\n    out = []\n    for row in rows:\n'
+                   '        try:\n            tag, text = row.split()\n            n = int(text)\n'
+                   '        except ValueError:\n            continue\n'
+                   '        if n in range(1, cap + 1):\n            out.append([tag.upper(), n])\n    return out',
+                   '["bad", "q 4", "b 9"]\n4', "[['Q', 4]]", 6)
+    python_project(70, 'def balance(n, changes):\n    old = []\n    for step in changes:\n'
+                   '        if step == "undo":\n            if old:\n                n = old.pop()\n'
+                   '        elif n + step >= 0:\n            old.append(n)\n            n += step\n    return n',
+                   '6\n[-2, -9, "undo"]', '6', 7)
+    python_project(80, 'def duplicates(tags):\n    first, issues = {}, []\n'
+                   '    for i, raw in enumerate(tags, 1):\n        key = raw.strip().upper()\n'
+                   '        if key and first.setdefault(key, i) != i:\n            issues.append([key, first[key], i])\n'
+                   '    return issues', '[" z ", "", "Z"]', "[['Z', 1, 3]]", 6)
+    python_project(90, 'import csv, io\n\ndef dispatch(file):\n    pairs = []\n'
+                   '    with open(file, newline="") as f:\n        for row in csv.reader(f):\n'
+                   '            try:\n                name, priority = row\n                if name:\n'
+                   '                    pairs.append((name, int(priority)))\n            except ValueError:\n                pass\n'
+                   '    buf = io.StringIO()\n    pairs.sort(key=lambda p: (-p[1], p[0]))\n'
+                   '    csv.writer(buf, lineterminator="\\n").writerows(pairs)\n    return buf.getvalue()',
+                   'Z,1\n"Quay, East",2\nbad', '"Quay, East",2\nZ,1', 6)
+    p.set_viewport_size(dict(width=390,height=844))
+    python_project(100, 'import statistics\n\ndef bulletin(lines):\n    data = {}\n    for line in lines:\n'
+                   '        try:\n            site, raw = line.split(",")\n            value = int(raw)\n'
+                   '        except ValueError:\n            continue\n        if site.strip():\n'
+                   '            data.setdefault(site.strip(), []).append(value)\n'
+                   '    return {k:[statistics.median(v), v[-1]-v[-2] if len(v)>1 else None] for k,v in data.items()}',
+                   '["Pier,9","Pier,4"]', "{'Pier': [6.5, -5]}", 6)
+    p.set_viewport_size(dict(width=1366,height=820))
+
     p.click('#courses')
     p.click('[data-course="1"]')
     p.click('[data-pos26="9"]')

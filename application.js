@@ -53,45 +53,7 @@ const python = {
 function pythonTask(n) {
   const lesson=foundation(n+1);
   if(lesson)return {...lesson.task};
-  const custom=python[n];
-  if(custom)return custom();
-  const solve=(...a)=>fn(py,...a);
-  const ask=(goal,start,answer,probes,why)=>program(py,goal,"Use the names shown in the starter so the tests can call your code.",start,answer,{probes},why);
-  const core=(...a)=>({...solve(...a),l:{lang:py,science:"core"}});
-  switch(n){
-    case 53:return solve("Return only positive counts, in their original order.","rows","return [x for x in rows if x > 0]",one([[2,0,-1,4],[2,4]],[[0],[]],[[],[]]),"A filter condition decides whether to keep each row.");
-    case 54:return solve("Convert text to an integer. Return None for malformed text.","text","try:\n    return int(text)\nexcept ValueError:\n    return None",one(["12",12],["x",null],["0",0]),"Catch ValueError at the conversion so unrelated failures remain visible.");
-    case 55:return ask("Give each Cargo object its own count.",
-      "class Cargo:\n    def __init__(self, count):\n        ___","class Cargo:\n    def __init__(self, count):\n        self.count = count",
-      [["a.count",3,"a = Cargo(3)\nb = Cargo(8)"],["b.count",8]],"Store count on self. Two cargo records can then hold different counts.");
-    case 58:return solve("Return the sum of the integer strings. Skip invalid entries and keep going.","rows","total = 0\nfor row in rows:\n    try:\n        total += int(row)\n    except ValueError:\n        continue\nreturn total",one([["2","bad","3"],5],[["?","4"],4],[[],0]),"Handle a conversion failure inside the loop so later entries still count.");
-    case 63:case 68:{
-      const head="class Store:\n    def __init__(self, stock):\n        self._stock = stock\n    def take(self, amount):\n        ";
-      return ask("Make take return the remaining stock. Refuse withdrawals above the balance or below zero by leaving stock unchanged.",
-       head+"___",head+"if 0 <= amount <= self._stock:\n            self._stock -= amount\n        return self._stock",
-       [["s.take(2)",3,"s = Store(5)"],["s.take(4)",3],["s.take(-1)",3],["s.take(3)",0],["Store(7).take(0)",7]],"Keep the check beside the state change. Only an affordable, nonnegative withdrawal changes the balance.");
-    }
-    case 64:return ask("Write an assertion in verify that accepts 5 and raises AssertionError for other totals.",
-      "def verify(total):\n    assert ___","def verify(total):\n    assert total == 5",
-      [["verify(5) is None",true],... [4,6,0].map(x=>["caught",true,"caught = False\ntry:\n    verify("+x+")\nexcept AssertionError:\n    caught = True"])],"An assertion checks a condition. Test both the expected value and a value that should fail.");
-    case 65:return ask("Return a new list with one extra item. Preserve the original.",
-      "def add(items, item):\n    ___","def add(items, item):\n    return items + [item]",
-      [["add(a, 3)",[1,2,3],"a = [1,2]"],["a",[1,2]],["add([], 5)",[5]]],"Concatenation or appending to a copy leaves the caller’s list intact.");
-    case 73:return solve("Return the second item in the first row.","bins","return bins[0][1]",one([[[3,5],[2,4]],5],[[[0,7]],7]),"Select the row before selecting the column. Indices start at zero.");
-    case 74:return solve("Return pairs as two-item lists. Stop when either list runs out.","ids, counts","return [[i, n] for i, n in zip(ids, counts)]",[[[["A","B"],[2,4]],[["A",2],["B",4]]],[[["A"],[5,6]],[["A",5]]],[[[],[2]],[]]],"zip pairs corresponding items and stops at the shorter sequence.");
-    case 75:return solve("For each nonempty row return its sum. Skip empty rows.","rows","return [sum(row) for row in rows if row]",one([[[1,2],[],[4]],[3,4]],[[[],[0]],[0]]),"An explicit loop also works. Test the row itself so a valid zero survives.");
-    case 78:return solve("Return True when any two crate labels are duplicates.","tags","return len(set(tags)) < len(tags)",one([["A","B","A"],true],[["X","Y"],false],[[],false]),"A set keeps one entry per distinct tag.");
-    case 83:return ask("Return an iterator over rows so the caller can take one record at a time.",
-      "def stream(rows):\n    return ___","def stream(rows):\n    return (row for row in rows)",
-      [["next(it)",3,"it = stream([3, 7])"],["next(it)",7],["next(stream([2]))",2]],"A generator expression produces a new value each time the caller asks for one.");
-    case 84:return solve("Sort [name, score] pairs by highest score first, then by name A to Z.","rows","return sorted(rows, key=lambda r: (-r[1], r[0]))",one([[["Bo",1],["Jo",3],["Al",3]],[["Al",3],["Jo",3],["Bo",1]]],[[],[]]),"A negative score sorts higher values first. The second key breaks ties.");
-    case 85:return core("Read one CSV line into fields. Keep commas inside quoted fields.","line","import csv\nreturn next(csv.reader([line]))",one(['"Bay, East",3',["Bay, East","3"]],["Jo,4",["Jo","4"]],['"a""b",5',['a"b',"5"]]),"A CSV reader distinguishes a delimiter from a comma inside a field.");
-    case 88:return core("Return one CSV row without its line ending. Quote fields only when needed.","names",'import csv, io\nout = io.StringIO()\ncsv.writer(out).writerow(names)\nreturn out.getvalue().rstrip("\\r\\n")',one([["Bay, East","Jo"],'"Bay, East",Jo'],[["Lee","Kai"],"Lee,Kai"],[['A"B'],'"A""B"']),"csv.writer escapes quotes inside a quoted field.");
-    case 93:return solve("Round the reading to two decimal places and return a number.","value","return round(value, 2)",one([2.346,2.35],[1.234,1.23],[0,0]),"Round once at the presentation boundary to avoid accumulating rounding errors.");
-    case 94:return solve("Read a count from a line like Bay,12 and return the number.","line",'return int(line.split(",")[1])',one(["Bay,12",12],["Dock, 5",5],["Pier,0",0]),"Extract the field first. Convert it once before using it in calculations.");
-    case 95:return core("Use the statistics module to return the median reading.","readings","from statistics import median\nreturn median(readings)",one([[1,9,2],2],[[2,6],4]),"An import lets you reuse a tested function and keep the reporting code short.");
-    case 98:return solve("Return each reading minus its previous reading. Fewer than two readings give an empty list.","readings","return [b - a for a, b in zip(readings, readings[1:])]",one([[7],[]],[[],[]],[[2,5,3],[3,-2]]),"Each difference needs two neighbors. A single reading forms no pair.");
-  }
+  return python[n]?.();
 }
 
 function javascriptTask(n) {

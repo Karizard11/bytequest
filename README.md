@@ -39,13 +39,13 @@ python3 -m venv .venv
 
 ## Edit lessons
 
-The first Python examples live in `basics.js`, `first-steps.js` and `walkthrough.js`. Guided questions and runnable exercises live in `opening-workshops.js` and `application.js`. Python lessons 1–50 include 33 workshops in `python-foundations.js`. Use one-based lesson numbers there. Keep their titles and task briefs in sync with `review25/tracks.json` and their indexed examples in `concepts26.txt`. Run `python3 compile26.py` followed by `node python-foundations.test.cjs` to check the course, including both early capstone stages.
+The first Python examples live in `basics.js`, `first-steps.js` and `walkthrough.js`. Guided questions and runnable exercises live in `opening-workshops.js` and `application.js`. Python lessons 1–100 include 68 workshops in `python-foundations.js`. Use one-based lesson numbers there. Keep their titles and task briefs in sync with `review25/tracks.json` and their indexed examples in `concepts26.txt`. Run `python3 compile26.py` followed by `node python-foundations.test.cjs` to check the course, including all five Field Station capstone stages.
 
 JavaScript lessons 1–50 combine 15 three-stage lessons in `basics.js` and 35 workshops in `javascript-foundations.js`. Use one-based numbers for workshops. Keep the outline, example bank and prerequisite links in sync. `spec.stdin` checks simulated replies to `prompt()`. `spec.logCases` supplies named values to a console program. `spec.rows` checks a function’s return value and `keepInputs` checks for changes to its arguments. `spec.loader` supplies a local asynchronous function. A null fixture simulates rejection and the string "null" simulates a successful reply containing JSON null.
 
 Use `javascriptTrial` for practice runs and exports of supplied values, functions and local loaders. `npm run test:regressions` checks the 50 lessons, both early tournament stages, altered inputs and exported examples. Rebuild before running `maintenance-check.py` to check all five projects in Chrome.
 
-The main Python course uses Skulpt. Scientific Python and the Blender simulation use Pyodide.
+Most Python lessons use Skulpt. Lessons 86–90, 96 and 100 use the bundled Pyodide core for CSV, local files and statistics. Scientific Python and the Blender simulation also use Pyodide. For `spec.fileInput` the first argument is file contents. The grader writes each fixture into a new temporary directory in the worker and passes its path to the learner’s function. `pythonTrial` provides the same setup in custom runs and exported programs. Use `node python-foundations.test.cjs` to run both graders without the browser.
 
 After editing the course banks in `concepts26.txt`, `ops26.txt`, `studio26.txt` or the outline in `review25/tracks.json`, run
 

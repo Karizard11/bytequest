@@ -39,7 +39,7 @@ async function prepare(tag){
  if(warm[tag])runtime.runPython(warm[tag])
  prepared.add(tag)
 }
-const execute=String.raw`
+export const execute=String.raw`
 def _quest_execute(msg):
     import contextlib,io,traceback,json,math,sys,re
     data=json.loads(msg)
@@ -59,6 +59,8 @@ def _quest_execute(msg):
         if isinstance(x,dict):return {str(k):plain(v) for k,v in x.items()}
         return x
     def same(a,b):
+        if isinstance(a,bool) or isinstance(b,bool):return a is b
+        if isinstance(a,dict) and isinstance(b,dict):return a.keys()==b.keys() and all(same(a[k],b[k]) for k in a)
         if isinstance(a,(int,float)) and isinstance(b,(int,float)):return math.isclose(a,b,rel_tol=1e-6,abs_tol=0.00001)
         if isinstance(a,list) and isinstance(b,list):return len(a)==len(b) and all(same(i,j) for i,j in zip(a,b))
         return a==b
@@ -72,7 +74,16 @@ def _quest_execute(msg):
                 func=env.get(spec['expr'])
                 if not callable(func):raise ValueError('Define '+spec['expr']+' before running the tests.')
                 expr=spec['expr']+'('+', '.join(map(repr,args))+')'
-                got=plain(func(*args))
+                if spec.get('fileInput'):
+                    import tempfile,os
+                    expr='File contents · '+repr(args[0])[:200]
+                    with tempfile.TemporaryDirectory() as folder:
+                        path=os.path.join(folder,'records.csv')
+                        with open(path,'w',encoding='utf-8',newline='') as fixture:
+                            fixture.write(args[0])
+                        got=plain(func(path))
+                else:
+                    got=plain(func(*args))
                 ok=same(got,want)
                 results.append(('✓ ' if ok else '× ')+expr+' → '+repr(got)[:160])
                 if not ok and not error:error=expr+' should return '+repr(want)+'. Got '+repr(got)[:160]+'.'

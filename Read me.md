@@ -14,6 +14,8 @@ In Python lesson 8, open **Try my input** to run your program with your own repl
 
 Build a crew welcome board in lesson 10, a supply receipt in 20, a boarding gate in 30, a cargo summary in 40 and a ferry manifest in 50. Each project starts with an empty editor. Use **Export work** after passing to keep your program. For programs that read replies, the archive includes sample input.
 
+In Python, import cargo in lesson 60, add undo to a stock ledger in 70, trace duplicate tags in 80, export a dispatch queue in 90 and publish a sensor bulletin in 100. In **Try my input**, edit the sample values, keeping one argument per line and double quotes around text. For file exercises, type the file contents directly. ByteQuest creates a temporary file inside its offline lab. Try a dispatch name such as `"Bay, East",3` to see why a comma can belong inside a name.
+
 For JavaScript, start with the console in lesson 1. Lessons 7–10 use `prompt()` to read one line at a time. Try a name with a space, a starting score of 007 and a bonus of 3 in the lesson 10 score log. Predict the total before running it. **Try my input** is free practice. **Run code** checks five different games. **Export work** includes your JavaScript and sample replies. Outside ByteQuest, run it in a browser that supports `prompt()` and check the console for the log.
 
 Keep going in JavaScript with the ticket summary in lesson 20, the roster lookup in 30, the score transformation in 40 and the local results feed in 50. Each opens with an empty editor. Try a free ticket, a player with zero points or a negative adjustment. In the feed, change the minimum on the second line, then type `!offline` on the first line to simulate a failed request. The lab never needs a network connection.

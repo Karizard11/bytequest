@@ -104,3 +104,19 @@ The audit excludes original three-stage lessons. Removing 36 questions reduced t
 Verification covers runnable examples, failing starters, working solutions, changed inputs, sample exports and both tournament stages. Offline Chrome checks use alternate implementations for all five mini-projects, verify that practice earns no XP and inspect each ZIP. The last project also runs at phone width. These are automated checks. Beginner playtests and native package checks remain open.
 
 Next in the core sequence is Python 51–100. JavaScript 51–200 still needs browser projects and replacements for the remaining matching and two-option questions.
+
+## Fifth delivery · Python 51–100
+
+The first 100 lessons now include 30 three-stage lessons, 68 authored workshops and two earlier introductory activities. The workshops include 24 debugging tasks and 42 empty starts, including all ten chapter projects. The five Field Station capstones now check the same skills in new circumstances.
+
+| Lesson | Project | Checks learners need to handle |
+|---|---|---|
+| 60 | Cargo importer | Skip malformed lines, apply a changing limit and retain repeated tags |
+| 70 | Inventory undo | Undo accepted changes without undoing refused withdrawals |
+| 80 | Duplicate report | Keep the first row number across blanks and multiple repeats |
+| 90 | Dispatch export | Open a temporary file, preserve quoted CSV names and resolve priority ties |
+| 100 | Sensor bulletin | Group interleaved readings and distinguish missing data from zero change |
+
+Python uses the existing offline Pyodide runtime for lessons 86–90, 96 and 100. Other foundation exercises keep Skulpt. File exercises use temporary files in the worker. Custom runs and exports use the same sample data. The first 100 lessons and all five capstone stages passed their automated checks. Offline Chrome also ran alternate solutions for each new project, verified ungraded runs and ZIPs, and tested lesson 100 at phone width.
+
+The 201-lesson audit now reports 43 empty starts among 155 coding tasks outside the three-stage lessons, up from 18. Matching cards fell from 36 to zero. The 27 two-option questions stayed constant as the total question count fell from 82 to 35. Seven of eight targets pass. Twenty of the 27 binary questions come from shared case investigations.
