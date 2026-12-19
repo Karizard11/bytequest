@@ -2,13 +2,13 @@
 
 ## Your first session
 
-Open Courses, select Python and start at lesson 1. Read the example, predict the result, then change one thing and run it. If a term is new, open Learning goal & earlier skills. The links take you back to a worked example. In a code mission, use the supplied function or field name when another piece of code calls it. Pick your own descriptive name when the exercise permits it.
+A new game opens Python lesson 1. Use Courses to switch paths or Island to visit Sunrise Bay. Read the example, predict the result, then change one thing and run it. If a term is new, open Extras and select Learning goal & earlier skills. The links take you back to a worked example. In a code mission, use the supplied function or field name when another piece of code calls it. Pick your own descriptive name when the exercise permits it.
 
-Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. On a phone, switch between Learn, Activity and Review. The Menu button returns you to Courses.
+Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis and Rust lesson 6 for variables and constants. The older style of matching a screenful of text is unnecessary for these tasks. In the mobile browser, use Task, Code and Output to move between panels.
 
 ## Plan an independent project
 
-1. Read Starting skills & course plan in the course outline. Work through the first chapters and the five integrated project milestones.
+1. Open Extras in the course outline and read Starting skills & course plan. Work through the first chapters and the five integrated project milestones.
 2. Select Specialisations. You can explore both branches. Each has a brief, five stages, an incident, required checks and its own drafts. The advanced work assumes the foundations in the first 100 lessons.
 3. Submit an initial design, build a working version, handle the new failure, integrate the parts and prepare a handoff. Write what you tested and what actually happened. Pass the marked checks and submit each stage before moving to the next. You can switch branches and return later.
 4. Export your work from the project. The game checks the exercises. Your portfolio files and observations are self-reviewed. Have another person run the instructions and try a new input before relying on a project as evidence of competence.

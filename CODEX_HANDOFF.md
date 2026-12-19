@@ -1,5 +1,15 @@
 # ByteQuest 13.0 — Consolidated Review & Codex Fix Plan
 
+## Implementation and verification · 19 December 2026
+
+Phases 1 and 2 are implemented. The original findings below describe the previous behavior. For setup and current commands see [README.md](README.md).
+
+- Regenerating the 100 base paths now reproduces the reviewed catalog. The audit covers 65 Academy courses, 7,869 numbered lessons and 45 Studio tracks.
+- All 14 review regressions, the full npm suite, both web builds and the separate Ferry build passed.
+- Offline Chrome checks at desktop and phone widths covered Lesson 1 through Mission and Lesson 2 through its prediction and code repair. The checks exercised errors, replay, navigation, keyboard focus, recovery and export. All 14 sandbox starters passed on each web build. Native packages were not tested.
+- WebP backgrounds reduced each main HTML build by 6.37 MB. The source PNGs are retained.
+- A local offline Chrome trial of a single print call took 38 ms on first use of Skulpt and 694 ms on first use of Pyodide. A warm Pyodide worker ran subsequent calls in about 1 ms. These are observations on one Mac. Keep Skulpt for the opening lessons pending broader device and compatibility tests.
+
 This handoff combines two independent reviews of ByteQuest 13.0 (Claude + Gemini) verified against the actual source code in this directory. It is scoped so Codex can fix the highest-impact beginner bugs and onboarding issues cleanly without breaking existing tests or security boundaries.
 
 ---
@@ -136,10 +146,10 @@ Once Phase 1 is green and committed, tackle the highest-impact UX improvements:
 
 ## 5. Verification Checklist Before Handing Back
 
-- [ ] `npm run test:regressions` passes 100%
-- [ ] `npm test` passes 100% (including `check-unused.cjs`, `paths-test.cjs`, `education13.cjs`, `application-test.cjs`, `ai-tests.cjs`)
-- [ ] `npm run build` succeeds and produces `../outputs/ByteQuest.html` and `ports/ByteQuest.html`
-- [ ] Manual browser check of Python Lesson 1 & Lesson 2 (Learn → Practice → Mission) confirms:
+- [x] `npm run test:regressions` passes 100%
+- [x] `npm test` passes 100% (including `check-unused.cjs`, `paths-test.cjs`, `education13.cjs`, `application-test.cjs`, `ai-tests.cjs`)
+- [x] `npm run build` succeeds and produces `../outputs/ByteQuest.html` and `ports/ByteQuest.html`
+- [x] Chrome walkthrough of Python Lesson 1 (Learn → Practice → Mission) and Lesson 2 (predict and repair) confirms:
   - First-time user reaches Lesson 1 cleanly without Sunrise Bay clutter
   - `print(Welcome Byte)` gives a helpful quotes/syntax hint, not an indentation hint
   - Wrong prediction on Lesson 1 does not wrap `Hello` in quotes

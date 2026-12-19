@@ -3,7 +3,7 @@ const fs = require("fs"),
 const { read: load, data, fonts, sk } = require("./build-assets.cjs");
 
 function buildFerry(embedded = false) {
-  const harbor = embedded ? "__HARBOR8__" : "data:image/png;base64," + data("harbor.png");
+  const harbor = embedded ? "__HARBOR8__" : "data:image/webp;base64," + data("harbor.webp");
   const icons = {};
   for (let i of "ship play arrow-right x check rotate-ccw book-open map shuffle book-open-text chevron-right lightbulb waves lock-keyhole code-2 terminal pause settings badge-check ticket trophy zap volume-x volume-2".split(
     " ",

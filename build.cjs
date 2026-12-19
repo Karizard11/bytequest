@@ -37,7 +37,7 @@ for (let name of "python javascript html5 css react nodedotjs cplusplus typescri
       .split("<svg")[1]
       .replace('role="img"', 'fill="currentColor"');
 }
-const assets = ["valley", "forest", "harbor"].map((p) => "data:image/png;base64," + data(p + ".png"));
+const assets = ["valley", "forest", "harbor"].map((p) => "data:image/webp;base64," + data(p + ".webp"));
 const science = require("./science/pack.cjs")();
 const scripts = require("./script-pack.cjs")();
 const files = {
