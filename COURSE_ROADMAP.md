@@ -225,6 +225,24 @@ The Linux audit went from 91 choice-only lessons and 136 matching questions to z
 
 Verification included 53 passing Node tests, all 327 reference runs across 109 exercises, independent expectations for all ten chapter projects, broken starters, unsupported commands, loop limits and recovery through Repair Dock. Chrome and WebKit checked a phone-sized terminal, alternate scripts, reset, status feedback, the first capstone and offline exports. The broader Chrome checks and 14 offline sandbox starters passed. Beginner playtests and native package testing remain open.
 
+## Twelfth delivery · Phase 4 Git repositories
+
+Local commit `54a4776` replaces the 104 Git activities and all five Collaborative release checklists with offline repository exercises. There are 51 repairs and 53 blank starts, including ten chapter projects with prediction stars.
+
+| Lessons | What the learner does |
+| --- | --- |
+| 1–20 | Compare the working copy, index and HEAD. Split unrelated changes and preserve a later edit. |
+| 21–40 | Follow the graph, branch, merge, fetch a teammate’s change and recover from a rejected push. |
+| 41–60 | Prepare a review, amend private work and reconcile a conflict without dropping either parent. |
+| 61–80 | Choose between replay and merge. Locate a regression with bisect and revert it while preserving later work. |
+| 81–104 | Tag releases, backport one change and deliver separate maintenance and development histories. |
+
+The Git worker creates local Git objects in a disposable filesystem. The practice panel replays commands against the visible repository. Graded submissions start fresh on three sets of files and compare repository state, history and required observations. The command subset uses simulated remotes, whole-file conflicts and linear replay. It cannot contact a real repository.
+
+Git moved from 91 choice-only lessons and 136 matching questions to zero of each. It joins Python, HTML, CSS, SQL and Linux in the mandatory course checks. The other 109 audit records are unchanged. Six of 110 paths meet all eight targets.
+
+Verification included 59 Node tests, 327 successful reference runs, all 104 worked examples, starter rejection and independent outcome checks for the ten projects. Chrome and WebKit passed phone-sized practice, grading, merge graph, bisect, XP, export and first capstone checks. The broader Chrome suite and 14 offline starters passed. Commit `64bd404` fixes a CSS timing issue found during verification. Both browsers passed 262 CSS cases each. Native builds and beginner playtests remain open.
+
 ### Next delivery
 
-Continue phase 4 with Git. Teach staging, commits, branches, merges and recovery on local practice repositories. Show the commit graph and check the resulting history and working files. Configuration and deployment labs, board and protocol simulations and a data workspace still belong to this phase. Three phases follow it, covering web and language courses, discovery and island integration, then specialist paths.
+Continue phase 4 with DevOps and CI/CD. Give learners a pipeline they can edit and run against simulated jobs. Check dependencies, failed gates, artifact identity, rollout and rollback. Container and infrastructure exercises, board and protocol simulations and a data workspace remain in this phase. Three phases follow it, covering web and language courses, discovery and island integration, then specialist paths.
