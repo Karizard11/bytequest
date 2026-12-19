@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Eighteen design, graphics and AI courses
+
+- Added 180 chapter projects and 90 extra capstone checks. The course tracker now reports 60 of 110 passing paths.
+- Added a language selector for object design, a capacity simulator, a player-state replay, interactive 3D projects and an offline assistant simulator.
+- Added typed checks to 195 test-design exercises and 46 specialist reviews. Academy courses now have 315 choice-only lessons.
+
 ## Seventeen web, service and language courses
 
 - Added 1,133 runnable activities, including 165 blank chapter projects, plus 83 extra capstone checks. JavaScript chapter projects now extend through lesson 100.

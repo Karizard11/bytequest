@@ -8,7 +8,7 @@ Two weekly challenges earn three crystals each. Fix three bugs or finish a chapt
 
 ## Chapter projects
 
-Look for the mini-project at the end of each ten-lesson chapter through lesson 100 in Python, HTML, CSS, SQL, the six operations courses and the 32 courses described below. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
+Look for the mini-project at the end of each ten-lesson chapter through lesson 100 in Python, HTML, CSS, SQL, the six operations courses and the 50 courses described below. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
 
 Complete all ten lessons in any order for a recap. **Export chapter portfolio** downloads the project source and a chapter record. **Export work** on the project also includes supporting files when needed, such as sample inputs, HTML for CSS or a SQL database setup.
 
@@ -18,6 +18,13 @@ Complete all ten lessons in any order for a recap. **Export chapter portfolio** 
 - Node.js works with virtual files and local events. In Back End, each group of requests shares a store. A new group starts fresh. These exercises run offline.
 - In Database Design, use SQLite to check which records a table allows. Keep the old bookings when adding new columns. In Quality Assurance, write tests that pass on a working program and detect the listed bugs in other versions.
 - In C#, C++, Java, Rust, Go, Lua, Ruby and PHP, use the variables shown above the editor. ByteQuest supplies the declarations. Use **Try draft** to see a result before submitting. C#, C++, Java, Rust and Go support a selection of language features.
+
+## Design, graphics and AI
+
+- In Object-Oriented Programming and the five Object Design courses, switch languages in the lesson to try the same step in Python, JavaScript, Java, C# or C++. The introductory path uses different examples. Your drafts stay separate.
+- In Architecture, SOLID and Design Patterns, implement a change and look for regressions. In System Design, open **Explore a burst** to change the number of workers, requests, cache hits and waiting slots. Compare response times, rejected requests and cost.
+- In Three.js and Blender, drag the viewer to inspect your model. Blender exercises use a simulated mesh API. Use **Export to run in Blender** for the script. In Game Design, use **Try draft** and move the replay slider to trace a turn.
+- In Working with AI, Prompt Engineering, Vibe Coding, Vibe Engineering and Create AI Agent Skills, compare replies from a local simulator. It follows a small instruction format. You can also check generated records with JavaScript, repair a Python patch or export an artifact. Verify the result yourself before reusing it.
 
 ## Try the offline labs
 
@@ -93,7 +100,7 @@ For example, Python's Automation project imports station reports. At lesson 133,
 
 65 Academy courses contain 7,869 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
 
-Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 1,177 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
+Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 315 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
 
 - Course coverage.csv breaks down each path and separate practice counts.
 - Curriculum review.csv gives each Academy course's first concept, goal, teaching risks, chapter sequence and assessment mix.

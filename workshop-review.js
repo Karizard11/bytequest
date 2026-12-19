@@ -1,3 +1,4 @@
+import {designReviews} from "./design-reviews"
 import {predict} from "./workshop-common"
 
 // Consequences of the advanced examples, including features that the
@@ -9,6 +10,7 @@ Start the promise outside the try block|A rejected lookup reaches catch. How man
 Only the connection number|A successful purchase is retried three times with the same key and body. How many purchases should exist in total?|1
 Start an independent timer|A caller cancels both linked reads. How many of their late responses should refresh its screen?|0`
 const banks={
+ ...designReviews,
  js:`0|A counter starts at zero and returns ++n. After two calls, what does its next call give?|3
 The second queued callback|Two resolved promise callbacks print A then B. The script prints X synchronously. Type the combined letters in print order.|XAB
 Test label.length to choose a fallback|What does 0 ?? 8 evaluate to?|0

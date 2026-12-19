@@ -1,3 +1,4 @@
+import {installDesign} from "./design-course"
 import {installBatch} from './workshop-batch'
 import {installField} from './field-course'
 import {installOperations} from './ops-course'
@@ -102,6 +103,7 @@ export function organise(library,plan){
   installOperations(c)
   installField(c)
   installBatch(c)
+  installDesign(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

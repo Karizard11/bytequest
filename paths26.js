@@ -165,7 +165,11 @@ function lessonPlan(ci,p){
  }
  if(!r.foundation&&c.id==="cs"&&beaconTitle(p+1))return beaconPlan(p+1,question)
  if(r.foundation){
-  const {mode,guide}=r.foundation,tasks=[]
+  const {mode,guide,decision}=r.foundation,tasks=[]
+  if(decision){
+   const [ask,answer,one,two,why]=decision
+   tasks.push({...question(ask,answer,[one,two],why),guide})
+  }
   if(c.id==="react"&&p===18)tasks.push(transferCheck(c.id,p,guide.title,guide.idea,question))
   else if(r.foundation.forecast)tasks.push(r.foundation.forecast)
   if(c.id==='py' && p===8)tasks.push(syntaxCheck(question))

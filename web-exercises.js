@@ -49,11 +49,32 @@ function tests(code,task){
  }
  return {output:output.join("\n"),error:missed.length?"A faulty version still passes. Target "+missed[0]+".":""}
 }
+// Longest common subsequence of nonempty lines. Report edit size for
+// reflection, never as a gate on an alternative valid design.
+function changeSize(a,b){
+ const lines=s=>s.split("\n").map(x=>x.trim()).filter(Boolean)
+ const left=lines(a),right=lines(b),dp=Array(right.length+1).fill(0)
+ for(const line of left){
+  let diagonal=0
+  right.forEach((text,i)=>{
+   const prior=dp[i+1]
+   dp[i+1]=line===text?diagonal+1:Math.max(prior,dp[i])
+   diagonal=prior
+  })
+ }
+ return "Compared with the starting example · "+(left.length-dp.at(-1))+" lines removed, "+(right.length-dp.at(-1))+" added."
+}
 export async function checkWeb(code,task,nodeLab,tools){
  const output=[]
+ let replay
  try{
   if(task.bugs)return tests(code,task)
   const {kind,inputs}=task
+  if(kind==="change"){
+   output.push(changeSize(task.baseline,code))
+   const clean=code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,"")
+   if(!new RegExp("\\b"+task.fn+"\\s*\\(").test(clean))throw Error("Keep the separate "+task.fn+" policy and call it from solve.")
+  }
   if(kind==="ts"){
    if(/\bany\b|@ts-(ignore|nocheck|expect-error)/.test(code.replace(/(["']).*?\1/g,"")))throw Error("Keep strict types. Remove any and diagnostic overrides.")
    code=self.compileLesson(code+"\nconst verifySignature: (x: "+task.type+")=>unknown = solve;")
@@ -64,18 +85,45 @@ export async function checkWeb(code,task,nodeLab,tools){
     if(kind==="back")return callHandler(evaluate(source,env,"handle"),input)
     const x=clone(input)
     const fn=await new AsyncFunction(...Object.keys(env),'"use strict";\n'+source+'\n;return solve;')(...Object.values(env))
+    if(kind==="game"){
+     let state=x.state
+     const frames=[state]
+     for(const move of x.moves){
+      const step={...state,move},before=stringify(step)
+      const next=await fn(step)
+      if(stringify(step)!==before)throw Error("Copy the player state before making changes.")
+      if(!next||!Number.isInteger(next.pos))throw Error("Return a state object with an integer pos.")
+      state=clone(next)
+      frames.push(state)
+     }
+     return frames
+    }
     const result=await fn(x)
+    if(kind==="change"){
+     const policy=evaluate(source,{},task.fn)
+     if(typeof policy!=="function"||stringify(await policy(clone(input)))!==stringify(result))throw Error("Check the policy independently. "+task.fn+" and solve must produce the same result.")
+    }
     if(stringify(x)!==stringify(input))throw Error("The input changed. Work on a copy instead.")
     if(task.files)return {result,log:env.require("fs").readFileSync("audit.txt")}
     return result
    }
-   const actual=stringify(await run(code))
+   const value=await run(code)
+   if(kind==="game"&&i===0)replay=value
+   const actual=stringify(value)
    if(!task.practice){
-    const expected=stringify(await run(task.reference))
+    const target=await run(task.reference)
+    if(kind==="game"){
+     const step=target.findIndex((s,k)=>stringify(s)!==stringify(value[k]))
+     if(step>=0){
+      const field=Object.keys({...target[step],...value[step]}).find(key=>stringify(value[step][key])!==stringify(target[step][key]))
+      throw Error("Run "+(i+1)+", move "+step+" ("+input.moves[step-1]+") · "+field+" should be "+stringify(target[step][field])+". Received "+stringify(value[step][field])+".")
+     }
+    }
+    const expected=stringify(target)
     if(actual!==expected)throw Error("Input "+(i+1)+" · "+stringify(input).slice(0,200)+"\nExpected "+expected.slice(0,380)+"\nReceived "+actual.slice(0,380))
    }
-   output.push((task.practice?"Preview":"✓ Test "+(i+1))+" · "+actual.slice(0,500))
+   output.push((task.practice?"Preview":"✓ Test "+(i+1))+" · "+(kind==="game"?value.map(s=>s.pos).join(" → "):actual.slice(0,500)))
   }
-  return {output:output.join("\n"),error:""}
- }catch(e){return {output:output.join("\n"),error:String(e.message||e).slice(0,1050)}}
+  return {output:output.join("\n"),error:"",replay}
+ }catch(e){return {output:output.join("\n"),replay,error:String(e.message||e).slice(0,1050)}}
 }

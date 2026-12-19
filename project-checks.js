@@ -1,3 +1,4 @@
+import {designCapstone} from "./design-course"
 import {batchCapstone} from './workshop-batch'
 import {fieldCapstone} from './field-course'
 import {operationsCapstone} from './ops-course'
@@ -147,7 +148,7 @@ export function projectChecks(c,n){
   return {l,title:l.title,type:'code',caption:l.goal,start:l.start.trim()===l.answer.trim()?'':l.start,spec:l.test,why:l.test.hint||l.because,answer:l.answer}
  }
  const modules=n===0?[j]:n===1?[j-1,j]:n===2?[j-1,j]:n===3?[2,j-1,j]:[4,6,j-1,j]
- return modules.map(pick).concat(fieldCapstone(c,j),batchCapstone(c,j))
+ return modules.map(pick).concat(fieldCapstone(c,j),batchCapstone(c,j),designCapstone(c,j))
 }
 export function trialResult(task,value){
  if(task.type==='file'){

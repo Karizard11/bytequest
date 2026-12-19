@@ -1,6 +1,6 @@
 # Course quality tracker
 
-**42 of 110 paths meet all eight automated targets. 68 need work.**
+**60 of 110 paths meet all eight automated targets. 50 need work.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
@@ -22,10 +22,10 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 | Compiled languages | 5 | 5 | 0 |
 | Scripting languages | 3 | 3 | 0 |
 | Algorithms and programming techniques | 4 | 4 | 0 |
-| Design and architecture | 5 | 0 | 5 |
-| Object design practice | 5 | 0 | 5 |
-| Graphics and games | 3 | 0 | 3 |
-| AI workflows | 5 | 0 | 5 |
+| Design and architecture | 5 | 5 | 0 |
+| Object design practice | 5 | 5 | 0 |
+| Graphics and games | 3 | 3 | 0 |
+| AI workflows | 5 | 5 | 0 |
 | AI systems | 5 | 0 | 5 |
 | Studio · Developer tools and full stack | 5 | 0 | 5 |
 | Studio · Data and accessibility | 5 | 0 | 5 |
@@ -43,13 +43,13 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Target | Rule | Paths missing it |
 | --- | --- | ---: |
-| `choiceOnly` | At most 10% choice-only generated lessons | 68 |
-| `matching` | At most 20% term-matching questions | 68 |
+| `choiceOnly` | At most 10% choice-only generated lessons | 50 |
+| `matching` | At most 20% term-matching questions | 50 |
 | `reveals` | At most 5% answer-revealing feedback | 0 |
-| `twoOption` | At most 10% two-option questions | 18 |
-| `maxRepeat` | The same question appears in at most three lessons | 55 |
+| `twoOption` | At most 10% two-option questions | 9 |
+| `maxRepeat` | The same question appears in at most three lessons | 50 |
 | `goalIsTitle` | No objectives identical to the title | 0 |
-| `blankStart` | At least 10% of code tasks start empty | 68 |
+| `blankStart` | At least 10% of code tasks start empty | 50 |
 | `textDefects` | No flagged text defects | 0 |
 
 ## Core route
@@ -148,39 +148,39 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Object-Oriented Programming | `oop` | 116 | choiceOnly 37%, matching 52%, blankStart 0% |
-| SOLID Principles | `solid` | 113 | choiceOnly 40%, matching 55%, blankStart 0% |
-| Design Patterns | `patterns` | 116 | choiceOnly 37%, matching 52%, blankStart 0% |
-| System Design | `systems` | 127 | choiceOnly 48%, matching 43%, blankStart 0% |
-| Architecture | `arch` | 112 | choiceOnly 35%, matching 56%, blankStart 0% |
+| Object-Oriented Programming | `oop` | 116 | **Pass** |
+| SOLID Principles | `solid` | 113 | **Pass** |
+| Design Patterns | `patterns` | 116 | **Pass** |
+| System Design | `systems` | 127 | **Pass** |
+| Architecture | `arch` | 112 | **Pass** |
 
 ## Object design practice
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Python · Object design | `objpy` | 124 | choiceOnly 47%, matching 45%, blankStart 0% |
-| Java · Object design | `objjava` | 136 | choiceOnly 59%, matching 41%, twoOption 11%, blankStart 0% |
-| JavaScript · Object design | `objjs` | 124 | choiceOnly 59%, matching 45%, blankStart 0% |
-| C# · Object design | `objcs` | 139 | choiceOnly 51%, matching 41%, twoOption 13%, blankStart 0% |
-| C++ · Object design | `objcpp` | 136 | choiceOnly 63%, matching 41%, twoOption 11%, blankStart 0% |
+| Python · Object design | `objpy` | 124 | **Pass** |
+| Java · Object design | `objjava` | 136 | **Pass** |
+| JavaScript · Object design | `objjs` | 124 | **Pass** |
+| C# · Object design | `objcs` | 139 | **Pass** |
+| C++ · Object design | `objcpp` | 136 | **Pass** |
 
 ## Graphics and games
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Three.js | `three` | 104 | choiceOnly 32%, matching 78%, blankStart 0% |
-| Blender Python | `blender` | 104 | choiceOnly 31%, matching 78%, blankStart 0% |
-| Game Design | `game` | 124 | choiceOnly 55%, matching 45%, twoOption 13%, blankStart 0% |
+| Three.js | `three` | 104 | **Pass** |
+| Blender Python | `blender` | 104 | **Pass** |
+| Game Design | `game` | 124 | **Pass** |
 
 ## AI workflows
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Working with AI | `workai` | 104 | choiceOnly 59%, matching 65%, twoOption 28%, maxRepeat 4, blankStart 0% |
-| Prompt engineering | `promptai` | 104 | choiceOnly 59%, matching 65%, twoOption 28%, maxRepeat 4, blankStart 0% |
-| Vibe coding | `vibeai` | 104 | choiceOnly 59%, matching 65%, twoOption 28%, maxRepeat 4, blankStart 0% |
-| Vibe engineering | `engai` | 104 | choiceOnly 59%, matching 70%, twoOption 23%, maxRepeat 4, blankStart 0% |
-| Create AI agent skills | `skillai` | 104 | choiceOnly 59%, matching 65%, twoOption 28%, maxRepeat 4, blankStart 0% |
+| Working with AI | `workai` | 104 | **Pass** |
+| Prompt engineering | `promptai` | 104 | **Pass** |
+| Vibe coding | `vibeai` | 104 | **Pass** |
+| Vibe engineering | `engai` | 104 | **Pass** |
+| Create AI agent skills | `skillai` | 104 | **Pass** |
 
 ## AI systems
 

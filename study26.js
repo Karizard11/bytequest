@@ -116,7 +116,7 @@ export function workshop({
     tasks.forEach((t, n) => {
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
-      if(t.spec?.workshopId){
+      if(t.spec?.workshopId&&!t.lab){
         Object.assign(files,workshopFiles(t));
         files["Part-"+(n+1)+"-Solution."+t.spec.ext]=saved(n) ?? t.answer;
         return;
@@ -225,6 +225,19 @@ export function workshop({
     back.onclick=returnProject
     $("overview26").before(back)
   }
+  if(!review && r.objectStep!=null){
+    const label=document.createElement("label")
+    label.textContent="Practise this step in "
+    const selector=document.createElement("select")
+    selector.setAttribute("aria-label","Object design language")
+    for(const track of library.filter(x=>["oop","objpy","objjava","objjs","objcs","objcpp"].includes(x.id))){
+      const row=track.lessons.find(x=>x.j===r.j&&x.objectStep===r.objectStep)
+      selector.add(new Option(track.id==="oop"?"OOP introduction":row.foundation.task.l.lang,track.ci+"-"+row.p,false,track===c))
+    }
+    selector.onchange=()=>show(...selector.value.split("-").map(Number))
+    label.append(selector)
+    $("more26").append(label)
+  }
   $("prev11").onclick = () => show(ci, p - 1);
   if(gate>=0){
     $("next11").disabled=false;
@@ -253,7 +266,7 @@ export function workshop({
     }
   }
   $("demo26").ontoggle = () => {
-    if (c.ai && !r.studio && (tasks[i].l || tasks[i].lab) && $("demo26")?.open) assist();
+    if (c.ai && !r.studio && !r.foundation && (tasks[i].l || tasks[i].lab) && $("demo26")?.open) assist();
   };
   function resetCode(s) {
     ed.dispatch({ changes: { from: 0, to: ed.state.doc.length, insert: s } });
@@ -375,7 +388,7 @@ export function workshop({
     $("more26").before(live);
     live.replaceChildren();
 
-    if (!review && c.ai && !r.studio) {
+    if (!review && c.ai && !r.studio && !r.foundation) {
       $("demo26").querySelector("summary").textContent =
         t.l || t.lab ? "Show a worked solution" : "Review a worked example";
       $("demo26").querySelector("pre").textContent = t.lab || t.l ? t.answer : model.example;
@@ -812,7 +825,7 @@ export function workshop({
     if (final) {
       end.insertAdjacentHTML(
         "beforeend",
-        '<button class="subtle" id="export26">' + icon("download") + " Export work</button>",
+        '<button class="subtle" id="export26">' + icon("download") + (t.l?.science==="blender"?" Export to run in Blender":" Export work")+"</button>",
       );
       $("export26").onclick = exportWork;
       if(edge && v.rewards.stars[key]) edgeCard(end,v,key,edge,refresh,esc);

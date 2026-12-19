@@ -85,6 +85,15 @@ The lesson planner applies `field-course.js` to 15 paths. The course banks live 
 - Database tasks run SQLite constraints and migration checks. The seed in exported Starting-data.sql includes existing bookings when required.
 - `node --test workshop.test.cjs` checks course structure and runs the available Node workers. After `npm run build`, use `.venv/bin/python workshop-check.py workers` to check all 1,216 submissions and nonempty starters in Chrome. Run `.venv/bin/python workshop-check.py ui` and `.venv/bin/python workshop-check.py ui webkit` for phone-width project and prediction walkthroughs. These scripts require Playwright, Chrome and the Playwright WebKit browser.
 
+## Design, graphics and AI workshops
+
+`design-course.js` installs 1,410 activities and 90 added capstone checks in 18 paths. `node --test design.test.cjs` checks programs, file evaluators, failure cases, capacity calculations and the expected answers in `design-forecasts.json`. For browser coverage run `.venv/bin/python workshop-check.py design workers` after building, then use `design ui` and `design ui webkit` for both walkthroughs.
+
+- `design-objects.js` gives the five object design tracks one sequence of contracts. The selector resolves a chapter and an activity in the target language so different placements of the original lessons work. Python uses an underscore naming convention. JavaScript uses private fields. Java, C# and C++ use the class grammar in `objectlab.js`.
+- `design-changes.js` runs changed policies and public entry points against the same records. The line count in `web-exercises.js` encourages a small patch but has no effect on scoring. `design-systems.js` models a single burst. Each worker serves one miss per interval. Hits take 1 ms and bypass the queue. The nearest-rank p95 only includes successful responses.
+- `design-game.js` feeds a copy of the previous player state into each move and compares every frame. `design-models.js` uses the orbit viewer for real Three.js meshes and the simulated Blender mesh API. Blender exports require a separate Blender installation to test natively.
+- `design-workflows.js` implements a local four-instruction interpreter. It previews complete and incomplete records. The writing tasks use explicit criteria and cannot judge unrestricted natural language. JavaScript checks use the sandbox and Python repairs use Skulpt. No hosted model is involved.
+
 ## Operations labs
 
 DevOps, Docker and Kubernetes, infrastructure as code and site reliability share the worker in `ops-worker.js`. Each has 104 lessons, ten chapter projects within those lessons, and five separate capstone stages. The four lesson banks feed `ops-course.js`. `ops-view.js` provides the scenario selector, prediction, input display, timeline and final state. Each check starts clean. Projects expose one practice scenario and run two more on submission.

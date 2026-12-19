@@ -3,11 +3,13 @@ from pathlib import Path
 import subprocess
 import json
 import sys
+import zipfile
 from playwright.sync_api import sync_playwright
 
 url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
-cases=json.loads(subprocess.check_output(["node","workshop.test.cjs","--cases"]))
-assert len(cases)==1216
+design="design" in sys.argv
+cases=json.loads(subprocess.check_output(["node","design.test.cjs" if design else "workshop.test.cjs","--cases"]))
+assert len(cases)==(1500 if design else 1216)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
@@ -16,14 +18,19 @@ def workers(p):
     """]).decode()
     p.add_script_tag(content=source)
     failures=[]
-    selected=sorted(cases,key=lambda t:t["id"] not in ["php","ruby","react","front"])
+    selected=sorted((t for t in cases if not t.get("lab")),key=lambda t:t["id"] not in ["php","ruby","react","front","three","blender"])
     for i in range(0,len(selected),20):
         result=p.evaluate("""async items=>{
           const host=document.createElement("div")
           document.body.append(host)
           const errors=[]
           for(const t of items){
-            const run=code=>RunnerTest.executeLesson(host,t.l,code,t.spec).result
+            const run=async code=>{
+              const job=RunnerTest.executeLesson(host,t.l,code,t.spec)
+              const result=await job.result
+              job.cancel()
+              return result
+            }
             const label=t.id+" "+t.p
             const r=await run(t.answer)
             if(r.error)errors.push([label,r.error])
@@ -36,7 +43,7 @@ def workers(p):
         if result or i%100==0:
             print(i,result[:3],flush=True)
     assert not failures,len(failures)
-    print("All 1,216 answers and nonempty drafts checked",flush=True)
+    print(f"All {len(selected):,} answers and nonempty drafts checked",flush=True)
 
 def play(p):
     def enter(t):
@@ -58,9 +65,26 @@ def play(p):
             p.click(".inputLab .opsControls button")
             p.wait_for_selector('.opsPractice:has-text("Draft ·")')
             assert p.inner_text("#xp")==before
+            if t["id"]=="systems":
+                p.click(".inputLab summary")
+                current=p.inner_text(".inputLab details pre")
+                p.locator(".inputLab details input").nth(1).press("ArrowRight")
+                assert p.inner_text(".inputLab details pre")!=current
+            if t["id"]=="game":
+                p.locator(".opsPractice input").press("ArrowRight")
+                assert "Move 1 right" in p.inner_text(".opsPractice")
         p.click("#check26")
         p.wait_for_selector("#continue26")
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        if design and t["id"] in ["blender","vibeai","skillai"]:
+            with p.expect_download() as outgoing:
+                p.click("#export26")
+            with zipfile.ZipFile(outgoing.value.path()) as archive:
+                assert archive.testzip() is None
+                assert any(n.endswith({"blender":".py","vibeai":"kiosk.html","skillai":"SKILL.md"}[t["id"]]) for n in archive.namelist())
+        if design and t["id"]=="objpy":
+            p.select_option('select[aria-label="Object design language"]',label="Java")
+            assert p.locator('select[aria-label="Object design language"]').input_value()=="32-9"
         cap=next(row for row in cases if row["ci"]==ci and row["p"]>=100)
         p.click("#findAll")
         p.fill("#query11",cap["brief"])
@@ -71,6 +95,24 @@ def play(p):
         p.click("#verify11")
         p.wait_for_selector("#pass11")
         print("Capstone",cap["id"],flush=True)
+    if design:
+        for id in ["objjava","blender","arch","workai","skillai"]:
+            t=next(t for t in cases if t["id"]==id and len(t["steps"])>=1 and any("choice" in f for f in t["steps"]))
+            enter(t)
+            for f in t["steps"]:
+                if "choice" in f:
+                    p.click(f'[data-choice26="{f["choice"]}"]')
+                else:
+                    write(f["answer"])
+                    p.click("#check26")
+                p.click("#continue26")
+                if p.locator("#try26").is_visible():
+                    p.click("#try26")
+            write(t["answer"])
+            p.click("#check26")
+            p.wait_for_selector("#continue26")
+            print("Sequence",id,flush=True)
+        return
     for id in ["cpp","react","db","qa","back"]:
         t=next(t for t in cases if t["id"]==id and t["prediction"])
         enter(t)

@@ -1,3 +1,4 @@
+import {designIds} from "./design-course"
 import {exerciseIds} from './workshop-common'
 import {fieldEdges} from './field-course'
 // Extra practice for experienced learners. Build a regression test using
@@ -40,7 +41,7 @@ export function benchUnits(c) {
    test.feedback={[weak]:'These two results are accurate, but the stuck version passes both. Look for a pair with different results.',[mistaken]:'Check '+third[0]+' against the rule again. A test with the wrong expectation can reject a correct implementation.'}
    test.guide=guide
    predict.guide=guide
-   if(Object.hasOwn(fieldEdges,c.id)||exerciseIds.includes(c.id)){
+   if(Object.hasOwn(fieldEdges,c.id)||exerciseIds.includes(c.id)||designIds.includes(c.id)){
     const answer=target[1]
     const write={lab:true,guide,file:"Prediction.txt",caption:"Trace the input",source:target[0]+"\n\n"+l.answer,
      answer,start:"",why:l.why,hint:guide.trace,customHint:"Enter the result using the same notation as the worked example. Include quotes around text values.",

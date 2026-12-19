@@ -307,6 +307,24 @@ The browser harness runs 1,216 reference submissions and rejects nonempty starte
 
 The compiled languages use teaching subsets. Many advanced features still depend on reasoning exercises, and several paths share numerical practice. Node and HTTP exercises model local behaviour. Native device testing, deployment, and learner observations remain open.
 
+## Sixteenth delivery · Phase 4 across 18 paths
+
+The 18 paths keep 390 original three-stage lessons. They now include 1,410 surrounding activities with 180 blank chapter projects, plus 90 additional capstone checks. The full set of 1,500 tasks has 1,130 runnable submissions and 370 offline files or simulations. The Academy now has 600 chapter projects.
+
+| Paths | What learners do |
+| --- | --- |
+| OOP and the five object design paths | Switch language at the same practice step, protect instance state and test repeated operations on two independent objects. |
+| Architecture, SOLID, Design Patterns | Respond to changes, compare edit size and run regression cases against both the separate policy and the caller. |
+| System Design | Change load, capacity, cache hits and service time. Compare cost, rejected calls and successful p95 in a burst model. |
+| Three.js, Blender and Game Design | Build and inspect 3D scenes, export Blender scripts, implement state transitions and scrub through a move sequence. |
+| Five AI workflow paths | Try instructions on complete and incomplete records, check outputs, write transferable files and implement revised booking requirements. |
+
+Across these paths the 862 choice-only lessons, 1,314 matching questions and 343 two-option questions are gone. There are 480 blank starts among 1,051 coding tasks outside the original three-stage lessons. The other 92 audit records are unchanged. Academy courses still have 315 choice-only lessons. Across all 110 paths there are 3,336.
+
+### Verification and limits
+
+The browser checks run the 1,130 programs and reject their nonempty starters. Node tests exercise the remaining 370 file and simulation tasks. The service model has fixed service times and a single queue. The object selector preserves the individual course tracks, credit and drafts. The class subset cannot certify arbitrary source or language features. The AI assistant is a deterministic classroom simulator. Neither the native Blender scripts nor learning outcomes have been independently validated.
+
 ### Next batch
 
-The [tracker](COURSE_PROGRESS.md) lists 68 remaining paths. Group design and architecture, object design, graphics and AI workflows into an 18-path delivery. Then cover AI systems and the 45 Studio courses in batches of at least 15. Keep separate verification for each discipline.
+The [tracker](COURSE_PROGRESS.md) lists 50 outstanding paths. Tackle the five AI systems paths alongside 15 Studio paths, then two further groups of 15 Studio paths. Keep each path on the original eight gates and test the actual artifact or program that learners produce.

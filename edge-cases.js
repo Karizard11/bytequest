@@ -1,3 +1,4 @@
+import {designEdges} from "./design-course"
 import {workshopEdges} from './workshop-batch'
 import {fieldEdges} from './field-course'
 // Each follow-up is a prediction, followed by the correct response, two
@@ -5,6 +6,7 @@ import {fieldEdges} from './field-course'
 export const cases = {
   ...fieldEdges,
   ...workshopEdges,
+  ...designEdges,
   devops: [
     ["A job has no needs. When can it start?","Immediately","After the last job","After approval","Only listed dependencies delay a job."],
     ["Which file crosses a job boundary?","The uploaded artifact","Every local file","Only the log","Each job starts fresh and downloads the declared artifact."],
