@@ -9,6 +9,10 @@ ports/ByteQuest.html
 UE/Content/UI/index.html
 UE/Content/UI/labs/
 
+# Generated test outputs
+ai-cases.json
+ai-catalog.json
+
 # Unreal Engine build & local state
 UE/Binaries/
 UE/DerivedDataCache/
