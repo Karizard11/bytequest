@@ -1,7 +1,7 @@
 import {mountRewards} from './rewards-ui'
 import {gates,stageNames,projectFor} from './project-briefs'
 import {phases as seas,lights} from './tides'
-import {library,academyPaths,earned} from './paths26'
+import {catalogue as library,learnPaths as academyPaths,earned} from './paths26'
 import {courses} from './catalog'
 import {tours} from './voyage'
 import {fleet,langName} from './cargo-lessons'
@@ -48,8 +48,8 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
  add('settings','Settings','Editor, sound, motion and saves','settings','Places','backup preferences import export font',0,()=>$('settings').click())
  add('progress','My progress','Activity and milestones','star','Places','xp stars saved recent',0,progress)
  library.forEach((c,i)=>{
-  const project=projectFor(c)
-  gates.forEach((g,n)=>add('project11/'+i+'/'+n,project.title+' · '+stageNames[n],c.name+' · Capstone '+(n+1)+' after lesson '+(g+1),'hammer','Projects',c.name+' capstone '+project.sprints[n][0]))
+  const project=c.visual?null:projectFor(c)
+  if(!c.visual)gates.forEach((g,n)=>add('project11/'+i+'/'+n,project.title+' · '+stageNames[n],c.name+' · Capstone '+(n+1)+' after lesson '+(g+1),'hammer','Projects',c.name+' capstone '+project.sprints[n][0]))
   add('outline/'+i,c.name,'Course · '+c.mainCount+' course lessons',c.icon,'Courses',c.id+' '+c.desc+' '+c.project,2,()=>outline(c))
   c.lessons.forEach((t,j)=>add(t.kind==='Existing'?'study/'+i+'/'+t.old:'study26/'+i+'/'+j,t.title,c.name+(t.optional?' · Practice '+pad(j-c.mainCount):' · Lesson '+pad(j)),c.icon,'Lessons',c.id+' '+t.group,0,t.kind==='Existing'?()=>study(c.base,t.old):undefined))
  })

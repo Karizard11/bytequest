@@ -1,5 +1,5 @@
 import { filters, overview, startHere, courseFamily, courseTier, searchCourses } from "./course-search";
-import { library } from "./paths26";
+import { catalogue as library } from "./paths26";
 
 const batchSize = 36;
 export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, outline }) {
@@ -31,7 +31,7 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
         <span class="meter"><i style="width:${100*n/c.mainCount}%"></i></span></button>`;
     });
     return `<section class="courseGroup starterShelf"><h3>Start here if you’re brand new</h3>
-      <p>Begin with Python or pick a project below. Allow about 30–60 minutes for a first chapter. You can stop after any lesson.</p>
+      <p>Explore how computers work or start coding in Python. Allow about 30–60 minutes for a first chapter. You can stop after any lesson.</p>
       <div class="shelf">${cards.join("")}</div></section>`;
   }
   function card(course, compact=false) {

@@ -5,6 +5,7 @@ const rows=JSON.parse(execFileSync(process.execPath,["course-quality-audit.cjs",
 const missing=r=>Object.keys(r.results).filter(k=>!r.results[k].pass)
 const passing=rows.filter(r=>!missing(r).length)
 const groups=[
+  ["Computing foundations","cs0"],
   ["Core route","py js html css sql"],
   ["Operations","linux gitops101 devops containers iac sre"],
   ["Boards and embedded systems","pi arduino stm32"],
@@ -123,6 +124,7 @@ const lines=[
   "A pass covers the audit’s structural measures. It does not certify every lesson, native build or learning outcome. The audit counts a path with no code exercises as 0% blank starts. Creative subjects also need appropriate artifact checks and learner observation.",
   "",
   "Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md) and [the original targets](COURSE_REVIEW.md#8-quality-gates).","",
+  "The relay and prediction review below covers the original long-form courses. The new visual courses use interactive experiments and separate program checks.","",
   ...predictionReview(),
   "## Work groups","","| Group | Paths | Passing | Need work |","| --- | ---: | ---: | ---: |",
   ...reports.map(({title,paths,open})=>"| "+title+" | "+paths.length+" | "+(paths.length-open.length)+" | "+open.length+" |"),

@@ -58,13 +58,13 @@ def check(p):
     p.click('#courses')
     query = p.locator('#searchLessons')
     cards = p.locator('.course')
-    assert cards.count() == 66
+    assert cards.count() == 67
     assert p.locator('.courseGroup h3').all_text_contents()[:3] == ['Start here if you’re brand new', 'Programming languages', 'Data & markup']
     assert '2 / 201' in p.inner_text('.welcome')
     assert not p.is_visible('#make15')
     p.click('.coursesHead summary')
     assert p.is_visible('#make15')
-    assert len(set(cards.evaluate_all("all => all.map(b => b.dataset.course)"))) == 66
+    assert len(set(cards.evaluate_all("all => all.map(b => b.dataset.course)"))) == 67
     for term, ci in [('c sharp',12), ('C++',13), ('rs-485',46), ('node js',6), ('i2c',45)]:
         query.fill(term)
         assert p.locator(f'.course[data-course="{ci}"]').count(), term

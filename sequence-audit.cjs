@@ -68,7 +68,7 @@ function load(){
 module.exports={scan,features,load}
 if(require.main===module){
  const api=load(),only=process.argv.find(x=>x.startsWith("--course="))?.split("=")[1]
- const paths=api.library.filter(c=>!only||c.id===only)
+ const paths=api.catalogue.filter(c=>!only||c.id===only)
  if(!paths.length)throw Error("Unknown course")
  const issues=paths.flatMap(c=>scan(c,api))
  if(process.argv.includes("--json"))console.log(JSON.stringify(issues,null,1))

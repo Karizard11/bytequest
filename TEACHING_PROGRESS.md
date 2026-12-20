@@ -143,5 +143,13 @@ All 80 chapter projects from the eight core paths now power signal masts across 
 
 The full suite passed. Chromium and WebKit each ran all 80 saved programs. The deployment walkthrough used a learner's own Python program at phone and desktop widths, reloaded the game, changed the input, verified its output and checked that XP stayed constant.
 
+## Batch O · How Computers Work
+
+The optional foundations course adds 80 lessons in eight chapters. The first switch, colour mixer, pixel grid, half-adder, file simulator and miniature CPU all work offline. The final harbour packet ties together ASCII, RGB and memory. Five programming tasks check the behaviour of a learner’s instructions on six sets of starting values. The machine stops after 64 steps.
+
+Visual lessons have their own experiments, drafts and guided solutions. A first completion earns 10 XP or 5 after opening the solution. These short courses have no separate ten-chapter relay or island project series. They appear in the lesson directory, coverage and curriculum review. The structural and teaching thresholds are unchanged. Dedicated tests cover the miniature language because the general teaching-order scanner does not understand it.
+
+The full suite passed. Chromium and WebKit checked every lesson at 390 and 1280 pixels, including incorrect answers, repeat credit and a saved alternate program.
+
 ### Next teaching work
-Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Phase D adds the first four computer science and software development courses. Phase E adds three more and continues rewriting generic courses, including the Studio tracks. More AI chapters still use the old generic function tasks.
+Nine paths now have all nine automated teaching checks enforced. The original eight structural checks pass for all 111 paths. Phase D still includes logic, web foundations and secure development. Phase E adds three more courses and continues rewriting generic lessons in Studio and AI.

@@ -1,4 +1,4 @@
-import { academyPaths, library } from "./paths26";
+import { learnPaths as academyPaths, catalogue as library } from "./paths26";
 
 // Search by name or common spelling without changing the displayed course title.
 export function searchText(text) {
@@ -31,6 +31,7 @@ const byId = new Map(academyPaths.map((course) => [course.id, course]));
 const groups = [
   ["Programming languages", "py js cs cpp java ts rust go lua ruby php", ["Languages"]],
   ["Data & markup", "sql db html css data", []],
+  ["Computer science foundations", "cs0", ["Core concepts"]],
   ["Core concepts", "oop ds algo solid regex fp", ["Core concepts"]],
   ["Software design", "arch qa patterns systems game", ["Core concepts"]],
   ["AI & agents", academyPaths.filter((c) => c.ai).map((c) => c.id), ["AI & agents"]],
@@ -105,7 +106,7 @@ export function searchCourses(query, filter, inProgress) {
 
 // Search and direct links still address individual courses. Only the initial
 // view groups related subjects and moves the core courses up to Start here.
-export const startHere=["py","studio1","linux","gitops101","html","css","js","sql"]
+export const startHere=["cs0","py","studio1","linux","gitops101","html","css","js","sql"]
 export const families=[
  ["Object-oriented programming","Start with objects and classes or practise in a language you know.","oop objpy objjava objjs objcs objcpp"],
  ["Using AI every day","Write clearer prompts and check suggestions before using them.","workai promptai vibeai"],

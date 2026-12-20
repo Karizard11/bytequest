@@ -9,13 +9,13 @@ const bundle = buildSync({
 }).outputFiles[0].text;
 const target = {exports: {}};
 new Function("module", "exports", "require", bundle)(target, target.exports, require);
-const {library, plan, choiceHint, givesAnswer} = target.exports;
+const {catalogue:library, plan, choiceHint, givesAnswer} = target.exports;
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, "").split("=")));
 const strict = new Set((args.strict || "").split(",").filter(Boolean));
 const only = args.course;
 if("pedagogy" in args||"strict-pedagogy" in args){
-  require("./pedagogy-audit.cjs").report(target.exports,args)
+  require("./pedagogy-audit.cjs").report({...target.exports,library},args)
   return
 }
 

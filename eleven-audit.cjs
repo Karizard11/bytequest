@@ -40,6 +40,14 @@ for(const c of library){
   ...['Language lab','Case investigation','Implementation','Final review'].map(kind=>main.filter(r=>r.kind===kind).length),
   c.lessons.length-c.mainCount,c.lessons.filter(r=>r.kind==='Shared').length])
 }
+for(const c of m.exports.catalogue.filter(c=>c.visual)){
+ const programs=c.lessons.filter(r=>r.kind==='Program').length
+ stats.push([c.name,c.mainCount,0,0,c.mainCount,0,0,'Academy',c.mainCount-programs,0,programs,0,0,0])
+ for(const r of c.lessons){
+  const prior=c.lessons[r.p-1]
+  lessons.push([c.name,r.p+1,r.group,r.kind,r.title,'Academy','',r.key,prior?.title||c.desc,r.title,r.skill.goal,prior?.key||'',''])
+ }
+}
 function csv(name,rows){
  if(outPath)fs.writeFileSync(outPath+'/'+name+'.csv','\ufeff'+rows.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n'))
 }
@@ -49,5 +57,5 @@ csv('Lesson directory',[headers,...lessons])
 csv('Optional workshops',[headers,...optional])
 if(process.argv.includes('--cases'))fs.writeFileSync('eleven-cases.json',JSON.stringify(checks))
 console.log('Opening guided questions with explanations', openings)
-console.log('C# and extension code labs',checks.length,'course lessons',library.filter(c=>!c.kit).reduce((a,c)=>a+c.mainCount,0),'legacy questions',stats.reduce((n,a)=>n+a[5],0),'no separate trace',stats.reduce((n,a)=>n+a[6],0))
+console.log('C# and extension code labs',checks.length,'course lessons',m.exports.learnPaths.reduce((a,c)=>a+c.mainCount,0),'legacy questions',stats.reduce((n,a)=>n+a[5],0),'no separate trace',stats.reduce((n,a)=>n+a[6],0))
 

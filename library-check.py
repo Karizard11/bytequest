@@ -18,9 +18,9 @@ def verify(page):
     click("#brand11")
     page.wait_for_selector(".starterShelf")
     assert page.get_attribute("#courses","aria-current")=="page"
-    assert page.locator(".coreStop").count()==8
+    assert page.locator(".coreStop").count()==9
     assert page.locator(".courseFamily").count()==5
-    assert page.locator("#library [data-course]").count()==66
+    assert page.locator("#library [data-course]").count()==67
     fits()
     click(".courseFamily:has([data-course='16']) summary")
     fits()

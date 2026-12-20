@@ -1,5 +1,5 @@
 import {checkProfile,completedDrafts} from './profile'
-import {library,earned} from './paths26'
+import {catalogue as library,earned} from './paths26'
 import {restoreVoyage} from './voyage'
 import {courses} from './catalog'
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)

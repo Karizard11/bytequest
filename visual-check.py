@@ -1,0 +1,117 @@
+"""Exercise every foundation lesson in the built, offline game."""
+from pathlib import Path
+import json,sys,subprocess
+from playwright.sync_api import sync_playwright
+
+url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
+courses=json.loads(subprocess.check_output(["node","-e", """
+const m={exports:{}}
+new Function("module","exports","require",require("esbuild").buildSync({
+ entryPoints:["visual-courses.js"],bundle:true,platform:"node",write:false
+}).outputFiles[0].text)(m,m.exports,require)
+console.log(JSON.stringify(m.exports.visualCourses.map(c=>[c.ci,c.lessons.map(r=>r.model.tasks[0].answer)])))
+"""]))
+
+def verify(page,width):
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
+    page.set_default_timeout(7000)
+    page.goto(url,timeout=90000)
+    page.wait_for_selector("#predict")
+    click=page.click
+    fill=page.fill
+    text=page.inner_text
+    def xp():
+        return int(text("#xp").split()[0])
+    def fits():
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    for ci,answers in courses:
+        click("#brand11")
+        if ci!=110:
+            fill("#searchLessons","Logic & Math")
+        click(f"#library [data-course='{ci}']")
+        click("#startVisual")
+        for n,answer in enumerate(answers):
+            page.wait_for_selector("#visualAnswer")
+            fits()
+            if ci==110:
+                if n==0:
+                    click(".bitRow button:last-child")
+                    assert "00000001" in text("#reading")
+                if n==10:
+                    fill("#word","café")
+                    assert "5 bytes" in text("#bytes")
+                    click(".pixels button:first-child")
+                    assert "9 / 64" in text("#lit")
+                if n==20:
+                    click("#more")
+                    assert "Total 0" in text("#reading")
+                if n==30:
+                    page.select_option("#low","XOR")
+                    assert "4 / 4" in text("#pair")
+                if n==40:
+                    click("#stepCPU")
+                    assert "Register 2" in text("#register")
+                if n==49:
+                    answer="LOAD 2\nADD 0\nHALT"
+                    fill("#visualAnswer",answer)
+                    click("#runCPU")
+                    assert "Register 11" in text("#register")
+                if n==50:
+                    fill("#copy","B")
+                    click("#storeFile")
+                    fill("#copy","C")
+                    click("#boot")
+                    assert page.input_value("#copy")=="B"
+                if n==60:
+                    click("#buildCode")
+                    fill("#sourceCode","print(7)")
+                    click("#execute")
+                    assert "Output   5" in text("#built")
+                if n==70:
+                    fill("#packet","41 FF")
+                    assert "four pairs" in text("#decoded")
+            before=xp()
+            # The same DOM events without waiting for hundreds of scroll animations.
+            result=page.evaluate("""answer=>{
+              const el=id=>document.getElementById(id)
+              function check(value){
+                el("visualAnswer").value=value
+                el("visualAnswer").dispatchEvent(new Event("input",{bubbles:true}))
+                el("checkLab").click()
+                return [el("labFeedback").textContent,el("continueLab").hidden,el("xp").textContent]
+              }
+              return [check("!wrong!"),check(answer),check(answer)]
+            }""",answer)
+            fail,ok,again=result
+            assert fail[0] and fail[1] and int(fail[2].split()[0])==before,(ci,n,fail)
+            assert ok[0] and not ok[1] and xp()==before+10 and ok[2]==again[2],(ci,n,result)
+            fits()
+            page.locator("#continueLab").evaluate("b=>b.click()")
+        assert "complete" in text("#content").lower()
+        click("#close")
+        assert not errors,errors
+    before=xp()
+    page.reload(timeout=90000)
+    click("#brand11")
+    click("#library [data-course='110']")
+    assert "80 / 80 complete" in text("#content").lower()
+    page.locator('[data-pos26="49"]').evaluate("b=>b.click()")
+    assert page.input_value("#visualAnswer").startswith("LOAD 2")
+    assert before==xp() and not errors,errors
+    print(width,sum(len(a) for _,a in courses),"positive, negative and repeat checks passed")
+
+with sync_playwright() as pw:
+    for engine in sys.argv[1:] or ["chromium","webkit"]:
+        browser=getattr(pw,engine).launch()
+        for width in [390,1280]:
+            page=browser.new_page(viewport=dict(width=width,height=840),offline=engine=="chromium",reduced_motion="reduce")
+            try:
+                verify(page,width)
+            except Exception:
+                print(page.inner_text("body")[:600])
+                raise
+            finally:
+                page.context.close()
+        browser.close()

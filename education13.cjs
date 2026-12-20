@@ -110,6 +110,9 @@ for(const c of academyPaths){
  }
 }
 assert.equal(paths.length,651)
+for(const c of m.exports.catalogue.filter(c=>c.visual)){
+ rows.push([c.name,c.mainCount,c.desc,c.project,'Try a worked example before changing inputs.',c.units[0].summary,c.units.map(u=>u.title).join(' / '),c.mainCount,0,0,0])
+}
 const output=process.env.BYTEQUEST_OUTPUT
 if(output)for(const [name,data] of [['Curriculum review',rows],['Specialisation projects',paths]]){
  fs.writeFileSync(output+'/'+name+'.csv','\ufeff'+data.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n'))

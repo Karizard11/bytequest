@@ -2,6 +2,7 @@ import {htmlFoundation} from './html-foundations'
 import {javascriptFoundation} from './javascript-foundations'
 import {foundation} from './python-foundations'
 import {operations} from './operations13'
+import {visualCourses} from './visual-courses'
 import {organise} from './curriculum13'
 import {addDepth} from './depth'
 import {sqlFoundation,sqlPrediction} from './sql-foundations'
@@ -80,7 +81,7 @@ export const cleared=(s,v,r)=>{
 export const earned=(s,v,c)=>c.lessons.slice(0,c.mainCount).filter(r=>cleared(s,v,r)).length
 export function resumeAt(s,v,c){
  let p=(v.notes['recent26_'+c.ci]||0)-1
- if(!c.lessons[p])p=Math.max(0,originalPos(c.ci,s.recent[c.id]))
+ if(!c.lessons[p])p=c.visual?0:Math.max(0,originalPos(c.ci,s.recent[c.id]))
  if(!cleared(s,v,c.lessons[p]))return p
  const next=c.lessons.findIndex(r=>r.p>p&&!!r.optional===!!c.lessons[p].optional&&!cleared(s,v,r))
  return next>=0?next:Math.max(0,c.lessons.findIndex(r=>!r.optional&&!cleared(s,v,r)))
@@ -115,6 +116,7 @@ function relatedLab(l,[code,,name]){
 const questionKey=t=>JSON.stringify([t.prompt,t.answer])
 import {readablePrediction} from './prediction-inputs'
 export function plan(ci,p){
+ if(!library[ci])return visualCourses.find(c=>c.ci===ci).lessons[p].model
  const model=lessonPlan(ci,p)
  const r=library[ci].lessons[p]
  if(!r.foundation && model.tasks)for(const t of model.tasks){
@@ -401,6 +403,9 @@ function lessonPlan(ci,p){
 }
 
 organise(library,plan)
+// Keep the relay and capstone generators scoped to long-form courses.
+export const catalogue=[...library,...visualCourses]
+export const learnPaths=catalogue.filter(c=>!c.kit)
 // Prepare the stored forecasts once, including the prior chapter questions.
 // Keep the same task object for the lesson, mixed review and resumption.
 for (const c of library) for (const r of c.lessons) {

@@ -10,9 +10,9 @@ const code = esbuild.buildSync({
 }).outputFiles[0].text;
 const obj = { exports: {} };
 new Function("module", "exports", "require", code)(obj, obj.exports, require);
-const { prepareGuide, library, plan, cleared, audit, originalPos, earned } = obj.exports;
+const { prepareGuide, catalogue:library, plan, cleared, audit, originalPos, earned } = obj.exports;
 const assert = require("node:assert/strict");
-const { shelves, academyPaths, searchCourses, filters } = obj.exports;
+const { shelves, learnPaths:academyPaths, searchCourses, filters } = obj.exports;
 const ids = (list) => list.map((c) => c.id).sort();
 assert.deepEqual(shelves.slice(0,2).map(([title])=>title), ["Programming languages", "Data & markup"]);
 assert.deepEqual(ids(shelves.flatMap(([, list]) => list)), ids(academyPaths));
@@ -24,7 +24,7 @@ assert.equal(
 const {startHere,overview,courseFamily,courseTier,families}=obj.exports;
 const sections=overview.flatMap(([,list])=>list.flatMap(c=>courseFamily(c)?.courses||[c]));
 const first=startHere.map(id=>library.find(c=>c.id===id));
-assert.equal(first.length,8);
+assert.equal(first.length,9);
 assert.ok(first.every(c=>courseTier(c)==="Core"));
 assert.deepEqual(families.map(f=>f.courses.length),[6,3,1,3,3]);
 assert.deepEqual(ids([...sections,...first]),ids([...academyPaths,library.find(c=>c.id==="studio1")]));
@@ -32,7 +32,7 @@ for(const c of library.filter(c=>c.kit)){
  assert.ok(academyPaths.some(parent=>parent.id===c.parentPath),c.id);
  assert.ok(courseTier(c));
 }
-const sizes = [65, 14, 18, 8, 1, 11, 7, 6, 10];
+const sizes = [66, 14, 19, 8, 1, 11, 7, 6, 10];
 filters.forEach((label, i) =>
   assert.equal(searchCourses("", i, (c) => c.id === "py").visible.length, sizes[i], label),
 );
@@ -59,7 +59,7 @@ let checks = 0,
 const verify = (ok, c, p, msg) => {
   if (!ok) err.push([c.id, p, msg]);
 };
-for (const c of library) {
+for (const c of obj.exports.library) {
   const s = { marks: {} },
     v = { wins: {} };
   verify(c.coreCount === 100 && c.lessons.length >= c.coreCount, c, -1, "length");
@@ -107,4 +107,4 @@ for (const c of library) {
   verify(earned(s, v, c) === c.mainCount, c, -1, "progress");
 }
 console.log({ done, checks, taught, runs, counts, errors: err.length }, err.slice(0, 8));
-if (err.length || done !== library.reduce((n,c)=>n+c.lessons.length,0)) process.exit(1);
+if (err.length || done !== obj.exports.library.reduce((n,c)=>n+c.lessons.length,0)) process.exit(1);

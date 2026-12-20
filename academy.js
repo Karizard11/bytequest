@@ -11,7 +11,8 @@ import {migrate12} from './curriculum13'
 import {routeButtons,connectRoutes} from './compare-studio'
 import {courseFamily,courseTier} from "./course-search"
 import {courseBrowser} from './course-browser'
-import {library,originalPos,earned,cleared,resumeAt} from './paths26'
+import {visualLesson,visualOutline} from './visual-labs'
+import {catalogue as library,originalPos,earned,cleared,resumeAt} from './paths26'
 import {connectLesson} from './project-lesson'
 import {projectRoom,ribbon,milestone} from './project-room'
 import {gates,projectKey,projectFor} from './project-briefs'
@@ -254,7 +255,7 @@ function decision(course,n=0){
  ['Zero to developer','Write your first program, save your work with Git, then build a page and connect it to data.',[0,49,50,2,3,1,8]],
  ['DevOps & cloud','Use a terminal, track changes and practise shipping and monitoring a service.',[49,50,51,52,53,54]],
  ['Data & AI','Use Python to clean data, explore a model and test how it behaves on new examples.',[0,22,25,26,104,109]],
- ['Computer science foundations','Start with Python. Explore how programs store information, search for a match and organise work.',[0,17,18,21]],
+ ['Computer science foundations','Experiment with a tiny computer. Use Python, logic and algorithms to solve problems.',[110,0,17,18,21]],
  ['First program','Start with Python. Learn how objects, data structures and algorithms fit together.',[0,16,17,18]],
  ['Web apps','Build a page, make it interactive, then add type checking and components.',[2,3,1,4,15,5,30]],
  ['Backend & data','Start with the language and runtime. Practice queries, design storage and model a service.',[1,6,7,8,9,21]],
@@ -285,7 +286,7 @@ function decision(course,n=0){
  }
  function buildRoom(ci,n){
   const course=library[ci]
-  if(!course||!Number.isInteger(n)||n<0||n>=gates.length)return home()
+  if(!course||course.visual||!Number.isInteger(n)||n<0||n>=gates.length)return home()
   state.page='project11';l=null
   v.notes.projectCourse=ci;v.notes.projectStage=n;v.notes.active26=ci+1
   v.notes['building_'+ci]=n+1
@@ -293,6 +294,7 @@ function decision(course,n=0){
   nav.commit('project11/'+ci+'/'+n);refresh()
  }
  function pending(course){
+  if(course.visual)return -1
   const n=v.notes['building_'+course.ci]-1
   if(gates[n]!=null)return n
   const last=v.notes['recent26_'+course.ci]-1,index=gates.indexOf(last)
@@ -304,6 +306,10 @@ function decision(course,n=0){
   delete v.notes['building_'+ci]
   if(r.kind==='Existing')return study(course.base,r.old)
   remember26(ci,p);state.page='study26';l=null;crystals26=0
+  if(course.visual){
+   visualLesson({c:course,r,v,mount,refresh,show:show26,outline,saveDraft,esc,open})
+   nav.commit('study26/'+ci+'/'+p);refresh();return
+  }
   leave26=workshop({ci,p,state,v,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:show26,refresh,saveDraft,send}).resume(),show:show26,outline,refresh,saveDraft,icon,tone,send,open,moveTo,celebrate:ratio=>{
    crystals26=ratio===1?3:Math.min(2,Math.round(ratio*3))
    const destination=ratio===1?4:crystals26
@@ -385,6 +391,7 @@ function decision(course,n=0){
  }
  function outline(course,optional=false){
   course=library[course.ci]
+  if(course.visual)return visualOutline(course,v,open,esc,show26,resumeAt(state,v,course))
   const family=courseFamily(course)
   const related=library.filter(x=>x.parentPath===course.id||x.id===course.parentPath)
   const cap=contracts.findIndex(p=>p.links.includes(course.id))

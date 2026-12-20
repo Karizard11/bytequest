@@ -1,12 +1,14 @@
 # Course quality tracker
 
-**110 of 110 paths meet all eight automated targets.**
+**111 of 111 paths meet all eight automated targets.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
 A pass covers the audit’s structural measures. It does not certify every lesson, native build or learning outcome. The audit counts a path with no code exercises as 0% blank starts. Creative subjects also need appropriate artifact checks and learner observation.
 
 Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md) and [the original targets](COURSE_REVIEW.md#8-quality-gates).
+
+The relay and prediction review below covers the original long-form courses. The new visual courses use interactive experiments and separate program checks.
 
 ## Mixed practice
 
@@ -33,6 +35,7 @@ Inspect the source and reasoning before editing. Try a boundary input that chang
 
 | Group | Paths | Passing | Need work |
 | --- | ---: | ---: | ---: |
+| Computing foundations | 1 | 1 | 0 |
 | Core route | 5 | 5 | 0 |
 | Operations | 6 | 6 | 0 |
 | Boards and embedded systems | 3 | 3 | 0 |
@@ -72,6 +75,12 @@ A path may miss more than one target. Percentages use the same denominators and 
 | `goalIsTitle` | No objectives identical to the title | 0 |
 | `blankStart` | At least 10% of code tasks start empty | 0 |
 | `textDefects` | No flagged text defects | 0 |
+
+## Computing foundations
+
+| Path | ID | Lessons | Targets still missed |
+| --- | --- | ---: | --- |
+| How Computers Work | `cs0` | 80 | **Pass** |
 
 ## Core route
 
