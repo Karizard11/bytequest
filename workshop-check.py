@@ -9,11 +9,12 @@ from playwright.sync_api import sync_playwright
 url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
 design="design" in sys.argv
 framework="framework" in sys.argv
-series="series" in sys.argv or framework
+portable="portable" in sys.argv
+series="series" in sys.argv or framework or portable
 cases=json.loads(subprocess.check_output(["node","series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--cases"]))
 if series:
-    cases=[t for t in cases if (70<=t["ci"]<85 if framework else not 70<=t["ci"]<100)]
-assert len(cases)==(1575 if framework else 2100 if series else 1500 if design else 1216)
+    cases=[t for t in cases if (85<=t["ci"]<100 if portable else 70<=t["ci"]<85 if framework else not 70<=t["ci"]<100)]
+assert len(cases)==(1575 if framework or portable else 2100 if series else 1500 if design else 1216)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
@@ -44,7 +45,7 @@ def workers(p):
             if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
             if(t.series && (t.p>=100 || t.p%10===9)){
               const broken={"Node.js":"function create(){}","C#":"Console.WriteLine(0);",React:"function App(){return null}",SQL:"SELECT 1",Python:"def solve(x): return None",JavaScript:t.l.model?"const scene = new THREE.Scene()":"function solve(x){return null}",Git:"git status",Shell:"echo missing",HTML:"<p>Empty</p>","Workflow YAML":"jobs: {}"}
-              if(!(await run(broken[t.l.lang])).error)errors.push([label,"wrong project passed"])
+              if(!(await run(broken[t.l.lang]||"incomplete")).error)errors.push([label,"wrong project passed"])
             }
           }
           host.remove()
@@ -80,6 +81,11 @@ def play(p):
             p.click(".inputLab .opsControls button")
             p.wait_for_selector('.opsPractice:has-text("Draft ·")')
             assert p.inner_text("#xp")==before
+            if t["id"]=="studio36":
+                step=p.get_by_label("Ownership step")
+                assert step.input_value()=="4"
+                step.press("ArrowLeft")
+                assert "Step 3 of 4" in p.inner_text(".opsPractice")
             if t["id"]=="systems":
                 p.click(".inputLab summary")
                 current=p.inner_text(".inputLab details pre")
@@ -91,6 +97,15 @@ def play(p):
         p.click("#check26")
         p.wait_for_selector("#continue26")
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        if portable:
+            with p.expect_download() as outgoing:
+                p.click("#export26")
+            with zipfile.ZipFile(outgoing.value.path()) as archive:
+                assert archive.testzip() is None
+                checker="verify.php" if t["id"]=="studio45" else "check.py"
+                assert any(n.endswith(checker) for n in archive.namelist())
+                solution=next(n for n in archive.namelist() if "-Solution." in n)
+                assert archive.read(solution).decode().strip()==t["answer"].strip()
         if series and t["id"]=="studio12":
             slider=p.get_by_label("Inspect frame")
             slider.press("ArrowRight")
@@ -132,6 +147,15 @@ def play(p):
         p.click("#verify11")
         p.wait_for_selector("#pass11")
         print("Capstone",cap["id"],flush=True)
+    if portable:
+        p.click("#courses")
+        p.click('[data-course="11"]')
+        p.click("#modal details.extras > summary")
+        p.click('[data-linked-path="88"]')
+        p.click("#modal details.extras > summary")
+        p.click('[data-linked-path="11"]')
+        p.wait_for_selector('#modal [data-pos26="0"]')
+        p.click('#modal #close')
     if framework:
         p.click("#courses")
         p.click('[data-course="5"]')
@@ -141,7 +165,7 @@ def play(p):
         p.click('[data-linked-path="5"]')
         p.wait_for_selector('#modal [data-pos26="0"]')
         p.click('#modal #close')
-    if series and not framework:
+    if series and not framework and not portable:
         p.click("#courses")
         p.click('[data-course="0"]')
         p.click("#modal details.extras > summary")
@@ -151,8 +175,8 @@ def play(p):
         p.wait_for_selector('#modal [data-pos26="0"]')
         p.click('#modal #close')
     if design or series:
-        for id in (["studio16","studio20","studio22","studio23","studio24","studio25","studio26","studio30"] if framework else ["trainai","studio1","studio7","studio12","studio14","studio15"] if series else ["objjava","blender","arch","workai","skillai"]):
-            t=next(t for t in cases if t["id"]==id and len(t["steps"])>=1 and (series and (id!="trainai" or t["p"]==3) or design and any("choice" in f for f in t["steps"])))
+        for id in (["studio31","studio32","studio33","studio34","studio36","studio41","studio42","studio44","studio45"] if portable else ["studio16","studio20","studio22","studio23","studio24","studio25","studio26","studio30"] if framework else ["trainai","studio1","studio7","studio12","studio14","studio15"] if series else ["objjava","blender","arch","workai","skillai"]):
+            t=next(t for t in cases if t["id"]==id and len(t["steps"])>=1 and (not portable or t["p"]==16) and (series and (id!="trainai" or t["p"]==3) or design and any("choice" in f for f in t["steps"])))
             enter(t)
             for f in t["steps"]:
                 if "choice" in f:

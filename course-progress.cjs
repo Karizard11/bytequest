@@ -37,7 +37,7 @@ const reports=groups.map(([title,ids])=>{
 if(left.size)throw Error("Assign the new paths to a work group · "+[...left.keys()].join(", "))
 const lines=[
   "# Course quality tracker","",
-  "**"+passing.length+" of "+rows.length+" paths meet all eight automated targets. "+(rows.length-passing.length)+" need work.**",
+  "**"+passing.length+" of "+rows.length+" paths meet all eight automated targets."+(passing.length===rows.length?"":" "+(rows.length-passing.length)+" need work.")+"**",
   "",
   "A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.",
   "",

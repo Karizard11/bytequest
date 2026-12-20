@@ -355,6 +355,22 @@ Studio 16–30 now meet all eight original targets. The tracker moved from 80 to
 - Native tests covered all 15 repair kits with a deliberate error in each. All 60 Python chapter exports, 60 web chapter exports, ten Next.js production builds and 1,575 C# examples and predictions passed. The C# downloads now use one editable `Solve` function across all test inputs. See [the verification commands](README.md#studio-1630).
 - The in-game repair kits still assess constrained file patches. Server, network, filesystem and framework simulations do not establish production behavior. Next.js downloads use local data and illustrative writes. The chart and DOM checks cover selected outputs, not every aspect of accessibility or appearance. Classroom trials are still needed.
 
-### Next batch
+## Nineteenth delivery · Phase 4 across the final 15 paths
 
-The [tracker](COURSE_PROGRESS.md) lists the final 15 paths. Take Studio 31–45 together, from Entity Framework Core through PHP. Keep the eight audit thresholds, maintain separate native and offline claims, and include both correct and faulty programs. Check the native downloads and all chapter reward keys before changing the tracker. Keep the existing `series` and `framework` regression groups intact and add a dedicated group for the final 15. After the structural targets pass, review teaching depth, accessibility, feedback and transfer to independent projects.
+All 110 paths now pass the original eight automated targets. The only changed audit rows are Studio 31–45. The strict suite covers all 110 paths. This milestone measures lesson structure. It does not establish that a beginner can independently transfer the material to a new project.
+
+- Studio 31–35 cover Entity Framework Core, Spring Boot, Maven, JUnit and Hibernate. The in-game exercises inspect state changes, requests, Maven models and test outcomes. JUnit submissions must accept the working implementation and catch specific regressions. The exports use SQLite, MockMvc, Maven, JUnit and H2.
+- Studio 36–39 cover C++ ownership, modern language features, portable Unreal rules and performance. Try the ownership slider in lesson 10 or 80, watch a failed allocation and compare the active owners before and after a move. The Unreal repair test runs the gate method with a lamp double. Full engine integration still needs an Unreal build.
+- Studio 40–45 cover Go, Rust, Kotlin, Swift, Dart and PHP. Inspect cancellation, borrow behavior, null handling, async data and validation. PHP runs in the bundled 8.3 engine. The other language labs support a limited set of expressions against supplied declarations. Use the downloads for full compiler checks.
+- Every track has a parent link, ten chapter projects inside its 100 lessons, five added capstone checks and a runnable repair kit test. Swift and Dart link to Java as an introductory language path. The Studio menu and credit remain separate from the parent courses.
+- The 1,500 positions include 600 blank-editor lessons. Lessons 5, 6, 9 and 10 of each chapter start empty. The 1,485 typed predictions include 135 previous-chapter recalls in lesson 7. The prediction and backup checks cover all 1,100 chapter projects in the catalogue.
+
+### Verification and limits
+
+- Ran `npm test`, regenerated all reports, rebuilt the standalone game and checked 1,575 portable answers, 900 nonempty drafts and 225 incorrect project submissions. Both Chrome and WebKit at 390 pixels ran all 15 chapter and capstone flows, 15 downloads, nine mixed sequences, parent navigation and the ownership slider.
+- The local toolchains accepted all 150 correct chapter exports and rejected an incomplete or faulty program for each. All 15 repair kits passed their checks and failed with deliberate changes. The tests covered C++20, Java, Maven, .NET 8, Go, Rust, Kotlin, Swift, Dart and PHP CLI. See [the commands](README.md#studio-3145).
+- The ownership simulator checks supported operations in order. Maven and JUnit browser checks cover a narrow XML and assertion subset. Native projects can require dependencies and an initial network connection. Simulated timing data is deterministic. Classroom observation, device testing and full engine or desktop installer checks are still open.
+
+### After the structural milestone
+
+Keep the audit thresholds and the existing checks. Prioritize evidence that a learner can solve a new problem without help. Check mixed recall, starter quality, deliberately faulty solutions, the distinction between practice and a submitted solution, and the behavior of project downloads and saved rewards. Use batches spanning at least 15 paths for teaching improvements. Record additional measures separately from the original gates.

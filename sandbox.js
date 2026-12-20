@@ -1,3 +1,7 @@
+import {checkPort} from "./port-runner"
+import {checkOwners} from "./port-owners"
+import {checkJUnit} from "./port-junit"
+import {checkPom} from "./port-maven"
 import {checkDotnet} from "./studio-csharp"
 import {checkWeb} from './web-exercises'
 import {replayProgram} from './scenario-runner'
@@ -29,6 +33,10 @@ const ordered=v=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.f
 import _ from 'lodash'
 import * as d3 from 'd3-array'
 self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
+ if(spec.owner)return postMessage(checkOwners(code,spec))
+ if(spec.junit)return postMessage(checkJUnit(code,spec.junit))
+ if(spec.pom)return postMessage(checkPom(code,spec.pom))
+ if(spec.port)return postMessage(checkPort(code,spec))
  if(spec.dotnet)return postMessage(checkDotnet(code,spec))
  if(spec.webTest)return postMessage(await checkWeb(code,spec.webTest,nodeLab,{_,d3}))
  if(spec.replay)return postMessage(await replayProgram(s=>runC(s,lang),code,spec))

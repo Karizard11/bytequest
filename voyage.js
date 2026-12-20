@@ -3,7 +3,9 @@ import {restoreLearning} from './learning'
 import {zipSync,strToU8} from 'fflate'
 import kits from './kits.json'
 import {extendKits} from "./studio-export"
+import {extendPortKits} from "./port-kits"
 extendKits(kits)
+extendPortKits(kits)
 import {departureTests} from "./series-export"
 Object.assign(kits[14].files,{"test_departures.py":departureTests})
 kits[14].files["README.md"]+="\nRun `python -m unittest -v test_departures` from the directory containing manage.py after installing the dependencies.\n"

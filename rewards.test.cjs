@@ -136,7 +136,7 @@ test("Bonus stars and scores survive backup import, with or without guided help"
 
 test("Every chapter keeps its stars and XP after backup import, without accepting unrelated keys",()=>{
   const projects=library.flatMap(c=>c.lessons.filter(r=>r.foundation?.mode==="Mini-project").map(r=>r.creditKey||r.key));
-  assert.equal(new Set(projects).size,950);
+  assert.equal(new Set(projects).size,1100);
   const other=["learn26_0_10","learn26_0_09","learn26_110_9","learn26_55_109","ai27_10_9","r0_0"];
   const voyage=restoreVoyage();
   for(const key of [...projects,...other]){
@@ -172,7 +172,7 @@ test("Out-of-order chapter completion includes both lesson formats and remembers
   }
 });
 
-test("All 950 chapter projects have a distinct prediction. JavaScript runs the extra cases",async()=>{
+test("All 1100 chapter projects have a distinct prediction. JavaScript runs the extra cases",async()=>{
   const worker={};
   let response;
   new Function("self","Sk","postMessage","require",bundle("import './sandbox'"))(
@@ -192,5 +192,5 @@ test("All 950 chapter projects have a distinct prediction. JavaScript runs the e
     await worker.onmessage({data:{lang:t.l.lang,spec,code:t.answer}});
     assert.ok(response && !response.error,JSON.stringify(response));
   }
-  assert.equal(prompts.size,950);
+  assert.equal(prompts.size,1100);
 });

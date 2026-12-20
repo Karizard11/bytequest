@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## All 110 course paths meet the original automated targets
+
+- Replaced the remaining 1,500 Studio lessons and added 75 capstone checks, 150 chapter projects within those lessons and 135 mixed recall exercises. Four lessons in each new chapter start from a blank editor.
+- Added a C++ ownership timeline, Maven XML checks, JUnit tests against changed methods, service and database exercises, mobile and systems practice, and live PHP work.
+- Shipped local checks for each new chapter and all 15 repair kits. Added syntax highlighting for Kotlin, Swift, Dart and XML. The release tests now check the 1,100 chapter reward keys.
+
 ## Fifteen Studio framework and library projects
 
 - Added ten chapter projects and five additional capstone checks to each track from Flask through LINQ. All 95 upgraded paths pass the original eight automated targets. The last 15 Studio paths remain.

@@ -1,0 +1,83 @@
+import {predict} from "./workshop-common"
+import {lab,groups,instructions} from "./series-lab"
+import {printLine,readPort} from "./port-runner"
+import {mobile} from "./port-mobile"
+import {systems} from "./port-systems"
+import {services} from "./port-services"
+import {phpLab} from "./port-php"
+import {pomLab,modelRecall} from "./port-maven"
+import {junitLab,assertionRecall} from "./port-junit"
+import {ownerLab} from "./port-owners"
+
+// Each fixture supplies real source declarations, observed fields and a small
+// API. The native suite executes those declarations with the same submissions.
+const families={...mobile,...systems,...services}
+const special={studio33:pomLab,studio34:junitLab,studio36:ownerLab,studio45:phpLab}
+export const portBuilders={...Object.fromEntries(Object.keys(families).map(id=>[id,project])),...special}
+function project(c,j,k){
+ const {lang,ext,build,heading,imports}=families[c.id]
+ const cases=[0,1,2,3,4].map(i=>build(j,i))
+ const {idea,parts}=cases[0],ids=groups[k]
+ const make=list=>list.map(i=>printLine(lang,parts[i][1])).join("\n")
+ const answer=make(ids),sample=make([(ids.at(-1)+1)%4])
+ const run=(source,index)=>readPort(source,lang,cases[index].values)
+ const replay=(k>=9?[0,2,3,4]:[0,1,2]).map(i=>[cases[i].setup,run(answer,i),cases[i].values])
+ const labels=ids.map(i=>parts[i][0])
+ const atoms=Object.keys(cases[0].values).join("  ·  ")
+ const tip="Use one output statement per line. Each line must read at least one observation. Combine the listed observations with integer arithmetic, comparisons or parentheses. No imports or main function."
+ const goal=heading+"\n"+idea+"\n"+tip+"\nAvailable observations\n"+atoms+"\n"+instructions(parts,ids)
+ const trace="For input 1, the example prints "+run(sample,0)+". "+idea
+ const debug=k===2||k===3||k===7
+ let start=k>=8?"":debug?make(ids.length>1?[...ids].reverse():[0]):ids.length>1?make(ids.slice(0,-1)):printLine(lang,"999")
+ // A swap can be unobservable (e.g. two database counts both equal 1).
+ // In that case choose a different observed field that actually fails.
+ if(debug&&[0,1,2].every(i=>run(start,i)===run(answer,i))){
+  for(const other of [0,1,2,3]){
+   const alternative=make([other,...ids.slice(1)])
+   if([0,1,2].some(i=>run(alternative,i)!==run(answer,i))){start=alternative;break}
+  }
+ }
+ const ix=k%3,probe=make([Math.floor(k/3)%4])
+ const prediction=k<9?{setup:cases[ix].setup,code:probe,output:run(probe,ix)}:null
+ const forecast=prediction?["Trace "+c.units[j].title+". Type the single line printed by this program.\n"+prediction.setup+"\n"+probe,prediction.output,idea]:null
+ const edgeProbe=make([3]),edgeResult=run(edgeProbe,4)
+ const edge=["Input changes. What does this print?\n"+cases[4].setup+"\n"+edgeProbe,edgeResult,...(Number.isFinite(Number(edgeResult))?[String(Number(edgeResult)+1),String(Number(edgeResult)-1)]:[edgeResult.toLowerCase()==="true"?(lang==="C#"?"False":"false"):(lang==="C#"?"True":"true"),"An exception"])]
+ const result=lab(c,j,k,{lang,ext,idea,title:labels.at(-1),sample,trace,goal:(debug?"Repair the incorrect output or ordering.\n":"")+goal,answer,start,forecast,edge,
+  spec:{port:{lang,labels,prediction,imports:imports||""},workshopId:c.id,replay,blind:k>=9}})
+ if(debug)result.mode="Debug"
+ return result
+}
+
+// Bring back an earlier skill before the new exercise. Use a held-out input
+// from that chapter and ask for a calculation, never the previous answer key.
+export function interleave(c,j,k,lesson){
+ if(!portBuilders[c.id])return
+ if(k===4||k===5){
+  lesson.task.start=""
+  lesson.mode="Practice"
+ }
+ if(k!==6||j===0)return
+ const earlier=j-1
+ const past=portBuilders[c.id](c,earlier,9)
+ const {task}=past,s=task.spec
+ let question,answer
+ if(s.pom){
+  ;[question,answer]=modelRecall(earlier)
+ }else if(s.junit){
+  ;[question,answer]=assertionRecall(earlier)
+ }else if(s.owner){
+  const [setup,results]=s.replay.at(-1)
+  const step=2+(earlier%2)
+  const state=results.split("\n")[step-1].split(" ").slice(0,3)
+  question="After step "+step+", how many of a, b and c own an integer?\n"+setup+"\n"+task.answer.split("\n").slice(0,step).join("\n")
+  answer=state.filter(v=>v!=="0").length
+ }else{
+  const [setup,expected]=s.replay.at(-1)
+  question="Trace the output. Give just the first line, keeping any JSON quotes.\n"+setup+"\n"+task.answer.split("\n")[0]
+  answer=expected.split("\n")[0]
+ }
+ const topic=c.units[earlier].title
+ lesson.recall=predict(past.guide,["Recall · "+topic+"\n"+question,answer,past.guide.idea])
+ lesson.recall.caption="Recall · "+topic
+ lesson.mode="Mixed practice"
+}

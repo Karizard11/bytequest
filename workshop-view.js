@@ -45,7 +45,7 @@ export function inputPanel(t,read,busy){
   const source=read()
   if(!source.trim()){output.textContent="Write a draft before running it.";return}
   const i=list.selectedIndex
-  const spec=replay?{dotnet:t.spec.dotnet,practice:true,replay:[replay[i]]}:{webTest:{...webTest,practice:true,inputs:[samples[i]]}}
+  const spec=replay?{dotnet:t.spec.dotnet,port:t.spec.port,owner:t.spec.owner,practice:true,replay:[replay[i]]}:{webTest:{...webTest,practice:true,inputs:[samples[i]]}}
   run.disabled=true
   output.textContent="Running draft…"
   const job=current=executeLesson(document.createElement("div"),t.l,source,spec)
@@ -54,11 +54,29 @@ export function inputPanel(t,read,busy){
   cancel()
   output.replaceChildren()
   add(output,"b","Draft · input "+(i+1))
+  if(result.lifetime)ownershipPanel(output,result.lifetime)
   if(result.replay)replayPanel(output,result.replay,samples[i].moves)
   add(output,"pre",result.error||result.output||"No output",result.error?"opsWarn":"")
  }
  clear()
  return {box:body,cancel,clear}
+}
+
+function ownershipPanel(parent,history){
+ const box=add(parent,"label","Inspect ownership after each operation","fieldStep")
+ const slider=add(box,"input")
+ slider.type="range"
+ slider.min=0
+ slider.max=history.length-1
+ slider.value=slider.max
+ slider.setAttribute("aria-label","Ownership step")
+ const details=add(box,"pre")
+ slider.oninput=()=>{
+  const row=history[slider.value].split(" ")
+  const entries=["a","b","c","observed","shared","held"].map((label,i)=>label+" → "+(i!==3&&row[i]==="0"?"empty":row[i]))
+  details.textContent="Step "+slider.value+" of "+slider.max+"\n"+entries.join("\n")+"\nWeak reference · "+(row[6]==="1"?"expired":"live")
+ }
+ slider.oninput()
 }
 
 function capacityPanel(body,initial){

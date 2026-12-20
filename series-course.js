@@ -1,3 +1,4 @@
+import {portBuilders,interleave} from "./port-course"
 import {concurrencySeries} from "./series-concurrency"
 import {dotnetLab} from "./studio-dotnet"
 import {expressLab} from "./studio-express"
@@ -23,8 +24,10 @@ import {fieldFiles} from "./field-course"
 export const parents={studio1:"py",studio2:"linux",studio3:"gitops101",studio4:"py",studio5:"back",studio6:"db",studio7:"front",
  studio8:"data",studio9:"ml",studio10:"solar",studio11:"ml",studio12:"three",studio13:"devops",studio14:"systems",studio15:"back",
  studio16:"back",studio17:"back",studio18:"trainai",studio19:"trainai",studio20:"data",studio21:"jslibs",studio22:"qa",studio23:"react",
- studio24:"node",studio25:"front",studio26:"jslibs",studio27:"front",studio28:"cs",studio29:"cs",studio30:"cs"}
-const builders={studio28:dotnetLab,studio29:dotnetLab,studio30:dotnetLab,studio24:expressLab,studio21:plotLab,studio23:controls,studio25:controls,studio26:d3Lab,studio27:browserLab,studio22:pytestLab,studio20:figureLab,studio14:concurrencySeries,studio12:dockSeries,studio7:accessSeries,studio6:ledgerSeries,studio2:shellSeries,studio3:gitSeries,studio13:deliverySeries}
+ studio24:"node",studio25:"front",studio26:"jslibs",studio27:"front",studio28:"cs",studio29:"cs",studio30:"cs",
+ studio31:"cs",studio32:"java",studio33:"java",studio34:"qa",studio35:"java",studio36:"cpp",studio37:"cpp",studio38:"cpp",studio39:"cpp",
+ studio40:"go",studio41:"rust",studio42:"java",studio43:"java",studio44:"java",studio45:"php"}
+const builders={...portBuilders,studio28:dotnetLab,studio29:dotnetLab,studio30:dotnetLab,studio24:expressLab,studio21:plotLab,studio23:controls,studio25:controls,studio26:d3Lab,studio27:browserLab,studio22:pytestLab,studio20:figureLab,studio14:concurrencySeries,studio12:dockSeries,studio7:accessSeries,studio6:ledgerSeries,studio2:shellSeries,studio3:gitSeries,studio13:deliverySeries}
 export const seriesIds=Object.keys({...pythonBanks,...builders})
 export const seriesEdges=Object.fromEntries(seriesIds.map(id=>[id,[]]))
 function build(c,j,k){
@@ -43,6 +46,7 @@ export function installSeries(c){
  for(const r of c.lessons.slice(0,100)){
   const {j,k}=r
   const lesson=build(c,j,k)
+  interleave(c,j,k,lesson)
   const {task,guide}=lesson
   if(c.kit&&r.kind==="Studio anchor"){
    // These tasks are independent of the optional legacy repair in the kit.

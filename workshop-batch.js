@@ -16,12 +16,13 @@ function build(id,j,k){
  return webExercise(id,j,k)
 }
 const extensions={js:"js",front:"js",react:"jsx",ts:"ts",jslibs:"js",node:"js",back:"js",db:"sql",qa:"js",cs:"cs",cpp:"cpp",java:"java",rust:"rs",go:"go",lua:"lua",ruby:"rb",php:"php"}
+import {portFiles} from "./port-files"
 import {pytestFiles} from "./studio-tests"
 import {webFiles} from "./studio-web-files"
 import {netFiles} from "./studio-dotnet"
 export function workshopFiles(t,source=t.answer){
  const {spec,l}=t
- const files={"Exercise.txt":t.topic}
+ const files={"Exercise.txt":t.topic,...portFiles(t)}
  if(spec.studioFrame||spec.webTest?.kind==="express")Object.assign(files,webFiles(t,source))
  if(spec.dotnet)Object.assign(files,netFiles(t,source))
  if(spec.pySuite)Object.assign(files,pytestFiles(spec.pySuite))

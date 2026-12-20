@@ -31,7 +31,9 @@ import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { java } from "@codemirror/lang-java";
 import { cpp } from "@codemirror/lang-cpp";
-import { csharp } from "@codemirror/legacy-modes/mode/clike";
+import { swift } from "@codemirror/legacy-modes/mode/swift";
+import { xml } from "@codemirror/lang-xml";
+import { kotlin, dart, csharp } from "@codemirror/legacy-modes/mode/clike";
 import { rust } from "@codemirror/legacy-modes/mode/rust";
 import { go } from "@codemirror/legacy-modes/mode/go";
 import { php } from "@codemirror/lang-php";
@@ -66,6 +68,10 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
       HTML: html,
       CSS: css,
       Java: java,
+      XML: xml,
+      Swift:()=>StreamLanguage.define(swift),
+      Kotlin:()=>StreamLanguage.define(kotlin),
+      Dart:()=>StreamLanguage.define(dart),
       Rust:()=>StreamLanguage.define(rust),
       Go:()=>StreamLanguage.define(go),
       PHP:()=>php({plain:true}),

@@ -1,6 +1,6 @@
 # Course quality tracker
 
-**95 of 110 paths meet all eight automated targets. 15 need work.**
+**110 of 110 paths meet all eight automated targets.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
@@ -33,9 +33,9 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 | Studio · Python frameworks and plotting | 5 | 5 | 0 |
 | Studio · Testing and web frameworks | 5 | 5 | 0 |
 | Studio · Browser and .NET | 5 | 5 | 0 |
-| Studio · Persistence and JVM | 5 | 0 | 5 |
-| Studio · C++ and Go | 5 | 0 | 5 |
-| Studio · Systems and mobile | 5 | 0 | 5 |
+| Studio · Persistence and JVM | 5 | 5 | 0 |
+| Studio · C++ and Go | 5 | 5 | 0 |
+| Studio · Systems and mobile | 5 | 5 | 0 |
 
 ## Remaining gaps
 
@@ -43,13 +43,13 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Target | Rule | Paths missing it |
 | --- | --- | ---: |
-| `choiceOnly` | At most 10% choice-only generated lessons | 15 |
-| `matching` | At most 20% term-matching questions | 15 |
+| `choiceOnly` | At most 10% choice-only generated lessons | 0 |
+| `matching` | At most 20% term-matching questions | 0 |
 | `reveals` | At most 5% answer-revealing feedback | 0 |
-| `twoOption` | At most 10% two-option questions | 3 |
-| `maxRepeat` | The same question appears in at most three lessons | 15 |
+| `twoOption` | At most 10% two-option questions | 0 |
+| `maxRepeat` | The same question appears in at most three lessons | 0 |
 | `goalIsTitle` | No objectives identical to the title | 0 |
-| `blankStart` | At least 10% of code tasks start empty | 15 |
+| `blankStart` | At least 10% of code tasks start empty | 0 |
 | `textDefects` | No flagged text defects | 0 |
 
 ## Core route
@@ -256,28 +256,28 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Entity Framework Core | `studio31` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Spring Boot | `studio32` | 100 | choiceOnly 69%, matching 69%, twoOption 14%, maxRepeat 9, blankStart 0% |
-| Maven | `studio33` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| JUnit | `studio34` | 100 | choiceOnly 69%, matching 69%, twoOption 11%, maxRepeat 9, blankStart 0% |
-| Hibernate | `studio35` | 100 | choiceOnly 69%, matching 69%, twoOption 14%, maxRepeat 9, blankStart 0% |
+| Entity Framework Core | `studio31` | 100 | **Pass** |
+| Spring Boot | `studio32` | 100 | **Pass** |
+| Maven | `studio33` | 100 | **Pass** |
+| JUnit | `studio34` | 100 | **Pass** |
+| Hibernate | `studio35` | 100 | **Pass** |
 
 ## Studio · C++ and Go
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| C++ memory management | `studio36` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Modern C++ | `studio37` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Unreal Engine C++ | `studio38` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| C++ performance | `studio39` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Go | `studio40` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
+| C++ memory management | `studio36` | 100 | **Pass** |
+| Modern C++ | `studio37` | 100 | **Pass** |
+| Unreal Engine C++ | `studio38` | 100 | **Pass** |
+| C++ performance | `studio39` | 100 | **Pass** |
+| Go | `studio40` | 100 | **Pass** |
 
 ## Studio · Systems and mobile
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Rust | `studio41` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Kotlin | `studio42` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Swift | `studio43` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Dart | `studio44` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| PHP | `studio45` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
+| Rust | `studio41` | 100 | **Pass** |
+| Kotlin | `studio42` | 100 | **Pass** |
+| Swift | `studio43` | 100 | **Pass** |
+| Dart | `studio44` | 100 | **Pass** |
+| PHP | `studio45` | 100 | **Pass** |

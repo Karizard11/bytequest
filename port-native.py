@@ -1,0 +1,77 @@
+"""Run downloaded projects in isolated folders. Requires the relevant local SDKs."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+root = Path(__file__).resolve().parent
+source = """
+const m={exports:{}}
+const src=require('esbuild').buildSync({stdin:{contents:
+ "export * from './paths26'; export * from './workshop-batch'; export * from './voyage'",
+ resolveDir:process.cwd()},platform:"node",bundle:true,write:false})
+new Function("module","exports","require",src.outputFiles[0].text)(m,m.exports,require)
+const {library,plan,workshopFiles,kitFiles,tours}=m.exports
+const result=[]
+for(const id of JSON.parse(process.argv[1])){
+ const course=library.find(c=>c.id==="studio"+id)
+ if(process.argv[2]==="kits"){
+  const kit=tours[id-1]
+  result.push({id,position:0,files:kitFiles(id-1,kit.script),file:kit.file})
+  continue
+ }
+ for(const k of (process.argv[2]==="all"?Array.from({length:10},(_,j)=>j):[9])){
+  const p=k*10+9,t=plan(course.ci,p).tasks.at(-1)
+  const file="Part-1-Solution."+t.spec.ext
+  const bad=plan(course.ci,p-(id===36?3:1)).tasks.at(-1).answer
+  result.push({id,position:p+1,file,bad,files:{...workshopFiles(t,t.answer),[file]:t.answer}})
+ }
+}
+process.stdout.write(JSON.stringify(result))
+"""
+mutations=[
+    ("Party = 4","Party = 5"), ("8 - n","9 - n"), ("<scope>test","<scope>compile"),
+    ("party <= 8","party < 8"), ("session.persist(ticket);","session.clear();"),
+    ("party = 3","party = 5"), ("n >= party","n > party"), ("Party <= 8","Party < 8"),
+    ("count = 200000","count = 2000"), ("aboard > 8","aboard >= 8"), ("aboard > 8","aboard >= 8"),
+    ("Trip(8)","Trip(7)"), ("n <= seats","n < seats"), ("n > seats","n >= seats"),
+    ("$aboard > 8","$aboard >= 8")
+]
+def inspect(job):
+    path, step = job["id"], job["position"]
+    command = ["php", "verify.php"] if path==45 and step else [sys.executable, "check.py"]
+    with TemporaryDirectory() as cwd:
+        for key, text in job["files"].items():
+            dest = Path(cwd, key)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(text, encoding="utf8")
+        def run():
+            return subprocess.run(command, cwd=cwd, text=True, capture_output=True, timeout=300)
+        def error(proc):
+            return f"Studio {path} step {step}\n{proc.stdout[-1300:]}\n{proc.stderr[-1500:]}"
+        good=run()
+        assert good.returncode==0,error(good)
+        if not step:
+            original=job["files"][job["file"]]
+            job["bad"]=original.replace(*mutations[path-31])
+            assert original!=job["bad"],path
+        if "bad" in job:
+            Path(cwd,job["file"]).write_text(job["bad"],encoding="utf8")
+            bad=run()
+            assert bad.returncode and any(reason in bad.stderr+bad.stdout for reason in
+                ("Expected ","differs from the brief","escaped detection","AssertionError")),error(bad)
+        print(path,step,"passed", "and rejected wrong implementation" if "bad" in job else "",flush=True)
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("tracks",nargs="*",type=int,default=list(range(31,46)))
+    cli.add_argument("--mode",choices=["sample","all","kits"],default="sample")
+    cli.add_argument("--jobs",type=int,default=1)
+    args=cli.parse_args()
+    data=json.loads(subprocess.check_output(["node","-e",source,json.dumps(args.tracks),args.mode],cwd=root))
+    assert len(data)==len(args.tracks)*(10 if args.mode=="all" else 1)
+    with ThreadPoolExecutor(args.jobs) as pool:
+        list(pool.map(inspect,data))
