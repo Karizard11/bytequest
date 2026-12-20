@@ -1202,7 +1202,7 @@ Studio · Beginner · gate.py. Repair a gate that refuses the final valid group.
 
 ### Terminal and developer tools
 
-Studio · Beginner · dispatch.sh. Find a timetable in a practice directory, examine the text and run the report with the project interpreter. Commands are studied as text here. The package contains a disposable example workspace.
+Studio · Beginner · dispatch.sh. Find a timetable in a practice directory, examine the text and run the report with the project interpreter. Here you practise each command in a simulated folder. The download includes a sample workspace so you can try them on your own computer.
 
 - **1–10**  Where am I
 - **11–20**  Explore first
@@ -6011,7 +6011,7 @@ Repair a gate that refuses the final valid group. Turn the failure into a test s
 
 #### 02 · Terminal and developer tools · Beginner
 
-Find a timetable in a practice directory, examine the text and run the report with the project interpreter. Commands are studied as text here. The package contains a disposable example workspace.
+Find a timetable in a practice directory, examine the text and run the report with the project interpreter. Here you practise each command in a simulated folder. The download includes a sample workspace so you can try them on your own computer.
 
 1. **Where am I** — The terminal is a text interface to a shell. Print the current working directory before relying on a relative path. The shell starts every relative lookup here.
 2. **Explore first** — Use the short Unix list command to see the files inside data. A path after the command tells it which directory to inspect.

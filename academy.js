@@ -515,7 +515,7 @@ function decision(course,n=0){
      <div class="actions"><button id="restore" title="Restore this stage’s starting code">${icon('rotate-ccw')} Reset</button><button id="walkthrough">${icon("list-ordered")} Walkthrough</button><button id="execute" class="${step?'primary':'subtle'}">${icon("play")} Run ${step===0?'example':'code'} <kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'} ↵</kbd></button></div>
     </section>
     <section class="card results"><div class="resultHead">${icon(l.view?'panel-top':'terminal')} ${l.model?'3D preview · drag to orbit':l.view?'Live preview':l.lang==='SQL'?'Query results':c.id==='qa'&&step===2?'Test results':'Output'}<div class="stretch"></div><span id="statusText"></span></div>
-     <div id="predict" ${step?'hidden':''}><h3>What will ${l.key==='py0'?'<code>'+esc(l.example)+'</code>':'the original example'} ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}"><code>${esc(l.options[k])}</code></button>`).join('')}</div><p>Pick an answer to run it. It’s fine to guess.</p></div>
+     <div id="predict" ${step?'hidden':''}><h3>What will ${l.key==='py0'?'<code>'+esc(l.example)+'</code>':'the original example'} ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}"><code>${esc(l.options[k])}</code></button>`).join('')}</div><p>${l.key==='py0'?'Start with the guide, then pick an answer here to run the code.':'Pick an answer to run it.'} It’s fine to guess.</p></div>
      <div id="previewPane"></div><div id="sqlOutput"></div><pre id="printed"></pre><div id="actual13"></div><button id="traceLab" hidden class="link">${icon("step-forward")} Follow the values</button>
      <div class="feedback" role="status" id="feedback">${step===1?'Edit the selected text, then choose Run code.':step===2?'Write your code, then run it to check your work.':''}</div>
      <div id="continuation"></div>
@@ -751,7 +751,7 @@ function explainExample(stop=0){
     msg.className='feedback'
     msg.prepend('Your prediction differed. You chose ',predicted,'. The result was ',actual,'. ')
    }
-   if(gain && row.due)msg.append(' Try this task again in Repair Dock on the Courses screen.')
+   if(gain && row.due)msg.append(' It’s saved in Repair Dock on the Learn screen so you can try it again later.')
    if(notice)msg.append('\n'+notice)
    if(!hadChain && v.rewards.badges.chain)msg.append(' Badge earned · 10 first tries in a row.')
    if(completion?.notes.length)msg.append('\n'+completion.notes.join('\n'))

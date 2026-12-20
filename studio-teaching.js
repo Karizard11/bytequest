@@ -1,3 +1,4 @@
+import {goalSentence} from "./goal-text"
 import {warmup} from "./studio-warmups"
 // Keep the first objective short. The complete contract and sample input
 // stay next to the editor, including code whose spacing matters.
@@ -68,11 +69,9 @@ export function teachStudio(c,r,lesson){
  const focus=task.caption.startsWith(title+" · ")?task.caption.slice(title.length+3):task.caption
  const repairing=task.reproduce||lesson.mode==="Debug"
  const verb=repairing?"Repair the draft":stage
- const goal=verb+" · "+focus
- // Keep the full technical wording on the activity, even for long signatures.
- lesson.goal=(goal.length<=195?goal:verb+" · "+title).replace(/[.]$/,"")
+ lesson.goal=goalSentence(verb,focus,title)
  const concept=guide.idea
- guide.idea=lesson.goal+". "+concept
+ guide.idea=lesson.goal+" "+concept
  guide.coach=habits[n]
  if(!r.p)guide.warmup=warmup(n)
  const fields=task.spec?.reportFields||task.spec?.fieldLab?.reportKeys

@@ -15,7 +15,7 @@ print("Gate verified")
 ?Check the exact limit|Trace five aboard and three arriving. The sum equals the capacity. Everyone fits, so equality must count.|The last seat stays empty.
 ?Test the test|An assertion describes what should be true. Calculate the result by hand before trusting a failing assertion. Five plus three fills eight places.|The test reports an error for a correct gate.
 ?Keep a regression case|A regression test preserves an important example. With four aboard and eight seats, choose the smallest party that exceeds capacity.|The supposed overflow test is actually another exact fit.
-@Terminal and developer tools|7|0|dispatch.sh|Find a timetable in a practice directory, examine the text and run the report with the project interpreter. Commands are studied as text here. The package contains a disposable example workspace.|Change the sample route and compare the first row to the report.|sh dispatch.sh
+@Terminal and developer tools|7|0|dispatch.sh|Find a timetable in a practice directory, examine the text and run the report with the project interpreter. Here you practise each command in a simulated folder. The download includes a sample workspace so you can try them on your own computer.|Change the sample route and compare the first row to the report.|sh dispatch.sh
 ~pwd~pwdx~
 ~ls~list~ data
 ~head~tail~ -n 1 data/routes.csv

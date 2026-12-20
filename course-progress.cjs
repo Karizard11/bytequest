@@ -117,7 +117,7 @@ function predictionReview(){
 
 const lines=[
   "# Course quality tracker","",
-  "**"+passing.length+" of "+rows.length+" paths meet all eight automated targets."+(passing.length===rows.length?"":" "+(rows.length-passing.length)+" need work.")+"**",
+  "**"+passing.length+" of "+rows.length+" paths meet all "+Object.keys(rows[0].results).length+" automated targets."+(passing.length===rows.length?"":" "+(rows.length-passing.length)+" need work.")+"**",
   "",
   "A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.",
   "",
@@ -139,7 +139,11 @@ const rules={
   maxRepeat:"The same question appears in at most three lessons",
   goalIsTitle:"No objectives identical to the title",
   blankStart:"At least 10% of code tasks start empty",
-  textDefects:"No flagged text defects"
+  textDefects:"No flagged text defects",
+  labelGoal:"Objectives are sentences, not “Stage · focus” labels",
+  goalRepeat:"No objective is shared by more than three lessons",
+  leadLabel:"Lesson text does not open with a label",
+  genericText:"No generic “Apply the worked example” filler"
 }
 for(const [key,rule] of Object.entries(rules)){
   lines.push("| `"+key+"` | "+rule+" | "+rows.filter(r=>!r.results[key].pass).length+" |")
@@ -147,11 +151,11 @@ for(const [key,rule] of Object.entries(rules)){
 for(const {title,paths} of reports){
   lines.push("","## "+title,"","| Path | ID | Lessons | Targets still missed |","| --- | --- | ---: | --- |")
   for(const r of paths){
-    const gaps=missing(r).map(k=>k+" "+r.results[k].value+(["maxRepeat","goalIsTitle","textDefects"].includes(k)?"":"%"))
+    const gaps=missing(r).map(k=>k+" "+r.results[k].value+(["maxRepeat","goalIsTitle","textDefects","labelGoal","goalRepeat","leadLabel","genericText"].includes(k)?"":"%"))
     lines.push("| "+r.name.replaceAll("|","\\|")+" | `"+r.id+"` | "+r.main+" | "+(gaps.join(", ")||"**Pass**")+" |")
   }
 }
-const path="COURSE_PROGRESS.md",content=lines.join("\n")+"\n"
+const path="docs/COURSE_PROGRESS.md",content=lines.join("\n")+"\n"
 if(process.argv.includes("--check")){
   if(fs.readFileSync(path,"utf8")!==content)throw Error("Course tracker is stale. Run npm run progress:courses.")
 }else fs.writeFileSync(path,content)

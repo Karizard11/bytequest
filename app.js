@@ -1,6 +1,8 @@
 import {installSources} from './lab-assets'
 import {saveQueue} from './save-queue'
 import {addTransfer,saveNotice} from './transfer'
+import {startPlaytestLog,addPlaytestPanel} from './playtest-log'
+if (document.body) startPlaytestLog(); else addEventListener('DOMContentLoaded', startPlaytestLog, {once: true});
 import {checkProfile,loadProfile,profileVersion} from './profile'
 import {createAcademy,schoolXP} from "./academy";
 installSources(PACK);
@@ -466,6 +468,7 @@ function settings() {
     $("content").append(quit);
   }
   if (!native) addTransfer({save,key,levelCount:levels.length,discard:writes.discard});
+  addPlaytestPanel($("content"));
   const restart = document.createElement("button");
   restart.id = "newGame23";
   restart.className = "subtle";

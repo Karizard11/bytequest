@@ -1,3 +1,4 @@
+import {goalSentence} from "./goal-text"
 import {pythonLiteral} from "./python-values"
 import {chapterClue} from "./applied-clues"
 import {nameFunction} from "./applied-contracts"
@@ -40,19 +41,18 @@ const stages=["Follow the example","Repair a draft","Apply the rule","Check a ch
 const workflow=["Select the requested fields","Keep only approved information","Handle a missing value","Choose a response using the evidence","Order and test the steps","Repair the acceptance check","Reject an unexpected field","Find the fault in a draft","Write an independent solution","Deliver and check the result"]
 function shortGoal(c,r,work,n){
  const {task:t}=work,chapter=c.units[r.j].title
- if(c.ai&&!work.series)return workflow[r.k]+" · "+chapter
+ if(c.ai&&!work.series)return goalSentence(workflow[r.k],chapter)
  if(work.series){
   const lab=t.spec.fieldLab
-  if(lab?.reportKeys)return (work.mode==="Debug"?"Match each calculation to its field":"Build a report")+" · "+lab.reportKeys.join(", ")
+  if(lab?.reportKeys)return work.mode==="Debug"?"Match each calculation to its report field: "+lab.reportKeys.join(", ")+".":"Build a report with the fields "+lab.reportKeys.join(", ")+"."
   if(lab?.labels)return (work.mode==="Debug"?"Correct the calculation for ":"Calculate ")+lab.labels.join(" and ")+"."
-  if(r.k===7||r.k===8)return (r.k===7?"Debug the function":"Write the function")+" · "+t.caption.replace(/^Repair the suggested function\. /,"")
-  if(r.k===4)return "Test a change in the simulator · "+chapter
-  return (work.mode==="Debug"?"Find and correct the mistake":"Check the result")+" · "+t.caption
+  if(r.k===7||r.k===8)return goalSentence(r.k===7?"Debug the function":"Write the function",t.caption.replace(/^Repair the suggested function\. /,""),chapter)
+  if(r.k===4)return "Test a change in the simulator for "+chapter+"."
+  return goalSentence(work.mode==="Debug"?"Find and correct the mistake":"Check the result",t.caption,chapter)
  }
  const focus=t.caption.startsWith(chapter+" · ")?t.caption.slice(chapter.length+3):t.caption
  const action=work.mode==="Mini-project"?"Build the project":work.mode==="Debug"?"Repair the draft":stages[n]
- const detail=focus===chapter||focus.length+chapter.length>178?chapter:chapter+" · "+focus
- return action+" · "+detail
+ return goalSentence(action,focus,chapter)
 }
 export function teachApplied(c){
  if(!appliedIds.includes(c.id))return
@@ -71,7 +71,7 @@ export function teachApplied(c){
    g.warmup={rule,question,right,why,options:(r.j+c.ci)%2?[right,wrong]:[wrong,right]}
   }
   w.goal=shortGoal(c,r,w,n)
-  if(!c.ai)g.idea=w.goal.replace(/\.$/,"")+". "+g.idea
+  if(!c.ai)g.idea=w.goal+" "+g.idea
   if(w.forecast&&replay){
    const question=w.forecast
    question.why="The new input gives "+question.answer+". "+g.trace

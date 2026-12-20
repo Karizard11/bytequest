@@ -37,7 +37,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
  clients.forEach((p,i)=>add('client/'+i,p.title,p.course+' · Project '+(p.number+1),'hammer','Projects','capstone '+p.id+' '+p.lang+' '+p.brief,1))
  add('caps','Field capstones','10 client briefs','hammer','Projects','portfolio projects field trial')
  contracts.forEach((p,i)=>[...p.steps,null].forEach((s,j)=>add('contract/'+i+'/'+j,j===0?p.title:s?.label||'Field trial',p.title+' · '+p.lang+' · '+(s?.name||'Delivery'),'hammer','Projects','capstone '+p.links.join(' ')+' '+p.client,j?0:1)))
- add('studio','Projects','Browse '+tours.length+' workshops and '+(clients.length+contracts.length)+' capstones','hammer','Places','project studio workshops')
+ add('studio','Projects','Browse '+tours.length+' project tracks and '+(clients.length+contracts.length)+' capstones','hammer','Places','project studio workshops')
  add('ferry','The last ferry','Harbor · First steps in Python','ship','Places','beginner start gate')
  add('cargo','Cargo Yard','Python and JavaScript · 20 missions','boxes','Places','debugger code steps mystery shipments',0,()=>move('cargo/'+v.cargo+'/'+v.track))
  add('shift','Dispatch','Run your ferry service','gauge','Places','simulation')

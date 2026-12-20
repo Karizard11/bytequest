@@ -1,3 +1,4 @@
+import {goalSentence} from "./goal-text"
 import {academyWarmup} from "./academy-warmups"
 
 // Use the brief for the full specification and a short, separately worded
@@ -72,10 +73,9 @@ export function teachAcademy(c){
   const chapter=c.units[r.j].title
   const focus=task.caption.startsWith(chapter+" · ")?task.caption.slice(chapter.length+3):task.caption
   const stage=stages[mode]||"Practise"
-  const goal=stage+" · "+focus
-  work.goal=goal.length>195?stage+" · "+chapter:goal
+  work.goal=goalSentence(stage,focus,chapter)
   const concept=guide.idea
-  guide.idea=work.goal.replace(/\.$/,"")+". "+concept
+  guide.idea=work.goal+" "+concept
   guide.coach=coach
   guide.warmup=guide.warmup||academyWarmup(c.id,r.j,index)
   const {fieldLab:lab,ops,probes,tests,page,webTest,model}=task.spec

@@ -28,7 +28,8 @@ function measure(c,api){
 }
 exports.report=(api,args)=>{
  const rows=api.library.filter(c=>!args.course||args.course===c.id).map(c=>measure(c,api))
- const strict=args["strict-pedagogy"]?.split(",")||[]
+ let strict=args["strict-pedagogy"]?.split(",")||[]
+ if(strict.includes("all"))strict=rows.map(r=>r.id)
  if(!rows.length||strict.some(id=>!rows.some(r=>r.id===id)))throw Error("Unknown course for pedagogy audit")
  const names=Object.keys(rows[0]).slice(1)
  if("json" in args)console.log(JSON.stringify(rows,null,1))

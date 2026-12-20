@@ -44,7 +44,7 @@ module.exports=(out,courses)=>{
   })
   groups.forEach(g=>lines.push('| '+g.first+'–'+g.last+' | '+g.name+' |'))
   lines.push('','**Project · '+c.project+'**  ',c.lessons.at(-1).goal,'')
-  if(c.id==='modbus')lines.push(fs.readFileSync('microgrid.md','utf8').replace(/^\uFEFF/,''),'')
+  if(c.id==='modbus')lines.push(fs.readFileSync('docs/microgrid.md','utf8').replace(/^\uFEFF/,''),'')
   if(c.id==='netplus')lines.push('Independent introductory study for the five CompTIA Network+ N10-009 domains. The lessons sample concepts from each domain. Their distribution is a learning sequence and does not mirror exam weights. Use the official objectives below to plan further study, especially hands-on equipment configuration, wireless planning and operations. This course does not confer a credential.','')
   lines.push('Further reading from '+references[i].map(([name,url])=>'['+name+']('+url+')').join(' · ')+'.','')
  })

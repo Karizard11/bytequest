@@ -38,7 +38,7 @@ function build(entry,id,i){
  const observe=xs=>describe(names,xs)+'\nDecision → '+(marker(xs)?'Yes':'No')
  const guide={title,idea,sample,trace:'You are testing a project rule. A, B and C are facts you can change. Try switching one at a time and watch the decision.\n'+brief,changes:[['Example',observe(example),rule],['Flip one fact',observe(invert(example,j)),'Change only '+bit+'. If another condition already decides the outcome, changing this fact may have no effect.']],
   decision:{names,marker,rule,example}}
- const problem='A regression test catches a mistake if it comes back. In this version the program always reads '+bit+' as no. Find two cases that differ only in '+bit+' and should produce different decisions. This proves that '+bit+' matters.'
+ const problem='Write a regression test for “'+title+'”. This version always reads '+bit+' ('+names[j]+') as no. Find two cases that differ only in '+bit+' and should give different decisions.'
  const why='A useful regression test would fail on the old build. Keep the other two facts fixed so the cause of the change is clear.'
  function evaluate(text){
   const lines=text.trim().split(/\r?\n/).filter(s=>s.trim())

@@ -27,7 +27,14 @@ function dashboard(v,xp,full) {
     ${full?"":'<button class="subtle" data-reward="open">Goals &amp; rewards</button>'}
   </div>`
   if(!full) return stats
-  return stats+`<h3>Daily goal</h3>
+  return stats+`<details class="review rewardGuide" ${xp<100?"open":""}><summary>What each reward does</summary><dl>
+      <dt>XP and levels</dt><dd>You earn XP for finishing lessons. Every 100 XP adds a level. Levels unlock editor colours and gear for Byte.</dd>
+      <dt>Lesson progress · 0 / 3</dt><dd>The counter above a lesson shows its three stages: Learn, Practice and Mission. It only tracks progress and is never spent.</dd>
+      <dt>★ Project stars</dt><dd>Each chapter project can earn up to three: pass the checks, finish without opening a solution, and predict a new case.</dd>
+      <dt>◆ Crystals</dt><dd>Earned from weekly quests and Arcade games. Spend them on editor colours. No course or lesson ever costs crystals.</dd>
+      <dt>Island resources</dt><dd>Coins, timber, power and the other town resources only exist on the Island, where your code earns them to build Sunrise Bay.</dd>
+    </dl></details>
+    <h3>Daily goal</h3>
     <div class="rewardOptions">${["Off","1 lesson","2 lessons","3 lessons"].map((label,i)=>`<button class="subtle" data-reward="goal${i}" aria-pressed="${r.goal===i}">${label}</button>`).join("")}</div>
     <p>Finish new lessons in any course. ${s.freeze?"One automatic freeze covers a missed day this week.":"This week’s freeze has been used."} Your best streak and XP stay with you.</p>
     <h3>This week · 3 crystals each</h3>

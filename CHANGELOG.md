@@ -1,5 +1,17 @@
 # ByteQuest release history
 
+## Clearer lesson text, a simpler first visit and a playtest log
+
+- Rewrote the generators behind about 9,500 lesson objectives. Labels such as "Repair the draft · Response body" are now sentences such as "Find and fix the mistake in a draft that works out the response body in “New booking endpoint”." Lesson text no longer opens with a label.
+- Test labs now name the function and the value a broken version returns, replacing 760 copies of "You can complete the following task in …" and 636 copies of "Apply the worked example to …".
+- Added four audit targets: objectives must be sentences, no objective may appear in more than three lessons, lesson text may not open with a label and generic filler is rejected. All 117 paths pass. The old generators failed 106.
+- Replaced a pandas example in the Matplotlib course with a plotting call.
+- The course library opens with the core and language shelves. Forty-four more subjects sit behind one toggle.
+- Goals & rewards explains XP, the lesson progress counter, project stars, crystals and Island resources. It opens automatically until the first level.
+- Removed developer wording from Project studio and the Repair Dock message.
+- Added an optional playtest log under Settings. It records screens, button presses and feedback on the device and exports a CSV. It never records typed code.
+- Moved Node tests to `tests/`, Python browser checks to `checks/` and developer documents to `docs/`. `zip.py` now packages every tracked file instead of a hand-kept list. Added a code map and a playtest guide.
+
 ## All 110 course paths meet the original automated targets
 
 - Replaced the remaining 1,500 Studio lessons and added 75 capstone checks, 150 chapter projects within those lessons and 135 mixed recall exercises. Four lessons in each new chapter start from a blank editor.

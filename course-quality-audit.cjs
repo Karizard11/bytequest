@@ -1,7 +1,7 @@
 // Measures how much each course asks learners to do, not just recognise.
 // Report only by default. `--strict=py,js` fails when a listed course misses a target.
 // `--course=py` prints one course. `--json` prints raw numbers.
-// Targets are described in COURSE_REVIEW.md, section "Quality gates".
+// Targets are described in docs/COURSE_REVIEW.md, section "Quality gates".
 const {buildSync} = require("esbuild");
 const bundle = buildSync({
   stdin: {contents: "export * from './paths26';export * from './choice-feedback';export * from './teaching'", resolveDir: process.cwd()},
@@ -29,16 +29,28 @@ const gates = {
   goalIsTitle: [m => m.goalIsTitle, v => v === 0, "every lesson objective differs from its title"],
   blankStart: [m => pct(m.blank, m.code), v => v >= 10, "≥10% of coding tasks start from an empty editor"],
   textDefects: [m => m.textDefects, v => v === 0, "no doubled full stops or 'module workshop' filler"],
+  labelGoal: [m => m.labelGoal, v => v === 0, "every objective is a sentence, not a 'Stage · focus' label"],
+  goalRepeat: [m => m.goalRepeat, v => v <= 3, "no objective is shared by more than 3 lessons"],
+  leadLabel: [m => m.leadLabel, v => v === 0, "lesson text never opens with a 'Stage · focus' label"],
+  genericText: [m => m.genericText, v => v === 0, "no 'Apply the worked example to …' or 'You can complete the following task' filler"],
 };
+const GENERIC_GOAL = /^You can complete the following task in/;
+const GENERIC_TEACH = /^(Apply the worked example to|Recall an earlier skill and apply it to|Defend a decision and check an edge case in|Combine the chapter skills to build|Predict the change in) /;
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 
 function measure(c) {
   const m = {id: c.id, name: c.name, main: c.mainCount, anchors: 0, generated: 0, choiceOnly: 0,
     questions: 0, matching: 0, reveals: 0, legacyRevealFlags: 0, twoOption: 0, code: 0, blank: 0, labs: 0,
-    goalIsTitle: 0, textDefects: 0, legacyTextFlags: 0, maxRepeat: 0};
-  const repeats = new Map();
+    goalIsTitle: 0, textDefects: 0, legacyTextFlags: 0, maxRepeat: 0,
+    labelGoal: 0, goalRepeat: 0, leadLabel: 0, genericText: 0};
+  const repeats = new Map(), goals = new Map();
   for (const r of c.lessons.slice(0, c.mainCount)) {
     if (r.skill?.goal === r.title) m.goalIsTitle++;
+    const goal = String(r.skill?.goal || ""), teaches = String(r.skill?.teaches || "");
+    if (goal.includes(" · ")) m.labelGoal++;
+    if (teaches.split(/(?<=[.!?])\s/)[0].includes(" · ")) m.leadLabel++;
+    if (GENERIC_GOAL.test(goal) || GENERIC_TEACH.test(teaches)) m.genericText++;
+    if (goal) goals.set(goal, (goals.get(goal) || 0) + 1);
     const p = plan(c.ci, r.p);
     if (p.legacy != null) { m.anchors++; continue; }
     m.generated++;
@@ -74,11 +86,14 @@ function measure(c) {
     if (onlyChoices) m.choiceOnly++;
   }
   m.maxRepeat = Math.max(0, ...[...repeats.values()].map(s => s.size));
+  m.goalRepeat = Math.max(0, ...goals.values());
   m.results = Object.fromEntries(Object.entries(gates).map(([k, [get, ok]]) => [k, {value: get(m), pass: ok(get(m))}]));
   return m;
 }
 
 const rows = library.filter(c => !only || c.id === only).map(measure);
+// --strict=all enforces every target on every course in the report.
+if (strict.has("all")) { strict.delete("all"); rows.forEach(row => strict.add(row.id)); }
 const missing = [...strict].filter(id => !rows.some(row => row.id === id));
 if (!rows.length || missing.length || ("strict" in args && !strict.size)) {
   console.error("Select an existing course ID for the audit. Check --course and --strict.");

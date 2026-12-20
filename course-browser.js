@@ -56,13 +56,17 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
     const { visible, found } = searchCourses(q, filter, inProgress);
     const view =
       filter || q ? [[filter === 4 ? "Continue studying" : "Matching courses", visible]] : overview;
-    const groups = view
-      .filter(([, list]) => list.length)
-      .map(
-        ([label, list]) =>
-          `<div class="courseGroup"><h3>${esc(label)}</h3><div class="shelf ${list.length === 6 ? "six" : ""}">${list.map(item=>filter||q?card(item):collection(item)).join("")}</div></div>`,
-      )
-      .join("");
+    const shelfHtml = ([label, list]) =>
+      `<div class="courseGroup"><h3>${esc(label)}</h3><div class="shelf ${list.length === 6 ? "six" : ""}">${list.map(item=>filter||q?card(item):collection(item)).join("")}</div></div>`;
+    const shown = view.filter(([, list]) => list.length);
+    // A beginner sees the core shelf and the language shelf first. The other
+    // subjects stay one click away so the first visit is not a wall of cards.
+    const tucked = !filter && !q ? shown.slice(1) : [];
+    const hiddenCount = tucked.reduce((n, [, list]) => n + list.length, 0);
+    const groups = (tucked.length ? shown.slice(0, 1) : shown).map(shelfHtml).join("") +
+      (tucked.length
+        ? `<details class="moreCourses" ${prefs.moreCourses ? "open" : ""}><summary>${icon("chevron-down")}<span>Show ${hiddenCount} more subjects<small>Data, web, computer science, AI, hardware, DevOps and more</small></span></summary>${tucked.map(shelfHtml).join("")}</details>`
+        : "");
     summary.hidden = !q && !filter;
     summary.querySelector("span").textContent =
       visible.length +
@@ -82,6 +86,7 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
           ? "Open a lesson to start your first course."
           : "No matches in this section. Try a different keyword or choose All courses.") +
         "</div>";
+    cards.querySelector(".moreCourses")?.addEventListener("toggle", (event) => { prefs.moreCourses = event.target.open; });
     if (!found.length) return;
     const host = cards.querySelector(".matches"),
       more = cards.querySelector("#moreLessons");

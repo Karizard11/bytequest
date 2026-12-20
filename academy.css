@@ -145,6 +145,19 @@
 .starterShelf p{margin:0 0 16px;color:#bbc4e0;line-height:1.5}
 .courseTier{display:block;font:600 12px Body;color:var(--accent,#88e8cc);letter-spacing:.35px}
 .coreStop{border-top:2px solid var(--accent);gap:9px}
+.moreCourses{margin-top:8px}
+.rewardGuide dl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:8px 16px;margin:12px 0 4px}
+.rewardGuide dt{font-weight:700;color:#e8ecfa}
+.rewardGuide dd{margin:0;color:#bbc4e0;line-height:1.5}
+@media (max-width:560px){.rewardGuide dl{grid-template-columns:1fr}.rewardGuide dd{margin-bottom:8px}}
+.moreCourses>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:16px 18px;border:1px dashed #354466;border-radius:15px;background:#121a30;color:#e8ecfa;font-weight:700}
+.moreCourses>summary::-webkit-details-marker{display:none}
+.moreCourses>summary>svg{flex:none;transition:transform .2s}
+.moreCourses[open]>summary>svg{transform:rotate(180deg)}
+.moreCourses>summary span{display:flex;flex-direction:column;gap:4px}
+.moreCourses>summary small{font-weight:400;color:#9aa6c8}
+.moreCourses>summary:hover,.moreCourses>summary:focus-visible{border-color:#5ef2c0}
+.moreCourses[open]>summary{margin-bottom:8px}
 .courseFamily{border-radius:15px;border:1px solid #354466;background:#161e36;min-width:0}
 .courseFamily summary{display:flex;flex-direction:column;gap:13px;cursor:pointer;padding:18px;min-height:100%;box-sizing:border-box}
 .courseFamily summary::-webkit-details-marker{display:none}

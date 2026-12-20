@@ -17,6 +17,23 @@ import {projectFor} from './project-briefs'
 
 const tidy=x=>String(x||'').replace(/~([^~\n]+)~/g,'$1').replace(/\s+/g,' ').trim()
 const short=x=>tidy(x).split(/(?<=[.!?])\s(?=[A-Z])/)[0]
+// Test labs ask for a pair of tests that expose a version stuck at one value.
+// Read that value and the contract so the goal and lesson text name them.
+function testLab(model){
+ const t=model.tasks?.find(t=>t.choices&&/expose a version stuck at /.test(t.prompt||''))
+ if(!t)return null
+ const [head,...rest]=String(t.prompt).split('\n')
+ const value=head.replace(/^.*stuck at /,'').replace(/\.$/,'')
+ const name=rest.join(' ').match(/(?:Implement|Create) ~([\w.$]+)~/)?.[1]
+ const contract=short(rest.join(' ').replace(/^(?:Implement|Create) ~[\w.$]+~\.\s*/,''))
+ return {value,name,contract}
+}
+function planTeaches(model){
+ const lab=testLab(model)
+ if(lab)return (lab.contract?lab.contract+' ':'')+'A useful pair of tests fails on a version that always returns '+lab.value+'.'
+ const why=model.tasks?.find(t=>t.choices&&t.why)?.why
+ return why?short(why):''
+}
 const optional=r=>r.kind==='Shared'||r.kind==='Applied lab'||r.studio?.id?.startsWith('analytics_')&&r.creditKey
 
 // Describe the evidence a learner can produce. Keep the authored missions intact.
@@ -47,12 +64,20 @@ function objective(c,r,u,plan){
  if(c.ai && u.facts && r.k<3)return 'You can recognise '+u.facts[r.k][0]+' in a new example and explain its role in '+unit+'.'
  if(r.info && r.info[0].length<85)return 'You can explain what “'+r.info[0]+'” does and when to use it in '+unit+'.'
  const model=plan(c.ci,r.p)
+ const lab=testLab(model)
+ if(lab){
+  const goal='Choose two tests that would catch '+(lab.name?'a '+lab.name+'() that':'a version that')+' always returns '+lab.value+'.'
+  const full=lab.contract?goal+' The rule: '+lab.contract.replace(/[.]?$/,'.'):goal
+  return full.length<=200?full:goal
+ }
  const practical=model.tasks.find(t=>!t.choices && !t.linked)
  if(practical?.caption){
   const task=tidy(practical.caption)
   if(/^(Return|Print|Write|Fix|Repair|Build|Create|Use|Find|Implement|Check|Choose|Test|Compare|Calculate|Display|Complete|Count|Read|Add)\b/.test(task))
    return 'You can '+task[0].toLowerCase()+task.slice(1)
-  return 'You can complete the following task in '+unit+'. '+task
+  if(task.split(' ').length>=4)return /[.!?]$/.test(task)?task:task+'.'
+  if(/^Trace the example\b/.test(task))return 'Trace the example in “'+r.title+'” and predict exactly what it shows.'
+  return task.replace(/[.]$/,'')+' in “'+r.title+'”.'
  }
  const step=model.tasks[0]
  const sample=step.guide?.sample
@@ -184,7 +209,7 @@ export function organise(library,plan){
    let teaches=r.foundation?.guide.idea||short(l?.why||r.info?.[1]||r.studio?.objective)
    if(c.ai&&!r.studio&&u.facts?.[r.k])teaches=u.facts[r.k][1]
    if(c.kit&&!r.foundation)teaches=c.kit.units[r.j]?.lesson||u.extra?.[0]?.[1]
-   const pending=!teaches&&r.depth
+   const pending=!teaches&&r.depth,generic=!teaches&&!r.depth
    if(!teaches){
     const verbs={Checkpoint:'Defend a decision and check an edge case in',Recall:'Recall an earlier skill and apply it to',Build:'Combine the chapter skills to build',Trace:'Predict the change in'}
     teaches=(verbs[r.kind]||'Apply the worked example to')+' '+u.title+'.'
@@ -194,6 +219,7 @@ export function organise(library,plan){
      const model=r.studio.make((prompt,answer,choices,why)=>({prompt,answer,choices,why}))
      this.measured=short(model.tasks[0].guide?.idea||model.lead||model.meaning)||tidy(teaches)
     }
+    if(generic&&!this.measured)this.measured=planTeaches(plan(c.ci,r.p))||tidy(teaches)
     return this.measured||tidy(teaches)
    },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,get goal(){
     // Build task-specific objectives on demand so opening the game stays fast.

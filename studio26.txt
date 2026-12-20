@@ -99,7 +99,7 @@ EarlyStopping(patience=3)^Stop after stalled validation progress.
 keras.models.load_model(path)^Restore a saved network.
 model.evaluate(x_test,y_test)^Measure final performance on held-out data.
 @studio20
-a.align(b)^Match indexed series before plotting.
+ax.plot(h,demand,label="Demand")^Plot both series against the same hour values.
 ax.axvspan(start,end)^Shade an interval lacking evidence.
 plt.subplots(2,sharex=True)^Use the same horizontal scale.
 linestyle="--"^Distinguish series without relying on color.
