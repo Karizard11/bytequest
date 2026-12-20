@@ -1,10 +1,40 @@
-# ByteQuest 13.0
+# ByteQuest 13.2
 
-ByteQuest is an offline coding game. Choose a starter course on the pier and run one line to light the harbour sign. Switch between all 117 trails at Sunrise Bay, collect cards and take Byte to the Island or Arcade. Returning players resume their saved activity.
+**A free game that teaches coding from scratch.** Pick a language, type your first line of code and watch Sunrise Bay light up. From there, Byte and the harbour crew take you from your first `print` to real projects across 117 courses.
 
-**Library** opens all 117 paths, including 72 Academy courses and 45 Studio project tracks. **Adventure** returns to the map via the ByteQuest logo. See the [player guide](Read%20me.md) for projects and runtime limits.
+- **Free, with no ads, no account and no tracking.** The game makes no network requests and your progress stays on your device.
+- **Works offline.** Python, SQL, PHP, Ruby and the other runtimes are built in, so it runs without an internet connection.
+- **Learn by playing.** Your code drives what happens on screen. Hints and retries never cost XP.
 
-For an optional introduction before Python, open **Library → How Computers Work**. The 80 lessons include a byte machine with a bounded instruction set and a harbour signal project. After practising conditions, try the 60 lessons in **Logic & Math for Programmers**. The seven visual courses also cover web requests, defensive programming, project setup, operating systems and language interpretation. Run `python3 checks/visual-check.py` with Playwright installed to check every answer, failure and repeat submission in Chromium and WebKit.
+## What's new in 13.2
+
+- **Choose your first course** on the pier: Python, JavaScript, HTML, CSS, SQL, C#, Java, C++, Rust, Go, Lua, or browse all 117.
+- **Any course on the Adventure Trail**, with the Sunrise Bay crew, Bug Boss stops, the Field Notebook and My Creations.
+- **Stages driven by your code:** harbour neon signs, ferry ticket kiosks, drawbridge gates, Bug Boss battles with HP bars, and live previews for web and visual lessons.
+- **Pixel-art Byte and one Workshop Shop** for hats, visors, shell paints, emotes and pets.
+- **Learning tools in every code course:** Snap Blocks and Break It on Purpose dares, X-Ray step tracing for Python and JavaScript, and programmable fireworks and neon-sign sandboxes.
+- **Explorer profiles** so several people can share one device, a forgiving 7-day Supply Boat calendar, a daily Glitch Bounty and Bug Blitz arcade mode.
+- **Faster:** the first screen is ready in about a quarter of a second and uses about 6 MB of memory.
+
+See the [release history](CHANGELOG.md) for earlier versions.
+
+## What you can learn
+
+The **Library** holds all 117 paths: 72 Academy courses and 45 Studio project tracks. They cover programming languages, web development, databases, Git, Linux, operations, hardware, data science and AI. Every path is checked automatically for teaching order, worked examples before exercises, and chapter projects.
+
+New to computers? Start with **Library → How Computers Work**. Its 80 lessons include a byte machine with a limited instruction set and a harbour signal project. After practising conditions, try the 60 lessons in **Logic & Math for Programmers**. The seven visual courses also cover web requests, defensive programming, project setup, operating systems and how programming languages work.
+
+**Adventure** returns to the map via the ByteQuest logo. See the [player guide](Read%20me.md) for projects, scoring and runtime limits.
+
+## Platforms
+
+ByteQuest runs as a single offline web page in Chrome, Edge, Safari or Firefox. It's also packaged for Android 9 or newer, Windows, macOS on Apple Silicon and Linux x64. To build the browser version yourself, follow [Build and play](#build-and-play) below.
+
+---
+
+# Developer guide
+
+Run `python3 checks/visual-check.py` with Playwright installed to check every answer, failure and repeat submission in the visual courses in Chromium and WebKit.
 
 ## Goals and rewards
 
