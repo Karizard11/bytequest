@@ -1,5 +1,6 @@
 import {levelNotice} from './rewards'
 import {applyTheme,mountRewards,finishLesson,chapterCard,starLabel} from './rewards-ui'
+import {relayButton,relayItem,relayRound,finishRelay} from './project-relay'
 import {dockSummary,repairSession} from './repair-dock'
 import {stageId, stageXP, recordTask, resultLabel} from './learning'
 import {pythonLiteral} from './python-values'
@@ -309,6 +310,24 @@ function decision(course,n=0){
   }})
   nav.commit('study26/'+ci+'/'+p);refresh()
  }
+ function startRelay(course){
+  const round=relayRound(course,v),results=[]
+  const back=()=>{home();outline(course)}
+  function play(n){
+   const r=round[n]
+   if(!r)return back()
+   const item=relayItem(course,r)
+   const review={...item,home:back,position:"Project "+(n+1)+" of "+round.length,
+    last:n===round.length-1,next:()=>play(n+1),finish:answer=>{
+     const result=finishRelay(v,item,answer)
+     results.push({...result,title:r.title})
+     refresh()
+     return results
+    }}
+   leave26=workshop({ci:course.ci,p:r.p,review,state,v,mount,refresh,saveDraft,icon,tone,send,open,moveTo})
+  }
+  play(0)
+ }
  function reviewAt(items,n){
   const item=items[n]
   if(!item)return home()
@@ -383,6 +402,7 @@ function decision(course,n=0){
   <h2>${course.name} ${optional?'practice':'course'}</h2>
   <p>${optional?'Shared workshops and cross-course practice. These give separate credit and never change course completion.':esc(course.design?.goal||course.desc)}</p>
   <button class="primary syllabusStart">${start>lo||countDone?'Continue':optional?'Start practice':'Start course'} ${icon('arrow-right')}</button>
+  ${optional?'':relayButton(course,v)}
   <details class="extras" ${optional?'open':''}><summary>Extras</summary>
   ${library.filter(x=>x.parentPath===course.id || x.id===course.parentPath).map(x=>`<button class="subtle" data-linked-path="${x.ci}">${x.kit?"Studio project":"Parent course"} · ${esc(x.name)}</button>`).join("")}
   ${course.kit?'':`<div class="actions13">
@@ -411,6 +431,7 @@ function decision(course,n=0){
   document.querySelectorAll('[data-build11]').forEach(b=>b.onclick=()=>buildRoom(course.ci,+b.dataset.build11))
   document.querySelectorAll('[data-depthjump]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.depthjump))
   document.querySelectorAll('[data-linked-path]').forEach(b=>b.onclick=()=>outline(library[+b.dataset.linkedPath]))
+  if($('startRelay'))$('startRelay').onclick=()=>startRelay(course)
   if($('swap13'))$('swap13').onclick=()=>outline(course,!optional)
   if($('tree13'))$('tree13').onclick=()=>tree13().resume()
   document.querySelectorAll('[data-prior13]').forEach(b=>b.onclick=()=>show26(...b.dataset.prior13.split('-').map(Number)))

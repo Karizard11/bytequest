@@ -374,3 +374,11 @@ All 110 paths now pass the original eight automated targets. The only changed au
 ### After the structural milestone
 
 Keep the audit thresholds and the existing checks. Prioritize evidence that a learner can solve a new problem without help. Check mixed recall, starter quality, deliberately faulty solutions, the distinction between practice and a submitted solution, and the behavior of project downloads and saved rewards. Use batches spanning at least 15 paths for teaching improvements. Record additional measures separately from the original gates.
+
+## Twentieth delivery · Project Relay across 110 paths
+
+Open a course outline after finishing any chapter project. Project Relay selects up to three completed chapters, spreads practice across the syllabus and brings back work that needed support. A learner starts with an empty editor and can debug without penalty. After the code passes, one edge prediction locks in the answer and shows the reasoning. The recap distinguishes independent debugging, use of help and missed predictions. Only the most recent completed result per chapter counts in the course outline. Quitting a project discards that practice draft.
+
+- All 1,100 projects participate. For the 17 paths in `series-python.js`, 170 new dashboard briefs change the result from a positional list to a two-field dictionary and rotate the fixtures. Each pair of keys has a specific meaning for that chapter. The other 930 projects reuse their existing briefs. Edge questions revisit the chapter bonus. Rehearsal here measures recall, with a changed interface on the 170 briefs. It cannot establish mastery of a wholly unfamiliar task.
+- Progress is stored separately from awards, Repair Dock, completion, drafts and resume position. The relay awards no additional XP. The tests cover save and import, unfinished projects, a retry without help, a hint, a solution and a missed prediction.
+- Checked all 1,060 executable submissions with the browser workers plus 40 evaluation labs in Node. Negative tests include the old list answer and a misspelled key for every changed dashboard. Chrome and WebKit each ran a three-project Python round plus 25 one-project rounds at 390 pixels. The checks cover all 17 dashboard paths, reload, cancellation, original scores and the original saved state.

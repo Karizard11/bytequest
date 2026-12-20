@@ -6,6 +6,20 @@ export const taskId = (key, revision, index) => [key, revision || "", index].joi
 export const stageId = (key, step) => taskId(key, "stage", step);
 const day = 86400000;
 
+// Latest relay result per project. This is intentionally separate from the
+// scored first attempt, the original draft and the scheduled review history.
+export function restoreRelay(raw) {
+  const records = {};
+  for (const [key, row] of Object.entries(raw || {})) {
+    if (!/^[\w-]{1,80}$/.test(key) || key in Object.prototype || !row) continue;
+    if (!Number.isSafeInteger(row.at) || row.at < 1 || row.at >= 8640000000000000) continue;
+    if (typeof row.helped !== "boolean" || typeof row.predicted !== "boolean") continue;
+    if (!Number.isSafeInteger(row.errors) || row.errors < 0) continue;
+    records[key] = {at:row.at, helped:row.helped, predicted:row.predicted, errors:row.errors};
+  }
+  return records;
+}
+
 export function restoreLearning(raw) {
   const records = {};
   for (const [id, row] of Object.entries(raw || {})) {

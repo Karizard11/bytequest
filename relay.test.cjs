@@ -1,0 +1,107 @@
+const assert=require("node:assert/strict")
+const {test}=require("node:test")
+const {buildSync}=require("esbuild")
+const contents=["project-relay","paths26","voyage","transfer","edge-cases"]
+ .map(name=>"export * from './"+name+"'").join("\n")
+const m={exports:{}}
+new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
+const {library,plan,restoreVoyage,relayButton,relayPool,relayRound,relayItem,relayEvent,finishRelay,readProgress,projectSpec}=m.exports
+const projects=c=>c.lessons.slice(0,c.mainCount).filter(r=>r.foundation?.mode==="Mini-project")
+const all=library.flatMap(c=>projects(c).map(r=>({c,r,item:relayItem(c,r),original:plan(c.ci,r.p).tasks[0]})))
+if(process.argv.includes("--cases")){
+ process.stdout.write(JSON.stringify(all.map(({c,r,item,original})=>{
+  const t=item.model.tasks[0]
+  return {ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+ })))
+}else{
+ test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
+  assert.equal(all.length,1100)
+  assert.equal(new Set(all.map(x=>x.r.key)).size,1100)
+  const reports=new Set()
+  for(const {c,r,item,original} of all){
+   const [t]=item.model.tasks
+   assert.equal(item.key,r.key)
+   assert.equal(item.model.tasks.length,1)
+   assert.equal(t.start,"")
+   assert.ok(t.answer&&t.hint&&t.why,r.key)
+   assert.equal(new Set(item.edge.slice(1,4)).size,3,r.key)
+   assert.equal(item.edge.slice(1,4).every(x=>String(x).length>0),true)
+   if(t.spec.fieldLab?.report){
+    reports.add(c.id)
+    const lab=t.spec.fieldLab
+    assert.equal(lab.cases.length,3)
+    assert.equal(new Set(lab.labels).size,2)
+    assert.equal(lab.blind,true)
+    assert.ok(lab.labels.every(k=>/^[a-z][a-z0-9_]*$/.test(k)&&t.topic.includes('"'+k+'"')))
+    assert.notEqual(t.answer,original.answer)
+    assert.equal(lab.answer,t.answer)
+    assert.equal(original.spec.fieldLab.report,undefined)
+    for(const expected of lab.expected)assert.deepEqual(Object.keys(expected),lab.labels)
+   }else{
+    assert.deepEqual(t.spec,projectSpec(original.spec,item.edge))
+    assert.equal(t.answer,original.answer)
+   }
+   if(t.lab){
+    assert.equal(t.evaluate(t.answer).ok,true,r.key)
+    assert.equal(t.evaluate("incomplete").ok,false,r.key)
+   }
+  }
+  assert.equal(reports.size,17)
+ })
+ test("Rounds exclude unfinished chapters, mix old and recent work and rotate through all ten",()=>{
+  for(const c of library){
+   const v=restoreVoyage(),rs=projects(c)
+   assert.equal(rs.length,10)
+   assert.equal(relayButton(c,v),"")
+   assert.deepEqual(relayRound(c,v),[])
+   for(const [i,r] of rs.entries()){
+    v.wins[r.key]=true
+    const round=relayRound(c,v)
+    assert.equal(round.length,Math.min(i+1,3))
+    assert.equal(new Set(round).size,round.length)
+    assert.ok(round.every(row=>v.wins[row.key]))
+   }
+   assert.equal(relayPool(c,v).length,10)
+   assert.deepEqual(relayRound(c,v).map(r=>r.j),[0,9,5])
+   for(let i=0;i<4;i++)for(const r of relayRound(c,v)){
+    const item=relayItem(c,r)
+    finishRelay(v,item,item.edge[1],i+1)
+   }
+   assert.match(relayButton(c,v),/10 \/ 10/)
+  }
+ })
+ test("A missed prediction returns after other chapters, without displacing the two oldest",()=>{
+  const c=library[0],v=restoreVoyage(),rs=projects(c)
+  for(const [i,r] of rs.entries()){
+   v.wins[r.key]=true
+   const item=relayItem(c,r)
+   finishRelay(v,item,item.edge[i===5||i===9?2:1],i+1)
+  }
+  assert.deepEqual(relayRound(c,v).map(r=>r.j),[0,5,1])
+ })
+ test("Help and debugging are distinct. Interrupted rounds leave records, scores and scheduled reviews alone",()=>{
+  const v=restoreVoyage(),c=library[0],r=projects(c)[0],item=relayItem(c,r)
+  v.wins[r.key]=true
+  v.learning[r.key+"::0"]={first:false,credit:5,due:500,level:2}
+  v.drafts[r.key+"_s0"]="original"
+  v.notes.active26=7
+  const before=JSON.stringify(v)
+  relayEvent(item.relay,"error")
+  relayEvent(item.relay,"pass")
+  assert.equal(JSON.stringify(v),before)
+  assert.deepEqual(finishRelay(v,item,item.edge[1],1),{at:1,helped:false,errors:1,predicted:true})
+  assert.match(relayButton(c,v),/1 \/ 1/)
+  for(const event of ["hint","solution"]){
+   const retry=relayItem(c,r)
+   relayEvent(retry.relay,event)
+   assert.equal(finishRelay(v,retry,item.edge[1],2).helped,true)
+   assert.match(relayButton(c,v),/0 \/ 1/)
+  }
+  assert.equal(finishRelay(v,relayItem(c,r),item.edge[2],3).predicted,false)
+  const progress={idx:0,done:[],language:"Python",drafts:{},voyage:v}
+  const restored=readProgress(Buffer.from(JSON.stringify({format:"ByteQuest-1",progress})),21).voyage
+  assert.deepEqual(restored.relay,v.relay)
+  assert.equal(JSON.stringify({...v,relay:{}}),before)
+  assert.deepEqual(restoreVoyage({relay:{bad:{at:2,helped:1},constructor:v.relay[r.key],other:{...v.relay[r.key],errors:-1}}}).relay,{})
+ })
+}

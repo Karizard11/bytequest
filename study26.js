@@ -1,3 +1,4 @@
+import {relayEvent,relayPrediction} from "./project-relay"
 import {hasInputs,inputPanel} from './workshop-view'
 import {fieldPanel,fieldResult} from './field-view'
 import {operationsPanel,operationsResult} from './ops-view'
@@ -69,8 +70,10 @@ export function workshop({
     tasks = review ? model.tasks : studyTasks(model, state, v.notes, r.key);
   const edge = !review && r.foundation?.mode==="Mini-project" && cases[c.id]?.[r.j];
   const ids = review ? [review.id] : tasks.map(t=>taskId(r.key,model.revision,model.tasks.indexOf(t)));
+  const relay=review?.relay;
   let independent = true;
   function logAttempt(event) {
+    if (relay) return relayEvent(relay,event);
     if (event !== "pass") independent = false;
     const row = review ? reviewAttempt(v.learning[review.id],event) : recordTask(v,ids[i],event);
     if (event !== "pass") refresh();
@@ -213,9 +216,9 @@ export function workshop({
   </div></div>`);
   $("outline").onclick = review ? review.home : () => outline(c,!!r.optional);
   if(review){
-    $("outline").textContent="‹ Courses";
+    $("outline").textContent=relay?"‹ Back to course":"‹ Courses";
     $("prev11").hidden=$("next11").hidden=true;
-    $("overview26").querySelector("h1").textContent="Repair Dock · "+r.title;
+    $("overview26").querySelector("h1").textContent=(relay?"Project Relay · ":"Repair Dock · ")+r.title;
     $("demo26").hidden=true;
   }
   if(!review&&v.notes['back13_'+ci]&&!r.optional){
@@ -244,7 +247,7 @@ export function workshop({
     $("next11").setAttribute("aria-label","Open capstone "+(gate+1));
   }
   $("next11").onclick = () => gate>=0?buildRoom(ci,gate):show(ci, p + 1);
-  if (c.kit) {
+  if (c.kit && !relay) {
     $("more26").innerHTML =
       '<button id="kit26" class="link">' + icon("hammer") + " Open project files &amp; repairs</button>";
     $("kit26").onclick = () => moveTo("kit/" + (ci - 55) + "/" + Math.min(c.kit.units.length, r.j));
@@ -381,6 +384,7 @@ export function workshop({
     progress();
     $("steps26").innerHTML =
       `<div class="overline">${icon("zap")} ${esc(model.mode)} · ${i + 1} of ${tasks.length}</div><div>${tasks.map((_, n) => '<i class="' + (n < i ? "passed" : n === i ? "here" : "") + '"></i>').join("")}</div>`;
+    if(relay)$("steps26").firstElementChild.textContent=model.mode+" · "+review.position;
     $("actions26").innerHTML = "";
     feedback("");
     const host = $("challenge26");
@@ -561,7 +565,7 @@ export function workshop({
         );
       }
       selectGap();
-      $("hint26").title=review ? "Using help schedules another review tomorrow." : "A hint earns half credit on this task. Showing the solution earns one fifth.";
+      $("hint26").title=relay ? "Using help marks this relay attempt as supported." : review ? "Using help schedules another review tomorrow." : "A hint earns half credit on this task. Showing the solution earns one fifth.";
       $("check26").onclick = () => run();
       $("reset26").onclick = () => {
         if (!busy) {
@@ -694,7 +698,7 @@ export function workshop({
         return feedback("Your code changed during the run. Check the new version.");
     }
     if (preview) {
-      const badge=!error && unlock(v.rewards,"input");
+      const badge=!relay && !error && unlock(v.rewards,"input");
       if(badge) refresh();
       feedback(error || (badge?badge+"\n":"")+($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases.");
       if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
@@ -738,6 +742,12 @@ export function workshop({
     }
     const hadChain=v.rewards.badges.chain;
     const record=logAttempt("pass");
+    if(relay){
+      const result=relay.helped?"Solved with help":relay.errors?"Debugged without help":"Solved without help";
+      feedback(result+" · Checks passed.\n"+clean(t.why),true);
+      relayPrediction($("actions26"),review,esc);
+      return;
+    }
     if(review){
       finishReview(record,independent);
       const reward=reviewReward(v.rewards,independent);

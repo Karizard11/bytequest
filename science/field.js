@@ -155,6 +155,15 @@ def _field_run(lab,code,plain,same):
                         wanted=plain(wanted)
                     if not same(got,wanted):
                         error="Run "+str(i+1)+" · Expected "+repr(wanted)[:180]+", got "+repr(got)[:180]+"."
+                        if lab.get("report"):
+                            if not isinstance(got,dict):
+                                error="Return a dictionary. The dashboard looks up each value by its key."
+                            elif got.keys()!=wanted.keys():
+                                error="Check the two key names, including spelling and case. Leave out any other keys."
+                            else:
+                                key=next(k for k in wanted if not same(got[k],wanted[k]))
+                                error="Run "+str(i+1)+" · Check the calculation for "+repr(key)+"."
+                                if not i:error+=" Expected "+repr(wanted[key])[:100]+", got "+repr(got[key])[:100]+"."
                         if lab["kind"]=="pi":
                             for k,(g,w) in enumerate(zip(got,wanted)):
                                 if not same(g,w):

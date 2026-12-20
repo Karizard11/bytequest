@@ -316,3 +316,12 @@ dialog:has(#backCode){max-width:min(96vw,690px)}
   .rewardRow>.rewardLevel{flex-basis:calc(100% - 60px)!important}
   .rewardRow button{width:100%}
 }
+
+.relayIntro{margin:16px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px;
+  padding:16px;background:#13283a;border:1px solid #335569;border-radius:16px}
+.relayIntro>div{flex:1 1 250px}
+.relayIntro b{color:var(--mint)}
+.relayIntro small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:#c3d2e5}
+.relayCheck h3:first-child{margin-top:0;scroll-margin-top:100px}
+.relayCheck p{white-space:pre-wrap}
+.relayCheck li{margin-bottom:10px;font-size:14px;line-height:1.5}

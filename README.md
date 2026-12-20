@@ -165,3 +165,9 @@ npm run build
 Review the generated changes in `courses26.json` before committing. Keep lesson IDs stable when changing display order. The build embeds the WebP backgrounds directly. The original PNGs remain available for future exports.
 
 See the [release history](CHANGELOG.md) for earlier platform packaging instructions, curriculum notes and specialist checks.
+
+### Project Relay
+
+Clear a chapter project, then open the course outline and choose **Practise**. A short round mixes completed chapters. You can rerun your code as often as needed. Hints and worked solutions count as support. Once your code passes, choose one prediction and read the explanation. A project counts toward the relay total when your latest attempt passed without help and the prediction was correct. Your original XP, stars, drafts and scheduled reviews stay the same. Only finished relay results are saved.
+
+Run `node --test relay.test.cjs` to check every project, queue and save rule. After `npm run build` use `python3 workshop-check.py relay workers`, `python3 workshop-check.py relay ui` and `python3 workshop-check.py relay ui webkit` with the Playwright setup above. The dashboard variants in `relay-python.js` reuse checked chapter measurements. Keep both names meaningful, include the original measurement definitions for reference and test a previous solution and a wrong field name.

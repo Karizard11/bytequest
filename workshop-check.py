@@ -7,14 +7,15 @@ import zipfile
 from playwright.sync_api import sync_playwright
 
 url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
+relay="relay" in sys.argv
 design="design" in sys.argv
 framework="framework" in sys.argv
 portable="portable" in sys.argv
 series="series" in sys.argv or framework or portable
-cases=json.loads(subprocess.check_output(["node","series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--cases"]))
+cases=json.loads(subprocess.check_output(["node","relay.test.cjs" if relay else "series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--cases"]))
 if series:
     cases=[t for t in cases if (85<=t["ci"]<100 if portable else 70<=t["ci"]<85 if framework else not 70<=t["ci"]<100)]
-assert len(cases)==(1575 if framework or portable else 2100 if series else 1500 if design else 1216)
+assert len(cases)==(1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
@@ -23,6 +24,9 @@ def workers(p):
     """]).decode()
     p.add_script_tag(content=source)
     failures=[]
+    if relay:
+        for t in cases:
+            t["relay"]=True
     if series:
         for t in cases:
             t["series"]=True
@@ -43,6 +47,16 @@ def workers(p):
             const r=await run(t.answer)
             if(r.error)errors.push([label,r.error])
             if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
+            if(t.relay){
+              const wrong=t.old||"incomplete"
+              if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])
+              if(t.old){
+                const key=t.spec.fieldLab.labels[0]
+                const wrongKey=t.answer.replace('return {"'+key+'": ','return {"extra_'+key+'": ')
+                if(wrongKey===t.answer)errors.push([label,"dashboard mutation failed"])
+                if(!(await run(wrongKey)).error)errors.push([label,"wrong dashboard key passed"])
+              }
+            }
             if(t.series && (t.p>=100 || t.p%10===9)){
               const broken={"Node.js":"function create(){}","C#":"Console.WriteLine(0);",React:"function App(){return null}",SQL:"SELECT 1",Python:"def solve(x): return None",JavaScript:t.l.model?"const scene = new THREE.Scene()":"function solve(x){return null}",Git:"git status",Shell:"echo missing",HTML:"<p>Empty</p>","Workflow YAML":"jobs: {}"}
               if(!(await run(broken[t.l.lang]||"incomplete")).error)errors.push([label,"wrong project passed"])
@@ -56,6 +70,106 @@ def workers(p):
             print(i,result[:3],flush=True)
     assert not failures,len(failures)
     print(f"All {len(selected):,} answers and nonempty drafts checked",flush=True)
+
+def play_relay(p):
+    def write(text):
+        p.click("#editor26 .cm-content")
+        p.keyboard.press("ControlOrMeta+a")
+        p.keyboard.insert_text(text)
+    def voyage():
+        return p.evaluate("JSON.parse(localStorage.getItem('bytequest.save.v1')).voyage")
+    def submit(answer):
+        write(answer)
+        p.click("#check26")
+    def pick(t,correct=True):
+        p.wait_for_selector("[data-relay]")
+        assert not p.locator("#continue26").count()
+        options=p.locator("[data-relay]")
+        labels=options.all_text_contents()
+        assert len(set(labels))==3
+        options.nth(labels.index(str(t["edge"][1 if correct else 2]))).click()
+        p.wait_for_selector("#continue26")
+        assert not p.locator("[data-relay]").count()
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    def enter(ci):
+        if 55<=ci<100:
+            p.click("#studio")
+            p.click(f'[data-act="track26:{ci-55}"]')
+        else:
+            p.click("#courses")
+            p.click(f'[data-course="{ci}"]')
+    def project(t):
+        p.click(f'[data-pos26="{t["p"]}"]')
+        p.click("#try26")
+        submit(t.get("old",t["answer"]))
+        p.wait_for_selector("#continue26")
+        p.click("#outline")
+    def check_blank():
+        p.wait_for_selector("#editor26 .cm-content")
+        assert p.inner_text("#editor26 .cm-content").strip()==""
+        assert not p.locator("#demo26").is_visible()
+        assert not p.locator("#teach26").is_visible()
+        assert not p.locator("#export26").count()
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    def snapshot():
+        v=voyage()
+        return [p.inner_text("#xp")]+[v.get(k) for k in ("learning","rewards","drafts","wins","notes","lessonXP","links")]
+    py=[t for t in cases if t["id"]=="py"][:3]
+    enter(0)
+    assert not p.locator("#startRelay").count()
+    for t in py:
+        project(t)
+    p.click("#startRelay")
+    before=snapshot()
+    check_blank()
+    write("cancelled draft")
+    p.click("#outline")
+    p.click("#startRelay")
+    for i,t in enumerate([py[0],py[2],py[1]]):
+        check_blank()
+        if i==0:
+            p.click("#hint26")
+            p.click("#hint26")
+            assert p.locator("#hintText26 pre").count()==1
+        if i==1:
+            submit("print('incomplete')")
+            p.wait_for_function("!document.querySelector('#check26').disabled")
+            assert not p.locator("[data-relay]").count()
+        submit(t["answer"])
+        pick(t,i!=2)
+        if i==2:
+            assert "Round complete · 1 / 3" in p.inner_text(".relayCheck")
+        p.click("#continue26")
+    assert snapshot()==before
+    assert "1 / 3" in p.inner_text(".relayIntro")
+    p.reload(timeout=90000)
+    p.wait_for_selector("#courses")
+    enter(0)
+    assert "1 / 3" in p.inner_text(".relayIntro")
+    p.click("#modal #close")
+    print("Mixed round, reload, hint, failure, retry and missed prediction passed")
+    for t in cases:
+        if t["p"]!=9 or not (t.get("old") or t["id"] in ("js","css","sql","linux","gitops101","workai","studio36","studio45")):
+            continue
+        print("Relay",t["id"])
+        enter(t["ci"])
+        project(t)
+        p.click("#startRelay")
+        check_blank()
+        before=snapshot()
+        if t.get("old"):
+            submit(t["old"])
+            p.wait_for_function("!document.querySelector('#check26').disabled")
+            assert "dictionary" in p.inner_text("#feedback26")
+            assert not p.locator("[data-relay]").count()
+        submit(t["answer"])
+        pick(t)
+        assert "Round complete · 1 / 1" in p.inner_text(".relayCheck")
+        p.click("#continue26")
+        assert snapshot()==before
+        assert "1 / 1" in p.inner_text(".relayIntro")
+        p.click("#modal #close")
+
 
 def play(p):
     def enter(t):
@@ -220,7 +334,7 @@ with sync_playwright() as pw:
         if "ui" not in sys.argv:
             workers(p)
         if "workers" not in sys.argv:
-            play(p)
+            (play_relay if relay else play)(p)
         assert not errors,errors
     except Exception:
         print(errors[:4],p.evaluate("document.body.innerText.slice(-500)"),flush=True)
