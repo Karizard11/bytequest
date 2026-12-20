@@ -103,7 +103,12 @@ export async function checkWeb(code,task,nodeLab,tools){
     const result=await fn(x)
     if(kind==="change"){
      const policy=evaluate(source,{},task.fn)
-     if(typeof policy!=="function"||stringify(await policy(clone(input)))!==stringify(result))throw Error("Check the policy independently. "+task.fn+" and solve must produce the same result.")
+     if(typeof policy!=="function")throw Error("Define "+task.fn+" as a separate function.")
+     const current=await policy(clone(input))
+     if(task.compare){
+      const proposed=await policy(clone({...input,...input.proposal}))
+      if(stringify([current,proposed])!==stringify(result))throw Error("Check both calls to "+task.fn+". Return [current, proposed] in that order and apply the proposed fields last.")
+     }else if(stringify(current)!==stringify(result))throw Error("Check the policy independently. "+task.fn+" and solve must produce the same result.")
     }
     if(stringify(x)!==stringify(input))throw Error("The input changed. Work on a copy instead.")
     if(task.files)return {result,log:env.require("fs").readFileSync("audit.txt")}

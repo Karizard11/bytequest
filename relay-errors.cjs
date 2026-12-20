@@ -72,8 +72,35 @@ const mistakes={
  ]
 }
 exports.nearMiss=(id,j,answer)=>{
+ if(!id.startsWith("studio")){
+  // Include equality on one strict boundary, or drop it from an inclusive one.
+  const changed=answer.replace(/>=|<=|==|(?<!<)<(?!<)|>/,op=>({">=":">","<=":"<","==":"!=",">":">=","<":"<="})[op])
+  if(answer===changed)throw Error("No boundary in "+id)
+  return id==="lua"?changed.replace("!=","~="):changed
+ }
  const [from,to]=mistakes[id][j]
  const wrong=answer.replace(from,to)
  if(wrong===answer)throw Error("Missing mistake in "+id+" chapter "+(j+1))
+ return wrong
+}
+
+const revisionErrors={
+ ts:[
+  ["x-3","x+3"],[">=5",">5"],["x.trim()","x"],["x.points*2","x.points"],
+  [":null",":0"],["-x[1]","x[1]"],["x.trim()","x"],["??5","||5"],["!x[k]","x[k]"],["Math.min","Math.max"]
+ ],
+ studio14:[
+  ["===best","!==best"],["if(id===x.cancel)return","if(id===-1)return"],["id!==x.cancel","id!==-1"],
+  ["id!==x.cancel","id!==-1"],["idle+end-d","idle+end"],["i+x.limit","i+x.limit+1"],
+  ["indexOf","lastIndexOf"],['r.status==="fulfilled"?r.value:0','r.status==="fulfilled"?r.value:1'],
+  ["!==value","===value"],["run.id!==x.fail","run.id!==-1"]
+ ]
+}
+exports.revisionMiss=(id,j,answer)=>{
+ const [before,after]=revisionErrors[id]?.[j]||
+  (id==="systems"?[/x\.(workers|queue) \+ \d/,"x.$1"]:
+   id==="game"?["s.energy = ","s.energy += "]:["...x, ...x.proposal","...x.proposal, ...x"])
+ const wrong=answer.replace(before,after)
+ if(wrong===answer)throw Error("Missing revision mistake "+id+" "+j)
  return wrong
 }

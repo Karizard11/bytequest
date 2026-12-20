@@ -1,8 +1,8 @@
-const {nearMiss}=require("./relay-errors.cjs")
+const {nearMiss,revisionMiss}=require("./relay-errors.cjs")
 const assert=require("node:assert/strict")
 const {test}=require("node:test")
 const {buildSync}=require("esbuild")
-const contents=["project-relay","paths26","voyage","transfer","edge-cases"]
+const contents=["project-relay","web-exercises","paths26","voyage","transfer","edge-cases"]
  .map(name=>"export * from './"+name+"'").join("\n")
 const m={exports:{}}
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
@@ -12,13 +12,13 @@ const all=library.flatMap(c=>projects(c).map(r=>({c,r,item:relayItem(c,r),origin
 if(process.argv.includes("--cases")){
  process.stdout.write(JSON.stringify(all.map(({c,r,item,original})=>{
   const t=item.model.tasks[0]
-  return {near:t.spec.decision?nearMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+  return {near:t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
  })))
 }else{
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
   assert.equal(all.length,1100)
   assert.equal(new Set(all.map(x=>x.r.key)).size,1100)
-  const reports=new Set(),pairs=new Set(),decisions=new Set()
+  const reports=new Set(),pairs=new Set(),decisions=new Set(),revisions=new Set()
   for(const {c,r,item,original} of all){
    const [t]=item.model.tasks
    assert.equal(item.key,r.key)
@@ -28,7 +28,14 @@ if(process.argv.includes("--cases")){
    assert.equal(new Set(item.edge.slice(1,4)).size,3,r.key)
    assert.ok(item.edge[4]?.trim(),r.key)
    assert.equal(item.edge.slice(1,4).every(x=>String(x).length>0),true)
-   if(t.spec.decision){
+   if(t.spec.webTest?.revision){
+    revisions.add(c.id)
+    assert.equal(t.spec.blind,true)
+    assert.equal(item.model.mode,"New brief")
+    assert.notEqual(t.answer,original.answer)
+    assert.ok(t.spec.webTest.inputs.length>original.spec.webTest.inputs.length)
+    assert.equal(original.spec.webTest.revision,undefined)
+   }else if(t.spec.decision){
     decisions.add(c.id)
     const {decision,replay,blind}=t.spec
     assert.equal(item.model.mode,"New brief")
@@ -83,8 +90,31 @@ if(process.argv.includes("--cases")){
   }
   assert.equal(reports.size,27)
   assert.equal(pairs.size,6)
-  assert.equal(decisions.size,15)
-  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,480)
+  assert.equal(decisions.size,23)
+  for(const id of [...decisions,...revisions]){
+   const programs=all.filter(({c})=>c.id===id).map(({item})=>item.model.tasks[0].answer)
+   assert.equal(new Set(programs).size,10,id+" duplicate relay solution")
+  }
+  assert.equal(revisions.size,7)
+  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,630)
+ })
+ test("Each web revision rejects the previous solution and a specific valid but wrong program",async()=>{
+  const errors=[]
+  for(const {c,r,item,original} of all){
+   const t=item.model.tasks[0],w=t.spec.webTest
+   if(!w?.revision)continue
+   // The browser also type-checks these, here execute the emitted JS.
+   const run=async code=>w.kind==="ts"?
+    m.exports.checkWeb(require("esbuild").transformSync(code,{loader:"ts"}).code,{...w,kind:"js"}):
+    m.exports.checkWeb(code,w)
+   const ok=await run(t.answer)
+   if(ok.error)errors.push([c.id,r.j,"solution",ok.error])
+   for(const code of [original.answer,revisionMiss(c.id,r.j,t.answer)]){
+    const result=await run(code)
+    if(!/^(Input |Run |Check both calls)/.test(result.error))errors.push([c.id,r.j,"negative",result.error])
+   }
+  }
+  assert.deepEqual(errors,[])
  })
  test("Every prediction offers a safe retry, saves once and separates assisted correction from credit",()=>{
   for(const {item} of all){

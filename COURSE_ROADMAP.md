@@ -485,3 +485,19 @@ Studios 28–32, 35 and 37–45 now have 150 new Project Relay briefs. Learners 
 ### Checkpoint for the next run
 
 Next group of 15 paths to consider together: C#, C++, Java, Rust, Go, Lua, Ruby, PHP, TypeScript, architecture, SOLID, patterns, systems, game development and Studio 14. Keep checks for native output, previous answers and plausible mistakes. For the decision exercises use `node studio-dotnet-check.cjs` and `python3 port-native.py --mode relay --jobs 3`. Recheck local time, regenerate progress, rebuild the game, run the full suite and test relay workers, UI and compact cards. Refresh the source archive after edits.
+
+## Thirtieth delivery · Boundary cases and change requests
+
+The introductory C#, C++, Java, Rust, Go, Lua, Ruby and PHP courses add 80 new programs. Learners calculate two related results from seven inputs, including cases on both sides of a threshold and at equality. Four courses originally had two equivalent solutions. A new check now requires ten distinct reference programs on every path from this delivery and the last one. Native runs checked 560 input cases and rejected all 80 earlier solutions and 80 boundary errors.
+
+Architecture, SOLID and patterns ask learners to preview proposed edits without changing the original record. Each policy is checked independently. The cases include empty changes, overrides with false and replacements of entire arrays. Systems compares two resource configurations. Game development adds charging after movement and tile effects. TypeScript covers strict types and missing values. Studio 14 uses scheduling, cancellation and failure cases. The JavaScript checks reject the original solutions and 70 plausible mistakes. The closing prediction in each exercise still tests the original chapter rule.
+
+### Checkpoint for the next run
+
+The progress report now counts 630 changed projects and 470 rebuilds. The 47 remaining paths can be grouped as follows.
+
+- Core, data and AI practice (15) · py, js, html, css, sql, db, studio6, studio7, regex, fp, workai, promptai, vibeai, engai, skillai.
+- Interfaces, services, 3D and testing (16) · front, react, node, back, qa, three, blender, jslibs, studio12, studio21–27.
+- Devices, operations and tools (16) · pi, arduino, stm32, linux, gitops101, devops, containers, iac, sre, studio2, studio3, studio13, studio20, studio33, studio34, studio36.
+
+Recheck local time before starting. Use `python3 relay-languages.py` for the eight languages and `node --test relay.test.cjs` for the web changes and queue. The complete checks include `npm run progress:courses`, `npm run build`, `npm test`, `python3 workshop-check.py relay workers chromium` and both `relay ui` and `relay cards` with Chromium and WebKit. Rebuild the source ZIP after editing.

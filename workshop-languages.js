@@ -14,7 +14,7 @@ export const languages=Object.keys(dialects)
 const sum=a=>a.reduce((s,n)=>s+n,0)
 // Each chapter names the domain values, the rule to explore and the
 // parameters of its specific worked problem.
-const tracks={
+export const tracks={
  cs:[
  ["add","beacon pulses","missed pulses",3],["limit","mode number","highest supported mode",2],["scan","beacon readings","alarm",6],
  ["limit","retry count","retry limit",2],["rate","supply units","unit price in cents",15],["offset","raw sensor count","calibration correction",10],
@@ -105,7 +105,7 @@ function collection(type,k,length,lua){
   count,{label:"sum of entries above "+k,expr:"!"+k,calc:a=>sum(a.filter(x=>x>k))}
  ]
 }
-function syntax(id){
+export function syntax(id){
  const [lang,decl,out,arr,length,loop]=dialects[id]
  const php=id==="php",lua=id==="lua",ruby=id==="ruby",go=id==="go",rust=id==="rust"
  const print=e=>out.replace("@",e)
@@ -113,12 +113,12 @@ function syntax(id){
   "if "+(go||rust?cond:"("+cond+")")+" {\n  "+yes+"\n}"+(no?" else {\n  "+no+"\n}":"")
  function statement(expr,i){
   if(expr.startsWith("?"))return block(expr.slice(1),print("1"),print("0"))
-  if(!/^[+>!]/.test(expr))return print(expr)
+  if(!/^[+>!<~]/.test(expr))return print(expr)
   const name="total"+i
   const init=decl.replace("@",name).replace("#","0").replace(/^let /,"let mut ")
-  const term=expr[0]===">"?"1":"v"
+  const term=expr[0]===">"||expr[0]==="<"?"1":"v"
   let add=lua?name+" = "+name+" + "+term:name+" += "+term+(go||ruby?"":";")
-  if(expr[0]!=="+")add=block("v "+(expr[0]===">"?">= ":"> ")+expr.slice(1),add)
+  if(expr[0]!=="+")add=block("v "+(expr[0]===">"?">= ":"<~".includes(expr[0])?"< ":"> ")+expr.slice(1),add)
   return init+"\n"+loop+"\n  "+add.replaceAll("\n","\n  ")+"\n"+(ruby||lua?"end":"}")+"\n"+print(name)
  }
  return {lang,length,source:parts=>parts.map(({expr},i)=>{

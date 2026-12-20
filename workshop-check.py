@@ -78,6 +78,10 @@ def workers(p):
             if(t.relay){
               const wrong=t.old||"incomplete"
               if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])
+              if(t.spec.webTest?.revision){
+                const near=await run(t.near)
+                if(!/^(Input |Run |Check both calls)/.test(near.error))errors.push([label,"revision mistake",near.error])
+              }
               if(t.spec.decision){
                 const near=await run(t.near)
                 if(!t.spec.decision.some(label=>near.error?.includes(label)))
@@ -287,7 +291,11 @@ def play_relay(p):
         if t.get("old"):
             submit(t["old"])
             p.wait_for_function("!document.querySelector('#check26').disabled")
-            if t["spec"].get("decision"):
+            if t["spec"].get("webTest",{}).get("revision"):
+                submit(t["near"])
+                p.wait_for_function("!document.querySelector('#check26').disabled")
+                assert any(token in p.inner_text("#feedback26") for token in ["Input ","Run ","Check both calls"]),p.inner_text("#feedback26")
+            elif t["spec"].get("decision"):
                 assert "Line " in p.inner_text("#feedback26") or "extra output" in p.inner_text("#feedback26")
                 submit(t["near"])
                 p.wait_for_function("!document.querySelector('#check26').disabled")
