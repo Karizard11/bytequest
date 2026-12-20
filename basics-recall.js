@@ -4,7 +4,7 @@ import {predict} from "./workshop-common"
 // reasoning together. Only the prompt and a strategy appear before success.
 const examples={
  py:[
-  ['name = "Lia"\nprint("Ahoy", name)',"Ahoy Lia","print separates the two arguments with one space."],
+  ['name = "Lia"\nprint("Ahoy")\nprint(name)',"Ahoy\nLia","The first print displays the greeting. The second displays the value stored in name on a new line."],
   ['boxes = 4\nprice = 3\nprint(boxes * price + 2)',14,"Four boxes cost twelve. Add the two-credit fee once."],
   ['age = 12\npaid = False\nif age >= 12 and paid:\n    print("Board")\nelse:\n    print("Wait")',"Wait","Meeting the age rule alone is insufficient. Both conditions must hold."],
   ['total = 0\nfor kg in [2, 5, 3]:\n    if kg >= 3:\n        total += kg\nprint(total)',8,"The first load is below the cutoff. The last two contribute five and three."],
@@ -146,9 +146,16 @@ export function addBasicsRecall(c){
   const text=dom?snippet+"\n"+row[0]:prompts[c.id]?prompts[c.id]+"\n"+snippet:snippet
   const guide={title:"Recall · "+c.units[j].title,idea:"Use an earlier skill on a new example before continuing.",
    sample:c.lessons[j*10+9].foundation.guide.sample,trace:strategies[c.id]}
-  const t=predict(guide,[text,answer,why],guide.trace)
+  // Lesson 17 teaches comma-separated print only after this recall.
+  const welcome=c.id==="py"&&j===0
+  if(welcome){
+   guide.idea="Remember the welcome board from lesson 10. Each print() starts a new line of output. Quoted text appears as written, and a variable gives its stored value."
+   guide.sample='port = "Bay"\nprint("Dock")\nprint(port)'
+   guide.trace="The first line of output says Dock. The next line says Bay. The assignment itself displays nothing."
+  }
+  const t=predict(guide,[text,answer,why],welcome?"Each print() displays one line. Read the value stored in the variable when you reach its name.":guide.trace)
   t.caption=guide.title
-  t.customHint=typeof answer==="number"?"Type a number without units.":"Enter the requested text without quotes."
+  t.customHint=welcome?"Type the two output lines without quotes. Press Enter between them.":typeof answer==="number"?"Type a number without units.":"Enter the requested text without quotes."
   lesson.foundation.recall=t
  })
 }

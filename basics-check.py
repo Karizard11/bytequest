@@ -162,11 +162,21 @@ def play(page):
         page.click(f'[data-course="{t["ci"]}"]')
         page.click(f'[data-pos26="{t["p"]}"]')
         for index,step in enumerate(t["steps"]):
+            if t["id"]=="py":
+                page.wait_for_selector("#try26")
+                guide=page.inner_text("#teach26")
+                if index==0:
+                    assert "lesson 10" in guide and 'print("Dock")' in guide and 'print("Dock",' not in guide,guide
+                else:
+                    assert "comma" in guide and 'print("Bags", bags)' in guide and "Bags 4" in guide,guide
             if page.locator("#try26").is_visible():
                 page.click("#try26")
             if index==0:
                 assert "Recall" in page.inner_text("#challenge26 h2")
-                write("wrong")
+                if t["id"]=="py":
+                    prompt=page.inner_text("#challenge26")
+                    assert 'print("Ahoy")' in prompt and 'print("Ahoy",' not in prompt,prompt
+                write("Ahoy Lia" if t["id"]=="py" else "wrong")
                 page.click("#check26")
                 assert page.inner_text("#feedback26").strip() and not page.locator("#continue26").count()
                 if len(step["answer"])>=3:
@@ -174,7 +184,12 @@ def play(page):
             if "choice" in step:
                 page.click(f'[data-choice26="{step["choice"]}"]')
             else:
-                write(step["answer"])
+                if t["id"]=="py" and index==0:
+                    write("Ahoy")
+                    page.keyboard.press("Enter")
+                    page.keyboard.insert_text("Lia")
+                else:
+                    write(step["answer"])
                 page.click("#check26")
             page.wait_for_selector("#continue26")
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")

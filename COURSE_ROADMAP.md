@@ -587,3 +587,9 @@ Read local time before making changes. The planned Project Relay coverage work i
 1. Inspect feedback after realistic failures across the 17 paths in `relay-observations.js`. Look for hints that give the answer directly, messages that mention an internal name instead of an observable problem and alternative valid solutions that fail the grader. Check the same behavior in the chapter project and practice.
 2. Revisit mixed practice. The 60 paths using written predictions in lesson seven may benefit from a short coding task where a suitable runtime exists. Choose at least 15 related paths and retain each earlier chapter’s actual skill.
 3. For the five-beginner playtest proposed in the review, start from a fresh profile. Observe a first lesson, a recovery from a mistake and an unaided change to the task. Ask learners what they expected before each run and what changed after feedback. Record the step where assistance became necessary. Repeat with another input after a break. These sessions have not been conducted.
+
+### Learner report · Python 17
+
+The old warm-up expected a two-argument print before the lesson introduced it. Recall now uses lesson 10’s two separate print calls. The next screen demonstrates the same label and number on two lines and then on one line using a comma. The prerequisite links point to lessons 10, 11 and 15. The packaged Python checks and the phone-width Chromium and WebKit checks reject a one-line recall, accept a two-line reply, then accept the one-line calculation. All 110 audit rows remain unchanged.
+
+The final relay browser checks above passed on both engines, including all 1,100 panels at 360 pixels. For the next teaching review, prioritize predictions that assume syntax introduced later. Passing an execution check alone cannot detect that sequencing error.

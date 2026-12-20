@@ -54,6 +54,17 @@ async function checkTask(t) {
 }
 
 (async()=>{
+  // Lesson 10 used two print calls. The new comma syntax belongs in
+  // the teaching step after recall, not in the learner's first prediction.
+  const [recall,labelled]=plan(0,16).tasks;
+  assert.doesNotMatch(recall.source+recall.guide.sample,/print\([^)]*,/);
+  assert.equal((await run(recall.guide.sample,{})).output,"Dock\nBay");
+  assert.equal((await run(recall.source.split("\n").slice(1).join("\n"),{})).output,recall.answer);
+  assert.ok(recall.evaluate("Ahoy\nLia").ok);
+  assert.ok(!recall.evaluate("Ahoy Lia").ok);
+  assert.match(labelled.guide.idea,/comma/);
+  assert.equal((await run(labelled.guide.sample,{})).output,"Bags\n4\nBags 4");
+  await run('delivered = int(input())\nused = int(input())\nprint("Left")\nprint(delivered - used)',labelled.spec,false);
   const projects=[],repairs=[],independent=[];
   const chapters=require("./review25/tracks.json")[0].units;
   let anchors=0;
