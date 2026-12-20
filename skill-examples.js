@@ -144,8 +144,8 @@ teach("studio1/83 studio9/25 studio10/13", "a = [6, 4]\nb = [2, 1]\nsum(v - w fo
   "zip pairs the first entries, then the second entries. Stop when either list ends. Subtract within each pair to get 4 and 3. sum adds them to make 7.")
 teach("ds/76", "list(range(3))",
   "Read 3 as the stopping point. Counting starts at 0 and stops before 3, so the list holds [0, 1, 2]. These are exactly the positions in a three-item list.")
-teach("studio1/51", "def solve(x):\n    return [a + b for a, b in x]\n\nsolve([[1, 2], [3, 4]])",
-  "The lab now calls a function named solve. The indented line sends a list back. Read the part after for first. Each pair supplies a and b, then a + b gives one entry. This compact loop produces [3, 7].")
+teach("studio1/51", "pairs = [[1, 2], [3, 4]]\n[a + b for a, b in pairs]",
+  "Read the part after for first. Each pair supplies a and b. Add those numbers to make one entry per pair. The two sums give [3, 7].")
 teach("studio1/53", "flags = [True, False, False]\nsum(not flag for flag in flags)",
   "Flip each result with not. That gives False, True, True. When added up, each True counts as 1 and each False counts as 0. Two checks failed.")
 teach("studio1/55", "len(set([True, True, False]))",

@@ -1,12 +1,15 @@
+import {practiceCases} from "./debug-practice"
 import {predict} from "./workshop-common"
 
 // The runner provides x in a fresh namespace for each attempt. A beginner
 // edits ordinary statements, with no function wrapper or hidden return line.
 export const debugChapters = [
   "Read the first error", "Follow a changing value", "Isolate the broken line",
-  "Find the boundary", "Test the rule out loud"
+  "Find the boundary", "Test the rule out loud",
+  "Keep a regression case", "Reproduce a reported failure", "Trace state in a loop",
+  "Compare two logs", "Regression casebook"
 ]
-const chapters = [[],[],[],[],[]]
+const chapters = Array.from({length:10},()=>[])
 function lesson(j,title,goal,example,trace,probe,expected,draft,answer,hint,inputs,outputs){
   chapters[j].push({title,goal,example,trace,probe,expected,draft,answer,hint,inputs,outputs})
 }
@@ -171,6 +174,8 @@ explain("Build a booking checker","Each row of x holds a group size and the seat
   "x = [[1, 2], [3, 2]]\nresult = []\nfor p, s in x:\n    result.append(p == s)","The loop unpacks each pair. Here the question is whether a trip fills exactly. Neither pair matches, so result is [False, False]. For your program, describe all the groups you will allow before writing the comparison.",
   [[2,2]],[true],"","result = []\nfor p, s in x:\n    result.append(0 < p <= s)","Start with an empty list. For each pair, append the outcome of both checks together.",[[[0,4],[4,4]],[[5,4],[2,3]],[]],[[false,true],[false,true],[]])
 
+practiceCases(lesson)
+
 function literal(x) {
   if (Array.isArray(x)) return "["+x.map(literal).join(", ")+"]"
   return typeof x==="boolean" ? x?"True":"False" : JSON.stringify(x)
@@ -192,8 +197,8 @@ export function debugRecall(j,guide) {
 export function debugLesson(j,k) {
   const row=chapters[j][k]
   const {title,goal,example,trace,draft,answer,hint,inputs,outputs}=row
-  const idea="The lab supplies x. Your script stores its answer in a name called result."
-  const guide={title,idea,sample:example,trace:trace+" Follow the name result to the end."}
+  const idea=goal
+  const guide={title,idea,sample:example,trace:"Trace result · "+trace}
   const topic=goal+"\nUse the supplied x. Store your answer in result."
   const blind=k===9
   const fieldLab={kind:"script",series:"studio1",chapter:j,cases:inputs,expected:outputs,answer,blind,instructions:topic}
@@ -203,7 +208,12 @@ export function debugLesson(j,k) {
     ["Start at 2, add four, double, then spend three. What remains?", "9","7","12","Two becomes six, then twelve. Spending three leaves nine."],
     ["Start at 1, add three, triple the total and remove two. What remains?", "10","8","12","The first change gives four. Triple four to get twelve and subtract two."],
     ["Exactly one person arrives for four seats. What is the decision?", "True","False","No result","One is positive and below the limit, so both checks pass."],
-    ["Two trips have requests [[1, 3], [0, 4]]. What decisions do you record?", "[True, False]","[True, True]","[False, True]","One fits in three seats. The second party has zero people, so it fails the lower bound."]
+    ["Two trips have requests [[1, 3], [0, 4]]. What decisions do you record?", "[True, False]","[True, True]","[False, True]","One fits in three seats. The second party has zero people, so it fails the lower bound."],
+    ["A check expected False and received False. Did this check pass?","Yes","No","Only for positive inputs","The values agree. A rule can correctly reject an invalid request."],
+    ["A name must contain visible text. What happens to a name made of two spaces after strip()?","It is empty","One space remains","It becomes None","strip removes spaces from both ends. With no other characters left, the name is empty."],
+    ["Start at zero. Add five, try to spend six and then spend two. How many coins remain if overdrafts are refused?","3","-3","0","The six is refused. Two comes out of the five still available."],
+    ["One log contains [2] and the other [2, 4]. How many readings have no partner?","1","0","2","The twos match. The four has no partner in the shorter list."],
+    ["A party of two fits in two seats. The test expected False. What should the casebook report?","A disagreement","A match","No check","True and False differ. Investigate the expectation as well as the function."]
   ][j]:null
-  return {task,guide,mode:blind?"Mini-project":draft?"Debug":"Practice",forecast:blind?null:forecast(row,guide),edge}
+  return {task,guide,goal,mode:blind?"Mini-project":draft?"Debug":"Practice",forecast:blind?null:forecast(row,guide),edge}
 }

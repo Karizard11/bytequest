@@ -13,7 +13,7 @@ new Function("module","exports","require",require("esbuild").buildSync({
 }).outputFiles[0].text)(m,m.exports,require)
 const {library,plan,fieldFiles}=m.exports
 const c=library.find(c=>c.id==="studio1")
-const rows=c.lessons.slice(0,50).map(r=>{
+const rows=c.lessons.slice(0,100).map(r=>{
  const m=plan(c.ci,r.p),t=m.tasks.at(-1)
  const preds=m.tasks.slice(0,-1).map(q=>[q.source,q.answer])
  return [t.answer,t.start,t.guide.sample,preds,fieldFiles(t.spec.fieldLab)]
@@ -31,7 +31,7 @@ for n,(answer,draft,sample,preds,files) in enumerate(json.loads(data),1):
     assert "def solve" not in answer+draft+sample
     run(sample)
     for text,want in preds:
-        src=text.split("\n",1)[1].split("\nWrite the list")[0]
+        src=text.split("\n",1)[1].split("\nPut a space")[0]
         assert str(run(src))==want,(n,src,want)
         count+=1
     with TemporaryDirectory() as folder:
@@ -45,5 +45,5 @@ for n,(answer,draft,sample,preds,files) in enumerate(json.loads(data),1):
         if draft:
             (root/"Check.py").write_text(draft)
             assert subprocess.run([sys.executable,"-m","unittest","discover"],cwd=root,capture_output=True).returncode!=0,n
-assert count==49
-print("50 export suites and",count,"predictions passed")
+assert count==99
+print("100 export suites and",count,"predictions passed")

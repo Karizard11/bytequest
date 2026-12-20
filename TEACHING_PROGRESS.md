@@ -109,8 +109,14 @@ CSS 100 extends the toolbar into a departure board. ByteQuest supplies the HTML,
 
 Chromium and WebKit each passed 342 HTML and 346 CSS preview cases. The walkthroughs checked ungraded drafts, the completed project, native controls and the downloadable HTML, CSS and brief. The tests include fixed colours that look right until the theme changes and breakpoints that miss by one pixel.
 
+## Batch J · Debugging 51–100
+
+Learners now reproduce a bug, save a failing case, parse a report, trace balances, compare logs and test a function. The editor continues to supply x and read result. Functions first appear in lesson 91, with an explanation of calls, local names and missing return values. Lesson 100 asks learners to identify the failing rows in a seat allocation report. The runner grades behaviour and accepts alternative algorithms.
+
+All 100 Python exports and 99 prediction snippets passed. Chromium and WebKit each ran all 100 reference scripts and rejected broken or unfinished drafts. The full suite passed with Debugging added to the stricter checks.
+
 ### Next teaching work
 
-Six core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Across the catalogue, the stricter review reports 1,535 possible teaching-order issues across 79 paths, 8,827 repeated explanations, 3,202 repeated hint introductions, 6,672 long goal lines, 921 repeated chapter openings and 4,111 possible repetitive coding tasks. These are overlapping review candidates. The scanner cannot establish that a beginner will understand the material.
+Seven core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Across the catalogue, the stricter review reports 1,535 possible teaching-order issues across 79 paths, 8,827 repeated explanations, 3,202 repeated hint introductions, 6,672 long goal lines, 921 repeated chapter openings and 4,111 possible repetitive coding tasks. These are overlapping review candidates. The scanner cannot establish that a beginner will understand the material.
 
-Next priorities are practical JavaScript past lesson 100, Debugging 51–100, and the AI mini-builds in the review. Continue checking teaching order as each course changes.
+Next priorities are practical JavaScript past lesson 100, and the AI mini-builds in the review. Continue checking teaching order as each course changes.

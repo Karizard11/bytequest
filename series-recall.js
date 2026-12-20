@@ -337,7 +337,7 @@ function earlierTask(c,j){
  const guide={title:"Recall · "+title,idea:past.guide.idea,
   sample:past.guide.sample,trace:past.guide.trace}
  let t
- if(c.id==="studio1" && j<5){
+ if(c.id==="studio1"){
   t=debugRecall(j,guide)
  }else if(pythonBanks[c.id]){
   t=pythonRecall(c,j,guide)

@@ -33,7 +33,7 @@ const builders={...portBuilders,studio28:dotnetLab,studio29:dotnetLab,studio30:d
 export const seriesIds=Object.keys({...pythonBanks,...builders})
 export const seriesEdges=Object.fromEntries(seriesIds.map(id=>[id,[]]))
 function build(c,j,k){
- if(c.id==="studio1" && j<5 && k<10)return debugLesson(j,k)
+ if(c.id==="studio1" && k<10)return debugLesson(j,k)
  return (builders[c.id]||pythonSeries)(c,j,k)
 }
 const stepNames=["Explore","Adapt","Repair","Combine","Experiment","Compare","Apply","Debug","Rebuild","Project"]
@@ -49,7 +49,7 @@ export function installSeries(c){
  }
  for(const r of c.lessons.slice(0,100)){
   const {j,k}=r
-  if(c.id==="studio1" && j<5)r.group=c.units[j].title
+  if(c.id==="studio1")r.group=c.units[j].title
   const lesson=build(c,j,k)
   if(portBuilders[c.id])interleave(c,j,k,lesson)
   else mixEarlier(c,r,lesson)

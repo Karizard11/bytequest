@@ -79,7 +79,7 @@ function render(host,res,lab){
    for(const token of event)add(row,"code",String(token),"fieldToken")
   }
  }
- add(host,"pre",kind==="portfolio"?"Result → "+pythonLiteral(value):"Return → "+JSON.stringify(value))
+ add(host,"pre",kind==="portfolio"||kind==="script"?"Result → "+pythonLiteral(value):"Return → "+JSON.stringify(value))
  if(lab.chart&&lab.labels.length>1&&Array.isArray(value)){
   for(const [i,series] of value.entries()){
    if(!Array.isArray(series)||!series.length||!series.every(Number.isFinite))continue
@@ -175,7 +175,7 @@ export function fieldPanel(t,source,busy){
    input.textContent=lab.calls[i]+"\nExpected → "+pythonLiteral(lab.expected[i])
    return
   }
-  input.textContent=lab.kind==="script"?"x = "+JSON.stringify(x):typeof x==="string"?x:JSON.stringify(x)
+  input.textContent=lab.kind==="script"?"x = "+pythonLiteral(x):typeof x==="string"?x:JSON.stringify(x)
  }
  menu.onchange=clear
  run.onclick=async()=>{
