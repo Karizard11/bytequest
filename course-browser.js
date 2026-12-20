@@ -1,4 +1,4 @@
-import { filters, shelves, searchCourses } from "./course-search";
+import { filters, overview, startHere, courseFamily, courseTier, searchCourses } from "./course-search";
 import { library } from "./paths26";
 
 const batchSize = 36;
@@ -9,13 +9,39 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
   const tabs = school.querySelector(".filters");
   tabs.innerHTML = filters.map((name, n) => `<button data-filter="${n}">${name}</button>`).join("");
   const inProgress = (course) => recent(course) && counts.get(course) < course.mainCount;
-  function card(course) {
+  function collection(c) {
+    const group=courseFamily(c);
+    if(!group)return card(c);
+    const {name,desc,courses}=group;
+    const finished=courses.filter(item=>counts.get(item)===item.mainCount).length;
+    return `<details class="courseFamily" style="--accent:${c.color}">
+      <summary><span class="courseTitle"><i>${icon(c.icon)}</i>${esc(name)}${icon('chevron-down')}</span>
+      <span class="desc">${esc(desc)}</span>
+      <span class="courseFoot">${courses.length===1?"Open course":c.id==="oop"?"Choose a language":"Choose a course"} <b>${finished} / ${courses.length} complete</b></span></summary>
+      <div>${courses.map(item=>card(item,true)).join("")}</div></details>`;
+  }
+  function featured() {
+    const cards=startHere.map((id,i)=>{
+      const c=library.find(item=>item.id===id), n=counts.get(c);
+      return `<button class="course coreStop" data-course="${c.ci}" style="--accent:${c.color}">
+        <span class="courseTier">Core · ${i+1}</span>
+        <span class="courseTitle">${esc(c.name)}${icon("arrow-right")}</span>
+        <span class="desc">${esc(c.units[0].title)}</span>
+        <span class="courseFoot">${n} / ${c.mainCount} lessons <b>${n===c.mainCount?"Complete":n?"Continue":"Start"}</b></span>
+        <span class="meter"><i style="width:${100*n/c.mainCount}%"></i></span></button>`;
+    });
+    return `<section class="courseGroup starterShelf"><h3>Start here if you’re brand new</h3>
+      <p>Begin with Python or pick a project below. Allow about 30–60 minutes for a first chapter. You can stop after any lesson.</p>
+      <div class="shelf">${cards.join("")}</div></section>`;
+  }
+  function card(course, compact=false) {
     const done = counts.get(course),
       total = course.mainCount;
     const complete = done === total;
     return `<button class="course" data-course="${course.ci}" style="--accent:${course.color}">
+      <span class="courseTier">${esc(courseTier(course))}</span>
       <span class="courseTitle"><i>${icon(course.icon)}</i>${esc(course.name)}${icon(complete ? "trophy" : "chevron-right")}</span>
-      <span class="desc">${esc(course.desc)}</span>
+      ${compact?"":`<span class="desc">${esc(course.desc)}</span>`}
       <span class="courseFoot">${done ? done + " / " : ""}${total} lessons <b>${complete ? "Complete" : esc(course.project)}</b></span>
       <div class="meter"><i style="width:${(100 * done) / total}%"></i></div></button>`;
   }
@@ -29,12 +55,12 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
     const q = query.value.trim();
     const { visible, found } = searchCourses(q, filter, inProgress);
     const view =
-      filter || q ? [[filter === 4 ? "Continue studying" : "Matching courses", visible]] : shelves;
+      filter || q ? [[filter === 4 ? "Continue studying" : "Matching courses", visible]] : overview;
     const groups = view
       .filter(([, list]) => list.length)
       .map(
         ([label, list]) =>
-          `<div class="courseGroup"><h3>${esc(label)}</h3><div class="shelf ${list.length === 6 ? "six" : ""}">${list.map(card).join("")}</div></div>`,
+          `<div class="courseGroup"><h3>${esc(label)}</h3><div class="shelf ${list.length === 6 ? "six" : ""}">${list.map(item=>filter||q?card(item):collection(item)).join("")}</div></div>`,
       )
       .join("");
     summary.hidden = !q && !filter;
@@ -50,7 +76,7 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
       ? '<div class="courseGroup"><h3>Matching lessons</h3><div class="matches"></div><button class="subtle" id="moreLessons">Show more lessons</button></div>'
       : "";
     cards.innerHTML =
-      intro + groups + results ||
+      ((!filter&&!q)?featured():"") + intro + groups + results ||
       '<div class="noLessons">' +
         (filter === 4 && !q
           ? "Open a lesson to start your first course."

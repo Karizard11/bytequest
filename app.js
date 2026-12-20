@@ -264,7 +264,7 @@ function map() {
   let list =
     '<div class="eyebrow">' +
     icon("map") +
-    " Adventure</div><h2>Level map</h2><p>" +
+    " Adventure</div><h2>Arcade</h2><p>" +
     save.done.length +
     " of " +
     levels.length +
@@ -542,7 +542,7 @@ function success() {
         ? "<br><p>You cleared all 21 levels and earned " + xp() + " XP.</p>"
         : "") +
       '<div class="row"><button class="subtle" id="review">Review code</button><button class="primary" id="next">' +
-      (all ? "Level map" : "Next level") +
+      (all ? "Arcade" : "Next level") +
       icon("arrow-right") +
       "</button></div>",
   );

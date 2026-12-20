@@ -9,8 +9,9 @@ import {orient} from './orientation13'
 import {tree,branchStatus} from './portfolio13'
 import {migrate12} from './curriculum13'
 import {routeButtons,connectRoutes} from './compare-studio'
+import {courseFamily,courseTier} from "./course-search"
 import {courseBrowser} from './course-browser'
-import {library,academyPaths,originalPos,earned,cleared,resumeAt} from './paths26'
+import {library,originalPos,earned,cleared,resumeAt} from './paths26'
 import {connectLesson} from './project-lesson'
 import {projectRoom,ribbon,milestone} from './project-room'
 import {gates,projectKey,projectFor} from './project-briefs'
@@ -342,7 +343,7 @@ function decision(course,n=0){
   l=null;state.page='home'
   const recent=library[v.notes.active26-1]||library[state.course],chosen=recent||library[0],i=resumeAt(state,v,chosen)
   const reviews=repairSession(v)
-  const counts=new Map(academyPaths.map(c=>[c,done(c)]))
+  const counts=new Map(library.map(c=>[c,done(c)]))
   const completed=counts.get(chosen)??done(chosen)
   const capstone=pending(chosen)
   const nextTitle=capstone>=0?projectFor(chosen).title:chosen.lessons[i].title
@@ -384,6 +385,8 @@ function decision(course,n=0){
  }
  function outline(course,optional=false){
   course=library[course.ci]
+  const family=courseFamily(course)
+  const related=library.filter(x=>x.parentPath===course.id||x.id===course.parentPath)
   const cap=contracts.findIndex(p=>p.links.includes(course.id))
   optional=optional===true&&!course.kit
   const lo=optional?course.mainCount:0,hi=optional?course.lessons.length:course.mainCount
@@ -402,12 +405,15 @@ function decision(course,n=0){
    return u?'<h3 class="unitTitle" id="unit'+i+'">'+esc(u.name)+' <small>'+u.complete+' / '+u.count+'</small></h3>':''
   }
   open(`<div class="overline" style="color:${course.color}">${icon(course.icon)} ${course.name} · ${countDone} / ${visible.length} ${optional?'optional':'complete'}</div>
+  <span class="courseTier">${esc(courseTier(course))}</span>
   <h2>${course.name} ${optional?'practice':'course'}</h2>
   <p>${optional?'Shared workshops and cross-course practice. These give separate credit and never change course completion.':esc(course.design?.goal||course.desc)}</p>
   <button class="primary syllabusStart">${start>lo||countDone?'Continue':optional?'Start practice':'Start course'} ${icon('arrow-right')}</button>
   ${optional?'':relayButton(course,v)}
+  ${family?.courses.length>1?`<label class="familySelect">${esc(family.name)}<select id="relatedCourse">${family.courses.map(x=>`<option value="${x.ci}" ${x===course?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`:""}
+  ${related.length?`<details class="linkedProjects"><summary>${course.kit?"Parent course":"Related project tracks · "+related.length}</summary>
+  ${related.map(x=>`<button class="subtle" data-linked-path="${x.ci}">${esc(x.name)} · ${esc(courseTier(x))}</button>`).join("")}</details>`:""}
   <details class="extras" ${optional?'open':''}><summary>Extras</summary>
-  ${library.filter(x=>x.parentPath===course.id || x.id===course.parentPath).map(x=>`<button class="subtle" data-linked-path="${x.ci}">${x.kit?"Studio project":"Parent course"} · ${esc(x.name)}</button>`).join("")}
   ${course.kit?'':`<div class="actions13">
   <button class="subtle" id="swap13">${optional?'‹ Course lessons · '+course.mainCount:'Optional practice · '+(course.lessons.length-course.mainCount)}</button>
   <button class="subtle" id="tree13">${icon('git-branch')} ${active?esc(active.name)+' · '+branchStatus(course,v,path)+'/5':'Specialisations'}</button></div>`}
@@ -419,7 +425,7 @@ function decision(course,n=0){
   ${optional?'':ribbon(course,v)}
   ${optional?'':routeButtons(course)}
   ${optional?'':course.base?`  ${decisions[course.id]?'<button id="reviewDesign" class="subtle">'+icon('git-branch')+' Design review · '+decisions[course.id].filter((_,i)=>state.reviews?.[course.id+i]).length+'/3</button>':''}
-  ${course.id==='game'?'<button id="lab15" class="subtle">'+icon('gamepad-2')+' Level Studio</button>':''}
+  ${['game','lua'].includes(course.id)?'<button id="lab15" class="subtle">'+icon('gamepad-2')+' Level Studio</button>':''}
   <button class="subtle" id="rally20">${icon("ship")} Reef Rally</button>
   <button class="subtle" id="cap19">${icon('hammer')} 3 course capstones</button>
   ${cap>=0?'<button class="subtle" id="cap18">'+icon('hammer')+' Field project · '+contracts[cap].title+'</button>':''}
@@ -434,6 +440,7 @@ function decision(course,n=0){
   document.querySelectorAll('[data-build11]').forEach(b=>b.onclick=()=>buildRoom(course.ci,+b.dataset.build11))
   document.querySelectorAll('[data-depthjump]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.depthjump))
   document.querySelectorAll('[data-linked-path]').forEach(b=>b.onclick=()=>outline(library[+b.dataset.linkedPath]))
+  if($('relatedCourse'))$('relatedCourse').onchange=e=>outline(library[+e.target.value])
   if($('startRelay'))$('startRelay').onclick=()=>startRelay(course)
   if($('swap13'))$('swap13').onclick=()=>outline(course,!optional)
   if($('tree13'))$('tree13').onclick=()=>tree13().resume()
@@ -767,10 +774,13 @@ function explainExample(stop=0){
   $('execute').disabled=false;busy=false
  }
  function start(){
+  $('arcadeFerry').onclick=()=>moveTo('ferry')
+  $('arcadeRally').onclick=()=>moveTo('rally/'+(v.notes.route20||0))
+  $('arcadeCargo').onclick=()=>moveTo('cargo/'+(v.cargo||0)+'/'+(v.track||0))
   $('town').onclick=()=>voyage.show('bay')
   $('studio').onclick=()=>voyage.show('studio')
   $('courses').onclick=home
-  $('courses').ariaLabel='Courses'
+  $('courses').ariaLabel='Learn'
   document.addEventListener('keydown',e=>{if(active&&ed&&!$('modal').open&&!e.defaultPrevented&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}})
   if(!state.page&&!xp()&&!save.done.length)lesson(courses[0],0,0)
   else if(!state.page||state.page==='world')voyage.show(v.view)

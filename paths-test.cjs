@@ -21,11 +21,24 @@ assert.equal(
   library.flatMap((c) => c.lessons).length,
   new Set(library.flatMap((c) => c.lessons.map((r) => r.key))).size,
 );
+const {startHere,overview,courseFamily,courseTier,families}=obj.exports;
+const sections=overview.flatMap(([,list])=>list.flatMap(c=>courseFamily(c)?.courses||[c]));
+const first=startHere.map(id=>library.find(c=>c.id===id));
+assert.equal(first.length,8);
+assert.ok(first.every(c=>courseTier(c)==="Core"));
+assert.deepEqual(families.map(f=>f.courses.length),[6,3,1,3,3]);
+assert.deepEqual(ids([...sections,...first]),ids([...academyPaths,library.find(c=>c.id==="studio1")]));
+for(const c of library.filter(c=>c.kit)){
+ assert.ok(academyPaths.some(parent=>parent.id===c.parentPath),c.id);
+ assert.ok(courseTier(c));
+}
 const sizes = [65, 14, 18, 8, 1, 11, 7, 6, 10];
 filters.forEach((label, i) =>
   assert.equal(searchCourses("", i, (c) => c.id === "py").visible.length, sizes[i], label),
 );
 for (const [term, id] of [
+  ["Debugging for beginners","studio1"],
+  ["Django","studio15"],
   ["c sharp", "cs"],
   ["rs 485", "rs485"],
   ["i²c", "i2c"],

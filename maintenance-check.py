@@ -1,6 +1,7 @@
 """Regression checks for library search, editor preferences and the embedded ferry."""
 from pathlib import Path
 import json
+import re
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -57,13 +58,13 @@ def check(p):
     p.click('#courses')
     query = p.locator('#searchLessons')
     cards = p.locator('.course')
-    assert cards.count() == 65
-    assert p.locator('.courseGroup h3').all_text_contents()[:2] == ['Programming languages', 'Data & markup']
+    assert cards.count() == 66
+    assert p.locator('.courseGroup h3').all_text_contents()[:3] == ['Start here if you’re brand new', 'Programming languages', 'Data & markup']
     assert '2 / 201' in p.inner_text('.welcome')
     assert not p.is_visible('#make15')
     p.click('.coursesHead summary')
     assert p.is_visible('#make15')
-    assert len(set(cards.evaluate_all("all => all.map(b => b.dataset.course)"))) == 65
+    assert len(set(cards.evaluate_all("all => all.map(b => b.dataset.course)"))) == 66
     for term, ci in [('c sharp',12), ('C++',13), ('rs-485',46), ('node js',6), ('i2c',45)]:
         query.fill(term)
         assert p.locator(f'.course[data-course="{ci}"]').count(), term
@@ -81,6 +82,11 @@ def check(p):
     p.click('[data-jump="104-4"]')
     if p.is_visible('#try26'):
         p.click('#try26')
+    # The first model example now asks for the prediction at zero crates.
+    replace('#editor26 .cm-content', '1')
+    p.click('#check26')
+    p.click('#continue26')
+    p.wait_for_selector('#tune27')
     p.click('#settings')
     p.select_option('#size', '20px')
     p.click('#close')
@@ -238,8 +244,10 @@ def check_projects(p):
                    '["Pier,9","Pier,4"]', "{'Pier': [6.5, -5]}", 6)
     p.set_viewport_size(dict(width=1366,height=820))
 
-    p.click('#outline')
-    p.click('[data-pos26="132"]')
+    # Case comparisons live in JavaScript now that Python 101–201 uses projects.
+    p.click('#courses')
+    p.click('[data-course="1"]')
+    p.click('[data-pos26="140"]')
     p.click('.sandbox13 summary')
     p.click('.sandbox13 button')
     p.click('#try26')
@@ -416,6 +424,9 @@ def check_projects(p):
         return desktop.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")
     from playwright.sync_api import expect
     expect(desktop).to_have_css("display","grid")
+    # Target and draft frames both use display:grid. Wait for the three
+    # computed tracks so Chromium does not inspect the previous draft.
+    expect(desktop).to_have_css("grid-template-columns", re.compile(r"^(?:[\d.]+px ){2}[\d.]+px$"))
     assert columns() == 3
     lab.locator('button:has-text("Your CSS")').click()
     expect(desktop).to_have_css("grid-template-columns","578px 578px")
@@ -534,7 +545,7 @@ def check_sql(p):
 
 with sync_playwright() as pw:
     webkit = 'webkit' in sys.argv
-    browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel='chrome')
+    browser = pw.webkit.launch() if webkit else pw.chromium.launch() if 'chromium' in sys.argv else pw.chromium.launch(channel='chrome')
     try:
         check(browser.new_page(viewport=dict(width=1366,height=820),offline=not webkit,reduced_motion='reduce'))
         check_sql(browser.new_page(viewport=dict(width=390,height=844),offline=not webkit,reduced_motion='reduce'))

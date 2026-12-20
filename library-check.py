@@ -1,0 +1,75 @@
+"""Exercise the catalogue, family switcher, project links and Arcade offline."""
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
+
+def verify(page):
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
+    page.set_default_timeout(8000)
+    page.goto(url,timeout=90000)
+    page.wait_for_selector("#predict")
+    click=page.click
+    def fits():
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    click("#brand11")
+    page.wait_for_selector(".starterShelf")
+    assert page.get_attribute("#courses","aria-current")=="page"
+    assert page.locator(".coreStop").count()==8
+    assert page.locator(".courseFamily").count()==5
+    assert page.locator("#library [data-course]").count()==66
+    fits()
+    click(".courseFamily:has([data-course='16']) summary")
+    fits()
+    click("[data-course='16']")
+    page.select_option("#relatedCourse","33")
+    assert "JavaScript" in page.inner_text("#content h2")
+    click("#close")
+    click(".courseFamily:has([data-course='104']) summary")
+    click("[data-course='104']")
+    page.select_option("#relatedCourse","105")
+    assert "Language models" in page.inner_text("#content h2")
+    click("#close")
+    page.fill("#searchLessons","Debugging for beginners")
+    click("[data-course='55']")
+    assert "Debugging" in page.inner_text("#content h2")
+    click("#close")
+    page.fill("#searchLessons","Language models")
+    click("[data-course='105']")
+    click("#close")
+    click("#clearCourse11")
+    click("[data-course='49']")
+    click(".linkedProjects summary")
+    click("[data-linked-path='56']")
+    assert "Terminal" in page.inner_text("#content h2")
+    click("#close")
+    click("#studio")
+    assert page.locator(".studioCard").count()==45
+    assert "Build on your computer" in page.text_content(".studioCards")
+    fits()
+    for game in ["Ferry","Cargo","Rally"]:
+        click("#map")
+        click("#arcade"+game)
+        page.wait_for_selector("#v8")
+        assert page.get_attribute("#map","aria-current")=="page"
+        click("#brand11")
+        page.wait_for_selector(".starterShelf")
+    assert not errors,errors
+
+with sync_playwright() as pw:
+    for engine in sys.argv[1:] or ["chromium","webkit"]:
+        browser=getattr(pw,engine).launch()
+        for width in [390,1280,320]:
+            page=browser.new_page(viewport={"width":width,"height":844},offline=engine=="chromium",reduced_motion="reduce")
+            try:
+                verify(page)
+                print(engine,width,"passed",flush=True)
+            except Exception:
+                print(page.inner_text("body")[:500])
+                raise
+            finally:
+                page.context.close()
+        browser.close()

@@ -1,3 +1,4 @@
+import {courseTier} from "./course-search"
 import {fieldExtension} from './field-course'
 import {extensions} from './ops-course'
 import {gameReward,sideGame,level,canEquip,outfits,outfitLevels} from './rewards'
@@ -132,7 +133,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
    all('[data-tier]',b=>b.onclick=()=>{filter=+b.dataset.tier;draw()})
    document.querySelector('.studioCards').innerHTML=tours.map((k,i)=>{
     if(filter>=0&&filter!==k.tier||scope>=0&&scope!==k.loc||![k.name,k.goal,k.file,...k.units.map(u=>u.topic)].join(' ').toLowerCase().includes(term.trim().toLowerCase()))return ''
-    return `<button class="studioCard" data-act="track26:${i}" style="--accent:${palette[k.loc]}"><div class="overline">${icon(symbols[k.loc])} ${tiers[k.tier]} · ${i>=14?'Workshop':'Course'}</div><h3>${esc(k.name)}</h3><p>${esc(k.goal)}</p>
+    return `<button class="studioCard" data-act="track26:${i}" style="--accent:${palette[k.loc]}"><div class="overline">${icon(symbols[k.loc])} ${tiers[k.tier]} · ${courseTier(library[55+i])}</div><h3>${esc(k.name)}</h3><p>${esc(k.goal)}</p>
     <div class="wSub">${earned(save.academy,v,library[55+i])} / 100 activities <span>${wins['p'+i]?'Project complete':'Final build '+icon('arrow-right')}</span></div><div class="meter"><i style="width:${earned(save.academy,v,library[55+i])}%"></i></div></button>`
    }).join('')||'<p>No matching projects. Clear the filters or search for another skill.</p>'
    const total=document.querySelectorAll('.studioCard').length

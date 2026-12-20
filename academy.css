@@ -142,6 +142,25 @@
 .courseGroup{position:relative;z-index:1;margin-bottom:24px}
 .courseGroup h3{color:#9caccf;text-transform:uppercase;font:500 12px Mono;letter-spacing:1.65px;margin:16px 0 10px}
 .courseGroup:first-of-type h3{color:var(--mint)}
+.starterShelf p{margin:0 0 16px;color:#bbc4e0;line-height:1.5}
+.courseTier{display:block;font:600 12px Body;color:var(--accent,#88e8cc);letter-spacing:.35px}
+.coreStop{border-top:2px solid var(--accent);gap:9px}
+.courseFamily{border-radius:15px;border:1px solid #354466;background:#161e36;min-width:0}
+.courseFamily summary{display:flex;flex-direction:column;gap:13px;cursor:pointer;padding:18px;min-height:100%;box-sizing:border-box}
+.courseFamily summary::-webkit-details-marker{display:none}
+.courseFamily[open] summary{min-height:0}
+.courseFamily[open] .courseTitle>svg{transform:rotate(180deg)}
+.courseFamily .courseTitle{font-size:18px;overflow-wrap:anywhere}
+.courseFamily:hover,.courseFamily:focus-within{border-color:var(--accent)}
+.courseFamily .course{width:100%;padding:12px;gap:6px}
+.courseFamily .courseTitle i,.courseFamily .courseFoot b{display:none}
+.courseFamily>div,.linkedProjects[open],.familySelect{display:grid;gap:8px;padding:8px}
+.familySelect select{max-width:100%;min-width:0;width:100%;font:16px Body;background:#161e36;color:#fff;padding:10px;border:1px solid #536182;border-radius:9px}
+.familySelect,.linkedProjects{margin-block:12px}
+.linkedProjects summary{cursor:pointer;padding:8px 0;color:var(--mint)}
+.linkedProjects .subtle{white-space:normal}
+.arcadeGames{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.arcadeGames .subtle{font-size:13px;padding:7px 10px}
 .courseTitle{font-size:clamp(18px,1.45vw,24px)}
 .courseTitle i{flex-shrink:0}
 #reviewDesign{margin:10px 0 0 8px;padding:10px}

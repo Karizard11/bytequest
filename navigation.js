@@ -32,7 +32,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
  add('town','Sailing','Captain’s chart · 49 course beacons','map','Places','home map world sea sailing shipyard race buoy sprint')
  add('city','3D city','Original island and challenges','box','Places','island orbit unreal district')
  courses.forEach(c=>seas.forEach((name,k)=>add('rally/'+(c.ci*3+k),'Reef Rally · '+c.name,name+' · Route '+(k+1),'ship','Games','island sail game '+c.id,0)))
- add('home','Courses','Browse '+academyPaths.length+' courses','graduation-cap','Places','academy library learn')
+ add('home','Learn','Browse '+academyPaths.length+' courses','graduation-cap','Places','academy library courses learn')
  add('clients','Course capstones',clients.length+' briefs · 3 per original course','hammer','Projects','real world projects portfolio')
  clients.forEach((p,i)=>add('client/'+i,p.title,p.course+' · Project '+(p.number+1),'hammer','Projects','capstone '+p.id+' '+p.lang+' '+p.brief,1))
  add('caps','Field capstones','10 client briefs','hammer','Projects','portfolio projects field trial')
@@ -218,7 +218,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
    // The caller commits recent links together with the page state.
    v.links=next
   }
-  const dest=['study26','project11'].includes(parts[0])?(library[+parts[1]]?.kit?'studio':'courses'):parts[0]==='arcade'?'map':['studio','kit','caps','contract','clients','client'].includes(parts[0])?'studio':['lesson','home'].includes(parts[0])?'courses':'town'
+  const dest=['study26','project11'].includes(parts[0])?(library[+parts[1]]?.kit?'studio':'courses'):['arcade','rally','cargo','ferry'].includes(parts[0])?'map':['studio','kit','caps','contract','clients','client'].includes(parts[0])?'studio':['lesson','home'].includes(parts[0])?'courses':'town'
   for(const k of ['town','courses','studio','map']){
    $(k).classList.toggle('on',dest===k)
    if(dest===k)$(k).setAttribute('aria-current','page');else $(k).removeAttribute('aria-current')
@@ -241,7 +241,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   move(stack[stack.length-1].id)
  }
  back.onclick=prior;bar.onclick=find;$('progress11').onclick=progress
- $('brand11').onclick=()=>move('bay')
+ $('brand11').onclick=()=>move('home')
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||modal.open)return
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();find()}

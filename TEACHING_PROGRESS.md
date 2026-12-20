@@ -129,5 +129,13 @@ All 100 repair and rebuild lessons across the five Python AI courses now demonst
 
 Python passed 135 exported test suites, 139 script predictions and 100 worked calls and predictions. Chromium and WebKit each passed 301 positive and 301 negative checks across batches J–L. The full suite passed. The unchanged audit counts 1,540 possible teaching-order gaps across 79 courses, up five from the previous checkpoint. Inspecting the five AI courses showed the remaining flags there are English words such as “with” and “break” in questions. The heuristic treats these as Python keywords. The audit also reports 8,761 repeated explanations, 3,102 repeated hints, 6,579 long goal lines, 911 repeated chapter openings and 3,960 possible repetitive coding tasks.
 
+## Batch M · Find a course or game
+
+Learn opens with eight suggested starting points. Core marks the courses covered by all nine teaching checks. The first chapter time of 30–60 minutes is a planning estimate, not a measured average. Course and project badges distinguish interactive labs, practice previews, browser projects and tracks with computer builds.
+
+The default library groups six object-oriented courses under one entry and ten AI courses under four entries. Expand an entry to choose a course, then use the outline selector to switch. Filters still list individual courses. Search now includes project tracks. The 45 tracks remain separate in Projects and are linked from their parent outlines. Nothing was deleted or merged in storage.
+
+The logo returns to Learn. The header groups Learn, Projects, Island and Arcade. Arcade includes Last Ferry, Cargo Yard and Reef Rally. Existing shortcuts remain available, including the tools in Extras. Level Studio is also linked from Lua. Chromium and WebKit passed the library and Arcade walkthroughs at widths 320, 390 and 1280. The full suite and the teaching walkthroughs also passed.
+
 ### Next teaching work
-Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Continue with the library, navigation and island progression, then the new computer science courses and the remaining language families. More AI chapters still use the old generic function tasks.
+Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Continue Phase C by using saved chapter work at Sunrise Bay landmarks. Phase D adds the first four computer science and software development courses. Phase E adds three more and continues rewriting generic courses, including the Studio tracks. More AI chapters still use the old generic function tasks.

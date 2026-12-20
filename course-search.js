@@ -1,4 +1,4 @@
-import { academyPaths } from "./paths26";
+import { academyPaths, library } from "./paths26";
 
 // Search by name or common spelling without changing the displayed course title.
 export function searchText(text) {
@@ -69,7 +69,7 @@ function fits(course, filter, inProgress) {
 }
 
 // The immutable lesson index is shared across visits. Progress is read on each visit.
-const index = academyPaths.map((course) => ({
+const index = library.map((course) => ({
   course,
   text: searchText(
     [
@@ -88,6 +88,9 @@ export function searchCourses(query, filter, inProgress) {
     found = [];
   for (const entry of index) {
     const { course, text } = entry;
+    // Projects are listed under their parent on the home shelf. A direct
+    // search or the progress filter can also surface them independently.
+    if (course.kit && !terms.length && filter!==4) continue;
     if (!fits(course, filter, inProgress)) continue;
     if (terms.every((t) => text.includes(t))) visible.push(course);
     if (terms.length) {
@@ -98,4 +101,31 @@ export function searchCourses(query, filter, inProgress) {
     }
   }
   return { visible, found };
+}
+
+// Search and direct links still address individual courses. Only the initial
+// view groups related subjects and moves the core courses up to Start here.
+export const startHere=["py","studio1","linux","gitops101","html","css","js","sql"]
+export const families=[
+ ["Object-oriented programming","Start with objects and classes or practise in a language you know.","oop objpy objjava objjs objcs objcpp"],
+ ["Using AI every day","Write clearer prompts and check suggestions before using them.","workai promptai vibeai"],
+ ["Engineering with AI","Review code, test changes and decide what is safe to ship.","engai"],
+ ["Building AI apps and agents","Find supporting documents, use tools and build reusable skills.","ragai agentai skillai"],
+ ["How AI and language models work","Train a small model, predict the next word and evaluate its answers.","trainai llmai evalai"]
+].map(([name,desc,ids])=>({name,desc,courses:ids.split(" ").map(id=>byId.get(id))}))
+export function courseFamily(c){
+ return families.find(group=>group.courses.includes(c))
+}
+export const overview=shelves.map(([title,courses])=>[title,courses.filter(c=>{
+ const family=courseFamily(c)
+ return !startHere.includes(c.id)&&(!family||family.courses[0]===c)
+})]).filter(([,courses])=>courses.length)
+const previews=new Set(["cs","java","cpp","rust","go","objcs","objcpp","objjava","blender"])
+export function courseTier(c){
+ if(startHere.includes(c.id))return "Core"
+ if(c.kit){
+  const n=Number(c.id.slice(6))
+  return n>=28||[15,18,19,23].includes(n)?"Build on your computer":"In-browser project"
+ }
+ return previews.has(c.id)?"Practice preview · Beta":"Interactive lab"
 }
