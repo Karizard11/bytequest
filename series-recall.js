@@ -1,3 +1,4 @@
+import {debugRecall} from "./debug-lessons"
 import {predict} from "./workshop-common"
 import {pythonRecall,pythonBanks} from "./series-python"
 
@@ -336,7 +337,9 @@ function earlierTask(c,j){
  const guide={title:"Recall · "+title,idea:past.guide.idea,
   sample:past.guide.sample,trace:past.guide.trace}
  let t
- if(pythonBanks[c.id]){
+ if(c.id==="studio1" && j<5){
+  t=debugRecall(j,guide)
+ }else if(pythonBanks[c.id]){
   t=pythonRecall(c,j,guide)
  }else if(past.task.spec.dotnet){
   const [setup,output]=past.task.spec.replay.at(-1)

@@ -140,7 +140,9 @@ export function feedbackCoach({l,step,ed,res,code,spec,fallback,target}){
   tip=['deposit','refill'].includes(l.poly.method)?'Try a negative request. Adding it would lower the stored amount. Check the sign before changing anything.':'Try a negative request. Subtracting a negative amount adds credits. Check the sign before changing the field and return the unchanged value when rejecting the request.'
   n=lines.findIndex(line=>line.trim().startsWith('if '))+1
  }else if(name){
-  const candidate=code.match(/\b[A-Za-z_]\w*/g)?.find(k=>k!==name&&k.toLowerCase()===name.toLowerCase())
+  const names=code.match(/\b[A-Za-z_]\w*/g)||[]
+  if(spec?.fieldLab?.kind==="script")names.push("x")
+  const candidate=names.find(k=>k!==name&&k.toLowerCase()===name.toLowerCase())
   tip=candidate?'Compare '+name+' with '+candidate+'. Capitalization changes the name.':'Is '+name+' a message or a variable? Put text inside quotes. Give a variable a value before you read it.'
   if(!n)n=lines.findIndex(line=>line.includes(name))+1
  }else if((spec?.rows||spec?.fieldLab||spec?.webTest)&&/\b(?:print|console\.log)\s*\(/.test(code)&&!/\breturn\b/.test(code)&&['Python','JavaScript','TypeScript'].includes(l.lang)){

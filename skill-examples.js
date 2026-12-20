@@ -138,12 +138,12 @@ teach("java/102", 'String label = null;\nboolean ready = "Ready".equals(label);'
 teach("rust/114", "enum Light { Red, Green }\nlet light = Light::Red;\nmatch light { Light::Red => 0, Light::Green => 1 }",
   "An enum names the possible forms of a value. Here light can be Red or Green. Each branch of match, called an arm, handles one possibility. Leaving Green out would leave a case uncovered.")
 
-teach("studio1/1", "def total(rows):\n    red, blue = rows[0]\n    return red + blue\n\ntotal([[2, 5], [3, 4]])",
-  "The last line calls the function with two rows. Counting starts at zero, so rows[0] is the first pair, [2, 5]. The two names take one value each, red gets 2 and blue gets 5. return sends 7 back to the caller.")
-teach("studio1/25 studio9/25 studio10/13", "a = [6, 4]\nb = [2, 1]\nsum(v - w for v, w in zip(a, b))",
+teach("studio9/25 studio10/13", "a = [6, 4]\nb = [2, 1]\nsum(v - w for v, w in zip(a, b))",
   "zip pairs the first entries, then the second entries. Stop when either list ends. Subtract within each pair to get 4 and 3. sum adds them to make 7.")
-teach("studio1/43 ds/76", "list(range(3))",
+teach("ds/76", "list(range(3))",
   "Read 3 as the stopping point. Counting starts at 0 and stops before 3, so the list holds [0, 1, 2]. These are exactly the positions in a three-item list.")
+teach("studio1/51", "def solve(x):\n    return [a + b for a, b in x]\n\nsolve([[1, 2], [3, 4]])",
+  "The lab now calls a function named solve. The indented line sends a list back. Read the part after for first. Each pair supplies a and b, then a + b gives one entry. This compact loop produces [3, 7].")
 teach("studio1/53", "flags = [True, False, False]\nsum(not flag for flag in flags)",
   "Flip each result with not. That gives False, True, True. When added up, each True counts as 1 and each False counts as 0. Two checks failed.")
 teach("studio1/55", "len(set([True, True, False]))",

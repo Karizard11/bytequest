@@ -161,7 +161,7 @@ export function fieldPanel(t,source,busy){
   cancel()
   results.replaceChildren()
   const x=scenario()
-  input.textContent=typeof x==="string"?x:JSON.stringify(x)
+  input.textContent=lab.kind==="script"?"x = "+JSON.stringify(x):typeof x==="string"?x:JSON.stringify(x)
  }
  menu.onchange=clear
  run.onclick=async()=>{

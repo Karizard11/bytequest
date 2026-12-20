@@ -75,6 +75,29 @@ def verify(page):
             text=read("#challenge26")
             assert "• app/.version" in text and "3.10" in text and "Environment variables" in text
             assert '{"files"' not in text
+    click("#studio")
+    click('[data-act="track26:0"]')
+    click('[data-pos26="0"]')
+    assert "NameError" in read("#teach26")
+    assert "def solve" not in read("#teach26")
+    click("#try26")
+    click("#editor26 .cm-content")
+    page.keyboard.insert_text("7")
+    click("#check26")
+    click("#continue26")
+    if page.locator("#try26").is_visible():
+        click("#try26")
+    assert "result = X" in read("#editor26 .cm-content")
+    click("#check26")
+    page.wait_for_selector("#check26:enabled")
+    click("#feedback26 .engine13 summary")
+    assert "NameError" in read("#feedback26")
+    assert "Capitalization" in read("#feedback26")
+    click("#editor26 .cm-content")
+    page.keyboard.press("ControlOrMeta+a")
+    page.keyboard.insert_text("result = x")
+    click("#check26")
+    page.wait_for_selector("#continue26")
     assert not errors,errors
 
 with sync_playwright() as pw:

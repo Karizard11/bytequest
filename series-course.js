@@ -1,3 +1,4 @@
+import {debugChapters,debugLesson} from "./debug-lessons"
 import {mixEarlier} from "./series-recall"
 import {portBuilders,interleave} from "./port-course"
 import {concurrencySeries} from "./series-concurrency"
@@ -32,6 +33,7 @@ const builders={...portBuilders,studio28:dotnetLab,studio29:dotnetLab,studio30:d
 export const seriesIds=Object.keys({...pythonBanks,...builders})
 export const seriesEdges=Object.fromEntries(seriesIds.map(id=>[id,[]]))
 function build(c,j,k){
+ if(c.id==="studio1" && j<5 && k<10)return debugLesson(j,k)
  return (builders[c.id]||pythonSeries)(c,j,k)
 }
 const stepNames=["Explore","Adapt","Repair","Combine","Experiment","Compare","Apply","Debug","Rebuild","Project"]
@@ -39,6 +41,7 @@ export function installSeries(c){
  const edges=seriesEdges[c.id]
  if(!edges)return
  edges.length=0
+ if(c.id==="studio1")debugChapters.forEach((name,j)=>{c.units[j].title=name})
  if(c.ai)installReviews(c)
  if(c.kit){
   c.parentPath=parents[c.id]
@@ -46,6 +49,7 @@ export function installSeries(c){
  }
  for(const r of c.lessons.slice(0,100)){
   const {j,k}=r
+  if(c.id==="studio1" && j<5)r.group=c.units[j].title
   const lesson=build(c,j,k)
   if(portBuilders[c.id])interleave(c,j,k,lesson)
   else mixEarlier(c,r,lesson)

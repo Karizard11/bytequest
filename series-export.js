@@ -95,6 +95,10 @@ class Solution(unittest.TestCase):
         self.assertEqual(len(cases), len(expected))
         for i, (x, want) in enumerate(zip(cases, expected), 1):
             with self.subTest(scenario=i), TemporaryDirectory() as folder:
+                if kind == "script":
+                    result = runpy.run_path(str(solutions[0]), init_globals={"x": x})["result"]
+                    self.assertTrue(same(result, want), (result, want))
+                    continue
                 solve = runpy.run_path(str(solutions[0]))["solve"]
                 if kind == "data":
                     path = Path(folder) / "readings.csv"

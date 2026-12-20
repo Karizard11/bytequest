@@ -37,3 +37,15 @@ Added worked examples in 165 lessons across 39 courses. They appear before the q
 The 984 compact-object flags covered both simulated environments and real code. File trees now show filenames and indented contents. Variable lists, requests and input fields preserve their values and types. Inline code and exercises about JSON still show their syntax with readable spacing. The compact-object check now reports zero. The sequence scan reports 1,557 candidates across 85 courses. The count includes repeated uses and ordinary words in questions.
 
 Verified the rebuilt game with `npm test`, both widths in Chromium and WebKit, and 23 Chromium prediction sequences with incorrect and correct submissions. The walkthrough checks the new examples and the terminal file display. Automated checks also parse the inputs shown in design exercises and execute the examples against them.
+
+## Batch C · Debugging for Beginners, lessons 1–50
+
+Replaced the first five chapters with short Python scripts. The first challenge is to fix a capital letter. Next come updates to a variable, switching off lines to isolate a mistake, checking the first and last valid values, and explaining why a counterexample matters. Learners meet paired values in lesson 47. Lesson 51 now introduces the function format used in the later chapters. The original optional dashboard relays and additional capstone checks still expect functions and are a harder jump.
+
+Each lesson has three independent inputs. `debug-check.py` checked all 50 exported Python suites and 49 predictions including mixed practice. The offline runners in Chromium and WebKit checked 105 Debugging activities including the additional project checks. The updated course replaces three of the earlier prerequisite inserts and adds one at the transition, leaving 163 lessons with additional examples across 39 courses.
+
+### Remaining work
+
+The teaching audit still flags 1,556 possible prerequisite problems across 85 courses, 9,381 repeated explanations, 3,400 repeated hint introductions, 6,688 long goal lines and 4,222 possible repetitive exercises. Review those in context. The zero compact-object flags do not guarantee that every question reads naturally.
+
+Continue Phase B with the JavaScript DOM and asynchronous work in 51–100 and the six Python projects in 101–201. Align the optional Debugging projects with the script progression, then continue the AI mini-builds, core wording, navigation, mastery map and new computer science courses from the review.

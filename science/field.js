@@ -46,6 +46,12 @@ def _field_call(lab, source, raw, trace=False):
             emit("collision" if hit else "sent",start,start+duration)
             return not hit
     def run(code,x):
+        if kind=="script":
+            env["x"]=x
+            exec(code,env)
+            if "result" not in env:raise ValueError("Store your answer in result before the script ends.")
+            if trace:emit("End",{"result":repr(env["result"])[:180]})
+            return env["result"]
         exec(code,env)
         if not callable(env.get("solve")):raise ValueError("Define solve(x) in your editor.")
         return env["solve"](x)
@@ -54,7 +60,7 @@ def _field_call(lab, source, raw, trace=False):
             cost[0]+=1
             if cost[0]>lab.get("budget",12000):raise ValueError("Line budget exceeded. Avoid repeated scans of the same input.")
             if trace and len(events)<45:
-                values={k:repr(v)[:75] for k,v in frame.f_locals.items() if k in ("x","i","j","lo","hi","mid","stack","queue","seen","out","node","best","total","left","right","n","a","b","remaining","p","s","good","bad","labels","tests","exact","upper","zero")}
+                values={k:repr(v)[:75] for k,v in frame.f_locals.items() if (kind=="script" and k not in ("__builtins__","__name__","bus","crc") or k in ("x","i","j","lo","hi","mid","stack","queue","seen","out","node","best","total","left","right","n","a","b","remaining","p","s","good","bad","labels","tests","exact","upper","zero"))}
                 if values:emit("Line "+str(frame.f_lineno),values)
         if trace and event=="return" and frame.f_code.co_filename=="editor.py" and frame.f_code.co_name=="solve" and len(events)<45:
             emit("Return",{"result":repr(arg)[:180]})
