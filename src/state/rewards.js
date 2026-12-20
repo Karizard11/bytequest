@@ -1,5 +1,5 @@
 import {restoreCollection} from './collection'
-import {projectKeys} from "../../paths26"
+import {projectKeys} from "../curriculum/catalogue"
 
 // Use local calendar days, including days that are 23 or 25 hours long.
 export function dayNumber(now = Date.now()) {
@@ -37,7 +37,7 @@ export function restoreRewards(raw) {
   for (const field of ["today","lastGoal","frozenWeek","reviewDay","week","playDay",
     "reviewDays","lessons","best","streak"]) r[field]=read(field,1000000);
   for (const field of ["bugs","goal","playCount"]) r[field]=read(field,3);
-  r.sparks=read(raw?.sparks===undefined?"crystals":"sparks",10000000);
+  r.sparks=read("sparks",10099999);
   r.project=raw?.project===true;
   r.chain=read("chain",10);
   r.theme=read("theme",themes.length-1);

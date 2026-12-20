@@ -10,7 +10,7 @@ function measure(c,api){
   if(/^[a-z]/.test(r.title))m.titleCase++
   if(goal.split(/\n/).some(line=>line.length>240))m.goalConcise++
   if(robotic.test(goal)||p.tasks?.some(t=>robotic.test(t.topic)))m.noRoboticGoal++
-  if(p.legacy!=null)continue
+  if(p.anchorIndex!=null)continue
   if(lead&&r.p<100){
    const rows=chapters.get(r.j)||[]
    rows.push(lead)

@@ -13,7 +13,7 @@ def node(code):
 cases=json.loads(node("""
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './paths26';export * from './project-relay';export * from './project-checks';export * from './edge-cases';export * from './browser-lab'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/curriculum/catalogue';export * from './project-relay';export * from './project-checks';export * from './edge-cases';export * from './browser-lab'",resolveDir:process.cwd()},
  bundle:true,platform:"node",write:false
 }).outputFiles[0].text)(m,m.exports,require)
 const {library,plan,projectChecks,relayItem,cases,projectSpec,browserFiles}=m.exports

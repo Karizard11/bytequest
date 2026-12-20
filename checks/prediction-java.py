@@ -9,7 +9,7 @@ root=Path(__file__).resolve().parents[1]
 source="""
 const app={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './paths26';export * from './edge-cases'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/curriculum/catalogue';export * from './edge-cases'",resolveDir:process.cwd()},
  platform:"node",bundle:true,write:false
 }).outputFiles[0].text)(app,app.exports,require)
 const {library,plan,cases}=app.exports

@@ -1,6 +1,6 @@
 import {decisionTrace,traceHint} from "./relay-trace"
 import {relayHint} from "./relay-hints"
-import {plan} from "./paths26"
+import {plan} from "./src/curriculum/catalogue"
 import {cases,projectSpec} from "./edge-cases"
 import {objectExercise,objectTracks} from "./design-objects"
 import {webRevision} from "./relay-web"

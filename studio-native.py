@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parent
 source = """
 const m={exports:{}}
 const bundle=require("esbuild").buildSync({stdin:{contents:
- "export * from './paths26';export * from './field-course';export * from './workshop-batch';export * from './voyage'",
+ "export * from './src/curriculum/catalogue';export * from './field-course';export * from './workshop-batch';export * from './voyage'",
  resolveDir:process.cwd()},bundle:true,platform:"node",write:false})
 new Function("module","exports","require",bundle.outputFiles[0].text)(m,m.exports,require)
 const {library,plan,fieldFiles,workshopFiles,kitFiles,tours}=m.exports

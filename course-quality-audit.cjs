@@ -4,7 +4,7 @@
 // Targets are described in docs/COURSE_REVIEW.md, section "Quality gates".
 const {buildSync} = require("esbuild");
 const bundle = buildSync({
-  stdin: {contents: "export * from './paths26';export * from './choice-feedback';export * from './teaching'", resolveDir: process.cwd()},
+  stdin: {contents: "export * from './src/curriculum/catalogue';export * from './choice-feedback';export * from './teaching'", resolveDir: process.cwd()},
   platform: "node", bundle: true, write: false,
 }).outputFiles[0].text;
 const target = {exports: {}};
@@ -52,7 +52,7 @@ function measure(c) {
     if (GENERIC_GOAL.test(goal) || GENERIC_TEACH.test(teaches)) m.genericText++;
     if (goal) goals.set(goal, (goals.get(goal) || 0) + 1);
     const p = plan(c.ci, r.p);
-    if (p.legacy != null) { m.anchors++; continue; }
+    if (p.anchorIndex != null) { m.anchors++; continue; }
     m.generated++;
     if (/module workshop to practi/.test(p.lead || "")) { m.textDefects++; m.legacyTextFlags++; }
     let onlyChoices = p.tasks.length > 0;

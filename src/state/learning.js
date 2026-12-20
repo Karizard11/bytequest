@@ -1,9 +1,7 @@
 import {trackAnswer} from './rewards'
 
-// Task positions refer to the authored plan before optional linked work is skipped.
-// Revision changes isolate rewritten tasks from a previous version's history.
-export const taskId = (key, revision, index) => [key, revision || "", index].join(":");
-export const stageId = (key, step) => taskId(key, "stage", step);
+import {taskKey} from './lesson-keys'
+export {taskId,stageId} from './lesson-keys'
 const day = 86400000;
 
 // Latest relay result per project. This is intentionally separate from the
@@ -24,7 +22,7 @@ export function restoreRelay(raw) {
 export function restoreLearning(raw) {
   const records = {};
   for (const [id, row] of Object.entries(raw || {})) {
-    if (!/^[\w-]{1,80}:[\w-]{0,40}:\d{1,3}$/.test(id) || !row || typeof row !== "object") continue;
+    if (!taskKey.test(id) || !row || typeof row !== "object") continue;
     const clean = {};
     for (const field of ["attempts","misses","hints","solutions","at","due","level","pending","credit","reviews","reviewMisses","reviewHints"]) {
       const n = row[field];

@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const {buildSync} = require("esbuild");
 const bundle = buildSync({
-  stdin: {contents: "export * from './paths26';export * from './teaching';export {cases} from './incidents26'",resolveDir:process.cwd()},
+  stdin: {contents: "export * from './src/curriculum/catalogue';export * from './teaching';export {cases} from './src/curriculum/chapter-cases'",resolveDir:process.cwd()},
   platform:"node",bundle:true,write:false
 }).outputFiles[0].text;
 const target = {exports:{}};
@@ -34,9 +34,9 @@ function inspect(c) {
     const {p,j,k}=r;
     const m=plan(c.ci,p);
     keys.push(r.key);
-    if(m.legacy!=null) {
+    if(m.anchorIndex!=null) {
       anchors++;
-      const l=c.base.lessons[m.legacy];
+      const l=c.base.lessons[m.anchorIndex];
       if(!l.why || !l.read || !l.example || !l.goal)record(p,"thinAnchor",l.title);
       continue;
     }

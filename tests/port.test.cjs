@@ -2,7 +2,7 @@ const {test}=require("node:test")
 const assert=require("node:assert/strict")
 const {buildSync}=require("esbuild")
 const mod={exports:{}}
-const parts=["paths26","edge-cases","project-checks","port-runner","port-owners","port-maven","port-junit","workshop-batch","voyage"]
+const parts=["src/curriculum/catalogue","edge-cases","project-checks","port-runner","port-owners","port-maven","port-junit","workshop-batch","voyage"]
 const contents=parts.map(f=>"export * from './"+f+"'").join(";")
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:require("node:path").join(__dirname,"..")},
  bundle:true,write:false,platform:"node"}).outputFiles[0].text)(mod,mod.exports,require)

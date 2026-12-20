@@ -2,7 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import subprocess,sys
-build="""const esbuild=require('esbuild');const src="export {fieldLessons} from './field-engine';export {packs} from './field-cases';export {executeLesson} from './runner';export {library,plan} from './paths26'";
+build="""const esbuild=require('esbuild');const src="export {fieldLessons} from './field-engine';export {packs} from './field-cases';export {executeLesson} from './runner';export {library,plan} from './src/curriculum/catalogue'";
 require('fs').writeFileSync('depth-harness.tmp',esbuild.buildSync({stdin:{contents:src,resolveDir:process.cwd()},bundle:true,minify:true,write:false,globalName:'DepthChecks'}).outputFiles[0].text)"""
 subprocess.run(['node','-e',build],check=True)
 with sync_playwright() as pw:

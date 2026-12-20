@@ -15,7 +15,7 @@ root = Path(__file__).resolve().parents[1]
 script = """
 const m={exports:{}}
 const bundle=require('esbuild').buildSync({stdin:{contents:
- "export * from './paths26'; export * from './field-course'", resolveDir:process.cwd()},
+ "export * from './src/curriculum/catalogue'; export * from './field-course'", resolveDir:process.cwd()},
  platform:'node',bundle:true,write:false})
 new Function('module','exports','require',bundle.outputFiles[0].text)(m,m.exports,require)
 const {library,plan,fieldFiles}=m.exports

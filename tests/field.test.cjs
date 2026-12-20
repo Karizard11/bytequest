@@ -2,7 +2,7 @@ const {test}=require("node:test")
 const assert=require("node:assert/strict")
 const {buildSync}=require("esbuild")
 const mod={exports:{}}
-const code=buildSync({stdin:{resolveDir:process.cwd(),contents:"export * from './paths26';export * from './project-briefs';export * from './project-checks';export * from './field-runtime';export * from './field-course'"},format:"cjs",write:false,bundle:true}).outputFiles[0].text
+const code=buildSync({stdin:{resolveDir:process.cwd(),contents:"export * from './src/curriculum/catalogue';export * from './project-briefs';export * from './project-checks';export * from './field-runtime';export * from './field-course'"},format:"cjs",write:false,bundle:true}).outputFiles[0].text
 new Function("module","exports",code)(mod,mod.exports)
 const {library,plan,projectFor,fieldRun,projectChecks,fieldFiles,fieldExtension}=mod.exports
 const ids="pi arduino stm32 i2c rs485 modbus netplus data science ml solar ds algo fp regex".split(" ")

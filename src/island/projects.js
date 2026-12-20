@@ -1,4 +1,4 @@
-import {library,plan} from "../../paths26"
+import {library,plan} from "../curriculum/catalogue"
 import {executeLesson} from "../../runner"
 import {javascriptTrial} from "../../javascript-foundations"
 import {pythonTrial} from "../../python-values"

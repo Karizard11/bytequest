@@ -2,7 +2,7 @@ const {test}=require("node:test")
 const assert=require("node:assert/strict")
 const {buildSync}=require("esbuild")
 const mod={exports:{}}
-const result=buildSync({stdin:{resolveDir:process.cwd(),contents:"export * from './paths26';export * from './project-checks';export * from './ops-engine'"},platform:"browser",format:"cjs",write:false,bundle:true})
+const result=buildSync({stdin:{resolveDir:process.cwd(),contents:"export * from './src/curriculum/catalogue';export * from './project-checks';export * from './ops-engine'"},platform:"browser",format:"cjs",write:false,bundle:true})
 new Function("module","exports",result.outputFiles[0].text)(mod,mod.exports)
 const {library,plan,projectChecks,checkOps,simulate}=mod.exports
 const task=(ci,p)=>plan(ci,p-1).tasks.at(-1)

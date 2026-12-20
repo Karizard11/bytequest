@@ -2,7 +2,7 @@ const {test}=require("node:test")
 const assert=require("node:assert/strict")
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './paths26';export * from './teaching';export * from './port-runner';export * from './studio-csharp';export * from './report-fields';export * from './field-course';export * from './workshop-batch';export * from './web-exercises'",resolveDir:require("node:path").join(__dirname,"..")},
+ stdin:{contents:"export * from './src/curriculum/catalogue';export * from './teaching';export * from './port-runner';export * from './studio-csharp';export * from './report-fields';export * from './field-course';export * from './workshop-batch';export * from './web-exercises'",resolveDir:require("node:path").join(__dirname,"..")},
  platform:"node",bundle:true,write:false
 }).outputFiles[0].text)(m,m.exports,require)
 const {library,plan,prepareGuide,checkPort,checkDotnet,reportProgram,printLine,fieldFiles,workshopFiles,checkWeb}=m.exports

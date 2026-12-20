@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const src="export * from './paths26';export {prepareGuide} from './teaching';export {restoreVoyage,voyageXP} from './src/state/progress'"
+const src="export * from './src/curriculum/catalogue';export {prepareGuide} from './teaching';export {restoreVoyage,voyageXP} from './src/state/progress'"
 const out=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()},bundle:true,platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports','require',out)(m,m.exports,require)

@@ -7,7 +7,7 @@ url=(Path(__file__).resolve().parents[2]/"outputs"/"ByteQuest.html").as_uri()
 programs=json.loads(subprocess.check_output(["node","-e", """
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './src/island/projects';export * from './paths26'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/island/projects';export * from './src/curriculum/catalogue'",resolveDir:process.cwd()},
  bundle:true,platform:"node",write:false
 }).outputFiles[0].text)(m,m.exports,require)
 const {plan,waterfront,mast}=m.exports

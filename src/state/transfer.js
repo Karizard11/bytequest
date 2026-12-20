@@ -1,11 +1,11 @@
 import {checkProfile,completedDrafts} from './profile'
-import {catalogue as library,earned} from '../../paths26'
+import {catalogue as library,earned} from '../curriculum/catalogue'
 import {restoreVoyage} from './progress'
 import {courses} from '../../catalog'
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
 const valid=(ok)=>{if(!ok) throw Error('This file is not a supported ByteQuest save. Your progress has not changed.')}
 const within=(i,n)=>Number.isInteger(i)&&i>=0&&i<n
-const lessons=new Set(courses.flatMap(c=>c.lessons.map(l=>l.key)))
+let lessons
 const limit=12*1024*1024
 function dict(data,check){
  valid(record(data))
@@ -43,6 +43,7 @@ export function readProgress(bytes,levelCount){
  const a=raw.academy
  if(a){
   valid(record(a))
+  lessons??=new Set(courses.flatMap(c=>c.lessons.map(l=>l.key)))
   const academy=result.academy={
    marks:dict(a.marks,(k,v)=>lessons.has(k)&&within(v,8)),
    drafts:dict(a.drafts,(k,v)=>lessons.has(k.slice(0,-2))&&/-[012]$/.test(k)&&string(v)),
@@ -123,7 +124,7 @@ export function addTransfer({save,key,levelCount,discard}){
   try{
    valid(file.size<=limit)
    staged=readProgress(new Uint8Array(await file.arrayBuffer()),levelCount)
-   const drafts=Object.keys(staged.academy?.drafts||{}).length+Object.keys(staged.drafts).length
+   const drafts=Object.keys(staged.academy?.drafts||{}).length+Object.keys(staged.drafts).length+Object.keys(staged.voyage?.drafts||{}).length
    note.textContent=library.reduce((sum,c)=>sum+earned(staged.academy||{marks:{}},staged.voyage||{wins:{}},c),0)+' activities complete · '+staged.done.length+' Arcade wins · '+drafts+' drafts. This replaces the progress on this device. Export the current save first if you want to keep both.'
    apply.hidden=false
    apply.scrollIntoView({block:'nearest'})

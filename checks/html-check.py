@@ -10,14 +10,14 @@ root = Path(__file__).resolve().parents[1]
 payload = subprocess.check_output(["node", "-e", r"""
 const esbuild=require("esbuild"),m={exports:{}};
 const build=opts=>esbuild.buildSync({...opts,bundle:true,write:false,minify:true}).outputFiles[0].text;
-const code=build({stdin:{contents:"export * from './paths26'; export {projectChecks} from './project-checks'",resolveDir:process.cwd()},platform:"node"});
+const code=build({stdin:{contents:"export * from './src/curriculum/catalogue'; export {projectChecks} from './project-checks'",resolveDir:process.cwd()},platform:"node"});
 new Function("module","exports","require",code)(m,m.exports,require);
 const {library,plan,projectChecks}=m.exports, c=library[2], tests=[];
 const add=(name,src,spec,expect="")=>tests.push({name,src,spec,expect});
 for(const r of c.lessons.slice(0,c.mainCount)){
   const q=plan(2,r.p), n=r.p+1;
-  if(q.legacy!=null){
-    const l=c.base.lessons[q.legacy];
+  if(q.anchorIndex!=null){
+    const l=c.base.lessons[q.anchorIndex];
     add(n+" practice",l.trial,l.practice);
     add(n+" mission",l.answer,l.test);
   }else for(const t of q.tasks){

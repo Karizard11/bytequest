@@ -15,7 +15,7 @@ root=Path(__file__).resolve().parents[1]
 source="""
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './paths26';export * from './basics-recall';export * from './shell'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/curriculum/catalogue';export * from './basics-recall';export * from './shell'",resolveDir:process.cwd()},
  platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
 const {library,plan,recallExamples}=m.exports
 const rows=Object.entries(recallExamples).flatMap(([id,examples])=>{

@@ -1,10 +1,10 @@
 // Account separately for content, optional placements and project evidence.
 const assert=require('node:assert/strict'),fs=require('node:fs')
-const src="export * from './paths26';export {prepareGuide} from './teaching';export {migrateRoutes as migrate12} from './src/state/progress'"
+const src="export * from './src/curriculum/catalogue';export {prepareGuide} from './teaching';export {migrateRoutes} from './src/state/migrations'"
 const bundle=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()},platform:'node',bundle:true,write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports','require',bundle)(m,m.exports,require)
-const {library,academyPaths,plan,prepareGuide,migrate12}=m.exports
+const {library,academyPaths,plan,prepareGuide,migrateRoutes}=m.exports
 const rows=[['Course','Course lessons','Begin here','Outcome','Teaching risk and sequence','First prerequisites','Chapters in order','Lessons with implementation or editable lab','Choice-only lessons','Optional practice excluded','Specialisations']]
 const paths=[['Course','Specialisation','Brief','Change request','Stage','Skill','Checkpoint lesson','Additional practical lessons']]
 const cases=[],seen=new Set(),visiting=new Set(),goals=new Set()
@@ -42,8 +42,8 @@ for(const c of academyPaths){
   assert(!['Shared','Applied lab'].includes(r.kind))
   lessons++
   const model=plan(c.ci,r.p)
-  if(model.legacy!=null){
-   const l=c.base.lessons[model.legacy]
+  if(model.anchorIndex!=null){
+   const l=c.base.lessons[model.anchorIndex]
    assert(l.why&&l.read&&l.example&&l.because&&l.goal,label)
    writing++
    continue
@@ -95,12 +95,15 @@ for(const c of academyPaths){
   }
   assert(count>0,c.id)
  }
- const last=c.positions12.length-1
- const v={notes:{['recent26_'+c.ci]:last+1},links:['study26/'+c.ci+'/'+last]}
- migrate12(v,library)
- migrate12(v,library)
- assert.equal(v.notes['recent26_'+c.ci],c.positions12[last]+1)
- assert.equal(v.links[0],'study26/'+c.ci+'/'+c.positions12[last])
+ const last=c.extensionStart+c.lessons.length-c.mainCount
+ const first=c.extensionStart
+ const oldPractice='study26/'+c.ci+'/'+first
+ const v={notes:{['recent26_'+c.ci]:last+1},links:['study26/'+c.ci+'/'+last,oldPractice]}
+ migrateRoutes(v,library)
+ migrateRoutes(v,library)
+ assert.equal(v.notes['recent26_'+c.ci],c.mainCount)
+ assert.equal(v.links[0],'study26/'+c.ci+'/'+(c.mainCount-1))
+ assert.equal(v.links[1],'study26/'+c.ci+'/'+c.mainCount)
  if(['py','js','cs','rust','linux'].includes(c.id)){
   const targets=c.id==='py'?[9,132,133,142,151,c.mainCount-1,c.mainCount]:c.id==='linux'?[7]:[primary.find(r=>r.kind==='Implementation'||c.id==='rust'&&r.kind==='Case investigation').p]
   for(const p of targets){

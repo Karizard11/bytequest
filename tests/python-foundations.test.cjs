@@ -6,7 +6,7 @@ function bundle(contents) {
   return buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text;
 }
 const courseModule = {exports:{}};
-new Function("module","exports","require",bundle("export * from './paths26';export * from './edge-cases';export {pythonTrial} from './python-values';export {projectChecks} from './project-checks'"))(
+new Function("module","exports","require",bundle("export * from './src/curriculum/catalogue';export * from './edge-cases';export {pythonTrial} from './python-values';export {projectChecks} from './project-checks'"))(
   courseModule,courseModule.exports,require);
 const {library,plan,projectChecks,pythonTrial,cases,projectSpec} = courseModule.exports;
 const course = library[0];
@@ -85,8 +85,8 @@ async function checkTask(t) {
     const n=row.p+1;
     assert.notEqual(row.skill.goal,row.title);
     const model=plan(0,row.p);
-    if(model.legacy!=null){
-      const lesson=course.base.lessons[model.legacy];
+    if(model.anchorIndex!=null){
+      const lesson=course.base.lessons[model.anchorIndex];
       await run(lesson.example,{});
       await run(lesson.trial,lesson.practice);
       await run(lesson.answer,lesson.test);

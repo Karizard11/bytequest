@@ -1,5 +1,5 @@
 import { filters, overview, startHere, courseFamily, courseTier, searchCourses } from "../../course-search";
-import { catalogue as library } from "../../paths26";
+import { catalogue as library } from "../curriculum/catalogue";
 
 const batchSize = 36;
 export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, outline }) {

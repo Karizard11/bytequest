@@ -11,8 +11,8 @@ import {installField} from '../../field-course'
 import {installOperations} from '../../ops-course'
 import {installGit} from '../../git-course'
 import {installLinux} from '../../linux-course'
-import {plans} from '../../blueprints13'
-import {extensions} from '../../extension13'
+import {plans} from '../curriculum/blueprints'
+import {extensions} from '../curriculum/extensions'
 import {projectFor} from '../../project-briefs'
 
 const tidy=x=>String(x||'').replace(/~([^~\n]+)~/g,'$1').replace(/\s+/g,' ').trim()
@@ -111,8 +111,8 @@ export function organise(library,plan){
   const design=plans.get(c.id)
   c.design=design
   design.entry.forEach(ref=>{ref.ci=byId.get(ref.course)?.ci})
-  const before=c.lessons.slice(),units=c.units
-  const groups=units.map((unit,j)=>[unit,before.filter(r=>r.j===j)])
+  const groups=c.units.map(unit=>[unit,[]])
+  for(const row of c.lessons)groups[row.j][1].push(row)
   const main=[],extras=[]
   let last
   for(const g of groups){
@@ -141,10 +141,7 @@ export function organise(library,plan){
   main.forEach(g=>attach(g))
   attach(last)
   c.mainCount=c.lessons.length
-  c.legacyStart=c.practicumStart
-  c.practicumStart=c.mainCount
   extras.forEach(g=>attach(g,true))
-  c.positions12=before.map(r=>r.p)
   if(c.id==='linux')installLinux(c)
   if(c.id==='gitops101')installGit(c)
   installOperations(c)
@@ -158,75 +155,18 @@ export function organise(library,plan){
   teachAcademy(c)
   teachApplied(c)
  }
- // References are resolved only after every original unit is in its final slot.
+ // Share one context per course. Only build the prerequisite graph and
+ // teaching copy when a player, search or an audit requests them.
  for(const c of library){
+  const context={library,plan,c,starts:[]}
   for(const r of c.lessons){
    if(/^[a-z]/.test(r.title)&&!/^[\w.]+\(|^(?:git|npm|cd|ls|echo|grep|cat|pwd|mkdir|cp|rm|for|if|while|const|let|def)\b/.test(r.title))
     r.title=r.title[0].toUpperCase()+r.title.slice(1)
-   const refs=[]
-   const link=(course,p,reason)=>{
-    const prev=course.lessons[p]
-    if(!prev||prev===r||refs.some(x=>x.key===prev.key))return
-    refs.push({ci:course.ci,p,key:prev.key,title:prev.title,reason})
+   if(r.kind==='Existing' && c.base?.lessons[r.old]){
+    c.base.lessons[r.old].missionExample=missionExamples[c.id]?.[r.p+1]
    }
-   const u=c.units[r.j],l=c.base?.lessons[r.old]
-   if(l && r.kind==='Existing')l.missionExample=missionExamples[c.id]?.[r.p+1]
-   if(r.portfolio){
-    link(c,r.p-1,"Previous project step")
-   }else if(r.foundation){
-    for(const n of r.foundation.requires)link(c,n-1,'Practise this skill')
-   }else if(r.kind==='Shared'){
-    const from=library[r.studio.source]
-    link(from,r.studio.original,'Source lesson')
-   }else if(!r.p){
-    for(const entry of c.design?.entry||[])link(library[entry.ci],entry.p,'Starting skill')
-   }else if(r.kind==='Final review'){
-    link(c,99,'Course handoff')
-    for(const b of [0,1]){
-     const last=c.lessons.slice(0,r.p).reverse().find(x=>x.track===b)
-     if(last)link(c,last.p,'Optional practice')
-    }
-   }else if(r.depth&&r.k===0){
-    if(r.track!=null){
-     const chapter=c.design.branches[r.track].chapters[r.studio.chapter??0]
-     link(c,chapter*10+9,'Foundation')
-     link(c,99,'Before advanced work')
-    }else{
-     link(c,99,'Foundation')
-    }
-   }else if(r.k===0){
-    link(c,r.p-1,'Previous chapter')
-   }else{
-    const begin=c.lessons.find(x=>x.j===r.j).p
-    if(!r.depth&&r.k>=6){
-     const learned=c.lessons.slice(begin,r.p).filter(x=>x.kind==='Existing'||x.info||c.ai&&x.k<3)
-     for(const prev of learned)link(c,prev.p,'Used in this task')
-     if(r.kind==='Recall')link(c,Math.max(0,r.j-(r.j<3?1:3))*10,'Earlier example')
-    }
-    if(!refs.length)link(c,r.p-1,'Previous skill')
-    if(r.studio?.release)link(c,begin,'Project brief')
-   }
-   let teaches=r.foundation?.guide.idea||short(l?.why||r.info?.[1]||r.studio?.objective)
-   if(c.ai&&!r.studio&&u.facts?.[r.k])teaches=u.facts[r.k][1]
-   if(c.kit&&!r.foundation)teaches=c.kit.units[r.j]?.lesson||u.extra?.[0]?.[1]
-   const pending=!teaches&&r.depth,generic=!teaches&&!r.depth
-   if(!teaches){
-    const verbs={Checkpoint:'Defend a decision and check an edge case in',Recall:'Recall an earlier skill and apply it to',Build:'Combine the chapter skills to build',Trace:'Predict the change in'}
-    teaches=(verbs[r.kind]||'Apply the worked example to')+' '+u.title+'.'
-   }
-   r.skill={get teaches(){
-    if(pending&&!this.measured){
-     const model=r.studio.make((prompt,answer,choices,why)=>({prompt,answer,choices,why}))
-     this.measured=short(model.tasks[0].guide?.idea||model.lead||model.meaning)||tidy(teaches)
-    }
-    if(generic&&!this.measured)this.measured=planTeaches(plan(c.ci,r.p))||tidy(teaches)
-    return this.measured||tidy(teaches)
-   },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,get goal(){
-    // Build task-specific objectives on demand so opening the game stays fast.
-    return tidy(r.foundation?.goal||r.foundation?.task.topic||
-    (c.id==='py'&&r.p===1?'Repair an unquoted greeting and explain how quotes change its meaning.':
-     c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||(r.kind==="Existing"&&missionGoal(c.id,r.p+1))||l?.goal||r.studio?.goal||objective(c,r,u,plan))
-   }}
+   context.starts[r.j]??=r.p
+   r.skill=new LessonSkill(context,r)
   }
   if(c.design){
    const p=projectFor(c)
@@ -244,5 +184,94 @@ export function organise(library,plan){
  }
 }
 
-export const label13=(c,p)=>p>=c.mainCount?'Practice '+(p-c.mainCount+1)+' / '+(c.lessons.length-c.mainCount):'Lesson '+(p+1)+' / '+c.mainCount
+class LessonSkill {
+ #context
+ #row
+ #refs
+ #goal
+ #teaches
+ constructor(context,row){
+  this.#context=context
+  this.#row=row
+ }
+ get refs(){return this.#refs??=prerequisites(this.#context,this.#row)}
+ get requires(){return this.refs.map(x=>x.title).join(' · ')||this.#context.c.prior}
+ get teaches(){return this.#teaches??=teachingPoint(this.#context,this.#row)}
+ get goal(){return this.#goal??=lessonGoal(this.#context,this.#row)}
+ toJSON(){
+  const {refs,requires,teaches,goal}=this
+  return {refs,requires,teaches,goal}
+ }
+}
+
+function prerequisites({library,c,starts},r){
+ const refs=[]
+ const link=(course,p,reason)=>{
+  const prev=course.lessons[p]
+  if(!prev||prev===r||refs.some(x=>x.key===prev.key))return
+  refs.push({ci:course.ci,p,key:prev.key,title:prev.title,reason})
+ }
+ if(r.portfolio){
+  link(c,r.p-1,"Previous project step")
+ }else if(r.foundation){
+  for(const n of r.foundation.requires)link(c,n-1,'Practise this skill')
+ }else if(r.kind==='Shared'){
+  const from=library[r.studio.source]
+  link(from,r.studio.original,'Source lesson')
+ }else if(!r.p){
+  for(const entry of c.design?.entry||[])link(library[entry.ci],entry.p,'Starting skill')
+ }else if(r.kind==='Final review'){
+  link(c,99,'Course handoff')
+  for(const b of [0,1]){
+   const last=c.lessons.findLast(x=>x.p<r.p&&x.track===b)
+   if(last)link(c,last.p,'Optional practice')
+  }
+ }else if(r.depth&&r.k===0){
+  if(r.track!=null){
+   const chapter=c.design.branches[r.track].chapters[r.studio.chapter??0]
+   link(c,chapter*10+9,'Foundation')
+   link(c,99,'Before advanced work')
+  }else{
+   link(c,99,'Foundation')
+  }
+ }else if(r.k===0){
+  link(c,r.p-1,'Previous chapter')
+ }else{
+  const begin=starts[r.j]
+  if(!r.depth&&r.k>=6){
+   const learned=c.lessons.slice(begin,r.p).filter(x=>x.kind==='Existing'||x.info||c.ai&&x.k<3)
+   for(const prev of learned)link(c,prev.p,'Used in this task')
+   if(r.kind==='Recall')link(c,Math.max(0,r.j-(r.j<3?1:3))*10,'Earlier example')
+  }
+  if(!refs.length)link(c,r.p-1,'Previous skill')
+  if(r.studio?.release)link(c,begin,'Project brief')
+ }
+ return refs
+}
+
+function teachingPoint({c,plan},r){
+ const u=c.units[r.j],l=c.base?.lessons[r.old]
+ let teaches=r.foundation?.guide.idea||short(l?.why||r.info?.[1]||r.studio?.objective)
+ if(c.ai&&!r.studio&&u.facts?.[r.k])teaches=u.facts[r.k][1]
+ if(c.kit&&!r.foundation)teaches=c.kit.units[r.j]?.lesson||u.extra?.[0]?.[1]
+ if(teaches)return tidy(teaches)
+ if(r.depth){
+  const model=r.studio.make((prompt,answer,choices,why)=>({prompt,answer,choices,why}))
+  teaches=short(model.tasks[0].guide?.idea||model.lead||model.meaning)
+ }else{
+  teaches=planTeaches(plan(c.ci,r.p))
+ }
+ if(teaches)return teaches
+ const verbs={Checkpoint:'Defend a decision and check an edge case in',Recall:'Recall an earlier skill and apply it to',Build:'Combine the chapter skills to build',Trace:'Predict the change in'}
+ return tidy((verbs[r.kind]||'Apply the worked example to')+' '+u.title+'.')
+}
+
+function lessonGoal({c,plan},r){
+ const u=c.units[r.j],l=c.base?.lessons[r.old]
+  return tidy(r.foundation?.goal||r.foundation?.task.topic||
+  (c.id==='py'&&r.p===1?'Repair an unquoted greeting and explain how quotes change its meaning.':
+   c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||(r.kind==="Existing"&&missionGoal(c.id,r.p+1))||l?.goal||r.studio?.goal||objective(c,r,u,plan))
+}
+
+export const lessonLabel=(c,p)=>p>=c.mainCount?'Practice '+(p-c.mainCount+1)+' / '+(c.lessons.length-c.mainCount):'Lesson '+(p+1)+' / '+c.mainCount
 

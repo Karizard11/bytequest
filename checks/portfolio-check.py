@@ -13,7 +13,7 @@ def node(src):
 rows=json.loads(node("""
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './paths26';export * from './field-course'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/curriculum/catalogue';export * from './field-course'",resolveDir:process.cwd()},
  bundle:true,platform:"node",write:false
 }).outputFiles[0].text)(m,m.exports,require)
 const {library,plan,fieldFiles}=m.exports

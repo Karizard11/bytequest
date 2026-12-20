@@ -1,4 +1,4 @@
-import books from './practice13.json'
+import books from '../../practice13.json'
 const labels={py:'Python',js:'JavaScript',cs:'C#',java:'Java',cpp:'C++'}
 function literal(x,py){
  if(!py)return JSON.stringify(x)

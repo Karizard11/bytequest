@@ -3,7 +3,7 @@ const fs=require("node:fs"),path=require("node:path"),os=require("node:os")
 const {spawnSync}=require("node:child_process")
 const {buildSync}=require("esbuild")
 const m={exports:{}}
-const src=buildSync({stdin:{contents:"export * from './project-relay';export * from './voyage';export * from './paths26';export * from './studio-dotnet';export * from './project-checks'",resolveDir:__dirname},platform:"node",bundle:true,write:false})
+const src=buildSync({stdin:{contents:"export * from './project-relay';export * from './voyage';export * from './src/curriculum/catalogue';export * from './studio-dotnet';export * from './project-checks'",resolveDir:__dirname},platform:"node",bundle:true,write:false})
 new Function("module","exports","require",src.outputFiles[0].text)(m,m.exports,require)
 const {relayItem,tours,kitFiles,library,plan,projectChecks,netImports,declarations,netProject,nativeRun,nativeSolution}=m.exports
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"bytequest-dotnet-"))

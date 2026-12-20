@@ -1,5 +1,5 @@
 const fs=require('fs')
-const code=require('esbuild').buildSync({entryPoints:['paths26.js'],bundle:true,platform:'node',write:false}).outputFiles[0].text
+const code=require('esbuild').buildSync({entryPoints:['src/curriculum/catalogue.js'],bundle:true,platform:'node',write:false}).outputFiles[0].text
 const obj={exports:{}}
 new Function('module','exports','require',code)(obj,obj.exports,require)
 const {library,plan}=obj.exports

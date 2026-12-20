@@ -3,7 +3,7 @@ const assert=require("node:assert/strict")
 const {buildSync}=require("esbuild")
 const bundle=contents=>buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text
 const m={exports:{}}
-new Function("module","exports","require",bundle("export * from './studio-router';export * from './series-sql';export * from './ops-engine';export * from './series-delivery';export * from './paths26';export * from './project-briefs';export * from './project-checks';export * from './edge-cases';export * from './series-course';export * from './field-course'"))(m,m.exports,require)
+new Function("module","exports","require",bundle("export * from './studio-router';export * from './series-sql';export * from './ops-engine';export * from './series-delivery';export * from './src/curriculum/catalogue';export * from './project-briefs';export * from './project-checks';export * from './edge-cases';export * from './series-course';export * from './field-course'"))(m,m.exports,require)
 const {library,plan,projectFor,projectChecks,cases,seriesIds,fieldFiles}=m.exports
 const records=[]
 for(const c of library.filter(c=>seriesIds.includes(c.id))){

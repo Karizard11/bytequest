@@ -9,7 +9,7 @@ import {sqlCapstone} from './sql-foundations'
 import {cssCapstone} from './css-foundations'
 import {htmlCapstone} from './html-foundations'
 import {previewCases} from './python-values'
-import {plan} from './paths26'
+import {plan} from './src/curriculum/catalogue'
 import {projectFor,projectKey} from './project-briefs'
 // Each station check has a fresh editor and its own data, including unseen rows.
 function stationChecks(stage){

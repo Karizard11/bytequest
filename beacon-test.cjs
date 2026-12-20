@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const out=require('esbuild').buildSync({stdin:{contents:"export * from './clab';export * from './beacon';export * from './paths26'",resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text
+const out=require('esbuild').buildSync({stdin:{contents:"export * from './clab';export * from './beacon';export * from './src/curriculum/catalogue'",resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports','require',out)(m,m.exports,require)
 const {runC,beaconPlan,question,library}=m.exports

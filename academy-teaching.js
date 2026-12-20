@@ -3,7 +3,7 @@ import {academyWarmup} from "./academy-warmups"
 
 // Use the brief for the full specification and a short, separately worded
 // objective in the course outline. Existing missions keep their original text.
-const legacyGoals={
+const missionGoals={
  game:{93:"Decide whether the player wins, retries or keeps playing. Check the exit and crystals before checking the move limit. Test the rule on a full run in Level Studio."},
  php:{93:"Validate a name and a seat count from 1 to 4. Return an error for invalid requests. Otherwise return the trimmed name and the total at five per seat."},
  db:{93:"Create an empty reservations table. Enforce valid seat numbers, existing flight and pilot IDs and one reservation per seat on each flight."},
@@ -16,7 +16,7 @@ const objectGoals={
  93:"Use the pass and its stored balance together. Check each fare before deducting it and keep the updated value between calls."
 }
 export function missionGoal(id,n){
- return (id.startsWith("obj")?objectGoals:legacyGoals[id])?.[n]
+ return (id.startsWith("obj")?objectGoals:missionGoals[id])?.[n]
 }
 
 // Each course has a way to check progress, a question for a stuck learner

@@ -44,8 +44,8 @@ function scan(c,{plan,prepareGuide}){
    const missing=features(lang,code).filter(k=>!seen.has(lang+" "+k))
    if(missing.length)issues.push({course:c.id,lesson:r.p+1,kind,lang,missing})
   }
-  if(model.legacy!=null){
-   const l=c.base.lessons[model.legacy]
+  if(model.anchorIndex!=null){
+   const l=c.base.lessons[model.anchorIndex]
    add(l.lang,l.example)
    if(l.missionExample)add(l.lang,l.missionExample[0])
    check("mission",l.lang,l.answer)
@@ -68,7 +68,7 @@ function scan(c,{plan,prepareGuide}){
 function load(){
  const m={exports:{}}
  new Function("module","exports","require",require("esbuild").buildSync({
-  stdin:{contents:"export * from './paths26';export * from './teaching'",resolveDir:__dirname},
+  stdin:{contents:"export * from './src/curriculum/catalogue';export * from './teaching'",resolveDir:__dirname},
   platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
  return m.exports
 }

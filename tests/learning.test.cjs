@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {buildSync} = require("esbuild");
 
-const contents = ["src/state/learning","src/lessons/review","paths26","src/state/progress","src/state/transfer"]
+const contents = ["src/state/learning","src/lessons/review","src/curriculum/catalogue","src/state/progress","src/state/transfer"]
   .map(name=>"export * from './"+name+"'").join("\n");
 const bundle = buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text;
 const mod={exports:{}};
@@ -105,7 +105,7 @@ test("Every course task can be rebuilt for review, without reading solved drafts
   let count=0;
   for(const c of library)for(const r of c.lessons){
     const model=plan(c.ci,r.p);
-    const ids=model.legacy!=null ? [0,1,2].map(i=>stageId(r.key,i)) :
+    const ids=model.anchorIndex!=null ? [0,1,2].map(i=>stageId(r.key,i)) :
       model.tasks.map((_,i)=>taskId(r.key,model.revision,i));
     assert.equal(new Set(ids).size,ids.length);
     for(const [i,id] of ids.entries()){
@@ -120,4 +120,54 @@ test("Every course task can be rebuilt for review, without reading solved drafts
     }
   }
   assert.ok(count>45000);
+});
+
+test("Workshop imports keep long names, map the active layout and never resurrect discarded drafts",()=>{
+  const {openProgress,cleared}=mod.exports;
+  const drafts={
+    learn26_0_3py14_sequence_app1:"current",
+    learn26_0_3py14_app1:"earlier layout",
+    learn26_0_focus_build_a_list_with_a_comprehensionportfolio1_app1:"long name",
+    learn26_36_3_sequence_rover1:"rust",
+    lab0:"sandbox"
+  };
+  const save={voyage:{drafts,notes:{curriculum13:1,notebook:true,recent26_0:145}}};
+  const {v}=openProgress(save,library,cleared);
+  assert.equal(v.notes.recent26_0,145);
+  assert.equal(v.drafts["learn26_0_3:py14:1"],"current");
+  assert.equal(v.drafts["learn26_36_3::1"],"rust");
+  assert.equal(v.drafts.learn26_0_3py14_app1,"earlier layout");
+  assert.equal(v.drafts.lab0,"sandbox");
+  delete v.drafts["learn26_0_3:py14:1"];
+  const next=openProgress(JSON.parse(JSON.stringify(save)),library,cleared).v;
+  assert.equal(next.drafts["learn26_0_focus_build_a_list_with_a_comprehension:portfolio1:1"],"long name");
+  assert.deepEqual(next,v);
+});
+
+test("New profiles resume directly without historical course offsets or reward conversions",()=>{
+  const {openProgress,cleared}=mod.exports;
+  const save={};
+  const {v}=openProgress(save,library,cleared);
+  assert.equal(v.notes.curriculum13,undefined);
+  assert.equal(v.notes.notebook,undefined);
+  v.notes.recent26_0=145;
+  v.links=["study26/0/144"];
+  v.deployed.story10='{"credits":50}';
+  v.rewards.sparks=3;
+  const next=openProgress(JSON.parse(JSON.stringify(save)),library,cleared).v;
+  assert.deepEqual(next,v);
+});
+
+test("All workshop task IDs survive a draft round trip, including skipped linked exercises",()=>{
+  const drafts={};
+  for(const c of library)for(const r of c.lessons){
+    const model=plan(c.ci,r.p);
+    model.tasks?.forEach((_,i)=>{
+      const id=taskId(r.key,model.revision,i);
+      assert.equal(drafts[id],undefined,id);
+      drafts[id]="in progress";
+    });
+  }
+  assert.ok(Object.keys(drafts).length>42000);
+  assert.deepEqual(restoreVoyage({drafts}).drafts,drafts);
 });

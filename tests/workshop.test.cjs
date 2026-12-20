@@ -4,7 +4,7 @@ const esbuild=require("esbuild")
 const fs=require("node:fs")
 const bundle=contents=>esbuild.buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",format:"cjs",bundle:true,write:false}).outputFiles[0].text
 const mod={exports:{}}
-new Function("module","exports","require",bundle("export * from './paths26';export * from './project-checks';export * from './project-briefs';export * from './workshop-common';export * from './edge-cases'"))(mod,mod.exports,require)
+new Function("module","exports","require",bundle("export * from './src/curriculum/catalogue';export * from './project-checks';export * from './project-briefs';export * from './workshop-common';export * from './edge-cases'"))(mod,mod.exports,require)
 const {library,plan,projectChecks,projectFor,exerciseIds,cases,projectSpec}=mod.exports
 function exercises(c){
  const labs=[]

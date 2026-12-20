@@ -1,7 +1,7 @@
 const esbuild = require("esbuild");
 const code = esbuild.buildSync({
   stdin: {
-    contents: "export * from './paths26'; export {prepareGuide} from './teaching'; export {audit} from './voyage'; export * from './course-search'",
+    contents: "export * from './src/curriculum/catalogue'; export {prepareGuide} from './teaching'; export {audit} from './voyage'; export * from './course-search'",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -68,7 +68,7 @@ for (const c of obj.exports.library) {
       model = plan(c.ci, p);
     done++;
     counts[r.kind] = (counts[r.kind] || 0) + 1;
-    if (model.legacy != null) {
+    if (model.anchorIndex != null) {
       verify(originalPos(c.ci, r.old) === p, c, p, "route");
       s.marks[r.key] = 7;
       continue;

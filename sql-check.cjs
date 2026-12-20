@@ -7,7 +7,7 @@ const bundle=source=>esbuild.buildSync({
 }).outputFiles[0].text
 const m={exports:{}}
 new Function("module","exports","require",bundle(
- "export {relayItem} from './project-relay';export * from './paths26';export {projectChecks} from './project-checks';export * from './sql-grid';"
+ "export {relayItem} from './project-relay';export * from './src/curriculum/catalogue';export {projectChecks} from './project-checks';export * from './sql-grid';"
 ))(m,m.exports,require)
 const {library,plan,projectChecks,sqlSeed,sqlResult}=m.exports
 const worker={}
@@ -31,8 +31,8 @@ async function main(){
   const answers=new Set()
   for(const r of c.lessons.slice(0,c.mainCount)){
     const q=plan(8,r.p),n=r.p+1
-    if(q.legacy!=null){
-      const l=c.base.lessons[q.legacy]
+    if(q.anchorIndex!=null){
+      const l=c.base.lessons[q.anchorIndex]
       for(const [spec,answer] of [[l.practice,l.trial],[l.test,l.answer]]){
         const res=await run({l,spec,answer})
         assert.equal(res.error,"",n+" "+res.error)

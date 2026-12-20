@@ -14,7 +14,7 @@ import {yard,cargoCount,cargoFiles} from './cargo'
 import {fleet,langName} from './cargo-lessons'
 import {mapView,palette} from './island'
 import {archive,tours,tiers,langFile,audit,damaged,kitFiles} from './voyage'
-import {restoreVoyage} from './src/state/progress'
+import {restoreFerry} from './src/state/progress'
 import {names,symbols,tree,roles,bosses,impacts,checkCode,schema} from './missions'
 import {courses} from './catalog'
 import {editor} from './editor'
@@ -25,7 +25,7 @@ const pad=i=>String(i+1).padStart(2,'0'),wait=n=>new Promise(r=>setTimeout(r,n))
 const entries=courses.flatMap(c=>c.lessons.map((l,i)=>[c,i,l.key]))
 import {programText,extension} from './island-languages'
 const labs=[['Python','print("Hello, island!")','py'],['JavaScript','console.log([2,3,4].map(n=>2*n))','js'],['SQL','SELECT * FROM pilots;','sql'],['HTML','<h1>Welcome aboard</h1>','html'],['React','function App() { return <h1>Harbor</h1> }','jsx'],['Three.js',bosses[6].answer,'js'],['Scientific Python','import numpy as np\nprint(np.mean([3,5,10]))','py'],['Machine learning','from sklearn.linear_model import LinearRegression\nm = LinearRegression().fit([[0],[1],[2]], [1,3,5])\nprint(m.predict([[3]]))','py'],['Solar · pvlib','import pvlib as pv\nprint(pv.pvsystem.pvwatts_dc(500,25,400,-0.004))','py'],['Rust','let mut cells = 3;\ncells += 2;\nprintln!("{}", cells);','rs'],['Go','queue := []int{2, 5}\nfmt.Println(len(queue))','go'],['Lua','local hero = {points = 8}\nprint(hero.points)','lua'],['Ruby','scores = [3, 5, 7]\nputs scores.sum','rb'],['PHP','$seats = 4;\necho $seats * 5;','php']]
-import {library,earned} from './paths26'
+import {library,earned} from './src/curriculum/catalogue'
 export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,visitPort,enter,tools,studyProgram}){
  let leaveSea,ed,job,unmap,leaveYard,message,serial=0,angle=0,filter=-1,term='',scope=-1,token=0
  const wins=v.wins,won=i=>!!wins['b'+i],unitDone=(i,j)=>wins['r'+i+'_'+j]
@@ -160,7 +160,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
    if(Number.isInteger(spot)&&spot>=0&&spot<7000){window.scrollTo({top:scrollY+frame.getBoundingClientRect().top+spot-$('global11').offsetHeight-10,behavior:'instant'});return}
    if(e.data?.find11){$('findAll').click();return}
    if(!e.data?.trip)return
-   v.ferry=restoreVoyage({ferry:e.data.trip}).ferry
+   v.ferry=restoreFerry(e.data.trip)
    const n=[0,1,2,3,4].filter(i=>v.ferry.solved[i]).length
    $('boatLog').textContent=n===5?'Harbor restored · ready for dispatch.':n+' / 5 stops complete'
    if(typeof e.data.passed==='string')v.deployed.b0=e.data.passed.slice(0,16000)
@@ -372,9 +372,9 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
   const keys=Object.keys(v.deployed).filter(k=>/^b[0-7]$/.test(k)||/^p\d+$/.test(k)&&tours[+k.slice(1)])
   const shipments=cargoCount(v,0)+cargoCount(v,1)
   const earned=Object.keys(wins).filter(k=>k.startsWith('r')).length
-  const legacy=entries.filter(([,i,k])=>save.academy.marks[k]&4&&save.academy.drafts[k+'-2'])
+  const missions=entries.filter(([,i,k])=>save.academy.marks[k]&4&&save.academy.drafts[k+'-2'])
   enter(menu('Island')+`<div class="cityHead"><div><div class="overline">${icon('backpack')} My workshop</div><h1>Portfolio</h1></div><button class="primary" id="export8">${icon('download')} Export portfolio</button></div>
-   <section class="card gear8"><h2>Byte’s equipment</h2><p>${n} districts restored · ${shipments} cargo programs · ${earned} repairs · ${legacy.length} academy mission drafts</p>
+   <section class="card gear8"><h2>Byte’s equipment</h2><p>${n} districts restored · ${shipments} cargo programs · ${earned} repairs · ${missions.length} academy mission drafts</p>
    <div class="leaf8">${outfits.map((name,i)=>canEquip(v,xp(),i)?btn('outfit:'+i,name,v.gear===i?'check':null,v.gear===i?'primary':'subtle'):'<button class="subtle" disabled>'+icon('lock-keyhole')+name+' · Level '+outfitLevels[i]+' or '+i*2+' districts</button>').join('')}</div>
    <div class="capBanner clientEntry">${btn('clients','Course capstones','hammer','primary')}<span>${clients.filter(p=>delivered(v,p)).length} of ${clients.length} delivered · Your accepted versions and handover notes are included in the portfolio.</span></div><div class="capBanner">${btn('caps','Field capstones','hammer')}<span>${contracts.filter((_,i)=>wins['delivery18_'+i]).length} of 10 delivered · Your ZIP includes each accepted version with tests and handover notes.</span></div><h3>Project archive</h3><p>Save a ZIP with your completed builds, the latest passing district programs, successful Cargo Yard solutions, academy mission drafts and sandbox files. The kits include reference files, dependencies and instructions. On Windows, use Save and exit and keep a copy of Adventure.sav. Other editions have a backup option in Settings.</p></section>
    <div class="studioCards">${keys.map(k=>{const i=+k.slice(1),b=k.startsWith('b'),t=b?bosses[i]:tours[i];return `<button class="studioCard" data-act="${b?'challenge':'course'}:${i}"><div class="overline">${b?'District restored':'Build complete'}</div><h3>${esc(t.name)}</h3><p>${esc(v.deployed[k].split('\n')[0]).slice(0,70)}</p></button>`}).join('')||'<p>Complete a challenge or project build to see it here.</p>'}</div>`)
@@ -394,7 +394,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
      out['City/'+name+'.md']=bosses[i].goal+'\n'+(bosses[i].tip||'')+'\n'+JSON.stringify(bosses[i].test||bosses[i].cases||{},null,2)
     }else for(const [f,s] of Object.entries(kitFiles(i,v.deployed[k])))out['Projects/'+pad(i)+'/'+f]=s
    }
-   for(const [c,i,k] of legacy){const src=save.academy.drafts[k+'-2'];out['Academy/'+c.id+'/'+pad(i)+'.'+(extension[c.name]||'txt')]=extension[c.name]?programText(c.name,src):src}
+   for(const [c,i,k] of missions){const src=save.academy.drafts[k+'-2'];out['Academy/'+c.id+'/'+pad(i)+'.'+(extension[c.name]||'txt')]=extension[c.name]?programText(c.name,src):src}
    for(const [i,l] of labs.entries())if(v.drafts['lab'+i])out['Sandbox/'+pad(i)+'.'+l[2]]=extension[l[0]]?programText(l[0],v.drafts['lab'+i]):v.drafts['lab'+i]
    cargoFiles(v,out)
    exportFiles(out)

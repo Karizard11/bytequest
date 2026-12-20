@@ -14,7 +14,7 @@ function bundle(contents) {
 }
 const paths = {exports: {}};
 new Function("module", "exports", "require", bundle(
-  "export * from './paths26'; export {projectChecks} from './project-checks';"
+  "export * from './src/curriculum/catalogue'; export {projectChecks} from './project-checks';"
 ))(paths, paths.exports, require);
 const lessons = new Map();
 python((title, ...args) => lessons.set(title, {options: args[3], spec: args[9]}));
@@ -253,9 +253,9 @@ test("JavaScript 1–50 runs the examples and requires code in every lesson", as
   for(let p=0;p<50;p++){
     const model=plan(course.ci,p);
     const row=course.lessons[p];
-    if(model.legacy!=null){
+    if(model.anchorIndex!=null){
       anchors++;
-      const l=course.base.lessons[model.legacy];
+      const l=course.base.lessons[model.anchorIndex];
       assert.equal((await js(l.example,{})).output,String(l.options[0]));
       assert.equal((await js(l.trial,l.practice)).error,"");
       assert.ok((await js(l.start,l.test)).error);
@@ -459,8 +459,8 @@ test("HTML workshops, hints, prerequisites and five festival builds stay in sync
   let anchors=0, repairs=0;
   for(const r of c.lessons.slice(0,100)){
     const q=plan(c.ci,r.p);
-    if(q.legacy!=null){
-      const l=c.base.lessons[q.legacy];
+    if(q.anchorIndex!=null){
+      const l=c.base.lessons[q.anchorIndex];
       assert.ok(l.test.html && l.practice.html);
       anchors++;
       continue;
@@ -527,7 +527,7 @@ test("CSS lessons keep visual references, earlier prerequisites and independent 
   }
   for(const r of c.lessons.slice(0,100)){
     const q=plan(c.ci,r.p);
-    if(q.legacy!=null){anchors++;continue}
+    if(q.anchorIndex!=null){anchors++;continue}
     const mixed=r.j>0 && r.k===6;
     assert.equal(q.tasks.length,mixed?2:1);
     if(mixed){

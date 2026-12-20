@@ -5,7 +5,7 @@ import {sandbox} from '../play/sandbox'
 import {fieldExtension} from '../../field-course'
 import {extensions} from '../../ops-course'
 import {badges,level,levelNotice,outfits,outfitLevels,canEquip,selectTheme,setGoal,starCount,status,themes,completeLesson,earnBonus} from "../state/rewards"
-import {cleared} from "../../paths26"
+import {cleared} from "../curriculum/catalogue"
 import {archive} from "../../voyage"
 
 const stars = mask => "★".repeat(starCount(mask))+"☆".repeat(3-starCount(mask))

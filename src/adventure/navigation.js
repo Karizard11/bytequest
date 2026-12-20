@@ -1,7 +1,7 @@
 import {mountRewards} from './rewards'
 import {gates,stageNames,projectFor} from '../../project-briefs'
 import {phases as seas,lights} from '../../tides'
-import {catalogue as library,learnPaths as academyPaths,earned} from '../../paths26'
+import {catalogue as library,learnPaths as academyPaths,earned} from '../curriculum/catalogue'
 import {courses} from '../../catalog'
 import {tours} from '../../voyage'
 import {fleet,langName} from '../../cargo-lessons'

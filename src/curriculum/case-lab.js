@@ -1,6 +1,6 @@
-import {incidents} from './incidents13'
-import {policies,catalog} from './policies13'
-import './language13'
+import {incidents} from './incidents'
+import {policies,catalog} from './policies'
+import './language-cases'
 
 const modes={
  py:['Python','def decide(a, b, c):','    if @:\n        return 1\n    return 0','    pass'],

@@ -1,4 +1,4 @@
-import {lessonSlots} from "../state/lesson-slots"
+import {stageKey} from "../state/lesson-keys"
 import {explore} from "../state/collection"
 import {showWarmup} from "../../studio-warmups"
 import {islandLink} from "../island/projects"
@@ -24,10 +24,10 @@ import {cssDocument} from '../../css-checks'
 import {gem} from '../../html-asset'
 import {taskId, recordTask, awardWorkshop, resultLabel, reviewAttempt, finishReview} from '../state/learning'
 import {choiceHint} from '../../choice-feedback'
-import {controls} from '../../case-lab13'
+import {controls} from '../curriculum/case-lab'
 import {offerReplay} from './replay'
 import {orient} from './orientation'
-import {label13} from './curriculum'
+import {lessonLabel} from './curriculum'
 import {connectLesson} from '../../project-lesson'
 import {gates} from '../../project-briefs'
 import { addStepper } from '../../stepper';
@@ -39,7 +39,7 @@ import { assignment, pythonTrial, previewCases } from "../../python-values";
 import { javascriptTrial } from "../../javascript-foundations";
 import { crewArrival } from "../../application";
 import { archive, audit, langFile } from "../../voyage";
-import { library, cleared, earned, plan, studyTasks } from "../../paths26";
+import { library, cleared, earned, plan, studyTasks } from "../curriculum/catalogue";
 const $ = (id) => document.getElementById(id);
 import {stage as mountStage,toys,spotlight} from '../play/tools'
 import {showPrize} from '../feedback/prize'
@@ -86,7 +86,7 @@ export function workshop({
   }
   const gate=gates.indexOf(p),begin=r.optional?c.mainCount:0,endPos=r.optional?c.lessons.length:c.mainCount;
   const key=r.key;
-  const {stage,help,draftKey,nameKey}=lessonSlots(c,r,model,tasks);
+  const stage=stageKey(key,model.revision),help="help26_"+key,nameKey=key+"_binding";
   let i = replay && edge ? tasks.length-1 : !review && tasks[v.notes[stage]] ? v.notes[stage] : 0,
     ed,
     job,
@@ -103,7 +103,7 @@ export function workshop({
     else $("more26").before(preview);
   }
   const won = () => cleared(state, v, r);
-  const saved = (n) => review ? undefined : v.drafts[draftKey(n)];
+  const saved = (n) => review ? undefined : v.drafts[ids[n]];
   if (tasks[2]?.spec?.crewInput && v.drafts[nameKey]) tasks[2] = crewArrival(v.drafts[nameKey]);
   const work = (n) => (replay&&edge&&n===tasks.length-1?v.deployed["chapter_"+key]:undefined) ?? saved(n) ?? tasks[n].start;
   function exportWork() {
@@ -209,7 +209,7 @@ export function workshop({
   }
   mount(`<div class="lab26 ${c.ai || tasks.some(t=>t.lab) ? "ai27" : ""}" style="--accent:${c.color}">
   <div class="rail"><button id="outline" class="subtle">${icon(c.icon, c.color)} ${esc(c.name)} ${icon("chevron-down")}</button>
-  <div class="pager11"><button id="prev11" aria-label="Previous lesson" ${p===begin ? "disabled" : ""}>${icon("chevron-left")}</button><span>${label13(c,p)}</span><button id="next11" aria-label="Next lesson" ${p === endPos-1 ? "disabled" : ""}>${icon("chevron-right")}</button></div>
+  <div class="pager11"><button id="prev11" aria-label="Previous lesson" ${p===begin ? "disabled" : ""}>${icon("chevron-left")}</button><span>${lessonLabel(c,p)}</span><button id="next11" aria-label="Next lesson" ${p === endPos-1 ? "disabled" : ""}>${icon("chevron-right")}</button></div>
   <div class="stretch"></div><span id="progress26"></span><button type="button" id="guidebook" class="subtle">Guide</button></div>
   <div class="grid26"><div><div id="viewport"></div><section class="card brief26">
    <div class="overline">${icon("compass")} Module ${r.j + 1} · ${esc(u.title)}</div>
@@ -608,8 +608,8 @@ export function workshop({
             feedback("");$("result26").hidden=$("replay26").hidden=true;
             return;
           }
-          if (s === t.start) delete v.drafts[draftKey(i)];
-          else v.drafts[draftKey(i)] = s;
+          if (s === t.start) delete v.drafts[ids[i]];
+          else v.drafts[ids[i]] = s;
           if (!busy) {
             feedback("");
             $("result26").hidden = true;
@@ -833,13 +833,13 @@ export function workshop({
       return;
     }
     if (!review && binding && t.spec?.crewAssignment) {
-      if (v.drafts[nameKey] !== binding) delete v.drafts[draftKey(2)];
+      if (v.drafts[nameKey] !== binding) delete v.drafts[ids[2]];
       v.drafts[nameKey] = binding;
       tasks[2] = crewArrival(binding);
     }
     if (!review) {
-      if (src === t.answer) delete v.drafts[draftKey(i)];
-      else v.drafts[draftKey(i)] = src;
+      if (src === t.answer) delete v.drafts[ids[i]];
+      else v.drafts[ids[i]] = src;
     }
     pass(t);
   }

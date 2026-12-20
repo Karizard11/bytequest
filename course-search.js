@@ -1,4 +1,4 @@
-import { learnPaths as academyPaths, catalogue as library } from "./paths26";
+import { learnPaths as academyPaths, catalogue as library } from "./src/curriculum/catalogue";
 
 // Search by name or common spelling without changing the displayed course title.
 export function searchText(text) {

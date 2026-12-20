@@ -7,7 +7,7 @@ function bundle(contents){
   new Function("module","exports",result.outputFiles[0].text)(mod,mod.exports)
   return mod.exports
 }
-const {library,plan,projectChecks}=bundle("export * from './paths26'; export * from './project-checks'")
+const {library,plan,projectChecks}=bundle("export * from './src/curriculum/catalogue'; export * from './project-checks'")
 const {checkGit,repository}=bundle("export * from './git-engine'")
 const course=library.find(c=>c.id==="gitops101")
 const task=n=>plan(course.ci,n-1).tasks.at(-1)

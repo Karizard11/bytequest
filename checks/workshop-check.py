@@ -175,7 +175,7 @@ def relay_cards(p):
     # Exercise every prediction panel at phone width without having to earn
     # 1,100 projects. The separate play_relay flow uses the actual course UI.
     source=subprocess.check_output(["node","-e",'''process.stdout.write(require("esbuild").buildSync({
- stdin:{contents:"export * from './project-relay';export * from './paths26'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './project-relay';export * from './src/curriculum/catalogue'",resolveDir:process.cwd()},
  format:"iife",globalName:"RelaySweep",bundle:true,write:false
 }).outputFiles[0].text)'''],text=True)
     p.add_script_tag(content=source)

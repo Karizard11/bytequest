@@ -5,7 +5,7 @@ function bundle(contents){
   return buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text;
 }
 const mod={exports:{}};
-new Function("module","exports","require",bundle("export * from './paths26'; export * from './shell'; export * from './project-checks'; export * from './src/lessons/review'; export * from './src/state/learning'; export * from './src/state/progress'"))(mod,mod.exports,require);
+new Function("module","exports","require",bundle("export * from './src/curriculum/catalogue'; export * from './shell'; export * from './project-checks'; export * from './src/lessons/review'; export * from './src/state/learning'; export * from './src/state/progress'"))(mod,mod.exports,require);
 const {library,plan,runShell,checkShell,cronError,projectChecks,restoreVoyage,recordTask,taskId,repairSession}=mod.exports;
 const linux=library.find(c=>c.id==="linux");
 const task=n=>plan(linux.ci,n-1).tasks.at(-1);

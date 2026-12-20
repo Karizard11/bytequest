@@ -4,7 +4,7 @@ const assert=require("node:assert/strict")
 const {buildSync}=require("esbuild")
 const m={exports:{}}
 new Function("module","exports","require",buildSync({
- stdin:{contents:"export * from './paths26';export * from './teaching';export * from './basics-recall'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/curriculum/catalogue';export * from './teaching';export * from './basics-recall'",resolveDir:process.cwd()},
  platform:"node",bundle:true,write:false
 }).outputFiles[0].text)(m,m.exports,require)
 const {library,plan,prepareGuide,recallExamples}=m.exports

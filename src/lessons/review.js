@@ -1,5 +1,5 @@
 import {dueTasks} from "../state/learning";
-import {library, plan, question} from "../../paths26";
+import {library, plan, question} from "../curriculum/catalogue";
 import {crewArrival} from "../../application";
 
 // Reconstruct a fresh exercise from the course. A review never loads a learner's

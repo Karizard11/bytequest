@@ -1,9 +1,8 @@
-import {transfers} from './ai-finals'
-import {firstDecisions} from './first-decisions'
-import {reviews} from './ai-finals'
-import topics from './ai-topics.json'
-import {experiment,artifact} from './ai-labs'
-import {programs,codeTask} from './ai-code'
+import {transfers,reviews} from '../../ai-finals'
+import {firstDecisions} from '../../first-decisions'
+import topics from '../../ai-topics.json'
+import {experiment,artifact} from '../../ai-labs'
+import {programs,codeTask} from '../../ai-code'
 const icons=['compass','terminal','panel-top','git-branch','braces','book-open','search','route','hammer','table-properties']
 const labNames=['Newsroom','Prompt lab','Prototype lab','Review queue','Fit a model','Train a bigram','Search lab','Agent simulator','Skill workshop','Release lab']
 const verb=['Write a verified notice','Draft a prompt','Design a kiosk','Implement the rule','Compute a result','Program a model','Write a retrieval rule','Program a tool decision','Write a skill','Calculate the metric']

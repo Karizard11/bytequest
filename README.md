@@ -14,7 +14,7 @@ Open the XP counter for the Workshop Shop, optional daily goals and your badge c
 
 ## Repository layout
 
-The game shell and domain content live at the root. Adventure, lessons, play tools, feedback, island systems and profile state live in `src/`. Node tests are in `tests/`, Python browser checks in `checks/` and developer documents in `docs/`. See the [code map](docs/code-map.md) to find the module for a feature and the [playtest guide](docs/playtest-guide.md) to run a session with beginners. **Settings → Playtest log** records a session on the device for that guide.
+The game shell and domain content live at the root. Adventure, curriculum planning, lessons, play tools, feedback, island systems and profile state live in `src/`. Node tests are in `tests/`, Python browser checks in `checks/` and developer documents in `docs/`. See the [code map](docs/code-map.md) to find the module for a feature and the [playtest guide](docs/playtest-guide.md) to run a session with beginners. **Settings → Playtest log** records a session on the device for that guide.
 
 ## Build and play
 

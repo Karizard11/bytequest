@@ -545,10 +545,40 @@ def check_sql(p):
     assert not errors, errors
 
 
+def check_draft_resume(p):
+    """Open a previous workshop draft and verify editing, autosave and reload."""
+    p.set_default_timeout(12000)
+    errors=[]
+    p.on("pageerror",lambda error: errors.append(str(error)))
+    p.add_init_script("""if (!localStorage.getItem("bytequest.save.v1")) {
+        localStorage.setItem("bytequest.save.v1",JSON.stringify({
+            version:1,idx:0,language:"Python",drafts:{},done:[],
+            academy:{marks:{},drafts:{},recent:{},page:"study26"},
+            voyage:{
+                notes:{active26:1,recent26_0:4,step26_learn26_0_3py14:1,curriculum13:1,notebook:true},
+                drafts:{learn26_0_3py14_sequence_app1:"print(42)"}
+            }
+        }))
+    }""")
+    p.goto(url,timeout=90000)
+    editor=p.locator("#editor26 .cm-content")
+    assert editor.inner_text().strip()=="print(42)"
+    if p.is_visible("#try26"): p.click("#try26")
+    editor.click()
+    p.keyboard.press("ControlOrMeta+a")
+    p.keyboard.insert_text("print(43)")
+    p.wait_for_function("""() => JSON.parse(localStorage.getItem("bytequest.save.v1"))
+        .voyage.drafts["learn26_0_3:py14:1"]==="print(43)" """)
+    p.reload(timeout=90000)
+    assert editor.inner_text().strip()=="print(43)"
+    assert not errors,errors
+    print("Workshop draft conversion, edit and reload passed",flush=True)
+
 with sync_playwright() as pw:
     webkit = 'webkit' in sys.argv
     browser = pw.webkit.launch() if webkit else pw.chromium.launch() if 'chromium' in sys.argv else pw.chromium.launch(channel='chrome')
     try:
+        check_draft_resume(browser.new_page(offline=not webkit,reduced_motion="reduce"))
         check(browser.new_page(viewport=dict(width=1366,height=820),offline=not webkit,reduced_motion='reduce'))
         check_sql(browser.new_page(viewport=dict(width=390,height=844),offline=not webkit,reduced_motion='reduce'))
         check_projects(browser.new_page(viewport=dict(width=1366,height=820),offline=not webkit,reduced_motion='reduce'))

@@ -1,7 +1,7 @@
 const test=require("node:test"),assert=require("node:assert/strict")
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './visual-courses';export * from './visual-review';export * from './interpreter';export * from './dev-labs';export * from './os-labs';export * from './web-labs';export * from './paths26'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './visual-courses';export * from './visual-review';export * from './interpreter';export * from './dev-labs';export * from './os-labs';export * from './web-labs';export * from './src/curriculum/catalogue'",resolveDir:process.cwd()},
  bundle:true,platform:"node",write:false
 }).outputFiles[0].text)(m,m.exports,require)
 const {machine,visualCourses,catalogue,plan,resumeAt,earned}=m.exports

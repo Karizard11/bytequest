@@ -1,6 +1,6 @@
 const fs=require('node:fs'),{buildSync}=require('esbuild'),assert=require('node:assert/strict')
 const m={exports:{}}
-const entry="export * from './project-lesson'; export * from './paths26'; export * from './project-briefs'; export * from './project-checks'; export {restoreVoyage,voyageXP} from './src/state/progress'"
+const entry="export * from './project-lesson'; export * from './src/curriculum/catalogue'; export * from './project-briefs'; export * from './project-checks'; export {restoreVoyage,voyageXP} from './src/state/progress'"
 const bundle=buildSync({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text
 new Function('module','exports','require',bundle)(m,m.exports,require)
 const {library,projectFor,projectKey,projectChecks,gates,trialResult,restoreVoyage,voyageXP}=m.exports

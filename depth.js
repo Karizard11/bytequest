@@ -87,7 +87,6 @@ export function addDepth(library,plan){
    }
    append(chapter.title,items,'Applied lab')
   })
-  c.practicumStart=c.lessons.length
   for(const spec of route.filter(s=>!packs[s])){
    const source=byId.get(spec.startsWith('#')?'studio'+spec.slice(1):spec.slice(1))
    if(!source||source===c)throw Error('Invalid course link '+spec+' in '+c.id)

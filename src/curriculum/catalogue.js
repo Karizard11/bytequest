@@ -1,28 +1,29 @@
-import {htmlFoundation} from './html-foundations'
-import {javascriptFoundation} from './javascript-foundations'
-import {foundation} from './python-foundations'
-import {operations} from './operations13'
-import {visualCourses} from './visual-courses'
-import {organise} from './src/lessons/curriculum'
-import {addDepth} from './depth'
-import {sqlFoundation,sqlPrediction} from './sql-foundations'
-import {cssFoundation} from './css-foundations'
-import {gaugeFor} from './gauge'
-import {beaconCase} from './beacon-cases'
-import {studioFor} from './specialists'
-import {benchUnits} from './test-bench'
-import {lessonContext} from './context-guide'
-import {beaconPlan,beaconTitle} from './beacon'
-import {transferCheck} from './foundation-checks'
-import {improveReview} from './workshop-review'
-import {opening} from './opening-workshops'
-import {beginnerPlan,syntaxCheck,conceptGuide} from './teaching'
-import {application,crewPlan} from './application'
-import {aiCourses,aiPlan} from './ai27'
-import {cases} from './incidents26'
-import raw from './courses26.json'
-import kits from './kits.json'
-import {courses} from './catalog'
+import {stageKey} from "../state/lesson-keys"
+import {htmlFoundation} from '../../html-foundations'
+import {javascriptFoundation} from '../../javascript-foundations'
+import {foundation} from '../../python-foundations'
+import {operations} from './operations'
+import {visualCourses} from '../../visual-courses'
+import {organise} from '../lessons/curriculum'
+import {addDepth} from '../../depth'
+import {sqlFoundation,sqlPrediction} from '../../sql-foundations'
+import {cssFoundation} from '../../css-foundations'
+import {gaugeFor} from '../../gauge'
+import {beaconCase} from '../../beacon-cases'
+import {studioFor} from '../../specialists'
+import {benchUnits} from '../../test-bench'
+import {lessonContext} from '../../context-guide'
+import {beaconPlan,beaconTitle} from '../../beacon'
+import {transferCheck} from '../../foundation-checks'
+import {improveReview} from '../../workshop-review'
+import {opening} from '../../opening-workshops'
+import {beginnerPlan,syntaxCheck,conceptGuide} from '../../teaching'
+import {application,crewPlan} from '../../application'
+import {aiCourses,aiPlan} from './ai-courses'
+import {cases} from './chapter-cases'
+import raw from '../../courses26.json'
+import kits from '../../kits.json'
+import {courses} from '../../catalog'
 
 // Stable anchor indices keep all existing drafts, missions, links and island rewards intact.
 export const library=raw.map(({i,id,name,goal,prior,units})=>{
@@ -78,7 +79,11 @@ export const cleared=(s,v,r)=>{
  }
  return !!v.wins[r.key]
 }
-export const earned=(s,v,c)=>c.lessons.slice(0,c.mainCount).filter(r=>cleared(s,v,r)).length
+export function earned(s,v,c){
+ let count=0
+ for(let p=0;p<c.mainCount;p++)if(cleared(s,v,c.lessons[p]))count++
+ return count
+}
 export function resumeAt(s,v,c){
  let p=(v.notes['recent26_'+c.ci]||0)-1
  if(!c.lessons[p])p=c.visual?0:Math.max(0,originalPos(c.ci,s.recent[c.id]))
@@ -103,7 +108,7 @@ const recallUnit=j=>j<3?Math.max(0,j-1):j-3
 // Keep completed review exercises accessible through their original lesson.
 // Never skip the main exercise or replace a draft already in progress.
 export function studyTasks(model,state,notes,key) {
- if(notes["step26_"+key+(model.revision||"")])return model.tasks
+ if(notes[stageKey(key,model.revision)])return model.tasks
  return model.tasks.filter(t=>!t.linked || state.marks[t.l.key]!==7)
 }
 function relatedLab(l,[code,,name]){
@@ -114,7 +119,7 @@ function relatedLab(l,[code,,name]){
 // Keep calls stateless. Comparing the two raw plans also works when jumping
 // directly into a checkpoint or restoring a lesson in the middle of a course.
 const questionKey=t=>JSON.stringify([t.prompt,t.answer])
-import {readablePrediction} from './prediction-inputs'
+import {readablePrediction} from '../../prediction-inputs'
 export function plan(ci,p){
  if(!library[ci])return visualCourses.find(c=>c.ci===ci).lessons[p].model
  const model=lessonPlan(ci,p)
@@ -189,7 +194,7 @@ function lessonPlan(ci,p){
  const beginner=beginnerPlan(ci,p,question)
  if(beginner)return beginner
  if(ci===0 && p===5)return crewPlan(question)
- if(kind==='Existing')return {legacy:r.old}
+ if(kind==='Existing')return {anchorIndex:r.old}
  const now=facts(c,j),prev=facts(c,Math.max(0,j-1))
  // Build alternatives from the learner's history only. The old circular pool
  // pulled future subjects into both the question and the comparison tab.

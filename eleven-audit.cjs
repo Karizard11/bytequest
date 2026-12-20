@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),fs=require("node:fs")
-const out=require("esbuild").buildSync({stdin:{contents:"export * from './paths26';export * from './teaching'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false}).outputFiles[0].text
+const out=require("esbuild").buildSync({stdin:{contents:"export * from './src/curriculum/catalogue';export * from './teaching'",resolveDir:process.cwd()},bundle:true,platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function("module","exports","require",out)(m,m.exports,require)
 const {library,plan,prepareGuide}=m.exports
@@ -17,7 +17,7 @@ for(const c of library){
   const row=[c.name,r.optional?r.p-c.mainCount+1:r.p+1,r.group,r.studio?.release?'Delivery':r.foundation?.mode||r.kind,r.title,c.kit?'Studio':'Academy',r.kind==='Shared'?library[r.studio.source].name:'',r.creditKey||r.key,r.skill.requires,r.skill.teaches,r.skill.goal,r.skill.refs.map(x=>x.key).join(' / '),r.track!=null?c.design.branches[r.track].name:'']
   if(r.optional){optional.push(row);continue}
   lessons.push(row)
-  if(model.legacy!=null)continue
+  if(model.anchorIndex!=null)continue
   const tasks=model.tasks
   for(const [index,t] of tasks.entries()){
    if(!c.kit && r.p<10 && t.choices){

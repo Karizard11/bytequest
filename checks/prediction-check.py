@@ -12,7 +12,7 @@ source="""
 const {buildSync}=require("esbuild")
 const app={exports:{}}
 new Function("module","exports","require",buildSync({
- stdin:{contents:"export * from './paths26';export * from './teaching'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/curriculum/catalogue';export * from './teaching'",resolveDir:process.cwd()},
  platform:"node",bundle:true,write:false
 }).outputFiles[0].text)(app,app.exports,require)
 const {library,plan,prepareGuide}=app.exports

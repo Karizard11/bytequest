@@ -1,7 +1,7 @@
 import {projectKey,projectFor,gates} from '../../project-briefs'
 import {portrait} from "./byte";
 import {equipment,rank} from "../state/collection";
-import {cleared,resumeAt} from "../../paths26";
+import {cleared,resumeAt} from "../curriculum/catalogue";
 import {dockSummary} from "../lessons/review";
 
 export function adventure({state,v,library,mount,show,home,open,xp,reviews,review,esc,route,commit,capstone,build},course,chapter){

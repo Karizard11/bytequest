@@ -44,7 +44,7 @@ export function completedDrafts(save, activeLesson) {
     if (lesson !== activeLesson && academy.marks[lesson] === 7) completed.push([academy.drafts, slot]);
   }
   for (const slot of Object.keys(voyage?.drafts || {})) {
-    const match = /^(learn26_(\d+)_(\d+))_.*(?:app|rover|s)\d+$/.exec(slot);
+    const match = /^(learn26_(\d+)_(\d+))(?:_.*(?:app|rover|s)|:[\w-]*:)\d+$/.exec(slot);
     if (!match || !voyage.wins[match[1]]) continue;
     const active = academy?.page === "study26" && voyage.notes.active26 === +match[2]+1 &&
       voyage.notes["recent26_"+match[2]] === +match[3]+1;

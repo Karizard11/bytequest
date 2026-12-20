@@ -3,7 +3,7 @@ const assert=require("node:assert/strict")
 const esbuild=require("esbuild")
 const bundle=contents=>esbuild.buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",format:"cjs",bundle:true,write:false}).outputFiles[0].text
 const mod={exports:{}}
-new Function("module","exports","require",bundle("export * from './paths26';export * from './project-checks';export * from './project-briefs';export * from './design-course';export * from './design-systems';export * from './edge-cases'"))(mod,mod.exports,require)
+new Function("module","exports","require",bundle("export * from './src/curriculum/catalogue';export * from './project-checks';export * from './project-briefs';export * from './design-course';export * from './design-systems';export * from './edge-cases'"))(mod,mod.exports,require)
 const {library,plan,projectChecks,projectFor,designIds,burst,cases}=mod.exports
 const records=[]
 for(const c of library.filter(c=>designIds.includes(c.id))){

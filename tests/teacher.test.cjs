@@ -155,8 +155,8 @@ test("HTML, CSS and SQL teach mission syntax and give individual feedback",()=>{
   let count=0
   for(const r of c.lessons.slice(0,c.mainCount)){
    const model=api.plan(c.ci,r.p)
-   if(model.legacy!=null){
-    const l=c.base.lessons[model.legacy]
+   if(model.anchorIndex!=null){
+    const l=c.base.lessons[model.anchorIndex]
     if(!l.missionExample)continue
     count++
     const [sample,note]=l.missionExample

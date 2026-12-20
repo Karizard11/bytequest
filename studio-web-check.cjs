@@ -4,7 +4,7 @@ const fs=require("node:fs"),path=require("node:path"),os=require("node:os")
 const {spawnSync,execFileSync}=require("node:child_process")
 const {buildSync}=require("esbuild")
 const m={exports:{}}
-const src=buildSync({stdin:{contents:"export {relayItem} from './project-relay';export * from './voyage';export * from './paths26';export * from './workshop-batch'",resolveDir:__dirname},platform:"node",bundle:true,write:false,minify:true})
+const src=buildSync({stdin:{contents:"export {relayItem} from './project-relay';export * from './voyage';export * from './src/curriculum/catalogue';export * from './workshop-batch'",resolveDir:__dirname},platform:"node",bundle:true,write:false,minify:true})
 new Function("module","exports","require",src.outputFiles[0].text)(m,m.exports,require)
 const {tours,kitFiles,library,plan,workshopFiles}=m.exports
 const relay=process.argv.includes("--relay")

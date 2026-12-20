@@ -1,5 +1,5 @@
 import {gates,projectFor} from './project-briefs'
-import {cases} from './incidents26'
+import {cases} from './src/curriculum/chapter-cases'
 const tidy=s=>String(s??'').replace(/~([^~\n]+)~/g,'$1').replace(/\.{2}$/,'.')
 // A second, ungraded view into each subject. Only use material already
 // introduced in this chapter or during a preceding chapter.

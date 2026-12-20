@@ -17,7 +17,7 @@ import {routeButtons,connectRoutes} from '../../compare-studio'
 import {courseFamily,courseTier} from "../../course-search"
 import {courseBrowser} from '../adventure/library'
 import {visualLesson,visualOutline} from '../../visual-labs'
-import {catalogue as library,originalPos,earned,cleared,resumeAt} from '../../paths26'
+import {catalogue as library,originalPos,earned,cleared,resumeAt} from '../curriculum/catalogue'
 import {connectLesson} from '../../project-lesson'
 import {projectRoom,ribbon,milestone} from '../../project-room'
 import {gates,projectKey} from '../../project-briefs'

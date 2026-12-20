@@ -40,7 +40,7 @@ if(left.size)throw Error("Assign the new paths to a work group · "+[...left.key
 // outputs can be intentional, for example when demonstrating invariants.
 function predictionReview(){
   const bundle=require("esbuild").buildSync({
-    stdin:{contents:"export * from './paths26';export * from './project-relay';export * from './edge-cases'",resolveDir:process.cwd()},
+    stdin:{contents:"export * from './src/curriculum/catalogue';export * from './project-relay';export * from './edge-cases'",resolveDir:process.cwd()},
     platform:"node",bundle:true,write:false,
   }).outputFiles[0].text
   const target={exports:{}}
