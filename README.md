@@ -184,6 +184,8 @@ Run `node --test relay.test.cjs` to check every project, queue and save rule. Us
 
 The 17 dashboard paths using `series-python.js` reserve a fourth example for the closing question. Each chapter asks about a specific field or nested result. `python3 workshop-check.py relay workers chromium` runs the fourth example and compares the answer with the displayed value. The course tracker counts revised closing prompts separately from revised project briefs.
 
+In the eight language courses and Studios 28–32, 35 and 37–45, practice asks for a pair of output lines. Use **Trace your submitted code** after the code passes. Each committed prediction moves to another input when you next practise that project. Leaving before you choose an answer keeps the same input for your next attempt. The six inputs are part of the exercise checks.
+
 ### Prediction checks
 
 Use `python3 prediction-check.py` after building. Append `webkit` for a second browser. Both runs cover 30 paths at phone width plus native focus and submit behavior. For the portable exercises run `python3 port-native.py --mode forecasts` with the SDKs above and `python3 prediction-java.py` with a JDK and Maven. The latter checks Java results and Maven profile selection in temporary projects. Maven may need to download the resources plugin on the first run.

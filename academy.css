@@ -324,6 +324,9 @@ dialog:has(#backCode){max-width:min(96vw,690px)}
 .relayIntro small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:#c3d2e5}
 .relayCheck h3:first-child{margin-top:0;scroll-margin-top:100px}
 .relayCheck p{white-space:pre-wrap}
+.relayCheck .relayTrace{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;max-width:100%;padding:12px;border-radius:10px;font:13px/1.55 ui-monospace,monospace;background:#091923;color:#cceee6}
+.relayCheck .relayCode summary{cursor:pointer;color:var(--mint);font-size:14px}
+.relayCheck [data-relay]{overflow-wrap:anywhere;white-space:normal;min-width:0}
 #relayNote{scroll-margin-top:100px}
 #relayExplain{margin-top:12px}
 #relayExplain[hidden]{display:none}

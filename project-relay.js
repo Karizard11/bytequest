@@ -1,3 +1,4 @@
+import {decisionTrace,traceHint} from "./relay-trace"
 import {relayHint} from "./relay-hints"
 import {plan} from "./paths26"
 import {cases,projectSpec} from "./edge-cases"
@@ -30,7 +31,7 @@ export function relayRound(c,v){
  return [a,third,b].filter(Boolean)
 }
 
-export function relayItem(c,r){
+export function relayItem(c,r,previous){
  const original=plan(c.ci,r.p).tasks[0]
  const pair=objectTracks[c.id]?objectExercise(c.id,r.j,6,true):null
  const report=reportTask(c,r.j,original)
@@ -38,7 +39,8 @@ export function relayItem(c,r){
  const application=interfaceRevision(c,r.j,original)||toolsRevision(c,r.j,original)
  const revision=application?.task||webRevision(c,r.j,original)||coreRevision(c,r.j,original)
  const reading=report&&reportReading(c.id,r.j,report.spec.fieldLab.labels)
- const edge=application?.edge||pair?.edge||reading?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
+ const trace=decision&&decisionTrace(decision,previous)
+ const edge=trace?.edge||application?.edge||pair?.edge||reading?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
  const task=pair?{...original,caption:"Two-step preview · "+c.units[r.j].title,
   topic:pair.topic,answer:pair.answer,spec:pair.spec,
   hint:"Write down two proposed values. Start the second calculation from the first proposal. A read after either preview should still find the original value.",
@@ -47,7 +49,7 @@ export function relayItem(c,r){
  const mode=revision||decision||report||pair?"New brief":"Rebuild"
  const lead=(revision?"A requirement changed. Test your revision against the supplied cases.":decision?"Use the supplied data to answer two new questions. Test your reasoning on the first input.":pair?"Quote two changes in order without committing either one.":report?"The output format has changed. Read the new request before you write.":"Rebuild from memory. Check the requirements before you write.")+
   " Debug as often as you like. Opening a hint or solution marks this attempt as supported."
- return {ci:c.ci,courseId:c.id,chapter:r.j,p:r.p,key:r.key,title:r.title,edge,relay:{helped:false,errors:0},model:{lead,mode,tasks:[task]}}
+ return {trace,ci:c.ci,courseId:c.id,chapter:r.j,p:r.p,key:r.key,title:r.title,edge,relay:{helped:false,errors:0},model:{lead,mode,tasks:[task]}}
 }
 
 export function relayButton(c,v){
@@ -67,6 +69,7 @@ export function relayEvent(relay,event){
 export function finishRelay(v,item,answer,now=Date.now()){
  const {helped,errors}=item.relay
  const result={at:now,helped,errors,predicted:answer===item.edge[1]}
+ if(item.trace)result.trace=item.trace.index
  v.relay[item.key]=result
  return result
 }
@@ -95,7 +98,7 @@ export function predictionAttempt(review){
   if(!results){
    first=value
    results=review.finish(first)
-   if(value!==answer)return {stage:"retry",hint:relayHint(review.courseId,review.chapter,review.edge,value)}
+   if(value!==answer)return {stage:"retry",hint:review.trace?traceHint(review,value):relayHint(review.courseId,review.chapter,review.edge,value)}
   }else if(!reveal){
    if(retried||value===first)return
    retried=true
@@ -108,7 +111,7 @@ export function predictionAttempt(review){
  }
 }
 
-export function relayPrediction(host,review,esc){
+export function relayPrediction(host,review,esc,submitted){
  const [prompt,answer,a,b,why]=review.edge
  const choices=[answer,a,b]
  for(let i=2;i>0;i--){
@@ -116,7 +119,9 @@ export function relayPrediction(host,review,esc){
   ;[choices[i],choices[j]]=[choices[j],choices[i]]
  }
  const choose=predictionAttempt(review)
- host.innerHTML='<section class="rewardCard relayCheck"><h3 tabindex="-1">Predict the edge case</h3><p>'+esc(prompt)+'</p>'+
+ const example=review.trace?'<pre class="relayTrace" aria-label="Input for this run">'+esc(review.trace.input.trim())+'</pre>':""
+ const traceCode=review.trace&&submitted?'<details class="relayCode"><summary>Trace your submitted code</summary><pre class="relayTrace">'+esc(submitted)+'</pre></details>':""
+ host.innerHTML='<section class="rewardCard relayCheck"><h3 tabindex="-1">Predict the edge case</h3>'+example+'<p>'+esc(prompt)+'</p>'+traceCode+
   '<p id="relayNote" tabindex="-1">Your first prediction counts. If you miss it, try again with a hint.</p>'+
   '<div class="rewardOptions">'+choices.map((x,i)=>'<button type="button" class="subtle" data-relay="'+i+'">'+esc(x)+'</button>').join("")+
   '</div><button type="button" class="subtle" id="relayExplain" hidden>Show reasoning</button></section>'
@@ -138,10 +143,10 @@ export function relayPrediction(host,review,esc){
   }
   const {first,results,corrected}=state
   const heading=corrected?"Corrected with a hint":first===answer?"Correct prediction":"Compare your prediction"
-  panel.innerHTML='<h3 tabindex="-1">'+heading+'</h3><p>'+esc(prompt)+'</p>'+
+  panel.innerHTML='<h3 tabindex="-1">'+heading+'</h3>'+example+'<p>'+esc(prompt)+'</p>'+traceCode+
    (first===answer?"":'<p>Your first choice was '+esc(first)+'. Try this project again later for independent credit.</p>')+
    '<p><b>'+esc(answer)+'</b> · '+esc(why)+'</p>'+
-   (review.model.tasks[0].why===why?"":'<details><summary>Project feedback</summary><p>'+esc(review.model.tasks[0].why)+'</p></details>')+
+   (review.trace||review.model.tasks[0].why===why?"":'<details class="relayFeedback"><summary>Project feedback</summary><p>'+esc(review.model.tasks[0].why)+'</p></details>')+
    (review.last?summary(results,esc):"")+
    '<button type="button" class="primary" id="continue26">'+(review.last?"Back to course":"Next project")+'</button>'
   panel.querySelector("button").onclick=review.next

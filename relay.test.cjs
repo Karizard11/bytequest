@@ -17,7 +17,8 @@ if(process.argv.includes("--cases")){
   const t=item.model.tasks[0]
   const reading=t.spec.fieldLab?.report&&m.exports.reportReading(c.id,r.j,t.spec.fieldLab.labels)
   const dashboard=reading?{...reading,input:m.exports.pythonBanks[c.id][r.j].cases[0]}:undefined
-  return {dashboard,near:t.spec.toolsRevision?toolMiss(c.id,r.j,t.answer):t.spec.interfaceRevision?interfaceMiss(c.id,r.j,t.answer):t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+  const retry=item.trace?relayItem(c,r,{trace:item.trace.index}).edge[1]:undefined
+  return {dashboard,retry,near:t.spec.toolsRevision?toolMiss(c.id,r.j,t.answer):t.spec.interfaceRevision?interfaceMiss(c.id,r.j,t.answer):t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
  })))
 }else{
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
@@ -157,6 +158,32 @@ if(process.argv.includes("--cases")){
   }
   assert.equal(revisions.size,7)
   assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,1100)
+ })
+ test("Decision projects visit six different non-demo inputs and restore the next one after a reload",()=>{
+  let projects=0
+  for(const {c,r,item} of all){
+   if(!item.trace)continue
+   const v=restoreVoyage(),seen=new Set()
+   for(let i=0;i<6;i++){
+    const next=relayItem(c,r,v.relay[r.key])
+    const {replay}=next.model.tasks[0].spec
+    const {index,input}=next.trace
+    assert.equal(index,i+1)
+    seen.add(input)
+    assert.equal(input,replay[i+1][0])
+    assert.notEqual(input,replay[0][0])
+    assert.equal(next.edge[1],replay[i+1][1].split("\n").join(" · "))
+    assert.equal(new Set(next.edge.slice(1,4)).size,3)
+    assert.notEqual(next.edge[0],m.exports.cases[c.id][r.j][0])
+    const result=finishRelay(v,next,next.edge[i%2?1:2],i+1)
+    assert.equal(result.trace,index)
+    v.relay=restoreVoyage({relay:v.relay}).relay
+   }
+   assert.equal(seen.size,6)
+   assert.equal(relayItem(c,r,v.relay[r.key]).trace.index,1)
+   projects++
+  }
+  assert.equal(projects,230)
  })
  test("Each series dashboard asks about one named field from the unused run",()=>{
   const prompts=new Set()

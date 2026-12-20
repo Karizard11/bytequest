@@ -16,6 +16,7 @@ export function restoreRelay(raw) {
     if (typeof row.helped !== "boolean" || typeof row.predicted !== "boolean") continue;
     if (!Number.isSafeInteger(row.errors) || row.errors < 0) continue;
     records[key] = {at:row.at, helped:row.helped, predicted:row.predicted, errors:row.errors};
+    if (Number.isInteger(row.trace) && row.trace >= 1 && row.trace <= 6) records[key].trace = row.trace;
   }
   return records;
 }

@@ -169,7 +169,13 @@ def relay_cards(p):
           saves++
           check(x===wrong,"first choice")
           return [{title:r.title,helped:false,predicted:false}]
-       }},esc)
+       }},esc,data.model.tasks[0].answer)
+       if(data.trace){
+         check(host.querySelector(".relayTrace").textContent===data.trace.input.trim(),"tracing input")
+         check(host.querySelector(".relayCode pre").textContent===data.model.tasks[0].answer,"code as text")
+         host.querySelector(".relayCode").open=true
+         width("solution")
+       }
        width("open")
        check(button(right)&&button(a)&&button(b),"three choices")
        button(wrong).click()
@@ -188,7 +194,7 @@ def relay_cards(p):
        check(host.querySelector("p b").textContent===String(right),"answer shown")
        check(host.textContent.includes("Round complete · 0 / 1"),"first score kept")
        check(host.textContent.includes(why),"debrief")
-       check(!!host.querySelector("details")===(data.model.tasks[0].why!==why),"avoid repeating feedback")
+       check(!!host.querySelector(".relayFeedback")===(!data.trace&&data.model.tasks[0].why!==why),"avoid repeating feedback")
        width("done")
        host.querySelector("#continue26").click()
        check(saves===1&&advance===1,"one result")
@@ -349,7 +355,12 @@ def play_relay(p):
         p.click("#startRelay")
         check_blank()
         submit(t["answer"])
-        pick(t)
+        if t.get("retry"):
+            assert voyage()["relay"][t["key"]]["trace"]==1
+            pick({**t,"edge":[None,t["retry"]]})
+            assert voyage()["relay"][t["key"]]["trace"]==2
+        else:
+            pick(t)
         assert "Round complete · 1 / 1" in p.inner_text(".relayCheck")
         p.click("#continue26")
         assert snapshot()==before

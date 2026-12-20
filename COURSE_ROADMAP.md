@@ -562,3 +562,11 @@ The five AI systems courses and Studios 1, 4, 5, 8–11 and 15–19 now have 170
 ### Next teaching check
 
 Work on the 230 decision projects across 23 paths, then the 100 field dashboards and 70 revised web projects together. Prioritize tracing new data, explanations for common mistakes and checking the selected result against real execution. Preserve lesson credit and keep changed prompts separate from the eight audit targets.
+
+## Thirty-fifth delivery · Trace both outputs on another input
+
+The eight introductory language courses and Studios 28–32, 35 and 37–45 now close each project with a trace of the revised two-output program. The learner sees the declarations and can reopen their own submitted code. Both output lines count. A wrong answer prompts a check of the line that differs, or both lines when appropriate.
+
+- There are 230 projects with six cases each after the opening example. Cases come from each program’s seven tested runs. The next input changes on the first committed prediction, including a missed prediction. Retrying or leaving a draft alone does not move it again. The input index is the only extra stored field. Restoring older saves starts at the first input.
+- All 1,380 input selections and their output pairs passed the Node tests. Chromium ran all 1,060 worker projects. Chromium and WebKit completed a mixed round and 109 individual courses, checked that the second run uses the next input, and exercised 1,100 narrow prediction panels including the expanded code. The full suite passed.
+- 930 closing questions now differ from the original chapter prompt. The 17 paths listed in the tracker still reuse the original question. Verify the next group against the actual returned fields and web function results.

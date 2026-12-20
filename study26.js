@@ -770,7 +770,7 @@ export function workshop({
     if(relay){
       const result=relay.helped?"Solved with help":relay.errors?"Debugged without help":"Solved without help";
       feedback(result+" · Checks passed. Use your solution to predict the next result.",true);
-      relayPrediction($("actions26"),review,esc);
+      relayPrediction($("actions26"),review,esc,review.trace?ed.state.doc.toString():"");
       return;
     }
     if(review){

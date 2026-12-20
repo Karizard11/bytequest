@@ -316,7 +316,7 @@ function decision(course,n=0){
   function play(n){
    const r=round[n]
    if(!r)return back()
-   const item=relayItem(course,r)
+   const item=relayItem(course,r,v.relay[r.key])
    const review={...item,home:back,position:"Project "+(n+1)+" of "+round.length,
     last:n===round.length-1,next:()=>play(n+1),finish:answer=>{
      const result=finishRelay(v,item,answer)
