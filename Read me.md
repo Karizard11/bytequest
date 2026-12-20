@@ -12,6 +12,13 @@ Open **Learn → How Computers Work**. Flip a switch and watch the total change.
 
 Read the example, try the controls and enter your answer. Use **Free hint** at any time. The first correct answer earns 10 XP. Opening the solution after an attempt reduces that lesson to 5 XP. Each new completion counts toward your daily goal. Finish a chapter to export its record.
 
+Use **Guide** to search the course by topic. On later lessons you can also find a previous worked example beside your current draft. This costs no XP.
+
+- After HTML and introductory programming, try **How the Internet & Web Work**. Repair the ferry service’s requests in the simulated inspector.
+- After HTML and SQL, try **Secure Coding Basics**. Use only fictional data. The SQLite example works locally.
+- **From Browser to Local Projects** uses simulated terminal commands. Your files and Git repositories stay untouched.
+- In **Operating Systems & Concurrency**, compare two thread schedules. In **How Programming Languages Work**, inspect tokens, trees and values as you write tiny programs.
+
 ## Chapter projects
 
 Look for the mini-project at the end of each ten-lesson chapter through lesson 100 in Python, HTML, CSS, SQL, the six operations courses and the 50 courses described below. The first star is for passing the checks. Earn another by finishing without viewing a solution. Hints are fine. Predict what happens in a new situation for a bonus star. Try again if you miss, or return later and rerun the project. Your first result determines the independent star.
@@ -119,7 +126,7 @@ Open a course outline and expand **Extras** to find its linked projects. For exa
 
 ## What the counts mean
 
-67 Academy courses contain 8,009 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
+72 Academy courses contain 8,279 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
 
 Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 10 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
 

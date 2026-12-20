@@ -1,6 +1,6 @@
 export const localdev=[
 ["Find your project","paths","A project folder groups files that belong together. The simulated terminal uses Unix-style paths like those on macOS and Linux. It cannot touch your computer.",`
-Read the prompt|A shell reads commands. A prompt is the marker that says the shell is ready. In $ pwd only pwd is the command.|In $ ls what command would you type?|ls|Leave out the prompt marker.|Take only the word following the space.
+Read the prompt|A shell reads commands. A prompt is the marker that says the shell is ready. In $ pwd only pwd is the command. The command ls lists files.|In $ ls what command would you type to list files?|ls|Leave out the prompt marker.|Take only the word following the space.
 Check location|The working directory is your current folder. The command pwd prints its full path.|Write the command to print your working directory.|pwd|It reports your position without changing it.|Use the short command from the example.
 List nearby files|The command ls lists visible entries. A folder named src can hold source files.|Which command lists visible entries here?|ls|It lists the current directory by default.|Choose the command for listing names.
 Reveal hidden entries|Names beginning with a dot are normally hidden by ls. Use ls -a to include them.|Write a command to list entries including .env.|ls -a|The option asks for hidden entries too.|Add the option for all entries.

@@ -21,8 +21,8 @@ function network(h){
  })
 }
 export function response(method,path,type,body){
- if(!["/trips","/trips/7","/boats"].includes(path))return "404 · Unknown path"
- const allowed=path==="/boats"?["GET"]:path==="/trips"?["GET","POST"]:["GET","PUT","PATCH","DELETE"]
+ if(!["/trips","/trips/7","/boats","/timetable"].includes(path))return "404 · Unknown path"
+ const allowed=["/boats","/timetable"].includes(path)?["GET"]:path==="/trips"?["GET","POST"]:["GET","PUT","PATCH","DELETE"]
  if(!allowed.includes(method))return "405 · Allow "+allowed.join(", ")
  if(method==="GET")return "200 · Read "+path
  if(method==="DELETE")return "204 · No content"
@@ -33,7 +33,7 @@ export function response(method,path,type,body){
  return method==="POST"?"201 · New trip":"200 · Updated"
 }
 function requests(h,r){
- panel(h,[["method","Method",r.model.tasks[0].l?["POST"]:["GET","POST","PATCH","PUT","DELETE"]],["path","Path",["/trips","/boats","/trips/7","/unknown"]],["type","Content-Type",["application/json","text/plain"]],...(r.model.tasks[0].l?[]:[["body","JSON body",'{"seats":1}']])],({method,path,type,body,answer})=>{
+ panel(h,[["method","Method",r.model.tasks[0].l?["POST"]:["GET","POST","PATCH","PUT","DELETE"]],["path","Path",["/trips","/boats","/trips/7","/timetable","/unknown"]],["type","Content-Type",["application/json","text/plain"]],...(r.model.tasks[0].l?[]:[["body","JSON body",'{"seats":1}']])],({method,path,type,body,answer})=>{
   if(r.model.tasks[0].l)body=answer
   return "Offline request\n"+method+" "+path+"\nContent-Type: "+type+"\n"+(["GET","DELETE"].includes(method)?"":body+"\n")+"← "+response(method,path,type,body)
  })
@@ -52,16 +52,17 @@ function cache(h){
  panel(h,[["origin","Page",["https://bay.test","https://map.test"]],["allow","Allowed reader",["https://bay.test","https://map.test"]],["age","Age in seconds",80],["match","Version unchanged",true]],({origin,allow,age,match})=>
   "GET https://api.test/trips\n"+(age<60?"Fresh copy · max-age=60":match?"304 · reuse after check":"200 · replace old copy")+"\n"+(origin===allow?"Page may read":"Browser blocks reading"))
 }
-const broken=["POST /trips","POST /trips","Access-Control-Allow-Origin: https://map.test","Authorization: Bearer old",'GET /trips\nIf-None-Match: "t0"']
+const broken=["POST /timetable","POST /trips","Access-Control-Allow-Origin: https://map.test","Authorization: Bearer old",'GET /trips\nIf-None-Match: "t0"']
 export function inspect(i,src){
  const [first,second="",...rest]=src.trim().split(/\r?\n/)
  if(rest.length)return "Remove unexpected lines."
  const [method,path,extra]=first.trim().split(/\s+/)
  const header=(i===1||i===4?second:first).match(/^([\w-]+):\s*(.+)$/)
  const has=(name,value)=>header?.[1].toLowerCase()===name&&header[2].trim()===value
- if([0,1,4].includes(i)&&(extra||path!=="/trips"))return "Check the request line for /trips."
+ const target=i===0?"/timetable":"/trips"
+ if([0,1,4].includes(i)&&(extra||path!==target))return "Check the request line for "+target+"."
  if([2,3].includes(i)&&second)return "Use only one header."
- if(i===0)return method==="GET"&&!second?"":"405 · The timetable needs a single read request."
+ if(i===0)return method==="GET"&&!second?"":"405 · Allow GET. Use just the request line."
  if(i===1)return method!=="POST"?"Use the creation method.":has("content-type","application/json")?"":"415 · Body is ready. Check the media type."
  if(i===2)return has("access-control-allow-origin","https://bay.test")?"":"200 · Browser blocked the page. Check the exact origin."
  if(i===3)return has("authorization","Bearer fresh")?"":"401 · Check the renewed credential."

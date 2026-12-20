@@ -38,6 +38,20 @@ def verify(page,width):
             page.locator("#hintLab").evaluate("b=>b.click()")
             assert len(text("#labHint"))>=28
             page.locator("#hintLab").evaluate("b=>b.click()")
+            if n==9:
+                fill("#visualAnswer","draft")
+                click(".reviewExamples > summary")
+                click(".priorList summary")
+                page.fill(".reviewExamples input","zzzz")
+                assert "0 matches" in text(".reviewExamples")
+                click("#labGuide")
+                fill("#findLabTerm","zzzz")
+                assert "shorter word" in text("#labDefinitions")
+                fill("#findLabTerm","")
+                assert page.locator("#labDefinitions details").count()==len(answers)//10
+                click("#close")
+                assert page.input_value("#visualAnswer")=="draft"
+                click(".reviewExamples > summary")
             if ci==110:
                 if n==0:
                     click(".bitRow button:last-child")

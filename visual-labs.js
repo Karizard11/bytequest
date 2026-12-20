@@ -1,3 +1,4 @@
+import {openGuide,reviewExamples} from "./visual-review"
 import {finishLesson,chapterCard} from "./rewards-ui"
 import {safetyTools} from "./safety-labs"
 import {devTools} from "./dev-labs"
@@ -194,7 +195,7 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   <div class="labColumns">
   <section><div class="overline">${r.j+1} · ${esc(u.title)}</div><h1>${esc(r.title)}</h1>
   <p>${esc(u.summary)}</p><p class="labDemo">${esc(t.guide.sample)}</p>
-  <div id="labTool"></div></section>
+  <div id="labReview"></div><div id="labTool"></div></section>
   <section><div class="overline">Your turn · ${t.l?"Program":"Experiment"}</div>
   <h2 id="labPrompt">${esc(t.topic)}</h2>
   ${t.l?'<textarea id="visualAnswer" rows="8" maxlength="500" spellcheck="false" aria-labelledby="labPrompt"></textarea>':'<input id="visualAnswer" aria-labelledby="labPrompt" autocomplete="off" spellcheck="false" maxlength="120">'}
@@ -212,7 +213,8 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
  score()
  el("continueLab").hidden=!v.wins[r.key]
  el("outline").onclick=()=>outline(c)
- el("labGuide").onclick=()=>open("<h2>"+esc(c.name)+"</h2>"+c.units.map(unit=>"<h3>"+esc(unit.title)+"</h3><p>"+esc(unit.summary)+"</p>").join(""))
+ reviewExamples(el("labReview"),c,r,esc)
+ el("labGuide").onclick=()=>openGuide(c,r,open,esc)
  buttons(["backLab","aheadLab"],i=>show(c.ci,r.p+(i?1:-1)))
  el("continueLab").onclick=()=>last?outline(c):show(c.ci,r.p+1)
  input.oninput=()=>{
@@ -245,7 +247,7 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   if(!v.wins[r.key]){
    v.wins[r.key]=true
    v.lessonXP[r.key]=v.notes[guided]?5:10
-   const completion=finishLesson(c,r,state,v,{guided:!!v.notes[guided],blank:!!t.l,project:r.p===79&&c.id==="cs0"})
+   const completion=finishLesson(c,r,state,v,{guided:!!v.notes[guided],blank:!!t.l,project:last&&!!t.l})
    if(completion.rows)chapterCard(el("labChapter"),c,completion.rows,v,send,open,esc)
    message="+"+v.lessonXP[r.key]+" XP · "+completion.notes.map(note=>note+" · ").join("")
    refresh();score()

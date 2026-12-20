@@ -1,8 +1,12 @@
 // Flag first uses for review. Only a demonstrated example counts as evidence.
 // A later task, solution, starter, prompt or hint cannot teach an earlier step.
 const js=/\b(?:const|let|function|return|async|await|try|catch|new Set|new Map|typeof|instanceof)\b|\b(?:Number|Boolean|String|parseInt|parseFloat)(?=\()|\.(?:push|pop|shift|unshift|slice|splice|map|filter|reduce|flatMap|find|findIndex|some|every|includes|indexOf|sort|reverse|join|split|trim|toLowerCase|toUpperCase|startsWith|endsWith|replace|replaceAll|keys|values|entries|fromEntries|assign|freeze|has|add|get|set|delete|then|catch|all|resolve|reject|parse|stringify|querySelector|querySelectorAll|addEventListener|preventDefault|appendChild|removeChild|classList|textContent|innerHTML|getAttribute|setAttribute|getItem|setItem)\b|=>|\?\?|\?\./g
-const languages={cs0:"Byte machine",discrete:"Logic",cpp:"C++",java:"Java",rust:"Rust",go:"Go",lua:"Lua",ruby:"Ruby",php:"PHP",cs:"C#",py:"Python",js:"JavaScript",ts:"TypeScript",css:"CSS",html:"HTML",sql:"SQL",linux:"Shell",gitops101:"Git"}
+const languages={webnet:"HTTP",localdev:"Terminal",langbuild:"Mini",os:"Schedule",cs0:"Byte machine",discrete:"Logic",cpp:"C++",java:"Java",rust:"Rust",go:"Go",lua:"Lua",ruby:"Ruby",php:"PHP",cs:"C#",py:"Python",js:"JavaScript",ts:"TypeScript",css:"CSS",html:"HTML",sql:"SQL",linux:"Shell",gitops101:"Git"}
 const tokens={
+ HTTP:/\b(?:GET|POST|PUT|PATCH|DELETE|OPTIONS|Content-Type|Cache-Control|If-None-Match|Access-Control-Allow-Origin|Authorization|Bearer|Accept)\b/g,
+ Terminal:/\b(?:python3 -m venv|python -m pip install|python3 --version|node --version|git (?:clone|switch -c|add|diff(?: --staged)?)|npm run|ls(?: -a)?|pwd|cd)\b/g,
+ Mini:/\b(?:fn|then|else|let|if)\b|[+*>]/g,
+ Schedule:/\b[AB]{2,5}\b/g,
  "Byte machine":/\b(?:SET|LOAD|STORE|ADD|SUB|JMP|JZ|HALT)\b/g,
  Logic:/\b(?:NOT|AND|OR|XOR)\b/g,
  Python:/\b(?:def|class|lambda|yield|async|await|try|except|finally|raise|with|import|for|while|if|elif|else|return|break|continue)\b|\b(?:int|float|str|bool|list|dict|set|tuple|len|range|sum|min|max|sorted|reversed|enumerate|zip|map|filter|any|all|abs|round|open|isinstance|type|print|input)(?=\s*\()|\.(?:append|extend|pop|insert|remove|sort|reverse|strip|lstrip|rstrip|split|join|replace|lower|upper|title|startswith|endswith|find|count|get|keys|values|items|update|setdefault|add|discard|union|intersection|format|isdigit|isalpha|read|readline|readlines|write|fromkeys)\b/g,
@@ -23,6 +27,7 @@ const tokens={
 }
 function features(lang,src){
  if(!tokens[lang]||!src)return []
+ if(lang==="Schedule")return src.match(tokens.Schedule)?["turns"]:[]
  if(lang==="SQL")src=src.toUpperCase().replace(/\s+/g," ")
  if(!["CSS","HTML","Shell","Git"].includes(lang))src=src.replace(/"[^"\n]*"|'[^'\n]*'/g,'""')
  const out=Array.from(src.matchAll(tokens[lang]),m=>m[0].replace(/^[;|&](?=\s*\w)/,"").trim().replace(/^--[\w-]+$/,"--custom-property"))

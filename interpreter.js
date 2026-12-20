@@ -16,7 +16,7 @@ export function parse(tokens){
  const expect=s=>{if(take()!==s)throw Error("Parser · expected "+s+" at token "+i)}
  function name(){
   const s=take()
-  if(!s||! /^[A-Za-z]/.test(s)||["fn","let","in","if","then","else"].includes(s))
+  if(!s||!/^[A-Za-z]/.test(s)||["fn","let","in","if","then","else"].includes(s))
    throw Error("Parser · expected a name at token "+i)
   return s
  }

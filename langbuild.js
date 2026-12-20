@@ -1,7 +1,7 @@
 export const language=[
 ["Turn text into tokens","interpreter","A language processor first breaks source text into meaningful pieces called tokens. Our tiny language supports whole numbers, names, addition, multiplication, comparisons and grouping.",`
 Find a token|A tokenizer groups digits together. The expression 12 + 3 has three tokens, 12, + and 3.|How many tokens are in 25 + 14?|3|Each number is one piece and the operator is another.|Count numbers rather than individual digits.
-Ignore spaces|Whitespace separates words. Spaces around an operator do not change the operation here.|How many tokens are in 2+3*4?|5|Three numbers alternate with two operators.|Mark each number and each operator.
+Ignore spaces|Whitespace separates words. Spaces around an operator do not change the operation. The * symbol multiplies, so 2 * 3 and 2*3 have the same tokens.|How many tokens are in 2+3*4?|5|Three numbers alternate with two operators.|Mark each number and each operator.
 Read a name|An identifier names a value. In price + 2 the identifier is price.|Which identifier occurs in fare * 3?|fare|The letters form a name.|Look for the word rather than the symbol.
 Extend an identifier|Names start with a letter and may contain later digits. bay2 forms one token.|How many tokens make up dock17 in this language?|1|The trailing digits belong to the name.|Check where the digits appear within the name.
 Distinguish a keyword|Some words are reserved. In let seats = 2 the keyword let begins a binding and seats is the chosen name.|In let fee = 1 which word is the keyword?|let|The opening word declares a binding.|Find the word that stays the same across bindings.

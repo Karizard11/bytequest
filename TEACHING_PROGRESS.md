@@ -188,3 +188,30 @@ The 40 lessons cover process isolation, open files, memory, shared updates, dead
 The 40 lessons show a working scanner, parser and bounded evaluator. Learners write expressions, bindings, branches and single-argument functions in a tiny language. They inspect an interpreter and write programs for it. Implementing an entire interpreter independently remains an extension. Seven different inputs check each runnable task.
 
 The suite passed. Both Chromium and WebKit tested every visual lesson at widths 390 and 1280, including the debugger, lock behaviour, syntax tree, guided credit, chapter recaps and saved progress.
+
+## Batch Y · Worked examples and teaching order
+
+Across all seven visual courses, learners can now search earlier examples from a lesson without losing their draft. Every chapter ending and selected multi-step exercises link to specific earlier examples. The course guide searches titles and teaching text. Both help options are free. A final program completed independently can count towards the weekly project goal.
+
+The teaching-order scan now recognises selected HTTP actions and headers, local terminal commands, thread schedules and mini-language operations. It flagged three questions that introduced ls or the multiplication sign too early. The examples now explain those first. The mock timetable uses its own read-only endpoint so that the booking service can consistently accept POST.
+
+All 117 paths pass the eight original checks. Fifteen pass the nine teaching checks as well. There are 72 Academy courses with 8,279 numbered lessons, plus 45 Studio tracks with 4,500 activities. Automated checks cannot measure whether a beginner understands a concept. In particular the syntax scan covers selected terms and the visual labs use small, constrained task languages.
+
+### Next teaching work
+
+The following 12 work groups cover all 102 paths with outstanding flags. A group may need several batches. Of the 1,540 teaching-order candidates in 79 paths, 1,114 occur in Studio. Start by inspecting the high counts in Studio 28–30, 34 and 36 against the actual examples. Keep native project claims separate from browser simulations.
+
+| Work group | Paths |
+| --- | --- |
+| Studio browser and .NET | Studio 28–32 |
+| Studio persistence and JVM | Studio 33–37 |
+| Studio native and mobile | Studio 38–45 |
+| Studio testing and web | Studio 18–27 |
+| Studio data and frameworks | Studio 9–17 |
+| Studio tools and full stack | Studio 2–8 |
+| Data structures and algorithms | ds, algo, regex, fp, data |
+| Languages and games | cs, cpp, java, rust, go, lua, ruby, php, game |
+| Objects and design | oop, objpy, objjava, objjs, objcs, objcpp, solid, patterns, arch, qa, systems |
+| Web, data and graphics | front, react, node, back, db, ts, jslibs, science, ml, solar, three, blender |
+| Devices, networks and operations | pi, arduino, stm32, i2c, rs485, modbus, netplus, devops, containers, iac, sre |
+| AI | workai, promptai, vibeai, engai, trainai, llmai, ragai, agentai, skillai, evalai |
