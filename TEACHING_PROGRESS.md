@@ -92,3 +92,11 @@ Rewrote the success feedback for 78 HTML, 78 CSS and 82 SQL exercises. The last 
 Eleven missions now include an extra worked example before the assignment. The same code is visible when resuming a mission and is counted by the sequence checker. HTML 68 also demonstrates a disabled field next to a read-only one before the review in 97. Two Debugging predictions used the English word “with” in a formatting instruction. Clarified that sentence without changing the Python checks. The teaching-order scan now flags 1,535 candidates across 79 courses.
 
 Both Chromium and WebKit passed 264 HTML and 262 CSS preview cases each. Phone and desktop walkthroughs checked the extra examples in HTML 73, CSS 23 and SQL 12. The full test suite passed, including 312 SQLite submissions.
+
+## Batch H · SQLite practice
+
+Try SQL now runs an ungraded draft on the starting records for all 82 editor workshops. It does not consume an attempt or reveal expected rows. Submission still starts in a fresh database and uses the original checks. Data-change labs keep their original statement and table restrictions. Reports support one query and an optional index for comparison.
+
+Lesson 46 lets learners run the inner query and its outer filter separately. Lesson 98 compares actual SQLite plans before and after an index. An index on the wrong column is a useful experiment. The plan shows how SQLite accesses the data and does not measure elapsed time.
+
+All 406 worker submissions passed, including resets, alternative indexes, invalid statements and original graded submissions. Chromium and WebKit at 390 and 1280 pixels checked the comparison, verified unchanged progress and completed the graded pilot query. The full suite passed.

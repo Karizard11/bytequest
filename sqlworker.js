@@ -112,22 +112,57 @@ function ledger(db,code,spec,view){
  return view.grid=summarize(snapshot())
 }
 
+// Practice always starts on a fresh database and never sees the answer.
+// An optional index changes the access path, while the same query runs on
+// the original data for comparison. Both reads use SQLite's query-only mode.
+function explore(db,open,code,view){
+ const explain=(conn,sql)=>summarize(run(conn,"EXPLAIN QUERY PLAN "+sql))
+ let indexed=false,query=false,explicit=false
+ const report=run(db,code,statement=>{
+  const sql=blankComments(statement).replace(/^[;\s]+/,"")
+  if(!indexed&&!query&&/^CREATE\s+INDEX\b/i.test(sql)){
+   indexed=true
+   return
+  }
+  explicit=/^EXPLAIN\s+QUERY\s+PLAN\b/i.test(sql)
+  if(query||(!explicit&&!/^(SELECT|WITH)\b/i.test(sql)))
+   throw Error("Try one SELECT or WITH query. You can put one CREATE INDEX before it.")
+  query=true
+  if(indexed)db.exec("PRAGMA query_only=ON")
+ })
+ if(!query)throw Error("Add a SELECT after the index so you can inspect its effect.")
+ view.grid=summarize(report)
+ if(explicit)return
+ view.plan=explain(db,report.last)
+ if(indexed){
+  const original=open("",true)
+  try{view.originalPlan=explain(original,report.last)}
+  finally{original.close()}
+ }
+}
+
 self.onmessage=async({data:{code,spec,reference,requires}})=>{
  let view={},error='',log=[]
  const labels=spec?.ledger?['Starting sailings','More seats','New versions']:['Starting records','Expanded roster','Changed records']
  try{
   const sql=await initSqlJs()
-  const sets=spec?.variants|| (spec?.workshop?rosterChanges:spec?.mode==="query"?["",extra]:[""])
+  const sets=spec?.preview?[""]:spec?.variants|| (spec?.workshop?rosterChanges:spec?.mode==="query"?["",extra]:[""])
   function open(changes,readOnly){
    const db=new sql.Database()
    db.exec('PRAGMA foreign_keys=ON;'+seed+(spec?.workshop?schedule:'')+(spec?.schemaSetup||'')+changes+(readOnly?'PRAGMA query_only=ON;':''))
    return db
   }
   for(const [i,changes] of sets.entries()){
-   const db=open(changes,spec?.mode==='query')
+   const exploreQuery=spec?.preview&&spec.mode==="query"
+   const buildingIndex=exploreQuery&&/^CREATE\s+INDEX\b/i.test(blankComments(code).replace(/^[;\s]+/,""))
+   const db=open(changes,spec?.mode==='query'&&!buildingIndex)
    const attempt={set:labels[i]}
    try{
     if(!i)view=attempt
+    if(exploreQuery){
+     explore(db,open,code,attempt)
+     break
+    }
     const actual=spec?.ledger?ledger(db,code,spec,attempt):spec?.change?change(db,code,spec,attempt):run(db,code,sql=>{
      if(spec?.mode==="query" && /^\s*PRAGMA\b/i.test(blankComments(sql).replace(/^[;\s]+/,"")))
       throw Error("Use SELECT for a report. Database settings stay fixed during query exercises.")
@@ -143,7 +178,7 @@ self.onmessage=async({data:{code,spec,reference,requires}})=>{
     if(!i && spec?.workshop && spec.mode==="query" && /^\s*(SELECT|WITH)\b/i.test(blankComments(actual.last))){
      attempt.plan=summarize(run(db,"EXPLAIN QUERY PLAN "+actual.last))
     }
-    if(!spec)break
+    if(!spec||spec.preview)break
     if(spec.mode==='schema'&&!spec.ledger){
      error=testSchema(db,code,spec.tests,actual.last,log)
      break

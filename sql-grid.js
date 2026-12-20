@@ -34,7 +34,7 @@ function changes(from,to){
  for(const id of initial.keys())items.push("ID "+cell(id)+" · removed")
  return '<ul class="sqlChanges">'+(items.length?items:["No rows changed"]).map(item=>"<li>"+item+"</li>").join("")+"</ul>"
 }
-export function sqlResult({grid,goal,plan,inputs,diff,before,pending,wrongPending,set,error}){
+export function sqlResult({grid,goal,plan,originalPlan,inputs,diff,before,pending,wrongPending,set,error}){
  const part=(title,data,mark)=>data?'<h3>'+title+'</h3>'+gridHTML(data,mark):""
  const delta=diff&&!diff.order?'<div class="sqlDelta">'+
   (diff.missing.size?part("Missing rows · "+diff.missing.size,diff.missing):"")+
@@ -44,6 +44,8 @@ export function sqlResult({grid,goal,plan,inputs,diff,before,pending,wrongPendin
   delta+part(wrongPending?"Expected inside transaction":"Expected rows",goal,diff?.order)+
   (inputs?'<details class="review"><summary>Inspect the records for this check</summary>'+
    inputs.map(([table,records])=>part(table,records)).join("")+'</details>':"")+
-  (plan?'<details class="review"><summary>Query plan</summary><p>SEARCH uses a lookup. SCAN walks through records. A temporary B-tree can help sort or group rows.</p>'+gridHTML(plan)+'</details>':"")
+  (originalPlan?'<section class="indexComparison"><h3>Compare the lookup</h3>'+
+    '<p>Read the detail column. SCAN visits entries in turn. SEARCH uses a key to narrow the rows. SQLite can still prefer a scan for some queries. These plans describe a strategy, not a timing measurement.</p>'+
+    part("Before the new index",originalPlan)+part("After the new index",plan)+'</section>':plan?'<details class="review"><summary>Query plan</summary><p>SEARCH uses a lookup. SCAN walks through records. A temporary B-tree can help sort or group rows.</p>'+gridHTML(plan)+'</details>':"")
  return results?'<section class="sqlReport">'+(set?'<b>'+esc(set)+'</b>':"")+results+'</section>':""
 }

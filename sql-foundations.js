@@ -498,6 +498,19 @@ lab(100,"Regional standings",
  "For each zone and pilot return zone, pilot_id, summed hours as total, dense rank in zone by total descending as place and zone sum as running (total descending, then pilot_id ascending). Order by zone, place, pilot_id.","Compute totals once. Use two partitioned windows and put the pilot id only in the running window’s order.",
  "WITH t AS (SELECT zone,pilot_id,SUM(hours) AS total FROM flights GROUP BY zone,pilot_id)\nSELECT zone,pilot_id,total,DENSE_RANK() OVER (PARTITION BY zone ORDER BY total DESC) AS place,\nSUM(total) OVER (PARTITION BY zone ORDER BY total DESC,pilot_id ROWS UNBOUNDED PRECEDING) AS running\nFROM t ORDER BY zone,place,pilot_id;")
 
+workshops.get(46).task.sqlExperiment={
+ title:"Try a named result",
+ intro:"A common table expression (CTE) is a name for a query result inside one statement. Try the part inside the parentheses on its own first. You should see Ice with 7 hours and Sea with 3.",
+ code:"WITH totals AS (\n  SELECT zone, SUM(hours) AS total\n  FROM flights GROUP BY zone\n)\nSELECT zone, total FROM totals WHERE total > 4;",
+ tryNext:"Try the full statement using Try SQL. Lower the cutoff to 2. Which zone comes back? For the mission, switch from zones to pilots and check whether exactly four hours should count."
+}
+workshops.get(98).task.sqlExperiment={
+ title:"Compare plans before and after an index",
+ intro:"An index is an extra lookup structure that SQLite maintains when rows change. Below, by_zone is the name we give it and flights(zone) identifies the column it organises. Use Try SQL to run both lines together.",
+ code:"CREATE INDEX by_zone ON flights(zone);\nSELECT hours FROM flights WHERE zone = 'Ice';",
+ tryNext:"Look for SCAN before and SEARCH after. Now index hours instead and compare. An index costs storage and work on updates, so check which filter can use it. EXPLAIN QUERY PLAN before a SELECT shows just the plan. For the mission, remove the index statement and submit only your pilot query."
+}
+
 // Separate deliverables for the five Flight staffing report stages.
 const stages=[
  ["Active base list","Return each base_id represented in pilots once, highest id first. Omit bases without pilots.",

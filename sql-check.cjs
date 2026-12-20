@@ -150,6 +150,35 @@ async function main(){
     }
   }
   assert.equal(relays,30)
+  const preview=(n,code)=>run({...task(n),spec:{...task(n).spec,preview:true}},code)
+  let practiced=0
+  for(const r of c.lessons.slice(0,c.mainCount)){
+    const t=plan(c.ci,r.p).tasks?.at(-1)
+    if(t?.l?.lang!=="SQL"||!["query","change"].includes(t.spec.mode))continue
+    const result=await preview(r.p+1,t.answer)
+    assert.ok(!result.error && result.grid && !result.goal && !result.output,r.title+" "+result.error)
+    practiced++
+  }
+  assert.equal(practiced,82)
+  const totals=task(46).sqlExperiment.code
+  assert.deepEqual((await preview(46,totals)).grid.values,[["Ice",7]])
+  assert.equal((await preview(46,totals.replace("> 4","> 2"))).grid.size,2)
+  const example=task(98).sqlExperiment.code
+  const plans=await preview(98,example)
+  assert.equal(plans.error,"")
+  assert.match(JSON.stringify(plans.originalPlan),/SCAN flights/)
+  assert.match(JSON.stringify(plans.plan),/SEARCH flights USING INDEX by_zone/)
+  assert.match(sqlResult(plans),/Before the new index/)
+  assert.match(JSON.stringify((await preview(98,example.replace("flights(zone)","flights(hours)"))).plan),/SCAN flights/)
+  assert.match(JSON.stringify((await preview(98,example.split("\n")[1])).plan),/SCAN flights/)
+  assert.match(JSON.stringify((await preview(98,"EXPLAIN QUERY PLAN SELECT xp FROM pilots WHERE id=2")).grid),/SEARCH pilots/)
+  assert.ok((await run(task(98),example)).error)
+  assert.ok((await preview(98,"DELETE FROM pilots")).error)
+  assert.ok((await preview(98,"CREATE INDEX ix ON pilots(name); DELETE FROM pilots")).error)
+  assert.ok((await preview(98,"CREATE INDEX ix ON pilots(name);")).error)
+  assert.equal((await preview(18,"UPDATE pilots SET xp=50 WHERE id=1;")).grid.values[0][3],50)
+  assert.equal((await preview(18,"UPDATE pilots SET xp=20 WHERE id=2;")).grid.values[0][3],40)
+  console.log(practiced+" practice labs passed, including resets, CTEs and index comparisons")
   const design=library.find(x=>x.id==="db")
   for(const l of design.base.lessons.filter(l=>l.test.mode==="schema")){
     const res=await run({l,spec:l.test,answer:l.answer})

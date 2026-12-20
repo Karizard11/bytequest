@@ -471,6 +471,7 @@ export function workshop({
             : t.spec.fieldLab || t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across all inputs."
             : t.spec.git ? "Check repository runs your editor commands from scratch in three repositories. Match the requested history, messages, files and inspections."
             : t.spec.shell ? "Check script starts fresh on three sets of files. Output, errors, status, folders and file changes all count."
+            : c.id==="sql" && t.l.lang==="SQL" && ["change","query"].includes(t.spec.mode) ? "Try SQL uses a fresh copy of the starting tables. It costs no attempts. Check SQL tests your solution on multiple datasets."
             : t.l.lang==="SQL" ? (t.spec.change?"This temporary database resets on every run. The lab shows the table automatically.":"Inspect the starting tables above. Run your query to compare rows across datasets.")
             : t.spec.css ? "Compare your page with the target below. Run your CSS to inspect the result at all three widths."
             : t.spec.html ? "Run your page to check its structure and accessibility. Try local links and controls in the preview."
@@ -487,6 +488,21 @@ export function workshop({
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="nudge26" aria-controls="hintText26">Nudge · Free</button><button class="subtle" id="hint26" aria-controls="hintText26">Hint · ½ XP</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26" aria-live="polite"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
+      if(c.id==="sql" && t.l?.lang==="SQL" && ["change","query"].includes(t.spec.mode)){
+        const button=document.createElement("button")
+        button.className="subtle"
+        button.id="trySql26"
+        button.textContent="Try SQL"
+        button.onclick=()=>run(true)
+        $("check26").before(button)
+        $("check26").textContent="Check SQL"
+        if(t.sqlExperiment){
+          const panel=document.createElement("details")
+          panel.className="review"
+          panel.innerHTML="<summary>"+esc(t.sqlExperiment.title)+"</summary><p>"+esc(t.sqlExperiment.intro)+"</p><pre>"+esc(t.sqlExperiment.code)+"</pre><p>"+esc(t.sqlExperiment.tryNext)+"</p>"
+          host.querySelector(".bar26").before(panel)
+        }
+      }
       if(t.spec?.browserLab){
         const panel=document.createElement("details")
         panel.className="review"
@@ -650,9 +666,10 @@ export function workshop({
       src = ed.state.doc.toString();
     if(t.file==="Prediction.txt"&&!src.trim())return feedback("Enter your guess before checking it.");
     const trialButton = $("trial26");
-    const preview = trial === true && (!!trialButton || !!t.spec?.browserLab);
+    const sqlButton = $("trySql26");
+    const preview = trial === true && (!!trialButton || !!sqlButton || !!t.spec?.browserLab);
     let spec=t.spec, program=src;
-    if(preview&&t.spec.browserLab)spec={...spec,preview:true};
+    if(preview&&(sqlButton||t.spec.browserLab))spec={...spec,preview:true};
     else if(preview){
       const lines=$("replies26").value.split("\n");
       if(spec.stdin)spec={previewInput:lines};
@@ -682,6 +699,7 @@ export function workshop({
     } else {
       busy = true;
       $("check26").disabled = true;
+      if(sqlButton)sqlButton.disabled=true;
       if(trialButton)trialButton.disabled=$("replies26").disabled=true;
       feedback(preview ? "Trying your input…" : "Running lesson checks…");
       job?.cancel();
@@ -737,7 +755,7 @@ export function workshop({
           else if (r.foundation && t.spec.rows && /Got None/.test(error)) error += "\nCheck that your function returns a value on every path. Printing alone leaves the caller with None.";
           else if (t.spec.crewInput && /TypeError/.test(error)) error += "\nYou have a number. To add two people, use the number 2 without quotes.";
         }
-        const output = res.output || (res.grid ? JSON.stringify(res.grid) : "");
+        const output = res.output || (res.grid && t.l.lang!=="SQL" ? JSON.stringify(res.grid) : "");
         if(preview)$("replay26").hidden=true;
         else offerReplay($("replay26"),open,t.l,src,t.spec,res);
         $("result26").textContent = output;
@@ -748,11 +766,17 @@ export function workshop({
       if (closed) return;
       busy = false;
       $("check26").disabled = false;
+      if(sqlButton)sqlButton.disabled=false;
       if(trialButton)trialButton.disabled=$("replies26").disabled=false;
       if (src !== ed.state.doc.toString())
         return feedback("Your code changed during the run. Check the new version.");
     }
     if (preview) {
+      if(sqlButton){
+        feedback(error || "Practice only. Review the result below. Choose Check SQL to submit your solution.")
+        if(narrow.matches)$("feedback26").scrollIntoView({block:"nearest"})
+        return
+      }
       const badge=!relay && !t.spec.browserLab && !error && unlock(v.rewards,"input");
       if(badge) refresh();
       feedback(error || (t.spec.browserLab?"Try the page below. Choose Check page when you are ready.":(badge?badge+"\n":"")+($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases."));
