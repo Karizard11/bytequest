@@ -72,6 +72,7 @@ export function dockSummary(v,items,esc) {
   return '<section id="repairDock" aria-labelledby="dockTitle">'+
     '<div><h2 id="dockTitle">Repair Dock</h2><p>'+esc(status)+'</p>'+
     '<small>'+(records.length ? independent+' of '+records.length+' solved on the first try without help' : 'Practise an unfinished task in a fresh editor')+'</small></div>'+
+    '<button class="subtle" id="repairBlitz">Bug Blitz</button>'+
     (items.length ? '<button id="startReview" class="subtle">Storm alert! Squash '+items.length+(items.length===1?' glitch':' glitches')+' →</button>' : "")+
     '</section>';
 }

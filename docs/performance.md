@@ -55,3 +55,29 @@ This comparison uses the same script with the Adventure build from `5b27ae8` and
 The first screen still has 555 DOM nodes and the lesson has 854. The lesson now builds prerequisite references and teaching text on demand. Earlier route tables are gone. Current workshop drafts reuse the task IDs used by review. The immediate reload heap sample includes allocations that the browser may later reclaim. The switch handler stayed similar while the two-frame measurement rose by 3.1 ms. Frame alignment varies between runs.
 
 The conversion check compared 19,465 previous course positions and 42,596 generated workshop draft slots with the previous build. All mapped to the expected destinations. Goals, teaching points, prerequisite references and requirement labels matched across 24,412 course rows. Visual lessons have separate models and remain covered by their own tests.
+
+## True Game Feel
+
+The paired run below uses the saved standalone build of `250776c` and the rebuilt sprint file, with the five-context method above on the same Mac, Node 26.15.1 and Chrome 159.0.8154.108. Both pages were loaded from disk with networking disabled.
+
+| Median | 250776c | True Game Feel |
+|---|---:|---:|
+| Standalone bytes | 122,518,493 | 122,545,606 |
+| Fresh first interaction | 245.9 ms | 248.6 ms |
+| Initial JS heap | 6.31 MB | 5.71 MB |
+| Initial DOM nodes (elements) | 555 (247) | 569 (256) |
+| Pier idle animation callbacks per second | 0 | 0 |
+| Pier idle task time per second | 0.93 ms | 0.76 ms |
+| Pier to first lesson including three clicks | 512.5 ms | 543.9 ms |
+| First lesson JS heap | 90.23 MB | 89.63 MB |
+| Lesson DOM nodes (elements) | 854 (416) | 879 (429) |
+| Lesson idle animation callbacks per second | 0 | 0 |
+| Lesson idle task time per second | 1.37 ms | 1.89 ms |
+| Saved lesson reload | 558.4 ms | 557.6 ms |
+| Immediate reload JS heap | 173.38 MB | 170.59 MB |
+| Lesson switch handler | 4.5 ms | 3.1 ms |
+| Lesson switch through two frames | 16.3 ms | 17.2 ms |
+
+The pier stayed under 260 ms. The three-click transition took 31.4 ms longer in this sample. Saved reload was effectively unchanged. The game still initializes the shared course banks when opening a saved lesson. Branch milestones now wait until the course plan needs them, and the project key index shares the forecast pass. The browser starts the shell before reading the large inert lab payloads. CSS sprite animation does not schedule JavaScript frame callbacks.
+
+The separate `checks/performance-test.py` run recorded 12 orbit draws with zero new image buffers, no canvas draws or animation callbacks behind Settings, and one save for 20 keystrokes. An immediate reload retained the next draft edit. No lab packs were requested on startup.

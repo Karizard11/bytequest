@@ -1,37 +1,32 @@
 import {capture} from "../lessons/replay";
-import {equipment} from "../state/collection";
-import {portrait} from "../adventure/byte";
-
-export function stage(host,r,boss=false,position=0){
-  const dock=document.createElement("div");
-  dock.className="dock";
-  host.prepend(dock);
-  const [prop,name]=[["⚓","sign"],["🎪","kiosk"],["🚦","signal"],["🎆","launch pad"]][Math.floor(position/10)%4];
-  let editing=false;
-  function react(mood,text,output){
-    editing=false;
-    const gear=equipment(r);
-    dock.innerHTML=portrait(mood,gear)+"<span></span><output></output>";
-    dock.querySelector(":scope > span:nth-child(2)").textContent=text;
-    dock.querySelector("output").textContent=String(output||"").slice(0,45)||
-      (mood==="cheering"?gear.emote||"🎆":mood==="puzzled"?"?!?":boss?"👾":prop);
-  }
-  react("curious",boss?"Bug Boss ahead! Let’s clear the glitches.":"Give it a spin. I’ll watch the "+name+".");
-  return {
-    edited(){if(!editing&&dock.isConnected){react("curious","Ooh, a remix!");editing=true}},
-    error(message){
-      if(/time limit|timed out|too long/i.test(message))r.badges.survivor=true;
-      react("puzzled","Bonk! We found a clue.");
-    },
-    win(output){react("cheering",boss?"Glitch squashed!":"Look what you made!",output)},
-    aha(text){react("aha","Aha! "+text)}
-  };
-}
-
 export function fragments(answer){
   const lines=answer.split("\n");
   if(lines.length>1)return lines.map((line,i)=>line+(i===lines.length-1?"":"\n"));
   return answer.match(/"[^"]*"|'[^']*'|[\w.]+\(?|[^\w.]+/g)||[];
+}
+export function shuffled(answer){
+  const parts=fragments(answer),order=parts.map((_,i)=>i);
+  let seed=17;
+  for(const c of answer)seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0;
+  for(let i=order.length-1;i>0;i--){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const j=seed%(i+1);
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+  if(order.length>1&&order.every((x,i)=>x===i))order.push(order.shift());
+  if(order.length>2&&order.every((x,i)=>x===order.length-1-i))order.push(order.shift());
+  return order;
+}
+export function sabotage(src){
+  const make=(code,bug,clue,fixed)=>({code,prompt:bug+" Run it and catch me!",clue,fixed});
+  if(/>=|<=/.test(src))return make(src.replace(/([<>])=/,"$1"),"I shut the gate on a tie.","Let equality back through the gate.","Even the tie made it aboard!");
+  if(/^(?:if|for|while|def) .*:/m.test(src))return make(src.replace(/^(if|for|while|def)( .*?):/m,"$1$2"),"A colon fell overboard.","Put the colon before the indented block.","That block is back on deck!");
+  const calls=/^([ \t]*(?:print|console\.log)\(.*\);?)\n([ \t]*(?:print|console\.log)\(.*\);?)/m;
+  const pair=calls.exec(src);
+  if(pair&&pair[1]!==pair[2])return make(src.replace(calls,"$2\n$1"),"I scrambled two messages.","Swap the two calls back.","Perfect order, captain!");
+  if(/[\w)] [*+-] /.test(src))return make(src.replace(/([\w)] )([*+-]) /,(_,x,op)=>x+(op==="+"?"- ":"+ ")),"I changed the maths.","Check which operator belongs in the calculation.","The till balances again!");
+  if(/["']/.test(src))return make(src.replace(/["']/,""),"I pinched a quote.","Find the lonely quote and give it a partner.","The quotes are a pair again!");
+  return make(src.includes(")")?src.replace(")",""):src+"(","One bracket went swimming.","Match every opening bracket to its partner.","Click! The brackets fit.");
 }
 export function spotlight(ed,answer,fill=false){
   const source=ed.state.doc.toString();
@@ -53,7 +48,7 @@ export function spotlight(ed,answer,fill=false){
 
 // Both editors use the same controls. Changes go through CodeMirror, including
 // undo, normal draft saving, and cancellation of a pending run.
-export function toys({ed,host,lang,answer,example,replace,play,early,reduce,spec}){
+export function toys({ed,host,lang,answer,replace,play,early,reduce,spec}){
   if(!early||!["Python","JavaScript"].includes(lang)||!answer)return;
   const tools=document.createElement("section");
   tools.className="toys";
@@ -68,33 +63,56 @@ export function toys({ed,host,lang,answer,example,replace,play,early,reduce,spec
     }
     prior=ed.state.doc.toString();
     snap.textContent="Type it myself";
-    const parts=fragments(answer);
-    // Start a new line only once the first piece is picked.
-    let picked=0;
-    for(const part of parts.reverse()){
-      const b=document.createElement("button");
-      b.textContent=part.replaceAll("\n"," ↵").replace(/^ +/,s=>"·".repeat(s.length));b.className="subtle";
-      b.onclick=()=>{
-        replace((picked?ed.state.doc.toString():"")+part);
-        b.disabled=true;
-        if(++picked===parts.length)play.aha("Run your puzzle to see if the pieces fit.");
-      };
-      pieces.append(b);
+    const parts=fragments(answer),order=shuffled(answer),history=[];
+    let picked=[],drag;
+    function change(next){
+      history.push(picked);picked=next;paint();
     }
-    const again=document.createElement("button");again.textContent="Start over";
-    again.onclick=()=>{picked=0;replace(prior);for(const b of pieces.children)b.disabled=false};
-    pieces.append(again);
+    function paint(){
+      replace(picked.length?picked.map(i=>parts[i]).join(""):prior);
+      pieces.replaceChildren();
+      const rack=document.createElement("div");rack.className="rack";
+      function chip(i,placed){
+        const b=document.createElement("button");
+        b.textContent=parts[i].replaceAll("\n"," ↵").replace(/^ +/,s=>"·".repeat(s.length));
+        b.className=placed?"placed":"subtle";b.draggable=true;b.dataset.piece=i;
+        b.onclick=()=>change(placed?picked.filter(n=>n!==i):[...picked,i]);
+        b.ondragstart=e=>{drag=i;e.dataTransfer.setData("text/plain",parts[i])};
+        b.ondragend=()=>{drag=undefined};
+        return b;
+      }
+      for(const i of order)if(!picked.includes(i))pieces.append(chip(i,false));
+      for(const i of picked)rack.append(chip(i,true));
+      if(!picked.length)rack.textContent="Tap or drop here. Dots are spaces.";
+      rack.ondragover=e=>e.preventDefault();
+      rack.ondrop=e=>{
+        e.preventDefault();
+        if(drag===undefined)return;
+        const next=picked.filter(i=>i!==drag);
+        const at=picked.indexOf(+e.target.dataset.piece);
+        next.splice(at<0?next.length:at,0,drag);change(next);
+      };
+      pieces.append(rack);
+      for(const title of ["Undo","Start over"]){
+        const b=document.createElement("button");b.textContent=title;
+        b.disabled=title==="Undo"?!history.length:!picked.length;
+        b.onclick=()=>{if(title==="Undo"){picked=history.pop();paint()}else change([])};
+        pieces.append(b);
+      }
+      if(picked.length===parts.length)play.aha("Run your puzzle to see if the pieces fit.");
+    }
+    paint();
   };
   tools.querySelector(".breakIt").onclick=()=>{
-    const src=example||answer;
-    const damaged=src.includes(")")?src.replace(")",""):src+"(";
-    replace(damaged);play.aha("I stole a bracket! Run it, then put the missing piece back.");
+    if(prior!==null)snap.click();
+    const dare=sabotage(answer);
+    replace(dare.code);play.dare(dare);
   };
   tools.querySelector(".xray").onclick=async()=>{
     const token=++run,src=ed.state.doc.toString();
     values.textContent="Watching each line…";
     const target=spec?.rows?.length?spec.expr:"";
-    const {frames=[],error,printed,answer}=await capture(src,lang,target,target?spec.rows[0][0]:[]);
+    const {frames=[],error,printed,answer}=await capture(src,lang,target,target?spec.rows[0][0]:[],spec?.stdin?.[0]?.[0]);
     if(!host.isConnected||token!==run||ed.state.doc.toString()!==src)return;
     const lines=src.split("\n");
     const visited=new Set();

@@ -33,7 +33,6 @@
 #outline,#guidebook{font-size:14px;padding:8px 13px}
 .studyGrid{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:20px;align-items:start}
 .studyLeft,.studyRight{display:flex;flex-direction:column;gap:16px;min-width:0}
-.studyLeft #scene{aspect-ratio:2.24}
 .reader{padding:clamp(19px,1.65vw,30px)}
 .reader .overline{color:var(--accent);font-size:12px}
 .reader h1{margin:6px 0 10px;font-size:clamp(24px,2.12vw,35px)}
@@ -81,7 +80,6 @@
 .desc{font-size:14px}
 .rail{padding:10px 0}
 .reader{padding:16px 20px}
-.studyLeft #scene{aspect-ratio:2.37}
 .studyRight,.studyLeft{gap:13px}
 .explain{gap:9px;margin-top:10px;padding-top:10px}
 .workbench #code{min-height:clamp(185px,31vh,270px)}
@@ -94,7 +92,6 @@
 }
 @media(max-width:900px){
 .studyGrid{grid-template-columns:1fr;gap:16px}
-#school .studyLeft #scene{aspect-ratio:2.45}
 .rail{flex-wrap:wrap}
 #steps{order:5;flex:1 0 100%}
 #steps button{flex:1}

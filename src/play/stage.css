@@ -1,0 +1,79 @@
+.pier [data-word],.toys button,.pieces button,.explorers button,.ports button,.adventure .playRow button:not(.primary),.remix button{
+  background:linear-gradient(#32496f,#213555);border:1px solid #5778a2;border-radius:20px;padding:7px 13px;
+  color:#e4eeff;font-weight:700;box-shadow:0 3px #09162d;transition:transform .14s,border-color .14s
+}
+:is(.pier [data-word],.toys button,.ports button,.remix button):is(:hover,[aria-pressed=true]){border-color:var(--mint);color:var(--mint);transform:translateY(-2px)}
+:is(.pier [data-word],.toys button,.ports button):active{transform:translateY(2px);box-shadow:none}
+.toys .playRow{margin:9px 0 4px;gap:6px}
+.toys .pieces{gap:6px}
+.pieces button{font:13px Mono;border-radius:9px;cursor:grab;white-space:pre-wrap;text-align:left}
+.pieces .placed{background:#14554e;border-color:var(--mint)}
+.pieces .rack{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.wardrobe button{background:#182a48;border:2px solid #385077;border-radius:16px;justify-items:center;align-content:center;padding:8px;box-shadow:0 4px #101931}
+.wardrobe button:is(:hover,[aria-pressed=true]){background:#1e4457;border-color:#64efd1}
+.wardrobe small{color:var(--gold);white-space:nowrap}
+.wardrobe strong{line-height:1.2;text-align:center}
+.explorers input,.explorers select,#pattern{padding:10px;border:1px solid #587695;border-radius:10px;background:#081930;color:var(--mint);max-width:100%}
+.explorers strong{overflow-wrap:anywhere}
+.crew{display:flex;align-items:center;gap:9px;padding:6px 12px;font-size:14px;border-radius:12px;background:#10223aee;color:#ffefd7}
+.crew svg{width:32px;height:32px;flex:none}
+.crew b{color:#ffca69}
+.baySign{border:3px solid #ce934e;background:#1a2d44;color:#ffe48a;text-shadow:0 0 12px #ffb951;padding:10px;font:15px Mono;overflow-wrap:anywhere}
+.reactive.dock{display:block;overflow:hidden;padding:0;border:2px solid #395476;margin:0;position:relative}
+.waterfront{height:clamp(118px,18vh,162px);position:relative;background:linear-gradient(#10284733,#19173b88),var(--bay) center 55%/cover;image-rendering:pixelated;isolation:isolate}
+.props{width:100%;height:100%;position:absolute;inset:0;z-index:-2}
+.waterfront:after{content:"";position:absolute;bottom:12%;left:0;width:25%;height:8%;background:#a76447;border-top:4px solid #f3b069;z-index:-1}
+.waterfront .buddy{position:absolute;height:64%;width:24%;left:2%;bottom:18%;filter:drop-shadow(0 4px #16243966)}
+.speech{padding:9px 14px;line-height:1.35;color:#e4faff;font-weight:600}
+.waterfront output,.health{position:absolute;left:29%;width:57%;top:15%;padding:8px;text-align:center;background:#0e1a35;border:3px solid #b78b59;color:#e3edff;font:600 clamp(14px,1.2vw,19px) Mono;white-space:pre-wrap;overflow:auto;max-height:65%;overflow-wrap:anywhere;box-shadow:0 4px #513f4a;border-radius:6px}
+[data-state=good] output{border-color:#ffda67;color:#ffdf75;text-shadow:0 0 12px #ffae46;box-shadow:0 0 25px #ffcd62a1}
+[data-stage=ticket] output{top:26%;width:46%;left:33%;border:dashed 2px #643e35;background:#ffeabe;color:#452853;text-shadow:none}
+[data-stage=gate] output{top:6%;max-height:52%}
+[data-state=good] .ripples{animation:swell .9s alternate 3}
+[data-state=good] .ferry{animation:sail 1.4s ease-out forwards}
+[data-state=good] .bridge{transform-origin:93px 42px;animation:lift .55s forwards}
+[data-state=good][data-stage=ticket] output{animation:ticket .48s}
+[data-state=bad] output{color:#ff8b76;background:#401f36;border-color:#ef7175;animation:bonk .4s}
+[data-state=bad] .ferry{animation:bump .65s}
+.health{left:27%;top:6%;width:44%;font:700 13px Space;padding:5px;border:0}
+.health progress{display:block;width:100%;accent-color:#ff6186}
+.glitch{animation:swell 1.1s alternate infinite}
+.zap,.cleared .glitch{opacity:0}
+.strike .zap{animation:shock .16s}
+.strike{animation:rumble .16s}
+.waterfront i{position:absolute;left:80%;top:56%;width:7px;height:7px;transform:translate(var(--x),var(--y));animation:scatter .75s}
+@keyframes swell{to{transform:translate(3px,-2px)}}
+@keyframes sail{to{transform:translateX(136px)}}
+@keyframes lift{to{transform:rotate(-34deg)}}
+@keyframes ticket{from{transform:scaleY(.1);transform-origin:top}}
+@keyframes bump{60%{transform:translateX(44px)}85%{transform:translateX(28px) rotate(-6deg)}}
+@keyframes shock{0%,75%{opacity:1}}
+@keyframes rumble{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}
+@keyframes scatter{from{transform:none}to{transform:translate(var(--x),var(--y)) rotate(225deg)}}
+.still :is(.reactive,.buddy,.crew) *{animation:none!important}
+@media(max-width:700px){
+  .waterfront{height:110px}
+  .speech{padding:7px 10px;font-size:13px}
+  .toys .playRow button{font-size:12px;padding:6px 8px}
+  .toys{padding:0 6px}
+  .harbour>span svg{width:50px;height:34px}
+  .wardrobe{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#pattern,#sky{display:block;width:100%;margin:12px 0;font:14px/1.5 Mono}#sky{height:auto;image-rendering:pixelated}
+.supply{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+.supply>div{display:grid;justify-items:center;align-content:start;padding:9px 4px;border:2px solid #344b71;border-radius:12px;font-size:13px}
+.supply svg{width:42px;height:42px}
+.supply .claimed{color:var(--mint)}
+.supply .due{border-color:var(--gold);background:#584338}
+#blitz pre{background:#0b1227;padding:16px;color:var(--mint)}
+#blitz .playRow button{flex:auto;min-height:52px;font:14px Mono}
+#clock{font-size:19px;color:var(--gold)}
+/* Keep the same scene on screen when a phone jumps from the brief to code. */
+@media(max-width:700px) and (min-height:720px){
+  .studyLeft:has(>.reactive),.grid26:not([data-teaching])>div:has(>.reactive){display:contents}
+  .reactive.dock{position:sticky;top:94px;z-index:4}
+  .reactive .crew{display:none}
+  html:has(.reactive){scroll-padding-top:265px}
+}
+#crate svg{width:27px;height:22px}
+#blitz .playRow button{overflow-wrap:anywhere;white-space:pre-wrap}

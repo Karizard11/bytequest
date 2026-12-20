@@ -16,7 +16,7 @@ function rnd() {
 }
 const int = (n) => Math.floor(rnd() * n),
   pick = (a) => a[int(a.length)];
-const {r,box,glow,sprite,spark,gem,head,bot}=sprites(()=>c)
+const {r,box,glow,sprite,spark,gem,bot}=sprites(()=>c)
 function platform(x, w, night, city) {
   c.save();
   c.beginPath();
@@ -197,8 +197,6 @@ let scene,
   still = false;
 export function initArt(wake) {
   invalidate=wake;
-  c = ctx("logo");
-  head(0, 0);
   c = ctx("gem");
   gem(8, 10);
   c = ctx("star");

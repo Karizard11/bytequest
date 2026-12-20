@@ -3,6 +3,7 @@ import {request,deliver,sites,degrees,careers,shifts,skies,restore,storeBay,weat
 import {scene as picture} from '../../lesson-scene'
 import {learn,hunt,concepts,inputs,explain,ruleTip,coaching} from '../../fieldwork'
 import {recordShift,impact,guideFor,islandLesson,shiftReceipt,courseTitle} from './guide'
+import {crew} from '../adventure/crew'
 import {games,puzzle} from './games'
 import {drawBay} from './renderer'
 import {clients,clientPortfolio,delivered} from '../../client-files'
@@ -63,7 +64,8 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
  const beacons=courses.map(c=>!!lights(v,save,c).active)
  const lightCount=beacons.filter(Boolean).length
  const hero=n.panel10===1
- const programs=waterfront(v),masts=programs.map((p,j)=>Math.max(mast(p),Number(j<v.rewards.collection.chapters.length)))
+ const lit=ch=>v.rewards.collection.chapters.some(key=>key==="0_"+ch||key==="1_"+ch)
+ const programs=waterfront(v),masts=programs.map((p,j)=>Math.max(mast(p),lit(j)?3:Number(j<v.rewards.collection.chapters.length)))
  let closeDesk
  const showcase=()=>{closeDesk?.();closeDesk=projectDesk(programs,i,v,open,esc,studyProgram)}
  const select=a=>{
@@ -159,7 +161,7 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
   const puzzleBtn=btn('play:'+i,(activeGame?'Replay ':'Play ')+games[i][0]+(activeGame?' · '+activeGame+'/3':''),activeGame?'circle-check':'gamepad-2','subtle')
   const codeBtn=btn('lab:'+i,ok?'Edit your code':s.runs[i]?'Fix your code':'Write '+p.name+' code',ok?'circle-check':'code-2',lv&&practiced&&!ok?'primary':'subtle')
   const needsRepair=s.wear[i]===5
-  return `${over(p.name+' · '+(lv?'Level '+lv:'Chapter '+(i+1)),p.ic)}<h2>${courseTitle(p)}</h2>
+  return `${over(p.name+' · '+(lv?'Level '+lv:'Chapter '+(i+1)),p.ic)}<h2>${courseTitle(p)}</h2>${crew(i)}
   ${!story&&!s.free&&!done?btn('site:'+current,'Resume '+sites[current].name,'arrow-left'):''}
   ${islandLesson({s,i,beacons:lightCount,icon,labels,paid,solved:practiced,scene:picture,receipt:paid?shiftReceipt(i,labels,n,key(s,i)):''})}
   <div class="steps10">
@@ -177,6 +179,8 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
  enter(`<section id="bay10"><div class="cityHead head10"><div>${over(s.free?'Creative · separate save':'Campaign · chapter '+(current+1)+' / 10','flag')}<h1>Sunrise Bay</h1></div>
  <div class="wTools"><details class="atlas24"><summary>${icon('map')} Chapters ${icon('chevron-down')}</summary><div>${sites.map((t,j)=>btn('chapter:'+j,'<b>'+(j<s.chapter?'✓':j+1)+' · '+t.name+'</b><span>'+concepts[j]+'</span>',t.ic,i===j?'primary':'subtle')).join('')}</div></details>${link('guide','How to play','circle-help')}${btn('visit:town','Sailing','ship')}${btn('games','Challenges','gamepad-2')}${btn('degree','Graduation','graduation-cap')}${btn('mode',s.free?'Story':'Creative','box')}</div></div>
  <div class="header23"><span>${icon('flag')} ${s.free?'Experiment freely in your own town.':done?'All chapters complete. Try a community job.':'Choose a workshop, try its rule, then write the code that runs it.'}</span><div>${icon('star')} ${v.rewards.sparks} Sparks · ${v.rewards.collection.chapters.length} beacons ${link('details','Town stats','gauge')}</div></div><div class="grid10"><div>
+ ${[0,1].map(ch=>lit(ch)?
+   `<div class="baySign">${ch?"Ticket kiosk · Beacon online":"Welcome board"}　${esc(v.deployed["pier"+ch]||(ch?"Now boarding":"Ahoy!"))}</div>`:"").join("")}
  <div id="land10"><canvas aria-label="Sunrise Bay in 3D. Click to walk, drag to rotate. Choose a workshop pin to visit it."></canvas>
  ${[...sites,{name:'Home',ic:'store'}].map(({name,ic},j)=>`<button class="pin10 ${masts[j]?'mast'+masts[j]:''} ${s.levels[j]?'built24':''} ${(hero?j===10:i===j)?'selected':''} ${j<10&&enabled(s,j)?'lit':''}" data-pin="${j}" data-bay="${j===10?'home':'site:'+j}" title="${j===10?name:concepts[j]}" aria-label="${j===10?name:name+' · '+concepts[j]+(masts[j]?' · '+programs[j].count+' programs':'')}">${j===10?icon('store'):j+1}<span>${name}</span></button>`).join('')}
  ${cam.receipt&&!hero?`<div class="earned24">${icon('star')} ${p.name} · +${n[key(s,i)+'gain']} ${labels[p.res]}</div>`:''}
@@ -241,7 +245,15 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
    }
    if(slider)slider.onchange=()=>{update();$('play10').querySelector('input').focus({preventScroll:true})}
    $('answer10').textContent='Try a move. Check whenever you are ready.'+r.score
-   $('play10').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{r.change(+b.dataset.pick);tone(390);update()
+   $('play10').onkeydown=e=>{
+    if(e.target.matches('g[data-pick]')&&['Enter',' '].includes(e.key)){
+     e.preventDefault();e.target.onclick()
+    }
+   }
+   $('play10').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    const move=+b.dataset.pick
+    r.change(move);tone(330+(move%10)*32,.09);update()
+    if(puzzle(id,level,a).ok)tone(740,.14,.08)
     $('play10').querySelector('[data-pick="'+b.dataset.pick+'"]')?.focus({preventScroll:true})})
    bind($('v8'),action=>{
     if(action==='verify'){

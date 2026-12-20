@@ -1,6 +1,5 @@
 .grid26{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:start;gap:18px}
 .grid26>*{min-width:0}
-.grid26 #scene{aspect-ratio:2.65}
 .lab26 .rail{flex-wrap:wrap}
 #progress26,.note26,#pos26{font-size:13px;color:#acbfd6}
 .lab26 .brief26,.lab26 .task26{padding:clamp(16px,1.7vw,28px);overflow-wrap:anywhere}
@@ -41,8 +40,8 @@
 #challenge26 #previewPane:not(:empty){display:block;min-height:160px;margin-top:12px}
 #challenge26 #previewPane iframe{width:100%;height:210px;border:0;background:white}
 [data-pos26] small{color:#acc2dc;margin-left:auto}
-@media(max-width:910px){.grid26{grid-template-columns:minmax(0,1fr)}.grid26 #scene{max-height:195px}.lab26 #progress26{display:none}.lab26 .rail{gap:6px;justify-content:space-between}.lab26 .rail .stretch{display:none}}
-@media(max-width:560px){.lab26 #outline{max-width:100%;white-space:normal}.tools26 button{font-size:13px;padding:9px}.options26 button.subtle{font-size:14px}.grid26 #scene{max-height:140px}}
+@media(max-width:910px){.grid26{grid-template-columns:minmax(0,1fr)}.lab26 #progress26{display:none}.lab26 .rail{gap:6px;justify-content:space-between}.lab26 .rail .stretch{display:none}}
+@media(max-width:560px){.lab26 #outline{max-width:100%;white-space:normal}.tools26 button{font-size:13px;padding:9px}.options26 button.subtle{font-size:14px}}
 
 /* Explain first. The phone's Learn tab and the desktop Try button use the
    same card. A demonstration never changes the player's graded draft. */
@@ -50,7 +49,6 @@
 .grid26[data-panel] #try26,
 .grid26 [hidden]:is(#teach26,#demo26,#overview26,#teach26 pre,#teach26 p) {display:none!important}
 .grid26[data-teaching]:not([data-panel]){display:block;max-width:660px;margin:0 auto}
-.grid26:has(#teach26:not([hidden])) #scene:not(.big){max-height:130px}
 #teach26 .skillExample26{padding:10px 12px;margin:10px 0;border-left:3px solid #52cebc;background:#10233a;border-radius:4px;color:#c9f8ef}
 #teach26 .skillExample26 pre{margin:7px 0;font-size:14px;line-height:1.45;color:white;white-space:pre-wrap;overflow-wrap:anywhere}
 #teach26 .skillExample26 p{margin:0;color:#d8e8ff;font-size:15px;line-height:1.45}
@@ -65,7 +63,6 @@
 #teach26 .variants26 button[aria-pressed=true]{background:#173e41;color:#89f6df;border-color:#50857d}
 #try26{min-height:46px;width:100%;justify-content:center;margin-top:12px}
 @media(max-width:600px){
- .grid26:has(#teach26:not([hidden])) #scene:not(.big){max-height:78px}
  .lab26 .brief26:has(#teach26:not([hidden])){margin-top:8px;padding:12px}
  #teach26 h1{font-size:21px;margin:6px 0}
  #teach26>p{font-size:15px;line-height:1.4;margin:6px 0}
@@ -76,9 +73,7 @@
 }
 
 .grid26:not([data-teaching]) #try26 {display:none}
-.grid26:has(#teach26:not([hidden])) #scene:not(.big) {width:100%;aspect-ratio:auto;height:clamp(84px,14vh,125px);max-height:none}
 @media(max-height:750px),(max-width:355px){
- .grid26:has(#teach26:not([hidden])) #scene:not(.big){display:none}
  .lab26 .brief26:has(#teach26:not([hidden])) {margin-top:0;padding:10px}
  #teach26 h1{font-size:19px}
  #teach26 .demoBox26 pre {font-size:13px;line-height:1.35}
@@ -129,7 +124,6 @@
 .first11 .variants26 button{flex:1;justify-content:center;min-height:44px}
 .first11 [aria-pressed=true]{background:#17413c;color:#90ffdd}
 @media(max-width:740px){
- #school .grid26:has(.stepper) #scene:not(.big),#school .studyLeft:has(.first11) #scene:not(.big){display:none}
  #school .grid26:has(.stepper) .brief26{margin-top:0}
  #school #teach26:has(.stepper) .demoBox26{margin:6px 0}
  #school #teach26:has(.stepper) .demoBox26 pre{font-size:13px;line-height:1.45;padding:8px}

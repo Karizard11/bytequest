@@ -7,9 +7,11 @@ import {saveQueue} from './src/state/save-queue'
 import {addTransfer,saveNotice} from './src/state/transfer'
 import {startPlaytestLog,addPlaytestPanel} from './playtest-log'
 if (document.body) startPlaytestLog(); else addEventListener('DOMContentLoaded', startPlaytestLog, {once: true});
-import {checkProfile,loadProfile,profileVersion,profileKey as key} from './src/state/profile'
+import {checkProfile,loadProfile,profileVersion,profileKey} from './src/state/profile'
 import {createAcademy} from "./src/lessons/academy";
 installSources(PACK);
+import {explorers,colours} from "./src/state/profiles";
+import {profilePanel} from "./src/adventure/explorers";
 let academy;
 import { validate } from "./validation";
 import { review } from "./review";
@@ -29,7 +31,7 @@ import { editor } from "./editor";
 import { levels, worlds, reward, choose, examples } from "./levels";
 const $ = (id) => document.getElementById(id);
 import {icon,chrome} from './src/adventure/chrome'
-chrome()
+if(native)chrome()
 const fmt = (s) =>
   s
     .replaceAll("&", "&amp;")
@@ -67,7 +69,15 @@ let save = {
   reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
   size: "",
 };
-const loaded = native ? {} : loadProfile(key, levels.length);
+let store;
+if(!native)try{
+  store=explorers(localStorage);
+  document.documentElement.style.setProperty("--avatar",colours[store.current.colour]);
+  $("settings").title="Settings · "+store.current.name;
+}catch{/* Keep the directory and all saves intact when storage is unreadable. */}
+const key=store?.key||profileKey;
+const loaded = native ? {} : store ? loadProfile(key, levels.length) :
+  {blocked:true,message:"Cannot open explorer profiles. Saving is paused to protect your progress."};
 if (loaded.progress) save = {...save, ...loaded.progress};
 if (loaded.message) saveNotice(save, loaded);
 let warning;
@@ -452,9 +462,11 @@ function settings() {
     };
     $("content").append(quit);
   }
-  if (!native) addTransfer({save,key,levelCount:levels.length,discard:writes.discard});
+  if(store) profilePanel(store,()=>{writes.flush();if(warning?.isConnected||loaded.blocked)throw Error('Back up your save first.')});
+  if (store) addTransfer({save,key,levelCount:levels.length,discard:writes.discard});
   addPlaytestPanel($("content"));
   const restart = document.createElement("button");
+  restart.disabled=!native&&!store;
   restart.id = "newGame23";
   restart.className = "subtle";
   restart.style.cssText = "margin:18px 0 0 8px;color:#ffb9ad";
@@ -940,7 +952,7 @@ window.startQuest = (data, test = false) => {
     new ResizeObserver(panel).observe(scene);
   } else observeStage();
   console.log("Quest ready, level " + (idx() + 1) + ", XP " + xp());
-  academy=createAcademy({sound,levels,save,persist,saveDraft,send,panel,icon,fmt,files,xp,open,tone,
+  academy=createAcademy({sound,levels,save,persist,saveDraft,send,icon,fmt,files,xp,open,tone,
   leaveArcade(){stop();ed?.destroy();ed=null;if($("scene").classList.contains("big"))expand()},
   arcade(i){ $("map").onclick=map;go(i??idx()) }})
   if (!test && ((native && !data) || save.fresh)) {

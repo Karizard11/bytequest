@@ -411,16 +411,13 @@ organise(library,plan)
 // Keep the relay and capstone generators scoped to long-form courses.
 export const catalogue=[...library,...visualCourses]
 export const learnPaths=catalogue.filter(c=>!c.kit)
+export const projectKeys=new Set()
 // Prepare the stored forecasts once, including the prior chapter questions.
 // Keep the same task object for the lesson, mixed review and resumption.
 for (const c of library) for (const r of c.lessons) {
  if (!r.foundation) continue
+ if(r.foundation.mode==="Mini-project")projectKeys.add(r.creditKey||r.key)
  for (const t of [r.foundation.forecast,r.foundation.recall]) {
   if (t?.file==="Prediction.txt") t.source=readablePrediction(c.id,t.source)
  }
 }
-
-// Restore project credit only for real chapter assessments in this catalogue.
-export const projectKeys=new Set(library.flatMap(c=>c.lessons
- .filter(r=>r.foundation?.mode==="Mini-project")
- .map(r=>r.creditKey||r.key)))

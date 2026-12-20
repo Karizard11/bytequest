@@ -172,12 +172,17 @@ export function organise(library,plan){
    const p=projectFor(c)
    c.design.branches.forEach((b,index)=>{
     b.index=index
-    b.milestones=b.chapters.map((j,i)=>({
-     at:j*10+9,
-     title:c.units[j].title,
-     concept:c.lessons[j*10].skill.teaches,
-     lab:c.lessons.find(r=>r.track===index&&r.studio?.chapter===i)?.p
-    }))
+    // Branch cards are opened from the course plan. Defer the per-chapter
+    // lesson searches and teaching text until that plan is actually viewed.
+    let milestones
+    Object.defineProperty(b,"milestones",{enumerable:true,configurable:true,get(){
+     return milestones??=b.chapters.map((j,i)=>({
+      at:j*10+9,
+      title:c.units[j].title,
+      concept:c.lessons[j*10].skill.teaches,
+      lab:c.lessons.find(r=>r.track===index&&r.studio?.chapter===i)?.p
+     }))
+    }})
     b.base=p.title
    })
   }

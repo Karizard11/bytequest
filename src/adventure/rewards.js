@@ -31,12 +31,22 @@ function dashboard(v,xp,full) {
     ${full?"":'<button class="subtle" data-reward="open">Goals &amp; rewards</button>'}
   </div>`
   if(!full) return stats
-  return stats+`<h3>Workshop Shop</h3>
-    <div class="dock">${portrait("proud",equipment(r))}<span>Tap a prize to wear it. Tap again to take it off.</span></div>
-    <div class="book">${shop.map(({slot,name,value,cost},i)=>{
-      const owned=r.collection.owned.includes(i)
-      return `<button data-reward="buy${i}" aria-pressed="${r.collection.equipped[slot]===i}" ${owned||r.sparks>=cost?"":"disabled"}>${slot==="paint"?"🎨":value} ${name} · ${owned?"Owned":cost+" ✦"}</button>`
-    }).join("")}</div>
+  const gear=equipment(r,v.gear);
+  function tile(action,name,preview,on,available,price){
+    return `<button data-reward="${action}" aria-pressed="${on}" ${available?"":"disabled"}>
+      ${portrait("cheering",preview)}<strong>${name}</strong><small>${on?"Equipped":price}</small></button>`;
+  }
+  const suits=outfits.slice(0,3).map((name,i)=>{
+    const owned=canEquip(v,xp,i);
+    return tile("gear"+i,name,{...gear,paint:[null,"#ffdf79","#dfbaff"][i]},r.collection.equipped.paint===undefined&&i===(v.gear===3?0:v.gear),owned,owned?"Owned":"Level "+outfitLevels[i]);
+  });
+  const prizes=shop.map(({slot,name,value,cost},i)=>{
+    const owned=r.collection.owned.includes(i)||i===8&&(v.gear===3||canEquip(v,xp,3));
+    return tile("buy"+i,name,{...gear,[slot]:value},gear[slot]===value,owned||cost!==null&&r.sparks>=cost,owned?"Owned":cost===null?"Day 7":cost+" Sparks");
+  });
+  return stats+`<h3>Workshop Shop &amp; Wardrobe</h3>
+    <div class="dock">${portrait("cheering",gear)}<span>Pick a tile to wear it. Tap a prize again to take it off.</span></div>
+    <div class="book wardrobe">${suits.join("")+prizes.join("")}</div>
     <button data-reward="music" aria-pressed="${r.collection.music}">♫ Cozy music · ${r.collection.music?"On":"Off"}</button>
     <details class="review rewardGuide" ><summary>What each reward does</summary><dl>
       <dt>XP and levels</dt><dd>You earn XP for finishing lessons. Every 100 XP adds a level. Levels unlock editor colours and gear for Byte.</dd>
@@ -57,11 +67,6 @@ function dashboard(v,xp,full) {
       return `<button class="subtle" data-reward="theme${i}" data-swatch="${i}" aria-pressed="${r.theme===i}" ${price>r.sparks||locked?"disabled":""}>${t.name}${price?" · Buy for "+price+" ◆":locked?" · Level "+t.level:""}</button>`
     }).join("")}</div>
     <p>Earn Sparks from quests and first wins in Reef Rally, treasure hunts, the sprint and Bay games (${s.playCount} / 3 game Sparks today). Colours never affect course access.</p>
-    <h3>Byte’s equipment</h3>
-    <div class="rewardOptions">${outfits.map((name,i)=>{
-      const available=canEquip(v,xp,i)
-      return `<button class="subtle" data-reward="gear${i}" aria-pressed="${v.gear===i}" ${available?"":"disabled"}>${name}${available?"":" · Level "+outfitLevels[i]}</button>`
-    }).join("")}</div>
     <p>${lv>=5?"Festival flags are flying on the district map.":"Reach level 5 to fly festival flags on the district map."} You can also unlock equipment by restoring districts.</p>
     <h3>Learning badges · ${Object.keys(r.badges).length} / ${Object.keys(badges).length}</h3>
     <ul class="medals">${Object.entries(badges).map(([key,text],i)=>`<li class="${r.badges[key]?"earnedBadge":""}">${Array.from("⚓🔧🎁🌟🌙🎇🏆👾🏡🧭🎨🕹🔥🏝🌀⛵📝🐛🔗🎯📚🦉")[i]} ${text}${key==="chain"&&!r.badges.chain?" · "+r.chain+" / 10":""}</li>`).join("")}</ul>`
@@ -75,10 +80,15 @@ export function mountRewards(root,v,xp,refresh) {
       if(!action) return
       if(action==="open") return document.getElementById("progress11").click()
       const i=Number(action.match(/\d+$/)?.[0])
-      if(action.startsWith("buy"))purchase(v.rewards,i)
+      const bag=v.rewards.collection;
+      if(v.gear===3||canEquip(v,xp(),3)){
+        if(!bag.owned.includes(8))bag.owned.push(8);
+        if(v.gear===3){bag.equipped.pet??=8;v.gear=0}
+      }
+      if(action.startsWith("buy")&&purchase(v.rewards,i)&&shop[i].slot==="paint")v.gear=0
       if(action==="music")v.rewards.collection.music=!v.rewards.collection.music
       if(action.startsWith("goal")) setGoal(v.rewards,i)
-      if(action.startsWith("gear") && canEquip(v,xp(),i)) v.gear=i
+      if(action.startsWith("gear") && canEquip(v,xp(),i)){v.gear=i;delete bag.equipped.paint}
       if(action.startsWith("theme")) selectTheme(v.rewards,xp(),i)
       applyTheme(v.rewards,xp())
       refresh()
@@ -112,7 +122,7 @@ export function chapterCard(host,c,rows,v,send,open,esc) {
   section.innerHTML=`<div class="overline">Chapter complete · 10 / 10</div>
     <h3>${esc(title)}</h3><b>Skills practised</b><ul>${skills.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>
     ${project?"<p>Project · "+esc(project.title)+"</p>":""}
-    <button class="primary" id="breakTime">🎆 Fireworks playground</button>
+    <button class="primary" id="breakTime">Fireworks playground</button>
     <button class="subtle">${source?"Export chapter portfolio":"Export chapter record"}</button>`
   section.querySelector("#breakTime").onclick=()=>sandbox(open)
   section.querySelector(".subtle").onclick=()=>{
@@ -135,7 +145,7 @@ export function edgeCard(host,v,key,edge,refresh,esc) {
   }
   function paint(won=false) {
     const mask=v.rewards.stars[key]
-    card.innerHTML=`<div>${starLabel(v,key)} Checks passed · ${mask&2?"No solution opened":"Guided on first clear"}</div>
+    card.innerHTML=`<div>${starLabel(v,key)} Shipshape! · ${mask&2?"Solo voyage":"Crew assist"}</div>
       <h3>${won?"Bonus star earned · +10 XP":mask&4?"Bonus complete":"Bonus star · Predict the edge case"}</h3>
       <p>${esc(prompt)}</p>`+(mask&4?`<p role="status"><b>${esc(answer)}</b> · ${esc(why)}</p>`:
       `<div class="rewardOptions">${choices.map((x,i)=>`<button class="subtle" data-edge="${i}">${esc(x)}</button>`).join("")}</div><p role="status"></p>`)

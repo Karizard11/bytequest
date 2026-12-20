@@ -5,7 +5,7 @@ export const shop=[
   ["paint","#ffa6cd","Bubblegum",4],["paint","#ffc45a","Marigold",6],
   ["emote","🎸","Air guitar",6],["emote","🪩","Disco",8],
   ["pet","🛸","Scout drone",5],["pet","🦀","Pip’s crab",7],["pet","🦉","Mini owl",10],
-  ["hat","🌱","Sprout",3],["emote","🎆","Sky rockets",10]
+  ["hat","🌱","Sprout",3],["emote","🎆","Sky rockets",10],["pet","beacon","Golden beacon",null]
 ].map(([slot,value,name,cost])=>({slot,value,name,cost}));
 
 export function restoreCollection(raw={}){
@@ -16,14 +16,15 @@ export function restoreCollection(raw={}){
   return {owned,equipped:Object.fromEntries(equipped.map(i=>[shop[i].slot,i])),
     cards:keys(raw?.cards),explored:keys(raw?.explored),chapters:keys(raw?.chapters),music:raw?.music===true};
 }
-export function equipment(r){
-  return Object.fromEntries(Object.entries(r.collection.equipped).map(([slot,i])=>[slot,shop[i].value]));
+export function equipment(r,gear=0){
+  const base=gear===3?{pet:shop[8].value}:gear?{paint:gear===1?"#ffdf79":"#dfbaff"}:{};
+  return {...base,...Object.fromEntries(Object.entries(r.collection.equipped).map(([slot,i])=>[slot,shop[i].value]))};
 }
 export function purchase(r,i){
   const item=shop[i], {owned,equipped}=r.collection;
   if(!Number.isInteger(i)||!item)return false;
   if(!owned.includes(i)){
-    if(r.sparks<item.cost)return false;
+    if(item.cost===null||r.sparks<item.cost)return false;
     r.sparks-=item.cost;
     owned.push(i);
     r.badges.style=true;
@@ -50,7 +51,7 @@ export function collect(r,key,chapter,random=Math.random){
   if(chapter)r.badges.boss=true;
   if(chapters.length>=3)r.badges.builder=true;
   if(cards.length%5)return "";
-  const pool=shop.map((_,i)=>i).filter(i=>!owned.includes(i));
+  const pool=shop.map((_,i)=>i).filter(i=>shop[i].cost!==null&&!owned.includes(i));
   if(!pool.length){r.sparks+=10;return "+10 Sparks"}
   const i=pool[Math.floor(random()*pool.length)];
   owned.push(i);

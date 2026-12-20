@@ -54,12 +54,13 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
   (reply===null?'Request rejected':'Reply '+reply)+(args.length?' · minimum '+args[0]:''),want
  ])||spec.probes||spec.rows?.map(([args,want])=>[spec.expr+'('+args.map(literal).join(', ')+')',want])||[]
  let offset=0, context=''
- let printed='',error='',checks=[],evidence=[],binding
+ let printed='',error='',checks=[],observations=[],evidence=[],binding
  const write=x=>{printed=(printed+String(x).slice(0,3000)).slice(0,3000)}
  const display=lang==='Python'?x=>(pythonLiteral(x)??'no value').slice(0,240):show
  function assess(i,value){
   const [expr,want,init,label]=tasks[i]
   const pass=JSON.stringify(ordered(value))===JSON.stringify(ordered(want))
+  observations.push({ok:pass,value:display(value)})
   if(spec.observe)evidence.push({pass,got:display(value),index:i})
   checks.push((pass?'✓ ':'× ')+(label?label+' → '+(value===true?'accepted':value===false?'rejected':'no boolean'):(init&&lang==='Python'?init+' → ':'')+expr+' → '+display(value)))
   if(!pass&&!error)error=label?(label+(want?' should pass your test.':' should fail your test.')):'Expected '+display(want)+' from '+expr+'. Got '+display(value)+'.'
@@ -82,6 +83,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
     await run()
     const got=printed.replace(/\n$/,'')
     const ok=got===want&&!replies.length
+    observations.push({ok,value:got})
     checks.push((ok?'✓ ':'× ')+context+' → '+(printed?(got.replaceAll('\n',' ↵ ')||'blank line'):'no output'))
     if(!ok&&!error)error=context+(replies.length?' · '+replies.length+(replies.length===1?' unread line.':' unread lines.')+' Read each reply with '+reader+'.':
       '\nExpected\n'+want+'\nYour output\n'+(printed?got:'(nothing)'))
@@ -101,6 +103,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
     const count=names.find(([,value])=>value instanceof Sk.builtin.int_ && value.v===3)
     if(count){
      binding=count[0].replace(/_\$r[wn]\$$/,'')
+     observations.push({ok:true,value:binding+' = 3'})
      checks.push('✓ '+binding+' holds the integer 3.')
      if(binding==='print')checks.push('Naming tip · print also names a built-in function. Using it for a count hides that function.')
      if(binding.length<3 || /^(_+|x|n|num|data|value|count|three|temp|thing)$/i.test(binding))
@@ -123,6 +126,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
      await execute(setup+'\n'+code)
      const got=printed.replace(/\n$/,'')
      const ok=want==='' ? printed===(spec.blankLine?'\n':'') : got===String(want)
+     observations.push({ok,value:got,setup})
      checks.push((ok?'✓ ':'× ')+setup+' → '+(got.replaceAll('\n',' ↵ ')||(printed?'blank line':'no output')))
      if(!ok&&!error)error='With '+setup+', expected '+show(want)+', got '+(printed?show(got):'no output')+'. '+(spec.crewInput?'Use the starting value each time. A fixed total only works for one crew.':'Check how this input changes the result.')
     }
@@ -161,6 +165,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
      await run(env.console,...args)
      const got=printed.replace(/\n$/,'')
      const ok=got===String(want)
+     observations.push({ok,value:got,setup})
      checks.push((ok?'✓ ':'× ')+setup+' → '+(got||'no output'))
      if(!ok&&!error)error='With '+setup+', expected '+show(want)+', got '+(got?show(got):'no output')+'. Check what you pass to console.log.'
     }
@@ -169,6 +174,7 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
     for(const score of [4,0,11]){
      const want=spec.scoreChange==='reset'?0:score+2
      const got=await new AsyncFunction('score','"use strict";\n'+code+'\n;return score')(score)
+     observations.push({ok:got===want,value:String(got)})
      checks.push((got===want?'✓ ':'× ')+'score starts at '+score+' → '+show(got))
      if(got!==want&&!error)error='Starting at '+score+', expected '+want+' but got '+show(got)+'.'
     }
@@ -194,5 +200,5 @@ self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
   }
   if(context)error=context+'\n'+error
  }
- postMessage({error,binding,...(spec.observe?{evidence,printed}:{}),output:[printed,...checks].filter(Boolean).join('\n')})
+ postMessage({error,binding,observations,...(spec.observe?{evidence,printed}:{}),output:[printed,...checks].filter(Boolean).join('\n')})
 }

@@ -3,9 +3,9 @@
 ## From the pier to a saved lesson
 
 1. `build.cjs` bundles the small browser entry in `src/adventure/arrival.js` and a separate compressed `app.js`. The pier in `src/adventure/pier.js` recognizes a single quoted print call. A saved profile bypasses the pier. The Unreal page exposes `startQuest` synchronously and uses the same pier after the native save handshake.
-2. `app.js` owns the host bridge, storage, settings and Arcade runner. It starts `src/lessons/academy.js`, which owns route changes and editor lifetimes. A route change cancels outstanding jobs, disposes the previous view and moves the shared scene only when the next screen has a viewport.
+2. `app.js` owns the host bridge, storage, settings and Arcade runner. It starts `src/lessons/academy.js`, which owns route changes and editor lifetimes. A route change cancels outstanding jobs, disposes the previous view and keeps the movement canvas in Arcade.
 3. `src/adventure/map.js` and `library.js` use the same catalogue and lesson IDs. The map shows ten stops at a time. Navigation builds its full Find index on demand. `src/curriculum/catalogue.js` is the course planner and provides `cleared`, `earned` and `resumeAt`. Preserve its stable course numbers and content keys.
-4. The three-stage runner tracks a bit mask per lesson. The workshop runner handles variable-length plans, visual labs have their own controls and Arcade owns movement. All share a profile. `src/play/tools.js` supplies the editor toys, hints and reactive stage for both code editors. `runner.js` executes submitted programs and `trace-worker.js` runs X-Ray in isolation.
+4. The three-stage runner tracks a bit mask per lesson. The workshop runner handles variable-length plans, visual labs have their own controls and Arcade owns movement. All share a profile. `src/play/tools.js` supplies Snap Blocks, the bug dares and X-Ray for both code editors. `src/play/stage.js` mounts one harbour prop or boss and leaves visual labs to their own previews. `runner.js` executes submitted programs and `trace-worker.js` runs X-Ray in isolation.
 5. `src/adventure/rewards.js` connects first clears to the state rules, concept cards, chapter recap, sandbox and exports. `src/feedback/celebrate.js` compares successive totals for combos and HUD animation. Opening a save establishes the baseline. Session combos never multiply XP.
 
 ## Where changes belong
@@ -15,21 +15,29 @@
 | `src/adventure/` | Arrival, header, navigation, trail, Library, notebook, Workshop Shop and reward presentation |
 | `src/curriculum/` | Course catalogue and planner, AI courses, chapter cases, operations, policies and advanced workshop banks |
 | `src/lessons/` | Academy controller, workshop runner, curriculum assembly, first steps, coach, replay, review sessions and project portfolio |
-| `src/play/` | Shared editor interactions, escaping, fireworks playground and play styles |
+| `src/play/` | Reactive stage, shared editor interactions, Sky Painter, Bug Blitz and play styles |
 | `src/state/` | Profile validation, migration, draft keys, persistence, transfer, learning records, rewards and collection rules |
 | `src/feedback/` | Synth, ambient music, visibility-aware animation scheduling, particles, prizes and combos |
 | `src/island/` | Sunrise Bay controller, renderer, simulation, guides, projects and 12 challenge games |
 | `tests/` | Node regressions and domain tests, including `adventure.test.cjs` |
-| `checks/` | Playwright checks. Start with `adventure-check.py`, `library-check.py` and `nav-check.py` after a build |
+| `checks/` | Playwright checks. Start with `game-feel.py`, `adventure-check.py`, `library-check.py` and `nav-check.py` after a build |
 | `review25/` | Authored catalogue and Studio track data. See the [editing instructions](../README.md#runtime-and-course-banks) |
 | `science/` | Python packages, runtime manifests, wheels and simulation data |
 | `ports/`, `UE/` | Desktop launchers and the Unreal host |
 | `docs/` | [Performance measurements](performance.md), course tracking and [playtest guide](playtest-guide.md). Earlier reviews and handoff notes describe previous releases |
 
+## Play and rewards
+
+- `sandbox.js` at the root runs the worker checks. Its observations keep actual values and pass flags separate from the text console. The stage uses those values for the sign, ticket and gate, and counts passed checks for the gremlin. A disposable execution replay identifies visited branch bodies for supported Python and JavaScript examples. Traces never decide credit.
+- `src/adventure/byte.js`, `props.js` and `crew.js` draw SVG actors. The wardrobe maps saved slot IDs and original suit unlocks onto one preview. Keep shop indices stable when adding prizes.
+- `src/play/sandbox.js` runs Sky Painter through the Python lesson worker. The canvas accepts at most 32 validated rockets. `src/island/toys.js` is the SVG control layer for the challenge rules in `games.js`. The first two Python and JavaScript chapter projects record their output in `voyage.deployed.pier0` and `pier1`. Completed chapter IDs switch on the signs and masts.
+- `src/play/blitz.js` owns the clock, combo and question deck. `src/state/harbour.js` grants supplies and settles rounds. The calendar increments on a claim, with a local day guard on both the crate and the bounty. Missed dates never advance or reset the counter. Sprint and relaxed records are separate.
+
 ## Save contract
 
 Keep `bytequest.save.v1`. The profile envelope contains Arcade progress, `academy` (stage marks and drafts) and `voyage` (activity wins, notes, deployed work, drafts, learning and rewards). Names such as `recent26_`, `story10` and `project11` are durable storage identifiers. Avoid changing them when renaming a module or label.
 
+- `src/state/profiles.js` takes a storage adapter. The browser directory `bytequest.explorers.v1` keeps names, colours and the active ID. The home explorer owns the original key unchanged. Other slots append a random ID. Switching flushes drafts and reloads the selected slot. Export, import and reset apply to the current explorer. The Unreal bridge continues to own its native save.
 - `profile.js` validates the envelope and protects unreadable data. `transfer.js` checks imported JSON and Unreal saves. `save-queue.js` coalesces draft writes and flushes on page exit.
 - `progress.js` validates the voyage. `migrations.js` converts earlier wallet balances, addresses, notebook entries and draft names on load. Fresh profiles and converted profiles skip the historical course conversion. The editor writes the same `lesson:revision:index` identity used by review. Use the authored task index even when a linked exercise is hidden. Change the revision when a task changes meaning. See `lesson-keys.js` and `tests/learning.test.cjs`.
 - `learning.js` records attempts and review dates separately from XP. `rewards.js` owns daily and weekly goals, XP rules and badges. `collection.js` owns Sparks purchases, ranks, equipment and chests. Only the first clear pays. Persist cosmetic IDs in a stable order.

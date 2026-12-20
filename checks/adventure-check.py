@@ -7,6 +7,7 @@ url = (Path(__file__).resolve().parents[2]/'outputs'/'ByteQuest.html').as_uri()
 
 def walk(p):
     errors=[]
+    p.on('console',lambda msg: errors.append(msg.text[:240]) if msg.type=='error' else None)
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('request',lambda r:errors.append(r.url) if r.url.startswith(('http:', 'https:')) else None)
     p.set_default_timeout(12000)
@@ -43,8 +44,10 @@ def walk(p):
     click('#execute')
     wait('.dock .puzzled')
     click('.snap')
-    for piece in reversed(p.locator('.pieces button.subtle').all()):
-        piece.click()
+    click('.pieces [data-piece="1"]')
+    click('.pieces button:text("Undo")')
+    for i in range(3):
+        click('.pieces [data-piece="%d"]'%i)
     assert p.inner_text('#code .cm-content').strip()=='print("Hello")'
     click('.snap')
     code('name = "Mira"\nif name:\n    print(name)')
@@ -96,18 +99,27 @@ def walk(p):
     click('[data-reward="buy9"]')
     click('#close')
     click('[data-stop="9"]')
-    wait('.dock em')
-    assert '🦀' in p.inner_text('.dock')
+    wait('.dock svg .pet')
     click('#try26')
     program='person, place = input(), input()\nprint("Welcome")\nprint(person)\nprint("Dock")\nprint(place)'
     click('#editor26 .cm-content')
     p.keyboard.insert_text(program)
     click('#check26')
     wait('#breakTime')
+    wait('.reactive .cleared')
+    assert p.locator('.health progress').evaluate('el=>el.value')==0
     assert 'Milestone Chest' in p.inner_text('#feedback26')
     click('#breakTime')
     click('#fire')
-    assert p.locator('#sky span').count()==7
+    wait('#launchNote:text("7 rockets")')
+    p.fill('#pattern','count = 4\nfor i in range(count):\n    rocket("blue", "star", i * 10)')
+    click('#fire')
+    wait('#launchNote:text("4 rockets")')
+    p.fill('#pattern','for i in range(40):\n    rocket("blue", "star", 30)')
+    click('#fire')
+    wait('#launchNote:text("32 rockets")')
+    click('[data-mix="2"]')
+    wait('#launchNote:text("10 rockets")')
     click('#close')
     click('#brand11')
     click('#shelf')
@@ -119,6 +131,7 @@ def walk(p):
     click('#town')
     wait('#land10')
     assert '1 beacon' in p.inner_text('#bay10')
+    assert 'Welcome' in p.inner_text('.baySign') and 'Dock' in p.inner_text('.baySign')
     click('[data-bay="games"]')
     click('[data-bay="play:9"]')
     p.locator('#play10 input').press('Home')
@@ -135,7 +148,7 @@ with sync_playwright() as pw:
     for engine in sys.argv[1:] or ['chromium','webkit']:
         browser=pw.chromium.launch(channel='chrome') if engine=='chromium' else pw.webkit.launch()
         for width in [1366,390]:
-            page=browser.new_page(offline=engine=='chromium',viewport={'width':width,'height':844},reduced_motion='reduce' if width==390 else 'no-preference')
+            page=browser.new_page(offline=engine=='chromium',viewport={'width':width,'height':844 if width==390 else 768},reduced_motion='reduce' if width==390 else 'no-preference')
             walk(page)
             print(engine,width,'passed',flush=True)
             page.context.close()

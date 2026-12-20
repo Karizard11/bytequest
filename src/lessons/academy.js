@@ -1,7 +1,9 @@
 import {showPrize} from '../feedback/prize'
-import {adventure,concept} from '../adventure/map'
+import {adventure} from '../adventure/map'
 import {feedbackSession} from '../feedback/celebrate'
-import {stage,toys,spotlight} from '../play/tools'
+import {harbourGames} from '../play/blitz'
+import {stage} from '../play/stage'
+import {toys,spotlight} from '../play/tools'
 import {explore} from '../state/collection'
 import {levelNotice} from '../state/rewards'
 import {applyTheme,mountRewards,finishLesson,chapterCard,starLabel} from '../adventure/rewards'
@@ -45,18 +47,18 @@ import {nextPhase} from '../../cap-ui'
 import {levelStudio} from '../../level-studio'
 import {courses} from '../../catalog'
 import {editor} from '../../editor'
-import {setGear,setScene,move,collect,burst,frame} from '../../art'
+import {setGear} from '../../art'
 import {executeLesson} from '../../runner'
 const $=id=>document.getElementById(id)
 const stages=['Learn','Practice','Mission']
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 const num=n=>String(n+1).padStart(2,'0')
+
 const count=m=>stages.filter((v,i)=>m&(1<<i)).length
 const nextStage=m=>[0,1,2].find(i=>!(m&(1<<i)))??0
 import {esc} from '../play/text'
 const fmtToken=s=>s.trim()?esc(s):s.length+' spaces'
-const world={n:4,gems:[1,2,3],gaps:[]}
-const regions=[0,4,8,4,0,8,4,8,8,4,0,8,4,0,8,4,8,4,0,8,4,0,4,8,0]
+
 const guidance={
  ...deviceGuide,
  ruby:'Give Byte a line to say with puts or print. Stay with core Ruby and the example data. Each run starts fresh without installed gems.',
@@ -98,11 +100,11 @@ const guidance={
  node:'This simulated terminal starts with node app.js Sky 4, REGION set to east, note.txt containing Ready and crew.txt containing Jo,Kai. Each run starts fresh.',
  back:'JavaScript functions act as a small server in this course. The tests supply requests and inspect returned responses. Data lives in memory for one run.'
 }
-export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,icon,fmt,files,xp,open,tone,leaveArcade,arcade}){
+export function createAcademy({sound,levels,save,persist,saveDraft,send,icon,fmt,files,xp,open,tone,leaveArcade,arcade}){
  const {state,v}=openProgress(save,library,cleared)
- const school=$('school'),scene=$('scene'),code=$('code'),location=$('location')
- const oldCode=code.parentElement,oldLoc=location.parentElement,oldScene=scene.parentElement
- let c,l,index,step,ed,job,serial=0,position=0,active=true,busy=false
+ const school=$('school'),code=$('code'),location=$('location')
+ const oldCode=code.parentElement,oldLoc=location.parentElement
+ let c,l,index,step,ed,job,serial=0,active=true,busy=false
  const done=course=>earned(state,v,library[course.ci])
  let play
  const feedback=feedbackSession(save,sound)
@@ -116,7 +118,7 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
  }
  applyTheme(v.rewards,xp())
  setGear(v.gear)
- let stageCount=0,leaveLesson,teacher,nav
+ let leaveLesson,teacher,nav
  const voyage=createVoyage({save,v,studyProgram:showLesson,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
   l=null;state.page='world';mount('<div id="v8">'+html+'</div>')
   $('courses').classList.remove('on');$('town').classList.toggle('on',!['studio','kit','contract','caps','client','clients'].includes(v.view));$('studio').classList.toggle('on',['studio','kit','contract','caps','client','clients'].includes(v.view))
@@ -162,35 +164,6 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
  function redraw(){
   if(!active)return
   if(state.page==="world"){voyage.reflow();return}
-  if(!school.contains(scene))return
-  const i=state.page==='study26'?((v.notes.active26-1+Math.floor((v.notes['recent26_'+(v.notes.active26-1)]-1)/10))%12):l?((regions[c.ci]??(c.ci%3)*4)+Math.floor(index/5)*4)%12:0
-  setScene(world,i,save.reduce)
-  send('world',{...world,i,quiet:save.reduce})
-  requestAnimationFrame(panel)
-  const n=state.page==='study26'?stageCount:count(marks())
-  position=n===3?4:n
-  for(let j=1;j<=n;j++){collect(j);send('collect',{index:j-1})}
-  move(position,0,false)
-  if(position)send('move',{from:position,to:position,time:0.03,jump:false,fall:false})
-  if(n===3)send('finish')
-  frame(performance.now())
- }
- async function walk(to,token){
-  while(position<to&&token===serial){
-   const from=position,duration=(save.reduce?40:310)/save.speed
-   send('move',{from,to:from+1,time:duration/1000,jump:false,fall:false})
-   const start=performance.now()
-   while(performance.now()-start<duration&&token===serial){
-    move(from+(performance.now()-start)/duration,0,true)
-    await pause(16)
-   }
-   if(token!==serial)return
-   position++
-   move(position,0,false)
-   if(position===4){burst();send('finish');tone(1100,.32)}
-   else {collect(position);send('collect',{index:position-1});tone([0,560,730,925][position],.19)}
-   frame(performance.now())
-  }
  }
  function clear(){
   play=null;leaveLesson?.();leaveLesson=null
@@ -200,7 +173,6 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
   serial++;job?.cancel();job=null;busy=false
   ed?.destroy();ed=null
   $('modal').close()
-  oldScene.prepend(scene)
   oldCode.querySelector('.actions').before(code)
   oldLoc.querySelector('#clear').before(location)
   school.replaceChildren()
@@ -218,7 +190,6 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
   $('courses').classList.add('on')
   $('bubble').hidden=true
   school.innerHTML=html
-  $('viewport')?.replaceWith(scene)
   redraw()
  }
  function classic(which){
@@ -305,20 +276,12 @@ function decision(course,n=0){
   const course=library[ci],r=course?.lessons[p]
   if(!r)return home()
   if(r.kind==='Existing')return study(course.base,r.old)
-  rememberLesson(v,ci,p);state.page='study26';l=null;stageCount=0
+  rememberLesson(v,ci,p);state.page='study26';l=null
   if(course.visual){
    leaveLesson=visualLesson({c:course,r,v,state,send,mount,refresh,show:showLesson,outline,saveDraft,esc,open})
    nav.commit('study26/'+ci+'/'+p);refresh();return
   }
-  leaveLesson=workshop({ci,p,state,v,replay,reduce:save.reduce,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:showLesson,refresh,saveDraft,send}).resume(),show:showLesson,outline,refresh,saveDraft,icon,tone,send,open,moveTo,celebrate:ratio=>{
-   stageCount=ratio===1?3:Math.min(2,Math.round(ratio*3))
-   const destination=ratio===1?4:stageCount
-   for(let n=position+1;n<=Math.min(destination,3);n++){collect(n);send('collect',{index:n-1})}
-   if(destination!==position)send('move',{from:position,to:destination,time:0.18,jump:false,fall:false})
-   position=destination;move(position,0,false)
-   if(position===4){burst();send('finish')}
-   frame(performance.now())
-  }})
+  leaveLesson=workshop({ci,p,state,v,replay,reduce:save.reduce,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:showLesson,refresh,saveDraft,send}).resume(),show:showLesson,outline,refresh,saveDraft,icon,tone,send,open,moveTo})
   nav.commit('study26/'+ci+'/'+p);refresh()
  }
  function startRelay(course){
@@ -345,12 +308,13 @@ function decision(course,n=0){
   const review={...item,home,position:(n+1)+' of '+items.length,last:n===items.length-1,next:()=>reviewAt(items,n+1)}
   leaveLesson=workshop({ci:item.ci,p:item.p,review,state,v,mount,refresh,saveDraft,icon,tone,send,open,moveTo})
  }
+ const games=harbourGames(v,library,open,refresh,sound)
  function trail(course=library[v.notes.active26-1]||library[0],chapter){
   l=null;state.page='adventure'
   if(course.visual||course.kit)course=library[0]
   v.notes.active26=course.ci+1
   const reviews=repairSession(v)
-  adventure({state,v,library,mount,show:showLesson,home,open,xp,reviews,review:()=>reviewAt(reviews,0),esc,route:trail,capstone:pending,build:buildRoom,commit(){nav.commit('adventure');refresh()}},course,chapter)
+  adventure({state,v,games,library,mount,show:showLesson,home,open,xp,reviews,review:()=>reviewAt(reviews,0),esc,route:trail,capstone:pending,build:buildRoom,commit(){nav.commit('adventure');refresh()}},course,chapter)
  }
  function home(){
   l=null;state.page='home'
@@ -364,6 +328,7 @@ function decision(course,n=0){
     <label class="courseSearch">${icon('search')}<input id="searchLessons" type="search" autocomplete="off" placeholder="Find a course or lesson" aria-label="Find a course or lesson"></label></div>
     <div id="matches11" hidden><span role="status"></span><button class="link" id="clearCourse11">Clear filters ${icon('x')}</button></div><div id="library"></div>`)
   $('adventureDoor').onclick=()=>trail()
+  if($('repairBlitz'))$('repairBlitz').onclick=games.menu
   mountRewards(school,v,xp,refresh)
   if($('startReview'))$('startReview').onclick=()=>reviewAt(reviews,0)
   courseBrowser({
@@ -491,7 +456,7 @@ function decision(course,n=0){
   const targets=spec.probes&&c.id==='qa'?undefined:spec.rows?.slice(0,3).map(([args,v])=>spec.expr+'('+args.map(literal).join(', ')+') → '+literal(v))||spec.probes?.slice(0,3).map(([s,v,init])=>(init&&l.lang==='Python'?init+'\n':'')+s+' → '+literal(v))
   mount(`<div class="lesson" style="--accent:${c.color}">
    <div class="rail"><button class="subtle" id="outline">${icon(c.icon,c.color)} ${c.name} ${icon('chevron-down')}</button><div class="pager11"><button id="prev11" aria-label="Previous lesson" title="Previous lesson" ${pos===0?'disabled':''}>${icon('chevron-left')}</button><span>Lesson ${num(pos)} / ${library[c.ci].mainCount}</span><button id="next11" aria-label="Next lesson" title="Next lesson" ${pos===library[c.ci].mainCount-1?'disabled':''}>${icon('chevron-right')}</button></div><div class="stretch"></div><div id="steps"></div><div class="stretch"></div><span id="lessonXP"></span><button id="guidebook" class="subtle">${icon('book-open')} Guide</button></div>
-   <div class="studyGrid"><div class="studyLeft"><div id="viewport"></div>
+   <div class="studyGrid"><div class="studyLeft">
    <section class="card reader">${step===0?'<div id="coach13"></div>':`<div class="overline">${step===0?'The idea':step===1?'Make one change':index===c.lessons.length-1?'Final project':'Your mission'}</div>
     <h1>${esc(l.title)}</h1>
     ${step===2&&l.missionExample?'<div class="missionExample"><b>Try a smaller example</b><pre>'+esc(l.missionExample[0])+'</pre><p>'+esc(l.missionExample[1])+'</p></div><b>Your turn</b>':''}
@@ -562,8 +527,8 @@ function decision(course,n=0){
   extras.append(helpers)
   $('editHere').replaceWith(code);$('cursorHere').replaceWith(location)
   ed=editor(l.lang,original,onEdit,()=>run(),code,location,lessonFocus)
-  play=stage(school.querySelector('.studyLeft'),v.rewards,pos%10===9,pos)
-  toys({ed,host:code,lang:l.lang,answer:step===1?l.trial:step===2?l.answer:l.example,example:l.example,play,replace,early:pos<30,reduce:save.reduce,spec:step?spec:null})
+  play=stage(school.querySelector('.studyLeft'),v,library[c.ci].lessons[pos],[{l},{l,spec:l.practice,answer:l.trial},{l,spec:l.test,answer:l.answer}],step,false,tone)
+  toys({ed,host:code,lang:l.lang,answer:step===1?l.trial:step===2?l.answer:l.example,play,replace,early:pos<30,reduce:save.reduce,spec:step?spec:null})
   if(!step)teacher=lessonCoach({course:c,index,ed,fmt,icon,gridHTML,play})
   $('restore').onclick=()=>{replace(initial());focusCode(initial());if(!step)$('predict').hidden=false}
   $('execute').onclick=()=>run()
@@ -715,12 +680,12 @@ function explainExample(stop=0){
    $('statusText').textContent='Try again'
    msg.className='feedback problem'
    feedbackCoach({l,step,ed,res,code:value,spec,fallback:coach(res.error)})
-   play.error(res.error);sound.effect('bonk')
+   play.error(res.error,res,value);sound.effect('bonk')
    after.innerHTML='<button class="link" id="helpStudy">'+icon('lightbulb')+' '+(step?'See hint':'Review the example')+'</button>'
    $('helpStudy').onclick=step?hint:guide
   }else{
    const bonus=custom?explore(v.rewards,l.key):0
-   play.win(res.output)
+   play.win(res.output,res,value)
    teacher?.completed()
    if(step===2&&!v.notes[l.key])delete v.miss[l.key]
    const before=marks()
@@ -749,7 +714,7 @@ function explainExample(stop=0){
     msg.prepend('Your prediction differed. You chose ',predicted,'. The result was ',actual,'. ')
    }
    if(custom)msg.textContent=bonus?'Explorer Bonus · +5 XP! What happens if you change it again?':'Your remix worked!'
-   if(completion)play.aha(concept(course.lessons[originalPos(c.ci,index)],course))
+
    if(gain && row.due)msg.append(' It’s saved in Repair Dock on the Learn screen so you can try it again later.')
    if(notice)msg.append('\n'+notice)
    if(!hadChain && v.rewards.badges.chain)msg.append(' Badge earned · 10 first tries in a row.')
@@ -775,12 +740,13 @@ function explainExample(stop=0){
     if(!full)return lesson(c,index,next)
     return showLesson(c.ci,originalPos(c.ci,index)+1)
    }
-   if(gain)await walk(full?4:count(marks()),token)
+
   }
   if(token!==serial)return
   $('execute').disabled=false;busy=false
  }
  function start(destination){
+  $('arcadeBlitz').onclick=games.menu
   $('arcadeFerry').onclick=()=>moveTo('ferry')
   $('arcadeRally').onclick=()=>moveTo('rally/'+(v.notes.route20||0))
   $('arcadeCargo').onclick=()=>moveTo('cargo/'+(v.cargo||0)+'/'+(v.track||0))

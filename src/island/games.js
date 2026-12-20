@@ -1,3 +1,4 @@
+import {routes,grid,consoles,sorter} from "./toys"
 // Each puzzle exposes only the information available to the operator.
 export const games=[
  ['Data Detective','Find the duplicate manifest. Select the later row that repeats a crate ID.','A unique key identifies a record. A repeated key can cause double billing.'],
@@ -43,7 +44,7 @@ export function puzzle(i,j,a){
    if(j){list=list.slice(j).concat(list.slice(0,j));solution-=j}
    hint='The code excludes equality. Which input needs equality?'
   }
-  html+=list.map((x,k)=>button(k,x,a[0]===k+1)).join('')
+  html+=routes(i,list,a[0],3*n)
   ok=a[0]===solution+1
  }else if(i===1){
   let r=a.slice(0,3).map((x,k)=>(x+j+k)%4)
@@ -59,7 +60,7 @@ export function puzzle(i,j,a){
    if(bad||p<0||p>8||rock.includes(p)){bad=true;break}
    trail.push(p)
   }
-  html+='<div class="board10">'+Array.from({length:9},(_,k)=>'<b>'+(['🤖','◆','★','•','·'][k===trail.at(-1)?0:rock.includes(k)?1:k===8?2:trail.includes(k)?3:4])+'</b>').join('')+'</div><div>'+arrow.map((d,k)=>button(k,d)).join('')+button(4,'Undo')+'<p>'+path.map(k=>arrow[k]).join(' ')+' · '+path.length+'/4</p></div>'
+  html+=grid(trail,rock,bad)+'<div>'+arrow.map((d,k)=>button(k,d)).join('')+button(4,'Undo')+'<p>'+path.map(k=>arrow[k]).join(' ')+' · '+path.length+'/4</p></div>'
   change=k=>k===4?(a.length>5&&a.pop()):a.length<9&&a.push(k)
   ok=!bad&&p===8;hint=bad?'Blocked on move '+trail.length+'. Undo and take another direction.':'Reach the bottom right in four moves.'
  }else if(i===4){
@@ -94,7 +95,7 @@ export function puzzle(i,j,a){
  }else if(i===10){
   let xs=[[3,1,4,2],[4,3,1,2],[4,3,2,1]][j]
   for(let k of a.slice(5))[xs[k],xs[k+1]]=[xs[k+1],xs[k]]
-  html+=xs.map((x,k)=>'<strong style="--tint:'+x*65+'deg;height:'+(32+x*15)+'px">'+x+'</strong>'+(k<3?button(k,'⇄'):'')).join('')
+  html+=sorter(xs)
   change=k=>a.push(k)
   ok=xs.join('')==='1234';hint='Look for a larger number on the left.';score=' · '+(a.length-5)+' swaps'
  }else{
@@ -103,6 +104,19 @@ export function puzzle(i,j,a){
   html+='<div class="lamps">'+[x,y].map((on,k)=>'<span class="'+(on?'glow':'')+'"><i></i>'+['A AND B','B XOR C'][k]+' · aim '+(target[k]?'ON':'OFF')+'</span>').join('')+'</div>'
   html+='ABC'.split('').map((x,k)=>button(k,x+' '+(a[k]?'ON':'OFF'),!!a[k])).join('')
   ok=x===target[0]&&y===target[1];hint='B controls both lamps. Set A and B first.'
+ }
+ if([4,5,6,7].includes(i)){
+  html=consoles(i,j,a)+html
+  const step=change
+  change=k=>{
+   if(k<10)step(k)
+   else if(i===7&&k>=35)a[0]=6+3*j-(k-35)
+   else if(i===6&&k<35)a[1]=k-10
+   else if(i===6)a[0]=Math.max(0,Math.round(((k-10)%25-a[1])/(k>=60?2:1)))
+   else a[k>=35?1:0]=(k-10)%25
+   a[0]=Math.min(a[0],i===4?6+2*j:i===7?6+3*j:9)
+   a[1]=Math.min(a[1],i===5?7+2*j:9)
+  }
  }
  return {name,html,change,ok,hint,score}
 }

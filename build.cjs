@@ -117,6 +117,7 @@ const styles = [
   "projects11.css",
   "ai.css",
   "src/play/play.css",
+  "src/play/stage.css",
 ]
   .map(read)
   .join("\n");
@@ -183,7 +184,7 @@ function render(inline, native = false) {
   const script = sources + (native ? "" :
     `<script type="application/octet-stream" id="quest-source">${payload}</script>`) +
     "<script>" + prefix + pack + (native ? app : arrival).replace(/<\/script/gi, "<\\/script");
-  return html.replace("<script>/*APP*/", () => (inline ? embedded : "") + script);
+  return html.replace("<script>/*APP*/</script>", () => script + "</script>" + (inline ? embedded : ""));
 }
 const outDir=process.env.BYTEQUEST_OUTPUT || "../outputs";
 fs.mkdirSync(outDir, { recursive: true });

@@ -34,7 +34,7 @@ export const themes = [
 export function restoreRewards(raw) {
   const r = {badges:{},stars:{},owned:{},collection:restoreCollection(raw?.collection)};
   const read = (k,max) => Number.isInteger(raw?.[k]) && raw[k]>=0 && raw[k]<=max ? raw[k] : 0;
-  for (const field of ["today","lastGoal","frozenWeek","reviewDay","week","playDay",
+  for (const field of ["bountyDay","supplyDay","deliveries","stamps","blitzBest","relaxedBest","today","lastGoal","frozenWeek","reviewDay","week","playDay",
     "reviewDays","lessons","best","streak"]) r[field]=read(field,1000000);
   for (const field of ["bugs","goal","playCount"]) r[field]=read(field,3);
   r.sparks=read("sparks",10099999);

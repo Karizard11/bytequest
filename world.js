@@ -1,7 +1,7 @@
 import {courseTier} from "./course-search"
 import {fieldExtension} from './field-course'
 import {extensions} from './ops-course'
-import {gameReward,sideGame,level,canEquip,outfits,outfitLevels} from './src/state/rewards'
+import {gameReward,sideGame,level} from './src/state/rewards'
 import {clientDesk} from './client-desk'
 import {clients,clientPortfolio,delivered} from './client-files'
 import {capDesk,portfolioCaps} from './cap-ui'
@@ -87,7 +87,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
    if(a==='day'){v.night=!v.night;return show('city')}
    if(a==='flat'){v.flat=!v.flat;return show('city')}
    if(a==='look'){angle=i;return show('city')}
-   if(a==='outfit'){v.gear=i;return show('bag')}
+   if(a==='wardrobe')return $('progress11').click()
    if(a==='laboratory'){v.language=i;return show('sandbox')}
    if(a==='trace')return trace()
    if(a==='showCode')return downloadKit(i)
@@ -374,8 +374,8 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
   const earned=Object.keys(wins).filter(k=>k.startsWith('r')).length
   const missions=entries.filter(([,i,k])=>save.academy.marks[k]&4&&save.academy.drafts[k+'-2'])
   enter(menu('Island')+`<div class="cityHead"><div><div class="overline">${icon('backpack')} My workshop</div><h1>Portfolio</h1></div><button class="primary" id="export8">${icon('download')} Export portfolio</button></div>
-   <section class="card gear8"><h2>Byte’s equipment</h2><p>${n} districts restored · ${shipments} cargo programs · ${earned} repairs · ${missions.length} academy mission drafts</p>
-   <div class="leaf8">${outfits.map((name,i)=>canEquip(v,xp(),i)?btn('outfit:'+i,name,v.gear===i?'check':null,v.gear===i?'primary':'subtle'):'<button class="subtle" disabled>'+icon('lock-keyhole')+name+' · Level '+outfitLevels[i]+' or '+i*2+' districts</button>').join('')}</div>
+   <section class="card gear8"><h2>Captain’s log</h2><p>${n} districts restored · ${shipments} cargo programs · ${earned} repairs · ${missions.length} academy mission drafts</p>
+   <div class="leaf8">${btn('wardrobe','Workshop Shop & Wardrobe','store')}</div>
    <div class="capBanner clientEntry">${btn('clients','Course capstones','hammer','primary')}<span>${clients.filter(p=>delivered(v,p)).length} of ${clients.length} delivered · Your accepted versions and handover notes are included in the portfolio.</span></div><div class="capBanner">${btn('caps','Field capstones','hammer')}<span>${contracts.filter((_,i)=>wins['delivery18_'+i]).length} of 10 delivered · Your ZIP includes each accepted version with tests and handover notes.</span></div><h3>Project archive</h3><p>Save a ZIP with your completed builds, the latest passing district programs, successful Cargo Yard solutions, academy mission drafts and sandbox files. The kits include reference files, dependencies and instructions. On Windows, use Save and exit and keep a copy of Adventure.sav. Other editions have a backup option in Settings.</p></section>
    <div class="studioCards">${keys.map(k=>{const i=+k.slice(1),b=k.startsWith('b'),t=b?bosses[i]:tours[i];return `<button class="studioCard" data-act="${b?'challenge':'course'}:${i}"><div class="overline">${b?'District restored':'Build complete'}</div><h3>${esc(t.name)}</h3><p>${esc(v.deployed[k].split('\n')[0]).slice(0,70)}</p></button>`}).join('')||'<p>Complete a challenge or project build to see it here.</p>'}</div>`)
   actions()

@@ -2,7 +2,7 @@ import {chrome} from './chrome'
 import {landing} from "./pier";
 import {gunzipSync} from "fflate";
 import {decodeBytes} from "../../lab-assets";
-import {profileKey} from "../state/profile";
+import {explorers} from "../state/profiles";
 
 // Keep the catalogue and editors inert until the player leaves the pier.
 // An existing save goes through the normal validation and recovery path.
@@ -30,7 +30,7 @@ async function launch(destination) {
   document.body.append(script);
 }
 function arrive(){
-  try { if(localStorage.getItem(profileKey)!==null)return launch() }
+  try { if(localStorage.getItem(explorers(localStorage).key)!==null)return launch() }
   catch { return launch() }
   landing(launch);
 }

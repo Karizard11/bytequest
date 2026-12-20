@@ -36,7 +36,7 @@ function instrument(src,lesson=false){
  return {hook,body}
 }
 const send=self.postMessage.bind(self)
-self.onmessage=async({data:{source,args=[],l,lesson=false,target='sortCargo'}})=>{
+self.onmessage=async({data:{source,args=[],replies=[],l,lesson=false,target='sortCargo'}})=>{
  const frames=[]
  let clipped=false,answer,printed='',error=''
  const log=x=>printed=(printed+String(x).slice(0,250)).slice(0,600)
@@ -56,11 +56,11 @@ self.onmessage=async({data:{source,args=[],l,lesson=false,target='sortCargo'}})=
     add(line,vars)
    }
    if(target&&!/^[a-zA-Z_$][\w$]*$/.test(target))throw Error('Select a named function to trace.')
-   const fn=new Function(hook,'console','"use strict";\n'+body+(target?'\n;return '+target:''))(step,{log:(...a)=>log(a.join(' ')+'\n')})
+   const fn=new Function(hook,'console','prompt','"use strict";\n'+body+(target?'\n;return '+target:''))(step,{log:(...a)=>log(a.join(' ')+'\n')},()=>replies.shift())
    if(target)answer=value(await fn(...args))
   }else{
    const lines=source.split('\n').length
-   Sk.configure({__future__:Sk.python3,execLimit:1200,debugging:true,breakpoints:()=>true,output:log,
+   Sk.configure({__future__:Sk.python3,execLimit:1200,debugging:true,inputfun:()=>replies.shift(),breakpoints:()=>true,output:log,
     read:name=>{if(!Sk.builtinFiles.files[name])throw Error('Module unavailable');return Sk.builtinFiles.files[name]}})
    const inspect=susp=>{
     let a=susp

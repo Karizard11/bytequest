@@ -41,7 +41,8 @@ import { crewArrival } from "../../application";
 import { archive, audit, langFile } from "../../voyage";
 import { library, cleared, earned, plan, studyTasks } from "../curriculum/catalogue";
 const $ = (id) => document.getElementById(id);
-import {stage as mountStage,toys,spotlight} from '../play/tools'
+import {stage as mountStage} from "../play/stage"
+import {toys,spotlight} from '../play/tools'
 import {showPrize} from '../feedback/prize'
 import {esc} from '../play/text'
 const clean = (s) => String(s || "").replace(/~([^~\n]+)~/g, "$1");
@@ -62,7 +63,6 @@ export function workshop({
   send,
   open,
   moveTo,
-  celebrate,
   buildRoom,
   returnProject,
   replay=false,reduce=false,
@@ -211,7 +211,7 @@ export function workshop({
   <div class="rail"><button id="outline" class="subtle">${icon(c.icon, c.color)} ${esc(c.name)} ${icon("chevron-down")}</button>
   <div class="pager11"><button id="prev11" aria-label="Previous lesson" ${p===begin ? "disabled" : ""}>${icon("chevron-left")}</button><span>${lessonLabel(c,p)}</span><button id="next11" aria-label="Next lesson" ${p === endPos-1 ? "disabled" : ""}>${icon("chevron-right")}</button></div>
   <div class="stretch"></div><span id="progress26"></span><button type="button" id="guidebook" class="subtle">Guide</button></div>
-  <div class="grid26"><div><div id="viewport"></div><section class="card brief26">
+  <div class="grid26"><div><section class="card brief26">
    <div class="overline">${icon("compass")} Module ${r.j + 1} · ${esc(u.title)}</div>
    <div id="overview26"><h1>${esc(r.title)}</h1><p>${esc(model.lead)}</p></div>
    <section id="teach26" hidden aria-label="Lesson explanation"></section>
@@ -221,7 +221,7 @@ export function workshop({
   </section></div>
   <section class="card task26"><div id="steps26"></div><div id="challenge26"></div><div id="feedback26" role="status" aria-live="polite"></div><div id="actions26"></div></section>
   </div></div>`);
-  const play=mountStage($("viewport")?.parentElement||document.querySelector(".grid26>div"),v.rewards,!!review||!!edge,p);
+  let play;
   $("guidebook").onclick=()=>studyGuide(open,esc,c,tasks[i],prepareGuide(c,r,{...model,tasks},i))
   $("outline").onclick = review ? review.home : () => outline(c,!!r.optional);
   if(review){
@@ -397,6 +397,9 @@ export function workshop({
 
     busy = false;
     const t = tasks[i];
+    const encounter=edge?tasks.map((part,k)=>k===tasks.length-1?{...part,spec:projectSpec(part.spec,edge)}:part):tasks;
+    const boss=!!review||model.mode==="Debug"||!!edge&&!tasks.some(part=>part.l?.view||part.lab||part.spec?.browserLab);
+    play=mountStage(document.querySelector(".grid26>div"),v,r,encounter,i,boss,tone);
     progress();
     $("steps26").innerHTML =
       `<div class="overline">${icon("zap")} ${esc(model.mode)} · ${i + 1} of ${tasks.length}</div><div>${tasks.map((_, n) => '<i class="' + (n < i ? "passed" : n === i ? "here" : "") + '"></i>').join("")}</div>`;
@@ -632,7 +635,7 @@ export function workshop({
         );
       }
       selectGap();
-      toys({host:$("editor26"),ed,lang:t.l?.lang,answer:t.answer,example:t.start,replace:resetCode,play,early:p<30&&!review,reduce,spec:t.spec})
+      toys({host:$("editor26"),ed,lang:t.l?.lang,answer:t.answer,replace:resetCode,play,early:p<30&&!review,reduce,spec:t.spec})
       $("hint26").title=relay ? "Using help marks this relay attempt as supported." : review ? "Using help schedules another review tomorrow." : "Help yourself! You keep all your XP.";
       $("check26").onclick = () => run();
       $("reset26").onclick = () => {
@@ -790,8 +793,8 @@ export function workshop({
         return feedback("Your code changed during the run. Check the new version.");
     }
     if (preview) {
-      if(error)play.error(error);
-      else play.win($("result26").textContent);
+      if(error)play.error(error,result,src);
+      else play.win($("result26").textContent,result,src,true);
       const remix=!review&&!error&&t.start?.trim()&&src.trim()&&src.trim()!==t.start.trim()
         && !edge && explore(v.rewards,r.creditKey||key);
       const bonus=remix?"Explorer Bonus · +5 XP! ":"";
@@ -808,7 +811,7 @@ export function workshop({
       return;
     }
     if (error) {
-      play.error(error);
+      play.error(error,result,src);
       if(t.reproduce&&src===t.start){
         feedback("Aha! We caught the bug. Now let’s patch it.\n"+error);
         if(narrow.matches)$("feedback26").scrollIntoView({block:"nearest"});
@@ -841,11 +844,11 @@ export function workshop({
       if (src === t.answer) delete v.drafts[ids[i]];
       else v.drafts[ids[i]] = src;
     }
-    pass(t);
+    pass(t,result);
   }
-  function pass(t) {
+  function pass(t,result) {
     busy = true;
-    play.win($("result26")?.textContent);
+    play.win($("result26")?.textContent,result,ed?.state.doc.toString());
     tone(705, 0.12);
     if (ed) {
       $("tune27")
@@ -856,6 +859,7 @@ export function workshop({
       ed.contentDOM.setAttribute("contenteditable", "false");
       $("check26").disabled = true;
       $("reset26").disabled = true;
+      $("challenge26").querySelectorAll(".toys button").forEach(b=>b.disabled=true);
     }
     const hadChain=v.rewards.badges.chain;
     const record=logAttempt("pass");
@@ -882,8 +886,12 @@ export function workshop({
     let gain=0, completion;
     const final = i === tasks.length - 1,
       first = !won();
-    if (!final) celebrate((i + 1) / tasks.length);
+
     if (final) {
+      if(edge&&["py","js"].includes(c.id)&&r.j<2){
+        const message=result?.observations?.[0]?.value||result?.output;
+        if(message)v.deployed["pier"+r.j]=message.slice(0,100);
+      }
       if(edge) v.deployed["chapter_"+key]=ed?.state.doc.toString() ?? saved(i) ?? t.answer;
       if(first){
         const creditKey=r.creditKey||key;
@@ -903,7 +911,6 @@ export function workshop({
       if (v.notes[help] && first) v.notes["guided_" + key] = 1;
       else if (!first && !v.notes[help]) delete v.notes["guided_" + key];
       delete v.notes[help];
-      celebrate(1);
     } else v.notes[stage] = i + 1;
     const notice=levelNotice(refresh(),gain);
     progress();
@@ -964,7 +971,7 @@ export function workshop({
     if (end.getBoundingClientRect().bottom > innerHeight - 75) end.scrollIntoView({ block: "nearest" });
   }
   paint();
-  if (i > 0) celebrate(i / tasks.length);
+
   narrow.addEventListener("change", placePreview);
   return () => {
     closed = true;

@@ -1,3 +1,4 @@
+import {ferry} from "./props";
 import {portrait} from "./byte";
 import {synth} from "../feedback/audio";
 const $=id=>document.getElementById(id);
@@ -8,7 +9,7 @@ export function landing(launch,enabled=true){
   pier.innerHTML=`<section class="pier">
     <div class="overline">Sunrise Bay　 /　 First landing</div>
     <h1>Light the harbour!</h1>
-    <div class="harbour">${portrait()}<output>…</output><span>⛵</span></div>
+    <div class="harbour">${portrait()}<output>…</output><span><svg viewBox="6 32 44 28" shape-rendering="crispEdges" aria-hidden="true">${ferry}</svg></span></div>
     <p role="status">Psst! I’m Byte. Our ferry can’t see the dock. Run this line to put a message on the sign.</p>
     <div class="playRow"><input id="line" aria-label="Harbour code" maxlength="48" value='print("Ahoy!")' spellcheck="false"><button class="primary" id="ignite">▶ Run</button></div>
     <div class="playRow"><button data-word="🌞">Sunrise</button><button data-word="🦀">Crab rave</button><button data-word="★">Stars</button></div>
@@ -25,9 +26,10 @@ export function landing(launch,enabled=true){
     $("depart").hidden=!lit;
     sound.effect(lit?"win":"bonk");
   };
+  $("line").oninput=()=>pier.querySelectorAll("[data-word]").forEach(x=>x.setAttribute("aria-pressed",false));
   $("ignite").onclick=run;
   $("line").onkeydown=e=>{if(e.key==="Enter")run()};
-  pier.querySelectorAll("[data-word]").forEach(b=>b.onclick=()=>{$("line").value='print("'+b.dataset.word.repeat(3)+'")';run()});
+  pier.querySelectorAll("[data-word]").forEach(b=>b.onclick=()=>{pier.querySelectorAll("[data-word]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("line").value='print("'+b.dataset.word.repeat(3)+'")';run()});
   function leave(id){
     $("global11").removeEventListener("click",header,true);
     pier.querySelector("p").textContent="Dropping anchor…";

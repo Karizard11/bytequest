@@ -1,7 +1,7 @@
 // Replays run in disposable workers. A trace failure never changes a grade.
 const urls=[]
 const el=id=>document.getElementById(id)
-export function capture(source,lang,target,args){
+export function capture(source,lang,target,args,replies){
  const l=lang==='JavaScript'?1:0
  urls[l]??=URL.createObjectURL(new Blob([l?'':PACK.sk,'\n;',PACK.stepper],{type:'text/javascript'}))
  return new Promise(resolve=>{
@@ -10,7 +10,7 @@ export function capture(source,lang,target,args){
   function finish(result){clearTimeout(timer);w.terminate();resolve(result)}
   w.onerror=e=>{e.preventDefault();finish({error:'This program cannot be replayed in the trace worker.'})}
   w.onmessage=e=>finish(e.data)
-  w.postMessage({source,args,l,lesson:true,target})
+  w.postMessage({source,args,l,lesson:true,target,replies})
  })
 }
 import {esc} from '../play/text.js'
