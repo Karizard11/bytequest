@@ -1,10 +1,11 @@
 // A plotting task runs the submission inside the sandboxed page and
 // inspects the resulting SVG. No host DOM is shared with the submission.
-export function chartExercise(j,k){
- const interactive=j===8,label=j===9||k===7
+export function chartExercise(j,k,relay=false){
+ const interactive=relay||j===8,label=relay||j===9||k===7
  const pairs=j===6,bins=j===7
- const scale=bins?18:j===5?10:6
+ const scale=relay?[8,9,20,7,10][j-5]:bins?18:j===5?10:6
  const fixtures=[[2,4,1],[0,6,3,8],[2,2],[3,9,0,5]]
+ if(relay)fixtures.push([3,6,6,10,0])
  const height=values=>bins?[values.filter(n=>n<3).length,values.filter(n=>n>=3&&n<6).length,values.filter(n=>n>=6).length]:
   pairs?values.slice(1).map((n,i)=>Math.abs(n-values[i])):values
  const transform=bins?'d3.bin().domain([0,10]).thresholds([3,6])(values).map(group=>group.length)':

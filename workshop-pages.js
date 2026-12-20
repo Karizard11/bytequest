@@ -82,8 +82,15 @@ function pagePrediction(demo,react,k,row){
  return {question:["Read this example"+(react?"":" with "+fixture)+"\n"+demo.answer+"\n"+ask,results.join("\n"),why],
   replay:{fixture,page:{...page,typed,expected}}}
 }
-export function pageExercise(kind,j,k){
- const react=kind==="react",row=(react?components:vanilla)[j]
+export function pageExercise(kind,j,k,revision=false){
+ const react=kind==="react",original=(react?components:vanilla)[j]
+ const [mode,name,a,b,lesson]=original
+ // The prior chapter solution cannot pass by adding a key listener alone.
+ const row=!revision?original:
+  mode==="list"?[mode,name,[...a].reverse(),b,lesson]:
+  mode==="switch"?[mode,name,b,a,lesson]:
+  mode==="count"?[mode,name,a+1,b+1,lesson]:
+  [mode,name,"Not set",b,lesson]
  const [,label,,,idea]=row
  function render(stage){
   const u=interaction(row,stage)

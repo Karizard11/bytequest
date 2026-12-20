@@ -1,9 +1,10 @@
+const {interfaceMiss}=require("./relay-interfaces-errors.cjs")
 const {coreMiss}=require("./relay-core-errors.cjs")
 const {nearMiss,revisionMiss}=require("./relay-errors.cjs")
 const assert=require("node:assert/strict")
 const {test}=require("node:test")
 const {buildSync}=require("esbuild")
-const contents=["project-relay","web-exercises","paths26","voyage","transfer","edge-cases"]
+const contents=["project-relay","studio-router","web-exercises","paths26","voyage","transfer","edge-cases"]
  .map(name=>"export * from './"+name+"'").join("\n")
 const m={exports:{}}
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
@@ -13,13 +14,13 @@ const all=library.flatMap(c=>projects(c).map(r=>({c,r,item:relayItem(c,r),origin
 if(process.argv.includes("--cases")){
  process.stdout.write(JSON.stringify(all.map(({c,r,item,original})=>{
   const t=item.model.tasks[0]
-  return {near:t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+  return {near:t.spec.interfaceRevision?interfaceMiss(c.id,r.j,t.answer):t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
  })))
 }else{
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
   assert.equal(all.length,1100)
   assert.equal(new Set(all.map(x=>x.r.key)).size,1100)
-  const reports=new Set(),pairs=new Set(),decisions=new Set(),revisions=new Set(),core=new Set()
+  const reports=new Set(),pairs=new Set(),decisions=new Set(),revisions=new Set(),core=new Set(),interfaces=new Set()
   for(const {c,r,item,original} of all){
    const [t]=item.model.tasks
    assert.equal(item.key,r.key)
@@ -29,7 +30,20 @@ if(process.argv.includes("--cases")){
    assert.equal(new Set(item.edge.slice(1,4)).size,3,r.key)
    assert.ok(item.edge[4]?.trim(),r.key)
    assert.equal(item.edge.slice(1,4).every(x=>String(x).length>0),true)
-   if(t.spec.coreRevision){
+   if(t.spec.interfaceRevision){
+    interfaces.add(c.id)
+    assert.equal(item.model.mode,"New brief")
+    assert.equal(item.edge.length,5,r.key)
+    assert.notEqual(t.answer,original.answer,r.key)
+    assert.notEqual(t.topic,original.topic,r.key)
+    assert.equal(original.spec.interfaceRevision,undefined)
+    assert.notEqual(item.edge[0],m.exports.cases[c.id][r.j][0],r.key)
+    const wrong=interfaceMiss(c.id,r.j,t.answer)
+    assert.notEqual(wrong,original.answer,r.key)
+    if(t.spec.page)assert.ok(t.spec.page.keyboard&&t.spec.page.reset)
+    if(t.spec.pySuite)assert.equal(t.spec.pySuite.mutants.length,5)
+    if(t.spec.webTest?.bugs)assert.equal(t.spec.webTest.bugs.length,6)
+   }else if(t.spec.coreRevision){
     core.add(c.id)
     assert.equal(item.edge.length,5,r.key)
     assert.notEqual(item.edge[0],m.exports.cases[c.id][r.j][0],r.key)
@@ -121,12 +135,13 @@ if(process.argv.includes("--cases")){
   assert.equal(pairs.size,6)
   assert.equal(decisions.size,23)
   assert.equal(core.size,15)
-  for(const id of [...decisions,...revisions,...core]){
+  assert.equal(interfaces.size,16)
+  for(const id of [...decisions,...revisions,...core,...interfaces]){
    const programs=all.filter(({c})=>c.id===id).map(({item})=>item.model.tasks[0].answer)
    assert.equal(new Set(programs).size,10,id+" duplicate relay solution")
   }
   assert.equal(revisions.size,7)
-  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,780)
+  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,940)
  })
  test("Trace the revised JavaScript, functional and regular expression predictions",async()=>{
   // Only run the course author's examples. The built game checks learner
@@ -174,6 +189,64 @@ if(process.argv.includes("--cases")){
     assert.equal(text,edge[1],edge[0])
    }
   }
+ })
+ test("Trace revised displays, request sequences, dock positions and test coverage",async()=>{
+  const checks=[]
+  for(const {c,r,item} of all){
+   const t=item.model.tasks[0],s=t.spec
+   if(!s.interfaceRevision)continue
+   const [prompt,correct]=item.edge,f=s.studioFrame
+   let answer
+   if(s.page){
+    assert.ok(s.page.ignoreKey)
+    answer=s.page.expected[s.page.typed?2:1]
+   }else if(f?.show){
+    const evaluate=expr=>new Function("n","start","limit","return "+expr)
+    let n=3
+    for(let click=0;click<2;click++){
+     if(!evaluate(f.blocked)(n,3,8))n=evaluate(f.move)(n,3,8)
+    }
+    answer=String(evaluate(f.show)(n,3,8))
+   }else if(c.id==="studio12"){
+    answer=String(Number(s.models.at(-1)[0][5].toFixed(4)))
+   }else if(c.id==="back"){
+    const requests=s.webTest.inputs[0]
+    const handler=new Function(t.answer+"\nreturn handle")()
+    const store={}
+    if(prompt.startsWith("After accepting"))handler(requests[0],{setHeader(){},end(){}},store)
+    const req=requests[r.j%2?2:1]
+    assert.ok(prompt.includes(JSON.stringify(req)))
+    handler(req,{end(){},setHeader(k,v){if(k==="X-Result")answer=v}},store)
+   }else if(c.id==="qa"){
+    const result=await m.exports.checkWeb(t.answer.split("\n").reverse().join("\n"),s.webTest)
+    assert.equal(result.error,"")
+    continue
+   }else continue
+   assert.equal(answer,correct,prompt)
+   checks.push(r.key)
+  }
+  assert.equal(checks.length,56)
+ })
+ test("Revised services and tests require the new behavior, including the error middleware",async()=>{
+  let count=0
+  for(const {c,r,item,original} of all){
+   const t=item.model.tasks[0],w=t.spec.webTest
+   if(!t.spec.interfaceRevision||!["back","express","qa","jslibs"].includes(w?.kind))continue
+   const run=code=>m.exports.checkWeb(code,w,undefined,{_:require("lodash")})
+   const solved=await run(t.answer)
+   assert.equal(solved.error,"",r.key+" "+solved.error)
+   for(const code of [original.answer,interfaceMiss(c.id,r.j,t.answer)]){
+    const failed=await run(code)
+    assert.match(failed.error,/^(Input |A faulty version still passes)/,r.key+" "+failed.error)
+   }
+   if(w.kind==="express"&&r.j===6){
+    const create=new Function(t.answer+"\nreturn create")()
+    const cases=[0,1].map(party=>({method:"POST",path:"/preview",body:{party}}))
+    assert.deepEqual(await m.exports.runRouter(create,cases),[[422,{error:"zero"}],[200,{ok:true}]])
+   }
+   count++
+  }
+  assert.equal(count,35)
  })
  test("Each web revision rejects the previous solution and a specific valid but wrong program",async()=>{
   const errors=[]

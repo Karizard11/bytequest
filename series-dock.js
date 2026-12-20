@@ -35,6 +35,25 @@ function source(ids,expr){
    name+".position.set("+(i===3?"3":dx===0?"boat":"boat + ("+dx+")")+", "+y+", "+z+")\n"+name+".scale.set("+[w,h,d].join(", ")+")\nscene.add("+name+")"
  }).join("\n")
 }
+export function dockRevision(j){
+ const [,expr,compute,rule]=chapters[j]
+ const ids=[0,1,2,3]
+ const shift=(j%2?-1:1)*.5
+ const samples=[...frames,{start:1.5,center:-1,ms:250,v:-2,tick:5}]
+ // Offset the whole coordinate system together, including the static dock.
+ const models=samples.map(x=>ids.map(i=>{
+  const box=preview(i,compute(x))
+  box[5]+=shift
+  return box
+ }))
+ const answer=source(ids,"("+expr+") + ("+shift+")").replace("pier.position.set(3,","pier.position.set("+(3+shift)+",")
+ const hint="Compute local motion first. Apply the offset once to the whole boat and once to the fixed dock. Preserve the distances between parts."
+ const topic="The worker supplies THREE and a new x each frame, such as "+JSON.stringify(samples.at(-1))+". Create a THREE.Scene named scene. In local coordinates the boat X is "+rule+". Then shift every X coordinate, including the dock, by "+shift+" to place this berth in world space. Add these unit boxes directly with MeshBasicMaterial. Centres below are LOCAL. Scale is XYZ.\n"+
+  pieces.map(([name,dx,y,z,w,h,d,color],i)=>name+" · X "+(i===3?"fixed at 3":"boat plus "+dx)+", Y "+y+", Z "+z+" · scale "+[w,h,d].join(", ")+" · color "+hex(color)).join("\n")
+ const local=Number(compute(samples.at(-1)).toFixed(4))
+ return {topic,answer,hint,spec:{model:models[0],models,frames:samples},
+  edge:["For x = "+JSON.stringify(samples.at(-1))+", what is the hull centre X in world space?",String(local+shift),String(local),String(local-shift),"The local motion gives "+local+". Add the berth offset of "+shift+" after computing motion."]}
+}
 export function dockSeries(c,j,k){
  const [idea,expr,compute,rule,...edge]=chapters[j],ids=groups[k]
  const samples=k>=9?frames:[...frames.slice(0,3),frames[4]]

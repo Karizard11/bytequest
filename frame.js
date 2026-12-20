@@ -161,6 +161,10 @@ async function main(){
    }
    if(keyboard){
     const target=$(typed?"input":"button:not(#reset)")
+    if(spec.page.ignoreKey){
+     flushSync(()=>target.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})))
+     if(out()!==expected[1]||typed&&$("input")?.value!==typed[0])throw Error("ArrowRight should leave the panel unchanged. Check the key before resetting.")
+    }
     flushSync(()=>target.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})))
     if(out()!==expected[0]||typed&&$("input")?.value!=="")throw Error("Escape should restore the initial state.")
    }

@@ -39,6 +39,27 @@ function describe(py,[shape,r,h,n,,x,y,z,w,a,d,,,color]){
  const kind={box:"unit cube",ball:"sphere radius "+r+", "+n+" segments",tube:"cylinder radius "+r+", height "+h+", "+n+" sides",cone:"cone radius "+r+", height "+h+", "+n+" sides"}[shape]
  return kind+" at ("+(py?[x,z,y]:[x,y,z])+"), scale ("+(py?[w,d,a]:[w,a,d])+"), "+tint
 }
+// Keep the source coordinates in the brief so the learner must work out
+// each destination. The renderer uses canonical right/up/depth axes.
+export function movedModel(id,j){
+ const py=id==="blender", [name,,original]=builds[j]
+ const dx=(j%2?-1:1)*(py?-1:1),depth=(j%3-1)*.5
+ const mirror=j>=4
+ const model=original.map(part=>{
+  const row=part.slice()
+  row[5]=(mirror?-row[5]:row[5])+dx
+  row[7]+=depth
+  return row
+ })
+ const axis=py?"Y":"Z"
+ const topic=(py?"Use import bpy and bpy.ops.mesh. Set object colors on bpy.context.object. Z is up.":"Create a THREE.Scene named scene and add each mesh directly with its material color. Y is up.")+
+  "\nRelocate the "+name+" from these ORIGINAL coordinates. "+(mirror?"First reflect every centre across X = 0 by negating X. ":"")+
+  "Add "+dx+" to X and "+depth+" to "+axis+". Preserve elevation, dimensions and colors. Keep every part unrotated.\n"+original.map(part=>describe(py,part)).join("\n")
+ const hint="Change the centre of every part, including the base. "+(mirror?"Reflect before translating. ":"")+"Leave each scale alone."
+ const x=j+2,goal=(mirror?-x:x)+dx
+ const edge=["A marker starts at X = "+x+". What is its final X under the same move?",String(goal),String(x),String(goal-2*dx),hint]
+ return {topic,hint,answer:code(py,model),spec:{model},edge}
+}
 export function modelExercise(id,j,k){
  const py=id==="blender"
  const [name,note,parts]=builds[j]

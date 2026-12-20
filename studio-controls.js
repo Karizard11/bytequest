@@ -51,9 +51,10 @@ function program(isVue,meta,ids,j){
  if(isVue)return children+'function make({start,limit}){\n  const count=ref(start)\n  const value=computed(()=>{const n=count.value; return '+show+'})\n  return ()=>{\n    const n=count.value\n    return h("main",[\n      '+ids.map(i=>snippets[i]).join(",\n      ")+'\n    ])\n  }\n}'
  return '"use client";\nfunction App({start,limit}){\n  const [n,setCount]=useState(start)\n  return <main>\n    '+ids.map(i=>snippets[i]).join("\n    ")+'\n  </main>\n}'
 }
-export function controls(c,j,k){
+export function controls(c,j,k,revision=null){
  if(c.id==="studio23"&&j>=5&&j<=8)return nextServer(c,j,k)
- const isVue=c.id==="studio25",meta=(isVue?vue:next)[j]
+ const isVue=c.id==="studio25",meta=(isVue?vue:next)[j].slice()
+ if(revision)[meta[4],meta[5]]=revision
  const [idea,label,move,operation,show,measure,blocked]=meta
  const requirements=[["output#value shows "+measure+" as a number."],["button#step named "+label+" must "+operation+". Disable when "+blocked+"."],["span#count shows the current count n."],["button#reset named Reset restores start."]]
  const ids=stages[k],bug=!isVue&&j===0&&k===2

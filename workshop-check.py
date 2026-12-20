@@ -78,7 +78,7 @@ def workers(p):
             if(t.relay){
               const wrong=t.old||"incomplete"
               if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])
-              if(t.spec.coreRevision){
+              if(t.spec.coreRevision||t.spec.interfaceRevision){
                 const near=await run(t.near)
                 if(!near.error)errors.push([label,"incorrect revision passed"])
               }
@@ -305,7 +305,7 @@ def play_relay(p):
         if t.get("old"):
             submit(t["old"])
             p.wait_for_function("!document.querySelector('#check26').disabled")
-            if t["spec"].get("coreRevision"):
+            if t["spec"].get("coreRevision") or t["spec"].get("interfaceRevision"):
                 assert not p.locator("[data-relay]").count()
                 submit(t["near"])
                 p.wait_for_function("!document.querySelector('#check26').disabled")

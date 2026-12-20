@@ -41,7 +41,7 @@ async function server(code,frame){
   const inspect=el=>[el.localName,el.textContent.trim(),[...el.children].map(inspect)]
   return {view:inspect(host.firstElementChild),events}
  }
- const samples=j===8?["1","8","9","0","-1","1.5","abc",null,"3"].map((party,i)=>({party,reject:i===8})):
+ const samples=j===8?[...(frame.parties||["1","8","9","0","-1","1.5","abc",null]).map(party=>({party})),{party:"3",reject:true}]:
   j===7?[{loading:true},{slug:"missing"},{slug:"offline"},...frame.inputs]:frame.inputs
  for(const input of samples){
   const want=await run(target,input),got=await run(actual,input)

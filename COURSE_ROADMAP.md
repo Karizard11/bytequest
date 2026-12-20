@@ -520,3 +520,17 @@ Learners now get a new requirement and a related closing prediction for all ten 
 2. Devices, operations and tools (16) · pi, arduino, stm32, linux, gitops101, devops, containers, iac, sre, studio2, studio3, studio13, studio20, studio33, studio34, studio36.
 
 Check local time before work. Run `npm run progress:courses`, `npm run build`, `npm test` and the relevant native tests. Verify the offline game with `python3 workshop-check.py relay workers chromium` and `relay ui` and `relay cards` on Chromium and WebKit. Refresh the source archive and rebuild it independently.
+
+## Thirty-second delivery · Interfaces, services, 3D and testing
+
+All ten chapter projects have a changed requirement and a closing prediction in each of 16 more paths. The tracker now records 940 changed projects across 94 courses. The main course audit still passes all eight targets in every path.
+
+- Frontend and React panels change their initial values, formatting or update rules. Learners have to restore the display with Escape and leave it alone on ArrowRight. Vue and Next.js exercises change the derived value independently of the stored count. The server projects check failed writes and the order of cache refreshes using local records.
+- Node.js and JavaScript libraries add a fourth measurement or an interactive chart. Backend and Express projects check guard order, repeated writes and read-only previews. A test found that a preview route placed after its error middleware missed the intended error handler. The suite now requires a 422 response for zero and success for a valid request.
+- QA and pytest require more tests that expose previously undetected faults. The chart and browser projects combine the original behavior with a new summary or event listener. Three.js, Blender and Studio 12 ask for coordinate transformations without changing the relative placement of model parts. The offline bpy adapter checks mesh properties. Full Blender and live Next.js deployment are outside this check.
+- `node --test relay.test.cjs` checks 56 display, service and motion predictions and accepts reordered QA assertions. `node studio-web-check.cjs --relay` runs all 60 revised Studio web projects with temporary local dependencies, including Express and DOM checks. `python3 relay-pytest.py` verifies 50 regressions and diagnoses the missing tests in all 20 incomplete suites.
+- The full suite and standalone build passed. Chromium accepted 1,060 worker solutions. Chromium and WebKit each completed 96 single-course rounds, a mixed round, and all 1,100 prediction panels at 360 pixels. Automated checks do not measure learner outcomes.
+
+### Checkpoint for the next run
+
+There are 160 optional rebuilds in the last 16 paths. Tackle pi, arduino, stm32, linux, gitops101, devops, containers, iac, sre, studio2, studio3, studio13, studio20, studio33, studio34 and studio36 together. Keep each earlier lesson intact, check the new brief and prediction, and reject the old answer and a plausible error. Verify real tools where available and label simulations. Recheck local time, regenerate progress and audit results, rebuild the game, run the complete suite and the browser checks, then verify the source archive.

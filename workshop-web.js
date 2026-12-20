@@ -181,7 +181,7 @@ const tips={
  jslibs:"JavaScript. Lodash is available as _ and d3-array as d3. Return plain values from solve(x) without changing x.",
  node:"Write async function solve(x). The offline Node.js adapter supplies process.argv, process.env.REGION and virtual files as shown. Use require for fs, fs/promises, path, http and events. The request(server,path) helper returns {status,body}."
 }
-export function webExercise(kind,j,k){
+export function webExercise(kind,j,k,addition=null){
  if(kind==="jslibs"&&j>=5&&(k===6||k===7)){
   const task=chartExercise(j,k)
   task.edge=webRecall(kind,j).edge
@@ -189,6 +189,7 @@ export function webExercise(kind,j,k){
  }
  const u=bank[kind][j],typed=kind==="ts",server=kind==="node"
  const parts=combinations[k].map(i=>u.parts[i])
+ if(addition)parts.push(addition)
  const setup=server?nodeSetup[j]:""
  function solution(list,annotate=typed){
   const expr=list.length===1?list[0][1]:"["+list.map(p=>p[1]).join(", ")+"]"

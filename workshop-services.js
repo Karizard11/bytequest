@@ -39,7 +39,7 @@ const extra=[
  {method:"GET",path:"/status"},{id:3},{user:"P",qty:4},{page:1},{q:" DOCK",limit:1},
  {user:"b",owner:"b",name:" Kai "},{key:"order-b"},{qty:2},{shelf:"A",version:1},{user:"Kai",seat:"B1"}
 ]
-export function handlerExercise(j,k){
+export function handlerExercise(j,k,relay=false){
  const [idea,a,b,one,two,status,body,whyA,whyB,update=""]=routes[j]
  const [ok,first,second]=requests[j]
  const project=k===6||k===7
@@ -54,11 +54,15 @@ export function handlerExercise(j,k){
  function program([useA,useB,rich,head]){
   const lines=[]
   if(head)lines.push('res.setHeader("X-Station","'+(head===1?"bay":"pier")+'");')
-  function guard(test,n){lines.push('if ('+test+') { res.statusCode='+n+'; res.end(null); return; }')}
+  if(relay)lines.push('res.setHeader("X-Result","accepted");')
+  function guard(test,n){
+   const header=relay?'res.setHeader("X-Result","'+(test===a?"first":"second")+'"); ':""
+   lines.push('if ('+test+') { '+header+'res.statusCode='+n+'; res.end(null); return; }')
+  }
   if(useA)guard(a,one)
   if(useB)guard(b,two)
   if(update)lines.push(update)
-  lines.push("res.statusCode="+status+";","res.end("+(rich?body:'"ok"')+");")
+  lines.push("res.statusCode="+status+";","res.end("+(relay?"{data:"+body+", status:"+status+"}":rich?body:'"ok"')+");")
   return "function handle(req,res,store) {\n  "+lines.join("\n  ")+"\n}"
  }
  const [A,B,rich,head]=flags[k]
@@ -73,7 +77,8 @@ export function handlerExercise(j,k){
  const call='Supply function handle(req,res,store). Each input is an ordered sequence sharing its own empty store. Set res.statusCode and call res.end(value) exactly once. '
  const rule=(A?"Reject "+whyA+" ("+a+") with "+one+". ":"")+(B?"Reject "+whyB+" ("+b+") with "+two+". ":"")
  const topic=call+(rule?"Use just these guards in order, ending rejected responses with null. "+rule:"For this step, handle only the success path. ")+
-  "On success send "+status+" and "+(rich?success:'the string "ok"')+". "+(update?"Apply this update on every success before sending the body. "+update+" ":"")+(head?'Use res.setHeader to attach X-Station with value '+(head===1?"bay":"pier")+" on every response.":"Send no extra headers.")
+  "On success send "+status+" and "+(relay?"an object with data equal to "+success+" and status equal to the numeric success code":rich?success:'the string "ok"')+". "+(update?"Apply this update on every success before sending the body. "+update+" ":"")+(head?'Use res.setHeader to attach X-Station with value '+(head===1?"bay":"pier")+" on every response.":"Send no extra headers.")
+ const contract=relay?" Also set X-Result on every response. Use first for the first guard, second for the second guard, and accepted for success.":""
  const edge=["API · "+whyA+" · Which status should win when the first guard fires?",String(one),String(two),String(status),idea]
  const key=k%3,input=[ok,first,second][key]
  const prediction=project?null:k===3?[
@@ -83,7 +88,7 @@ export function handlerExercise(j,k){
   "The store starts empty. Type the three response statuses in order, one per line.\n"+JSON.stringify([ok,second,first])+"\n"+program([1,1,1,0]),
   [status,two,one].join("\n"),"Keep store between requests. Each return ends one call."
  ]:k===4?["Starting with an empty store, what JSON body does this handler send for "+JSON.stringify(extra[j])+"?\n"+program([0,0,1,0]),JSON.stringify(["ready","canoe",4,[1,2],"dock","Kai","order-b",3,12,"B1"][j]),"Use an empty store and follow the expression passed to res.end. Include double quotes around a string."]:["The complete endpoint receives "+JSON.stringify(input)+(key===2?" after accepting "+JSON.stringify(ok):"")+". Which status should it send?\nFirst guard "+a+" → "+one+"\nSecond guard "+b+" → "+two+"\nOtherwise → "+status,[status,one,two][key],"Walk the conditions in order. A successful request changes store before the next call."]
- return {title,topic,answer,start,debug,idea,sample,trace:"Each return stops the handler immediately. The next request gets a fresh response object, while store lasts until the session ends.",edge,prediction,l:{lang:"JavaScript"},spec:{webTest:{kind:"back",reference:answer,inputs:runs}}}
+ return {title,topic:topic+contract,answer,start,debug,idea,sample,trace:"Each return stops the handler immediately. The next request gets a fresh response object, while store lasts until the session ends.",edge,prediction,l:{lang:"JavaScript"},spec:{webTest:{kind:"back",reference:answer,inputs:runs}}}
 }
 
 // The oracle describes the rule. Each mutant changes one outcome for
@@ -122,9 +127,22 @@ const policies=[
  ["Local shipping is 4 below 30 and free from 30. Overseas shipping adds 8 to that price. Use fields total and abroad.","(x.total<30?4:0)+(x.abroad?8:0)",[
  [{total:20,abroad:false},"local below","x.total<30&&!x.abroad",4],[{total:30,abroad:false},"local exact","x.total===30&&!x.abroad",0],[{total:30,abroad:true},"overseas exact","x.total===30&&x.abroad",8],[{total:1,abroad:true},"overseas below","x.total<30&&x.abroad",12],[{total:40,abroad:true},"overseas above","x.total>30&&x.abroad",8]]]
 ]
-export function testExercise(j,k){
+const extraFault=[
+ [1,"first paid order","x===1",5],
+ [["Z","A","A"],"long list with a repeated name","x.length>=3&&new Set(x).size<x.length",["A","A","Z"]],
+ [{paid:false,optIn:false,cancelled:true},"cancelled with both flags off","!x.paid&&!x.optIn&&x.cancelled",false],
+ [99,"one below the maximum","x===99",119],
+ [501,"first gram in the second band","x===501",6],
+ ["Jo  Li","two internal spaces","x.includes('  ')&&!!x.trim()","JO  LI"],
+ ["Bayfront","mixed case at the start of a longer word","x.startsWith('Bay')&&x.length>3",true],
+ ["a,,b","empty middle field","x.includes(',,')",3],
+ ["  Li ","short name padded into range","x.length>=3&&x.trim().length<3",false],
+ [{total:0,abroad:true},"empty overseas order","x.total===0&&x.abroad",12]
+]
+export function testExercise(j,k,relay=false){
  const [idea,expr,rows]=policies[j]
  const chosen=(k===6?[0,1,2,3]:k===7?[1,2,3,4]:combinations[k]).map(i=>rows[i])
+ if(relay)chosen.push(rows[4],extraFault[j])
  const good="function subject(x){return "+expr+"}"
  const bugs=chosen.map(([,label,test])=>[label,"function subject(x){const value="+expr+";return ("+test+")?"+(j===1?'["wrong"]':j===5?'"bad"':typeof rows[0][3]==="boolean"?"!value":"value+1")+":value}"])
  const line=([input,,,out])=>"check("+JSON.stringify(input)+", "+JSON.stringify(out)+");"

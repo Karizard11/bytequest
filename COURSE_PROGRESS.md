@@ -14,7 +14,7 @@ Lesson seven brings back previous chapters in 110 paths. Across 50 paths, 442 ex
 
 ## Project Relay
 
-**780 of 1,100 practice projects have a new brief.** Every chapter has a changed requirement in 78 of 110 paths. The remaining 320 ask for a rebuild from memory with the original requirements. These optional rounds do not affect the course audit or lesson credit.
+**940 of 1,100 practice projects have a new brief.** Every chapter has a changed requirement in 94 of 110 paths. The remaining 160 ask for a rebuild from memory with the original requirements. These optional rounds do not affect the course audit or lesson credit.
 
 ## Prediction variety
 

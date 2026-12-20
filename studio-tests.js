@@ -57,9 +57,22 @@ const chapters=[
  ["Combine valid responses, invalid arguments and a sold-out boundary. Keep the expected result independent of the implementation.","def left(n):\n    if n<0 or n>8: raise ValueError('count')\n    return 8-n",[[-1,null],[0,8],[8,0],[9,null]],"left","Which example distinguishes zero from an invalid argument?","left(0)","left(3)","left(9)"]
 ]
 const py=v=>v===true?"True":v===false?"False":v===null?"None":JSON.stringify(v)
-export function pytestLab(c,j,k){
- const [idea,service,cases,name,...edge]=chapters[j]
- const ids=groups[k]
+const regressions=[
+ [7,21,"A larger party still pays three per passenger."],
+ [7,true,"Seven fits below capacity. Check a valid interior point too."],
+ [9,"full","Going over capacity is still full. Equality alone cannot detect overflow."],
+ [1,7,"A single passenger is the smallest valid reservation."],
+ [105,"105","A three-digit count must survive the file round trip intact."],
+ [7,0,"The result must stay at zero when one extra passenger arrives."],
+ [3,6,"Three is the upper end of the first positive price band."],
+ [0,18,"A clock reading of zero is a real time, not missing data."],
+ [0,0,"Zero minutes must not acquire a positive minimum charge."],
+ [7,1,"The last free place matters just below the capacity boundary."]
+]
+export function pytestLab(c,j,k,relay=false){
+ const [idea,service,original,name,...edge]=chapters[j]
+ const cases=relay?[...original,regressions[j].slice(0,2)]:original
+ const ids=relay?[...groups[k],4]:groups[k]
  function examples(chosen){
   if(j===6)return 'import pytest\n@pytest.mark.parametrize("n,want",['+chosen.map(i=>"("+cases[i].join(",")+")").join(",")+'])\ndef test_price(n,want):\n    assert price(n)==want'
   const rows=chosen.map(i=>{
@@ -103,6 +116,10 @@ export function pytestLab(c,j,k){
  const forecast=[service+"\n\n"+question,value,idea]
  const result=lab(c,j,k,{lang:"Python",ext:"py",idea,sample:example,trace:idea,answer:examples(ids),goal,title:labels.at(-1),forecast,edge,
   spec:{pySuite:suite,workshopId:c.id},start:k<8?(ids.length===1?"def test_"+name+"():\n    assert True":examples(ids.slice(0,-1))):""})
+ if(relay){
+  result.task.topic+="\nThe fifth behavior is a new regression. Keep the original four covered too."
+  result.task.hint=regressions[j][2]
+ }
  result.task.l.science="pytest"
  return result
 }
