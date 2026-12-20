@@ -593,3 +593,10 @@ Read local time before making changes. The planned Project Relay coverage work i
 The old warm-up expected a two-argument print before the lesson introduced it. Recall now uses lesson 10’s two separate print calls. The next screen demonstrates the same label and number on two lines and then on one line using a comma. The prerequisite links point to lessons 10, 11 and 15. The packaged Python checks and the phone-width Chromium and WebKit checks reject a one-line recall, accept a two-line reply, then accept the one-line calculation. All 110 audit rows remain unchanged.
 
 The final relay browser checks above passed on both engines, including all 1,100 panels at 360 pixels. For the next teaching review, prioritize predictions that assume syntax introduced later. Passing an execution check alone cannot detect that sequencing error.
+
+### Python recall follow-up
+
+All nine Python recall exercises now name earlier examples. Lesson 67 uses whitespace splitting and indexing as taught in 57 and 59. The earlier exercise assumed comma-delimited parsing and unpacking. Lesson 87 asks about the first occurrence of the second tag, so copying the first-row result of the worked example fails.
+
+- `python-foundations.test.cjs` runs the examples and predictions with the packaged interpreters. `basics-check.py` also parses each prediction with Python's AST and compares its calls, argument counts, operators and selected syntax against the earlier examples. Both Chromium and WebKit completed the lesson 17 transition with keyboard input, incorrect and correct attempts and an exported prediction. The full suite passed with unchanged audit results.
+- This checks nine spaced recalls, not all Python lesson explanations or all 110 paths. Continue with analogous prerequisite checks in other paths. Look for new syntax or tools inside a question presented as a review, and check the actual teaching screen before the question.

@@ -9,9 +9,9 @@ const examples={
   ['age = 12\npaid = False\nif age >= 12 and paid:\n    print("Board")\nelse:\n    print("Wait")',"Wait","Meeting the age rule alone is insufficient. Both conditions must hold."],
   ['total = 0\nfor kg in [2, 5, 3]:\n    if kg >= 3:\n        total += kg\nprint(total)',8,"The first load is below the cutoff. The last two contribute five and three."],
   ['names = ["Ari", "Bo"]\nnames.append("Cal")\nprint(names[1])',"Bo","Appending puts Cal at the end. The item at index one stays where it was."],
-  ['tag, qty = " A7 ,03".split(",")\nprint(tag.strip(), int(qty))',"A7 3","Strip the tag and turn the zero-padded quantity into an integer."],
+  ['parts = "  A7   03  ".split()\nprint(parts[0], int(parts[1]))',"A7 3","split() skips the extra spaces. The first word is A7 and int converts the second word from 03 to 3."],
   ['stock = 8\nhistory = [stock]\nstock -= 3\nhistory.append(stock)\nstock += 1\nstock = history.pop()\nprint(stock)',5,"The last saved quantity was five. The extra delivery is undone."],
-  ['first = {}\nfor row, tag in enumerate(["A", "B", "A"], 1):\n    if tag not in first:\n        first[tag] = row\nprint(first["A"])',1,"The second A finds an existing key and leaves its first row intact."],
+  ['first = {}\nfor row, tag in enumerate(["A", "B", "A"], 1):\n    if tag not in first:\n        first[tag] = row\nprint(first["B"])',2,"Counting starts at one. B first appears on row two. Seeing A again does not change the entry for B."],
   ['queue = ["B", "C", "A"]\nsent = queue[:2]\nprint(",".join(sent))',"B,C","The slice ends before index two. Joining keeps dispatch order."]
  ],
  // For markup, the last entry is the independent DOM observation used by QA.
@@ -136,6 +136,19 @@ const strategies={
  iac:"Compare what exists with the requested state. Count only the resources affected.",
  sre:"Mark the time window and the unit being measured before calculating."
 }
+// Each warm-up depends only on earlier worked examples. The first number
+// is the example to show. Other numbers cover supporting operations.
+const pythonReview=[
+ [[10,7],"Each print() displays one line. Read the value stored in the variable when you reach its name."],
+ [[14],"Multiply the quantity by the price before adding the one-time fee."],
+ [[24,25],"Check the comparison, then check the Boolean variable. Both conditions must be true to take the first branch."],
+ [[37],"Follow the loop one item at a time. Add the weight itself whenever the test passes."],
+ [[31,23],"Append at the end. Then count positions from zero, starting at the beginning."],
+ [[57,59,17],"Split on whitespace and number the words from zero. Only the second word goes through int()."],
+ [[68,31,35,41],"Keep the saved list separate from the current stock. A pop removes and returns its last item."],
+ [[77],"Number the rows from one. Write a tag into the dictionary only the first time it appears."],
+ [[83,63],"Slice up to but excluding the end index. Then put the separator between the retained words."]
+]
 export function addBasicsRecall(c){
  const rows=examples[c.id]
  if(!rows)return
@@ -148,12 +161,23 @@ export function addBasicsRecall(c){
    sample:c.lessons[j*10+9].foundation.guide.sample,trace:strategies[c.id]}
   // Lesson 17 teaches comma-separated print only after this recall.
   const welcome=c.id==="py"&&j===0
+  const review=c.id==="py"?pythonReview[j]:null
+  if(review&&!welcome){
+   const [[number],strategy]=review
+   const earlier=c.lessons[number-1]
+   const worked=earlier.foundation?.guide||c.base.lessons[earlier.old]
+   guide.title="Recall · "+earlier.title
+   guide.idea="From lesson "+number+" · "+strategy
+   guide.sample=worked.sample||worked.example
+   guide.trace=worked.trace||worked.because
+  }
   if(welcome){
    guide.idea="Remember the welcome board from lesson 10. Each print() starts a new line of output. Quoted text appears as written, and a variable gives its stored value."
    guide.sample='port = "Bay"\nprint("Dock")\nprint(port)'
    guide.trace="The first line of output says Dock. The next line says Bay. The assignment itself displays nothing."
   }
-  const t=predict(guide,[text,answer,why],welcome?"Each print() displays one line. Read the value stored in the variable when you reach its name.":guide.trace)
+  const t=predict(guide,[text,answer,why],review?review[1]:guide.trace)
+  if(review)t.prerequisiteLessons=review[0]
   t.caption=guide.title
   t.customHint=welcome?"Type the two output lines without quotes. Press Enter between them.":typeof answer==="number"?"Type a number without units.":"Enter the requested text without quotes."
   lesson.foundation.recall=t

@@ -65,6 +65,19 @@ async function checkTask(t) {
   assert.match(labelled.guide.idea,/comma/);
   assert.equal((await run(labelled.guide.sample,{})).output,"Bags\n4\nBags 4");
   await run('delivered = int(input())\nused = int(input())\nprint("Left")\nprint(delivered - used)',labelled.spec,false);
+  for(let n=17;n<=97;n+=10){
+    const t=plan(0,n-1).tasks[0];
+    assert.ok(t.prerequisiteLessons.every(p=>p<=n-7),n+" tests a later lesson");
+    assert.ok(t.guide.sample&&t.guide.trace&&t.guide.idea.includes("lesson "+t.prerequisiteLessons[0]));
+    await run(t.guide.sample,{},true,n>=87);
+    const code=t.source.split("\n").slice(1).join("\n");
+    assert.equal((await run(code,{},true,n>=87)).output,t.answer);
+    if(n===67){
+      assert.match(code,/\.split\(\)/);
+      assert.doesNotMatch(code,/^\w+,\s*\w+\s*=/m);
+      assert.ok(!t.evaluate("A7 03").ok);
+    }
+  }
   const projects=[],repairs=[],independent=[];
   const chapters=require("./review25/tracks.json")[0].units;
   let anchors=0;

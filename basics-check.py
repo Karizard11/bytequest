@@ -1,4 +1,5 @@
 """Check earlier predictions and complete a mixed lesson in each of ten courses."""
+import ast
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,11 @@ const rows=Object.entries(recallExamples).flatMap(([id,examples])=>{
   const p=16+j*10,lesson=c.lessons[p]
   const {tasks}=plan(c.ci,p),t=tasks[0]
   if(t!==lesson.foundation.recall||!t.evaluate(t.answer).ok||t.evaluate("wrong").ok)throw Error(id+" "+p)
-  return {id,p,ci:c.ci,row,steps:tasks.map(x=>({answer:x.answer,choice:x.choices?.indexOf(x.answer)}))}
+  const prior=t.prerequisiteLessons?.map(n=>{
+   const r=c.lessons[n-1]
+   return r.foundation?.guide.sample||c.base.lessons[r.old].example
+  })
+  return {id,p,ci:c.ci,row,prior,steps:tasks.map(x=>({answer:x.answer,choice:x.choices?.indexOf(x.answer)}))}
  })
 })
 process.stdout.write(JSON.stringify(rows))
@@ -114,6 +119,21 @@ def check_git():
     print(len(results),"Git predictions matched isolated local histories")
 
 
+def python_features(code):
+    """Detect new syntax such as a second print argument or tuple unpacking."""
+    features=set()
+    for node in ast.walk(ast.parse(code)):
+        if isinstance(node,ast.Call):
+            name=getattr(node.func,"id",None) or getattr(node.func,"attr",None)
+            features.add(("call",name,len(node.args),tuple(k.arg for k in node.keywords)))
+        elif isinstance(node,(ast.operator,ast.boolop,ast.cmpop,ast.Slice,ast.For,
+                              ast.If,ast.List,ast.Dict,ast.Subscript)):
+            features.add((type(node).__name__,))
+        elif isinstance(node,ast.Tuple) and isinstance(node.ctx,ast.Store):
+            features.add(("unpack",))
+    return features
+
+
 def check_examples(page):
     db=sqlite3.connect(":memory:")
     db.executescript("""CREATE TABLE trips(id INTEGER, pilot TEXT, hours INTEGER, zone TEXT);
@@ -123,6 +143,10 @@ def check_examples(page):
         kind=t["id"]
         code=t["row"][0]
         expected=t["steps"][0]["answer"]
+        if kind=="py":
+            taught=set().union(*(python_features(sample) for sample in t["prior"]))
+            unseen=python_features(code)-taught
+            assert not unseen,("Python recall",t["p"]+1,unseen)
         if kind in ["py","linux"]:
             with TemporaryDirectory() as tmp:
                 command=[sys.executable,"-I","-c"] if kind=="py" else ["/bin/sh","-c"]
