@@ -32,7 +32,7 @@ for(const c of library.filter(c=>c.kit)){
  assert.ok(academyPaths.some(parent=>parent.id===c.parentPath),c.id);
  assert.ok(courseTier(c));
 }
-const sizes = [67, 14, 20, 8, 1, 11, 7, 6, 10];
+const sizes = [69, 14, 20, 10, 1, 11, 7, 6, 10];
 filters.forEach((label, i) =>
   assert.equal(searchCourses("", i, (c) => c.id === "py").visible.length, sizes[i], label),
 );

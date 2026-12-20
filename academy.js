@@ -257,8 +257,8 @@ function decision(course,n=0){
  ['Data & AI','Use Python to clean data, explore a model and test how it behaves on new examples.',[0,22,25,26,104,109]],
  ['Computer science foundations','Experiment with a tiny computer. Use Python, logic and algorithms to solve problems.',[110,0,111,17,18,21]],
  ['First program','Start with Python. Learn how objects, data structures and algorithms fit together.',[0,16,17,18]],
- ['Web apps','Build a page, make it interactive, then add type checking and components.',[2,3,1,4,15,5,30]],
- ['Backend & data','Start with the language and runtime. Practice queries, design storage and model a service.',[1,6,7,8,9,21]],
+ ['Web apps','Build a page, make it interactive, then add type checking and components.',[2,3,1,112,4,15,5,30]],
+ ['Backend & data','Start with the language and runtime. Practice queries, design storage and model a service.',[1,112,6,7,8,9,113,21]],
  ['Software design','Practice structuring a program, protecting behavior and reasoning about changes.',[1,10,11,19,20]],
  ['Electronics & networks','Explore each device in Signal Lab. Use Python for Pi and communications. Arduino and STM32 exercises use C++.',[42,43,44,45,46,47,48]],
  ['Make a game','Sketch a level first. Learn JavaScript, write game rules and take your designs into 3D.',[1,41,28,29]],
@@ -307,7 +307,7 @@ function decision(course,n=0){
   if(r.kind==='Existing')return study(course.base,r.old)
   remember26(ci,p);state.page='study26';l=null;crystals26=0
   if(course.visual){
-   visualLesson({c:course,r,v,state,send,mount,refresh,show:show26,outline,saveDraft,esc,open})
+   leave26=visualLesson({c:course,r,v,state,send,mount,refresh,show:show26,outline,saveDraft,esc,open})
    nav.commit('study26/'+ci+'/'+p);refresh();return
   }
   leave26=workshop({ci,p,state,v,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:show26,refresh,saveDraft,send}).resume(),show:show26,outline,refresh,saveDraft,icon,tone,send,open,moveTo,celebrate:ratio=>{

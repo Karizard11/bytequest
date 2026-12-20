@@ -32,6 +32,7 @@ const groups = [
   ["Programming languages", "py js cs cpp java ts rust go lua ruby php", ["Languages"]],
   ["Data & markup", "sql db html css data", []],
   ["Computer science foundations", "cs0 discrete", ["Core concepts"]],
+  ["Web and security", "webnet security", ["Web & apps"]],
   ["Core concepts", "oop ds algo solid regex fp", ["Core concepts"]],
   ["Software design", "arch qa patterns systems game", ["Core concepts"]],
   ["AI & agents", academyPaths.filter((c) => c.ai).map((c) => c.id), ["AI & agents"]],

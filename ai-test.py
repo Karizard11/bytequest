@@ -33,7 +33,7 @@ def check(t):
     log(ci,'exported',z.namelist(),xp())
 with sync_playwright() as pw:
  play(pw,sys.argv[1]);p.set_default_timeout(6500)
- click('#courses');assert p.locator('.course').count()==68
+ click('#courses');assert p.locator('.course').count()==70
  click('[data-filter="8"]');assert p.locator('.course').count()==10
  snap('ai-set');click('[data-jump="104-4"]')
  click('#tune27 button:nth-child(2)');click('#tune27 button:nth-child(2)')

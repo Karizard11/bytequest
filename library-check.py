@@ -20,7 +20,7 @@ def verify(page):
     assert page.get_attribute("#courses","aria-current")=="page"
     assert page.locator(".coreStop").count()==9
     assert page.locator(".courseFamily").count()==5
-    assert page.locator("#library [data-course]").count()==68
+    assert page.locator("#library [data-course]").count()==70
     fits()
     click(".courseFamily:has([data-course='16']) summary")
     fits()

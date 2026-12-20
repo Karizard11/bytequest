@@ -9,7 +9,7 @@ const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
  entryPoints:["visual-courses.js"],bundle:true,platform:"node",write:false
 }).outputFiles[0].text)(m,m.exports,require)
-console.log(JSON.stringify(m.exports.visualCourses.map(c=>[c.ci,c.lessons.map(r=>r.model.tasks[0].answer)])))
+console.log(JSON.stringify(m.exports.visualCourses.map(c=>[c.ci,c.id,c.lessons.map(r=>r.model.tasks[0].answer)])))
 """]))
 
 def verify(page,width):
@@ -26,10 +26,10 @@ def verify(page,width):
         return int(text("#xp").split()[0])
     def fits():
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
-    for ci,answers in courses:
+    for ci,slug,answers in courses:
         click("#brand11")
         if ci!=110:
-            fill("#searchLessons","Logic & Math")
+            fill("#searchLessons",slug)
         click(f"#library [data-course='{ci}']")
         click("#startVisual")
         for n,answer in enumerate(answers):
@@ -99,6 +99,28 @@ def verify(page,width):
                     for _ in range(7):
                         click("#nextCall")
                     assert "Total   6" in text("#stackRead")
+            if ci==112:
+                if n==0:
+                    click("#sim-visit")
+                    click("#sim-visit")
+                    assert "Browser cache" in text("#labResult")
+                if n==20:
+                    page.select_option("#sim-method","POST")
+                    assert "201" in text("#labResult")
+                if n==40:
+                    page.select_option("#sim-kind","Signed JWT")
+                    fill("#sim-time","12")
+                    assert "Expired" in text("#labResult")
+            if ci==113:
+                if n==10:
+                    click("#sim-query")
+                    page.wait_for_function("""document.querySelector('#labResult').textContent.includes('Crew ID   2')""")
+                if n==20:
+                    fill("#sim-comment","<b>Hi</b>")
+                    assert "<b>Hi</b>" in text("#labResult")
+                if n==40:
+                    page.select_option("#sim-user","Bo")
+                    assert "Denied" in text("#labResult")
             before=xp()
             guided=n==1
             if guided:
@@ -131,13 +153,13 @@ def verify(page,width):
     before=xp()
     page.reload(timeout=90000)
     click("#brand11")
-    assert "140 new lessons today" in text("#school")
+    assert str(sum(len(a) for _,_,a in courses))+" new lessons today" in text("#school")
     click("#library [data-course='110']")
     assert "80 / 80 complete" in text("#content").lower()
     page.locator('[data-pos26="49"]').evaluate("b=>b.click()")
     assert page.input_value("#visualAnswer").startswith("LOAD 2")
     assert before==xp() and not errors,errors
-    print(width,sum(len(a) for _,a in courses),"positive, negative and repeat checks passed")
+    print(width,sum(len(a) for _,_,a in courses),"positive, negative and repeat checks passed")
 
 with sync_playwright() as pw:
     for engine in sys.argv[1:] or ["chromium","webkit"]:

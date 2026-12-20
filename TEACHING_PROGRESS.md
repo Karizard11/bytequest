@@ -163,5 +163,14 @@ All 140 new lessons have a distinct free hint. Daily goals now count each comple
 
 The offline walkthroughs in Chromium and WebKit at 390 and 1280 pixels tried both levels of help, checked the 14 chapter recaps and confirmed the daily count after all 140 lessons. The library and island checks passed again. The general sequence audit still flags 1,540 candidate steps across 79 older paths. Its keyword matches need manual review.
 
-### Next teaching work
-Ten paths have all nine automated teaching checks enforced. Phase D still includes web foundations and secure development. Phase E adds three more courses and continues rewriting generic lessons in Studio and AI.
+## Batches R and S · How the Internet & Web Work
+
+R covers the first 40 lessons. Learners inspect addresses, DNS, delays, requests and JSON. S adds 40 lessons on sessions, TLS, browser rules and five repairs. The lab uses fictional hosts. Token verification and certificate results are simulated. It never sends credentials or requests over a network. The request exercises use a short classroom format with supplied bodies.
+
+## Batches T and U · Secure Coding Basics
+
+T introduces validation, bound SQLite lookups and safe text display in 30 lessons. The markup comparison uses a fixed example in a sandbox. Learner input always stays text. U adds 30 lessons on secret handling, permission decisions and release reviews. The SQL and DOM assignments teach a specific statement form. The checker accepts spacing variations but is not a general SQL or JavaScript evaluator.
+
+Both browsers passed 280 visual lessons at 390 and 1280 pixels. The walkthrough checked a name with an apostrophe in a real local SQLite table, text containing markup and a denied request for a different rider’s order. The full suite passed for 114 paths.
+
+For reference, see [MDN on HTTP status](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status), [MDN on CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), [OWASP on parameter binding](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [OWASP on password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [OWASP on authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).

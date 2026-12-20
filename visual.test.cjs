@@ -8,7 +8,7 @@ const {machine,visualCourses,catalogue,plan,resumeAt,earned}=m.exports
 const task=p=>plan(110,p).tasks[0]
 for(const c of visualCourses)test(c.name+" teaches before testing and checks submissions",()=>{
  assert.equal(catalogue[c.ci],c)
- assert.equal(c.mainCount,{cs0:80,discrete:60}[c.id])
+ assert.equal(c.mainCount,{cs0:80,discrete:60,webnet:80,security:60}[c.id])
  const state={marks:{}},save={wins:{},notes:{}}
  const titles=new Set(),prompts=new Set(),hints=new Set()
  for(const r of c.lessons){

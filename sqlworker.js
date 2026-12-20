@@ -146,6 +146,15 @@ self.onmessage=async({data:{code,spec,reference,requires}})=>{
  const labels=spec?.ledger?['Starting sailings','More seats','New versions']:['Starting records','Expanded roster','Changed records']
  try{
   const sql=await initSqlJs()
+  if(typeof spec?.boundCrew==="string"){
+   const db=new sql.Database()
+   try{
+    db.run("CREATE TABLE crew (id INTEGER, name TEXT)")
+    for(const pair of [[1,"Jo"],[2,"O'Neil"],[3,"Bo"]])db.run("INSERT INTO crew VALUES (?,?)",pair)
+    const rows=db.exec(code,[spec.boundCrew])
+    return postMessage({output:rows.length?"Crew ID   "+rows[0].values[0][0]:"No matching name"})
+   }finally{db.close()}
+  }
   const sets=spec?.preview?[""]:spec?.variants|| (spec?.workshop?rosterChanges:spec?.mode==="query"?["",extra]:[""])
   function open(changes,readOnly){
    const db=new sql.Database()

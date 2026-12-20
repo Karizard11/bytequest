@@ -1,4 +1,6 @@
 import {finishLesson,chapterCard} from "./rewards-ui"
+import {safetyTools} from "./safety-labs"
+import {webTools} from "./web-labs"
 import {mathTools} from "./math-labs"
 import {machine,fixtures} from "./visual-courses"
 
@@ -161,7 +163,7 @@ function packet(host){
  }
  el("packet").oninput=draw;draw()
 }
-const tools={...mathTools,bits:switches,numbers:switches,media,gates,cpu,files,source,packet}
+const tools={...safetyTools,...webTools,...mathTools,bits:switches,numbers:switches,media,gates,cpu,files,source,packet}
 
 export function visualOutline(c,v,open,esc,show,start){
  const count=c.lessons.filter(r=>v.wins[r.key]).length
@@ -250,5 +252,5 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   el("revealLab").hidden=true
  }
  input.onkeydown=e=>{if(e.key==="Enter"&&(!t.l||e.ctrlKey||e.metaKey)){e.preventDefault();el("checkLab").click()}}
- tools[tool](el("labTool"),r)
+ return tools[tool](el("labTool"),r)
 }
