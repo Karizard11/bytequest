@@ -131,3 +131,23 @@ export function accessSeries(c,j,k){
  return lab(c,j,k,{lang:"HTML",ext:"html",view:true,idea,sample,trace,title:parts[ids.at(-1)][0],goal:"Write an HTML fragment. Use inline styles for this preview.\n"+instructions(parts,ids)+(j===9?"\nPreserve this reading order.":""),
   answer:code(selected),start,spec:{html,workshopId:c.id},forecast:k<9?[forecasts[j][0],forecasts[j][1],forecasts[j][2]||trace]:null,edge})
 }
+
+// Recombine earlier techniques in a new flow. Validate the reading order
+// as well as the semantics of every part, including keyboard destinations.
+export function accessibleRevision(j){
+ const [hint,parts]=[
+  ["High contrast and text size solve different problems. Keep the message readable without color cues.",[marker("pier","North pier"),readable("departure","Leaves at noon"),marker("fare","Ticket R40"),notice("delay","Route delayed")]],
+  ["Make the search field and both actions reachable. The outline needs to remain visible on its background.",[field("search","Find a route"),action("find","Search",true),action("reset","Clear search",true),notice("hits","Two routes")]],
+  ["A label names the field. The error explanation needs a separate connection.",[field("from","Starting port"),field("to","Destination","Choose another port"),action("swap","Swap ports"),notice("route","Check destination","alert")]],
+  ["A keyboard user should reach reserve before cancel. Preserve the requested order in the markup.",[field("party","Group size"),action("hold","Hold places",true),action("cancel","Release hold",true),region("held","Hold updated")]],
+  ["Reserve urgent interruption for a failed save. A normal update should be less disruptive.",[action("save","Save trip"),notice("saving","Saving trip"),notice("error","Save failed","alert"),action("again","Retry save",true)]],
+  ["Associate each error with the field it explains. Do not point two fields to the same error.",[field("date","Travel date","Choose a future day"),field("time","Departure time","Enter a time"),action("check","Check times"),notice("review","Fix two fields","alert")]],
+  ["Place the skip link before the destination and keep the action in the ordinary tab sequence.",[jump("results","Skip to matches"),readable("heading","Search results"),action("choose","Choose crossing",true),notice("picked","No selection")]],
+  ["Use scalable text for the route details. Do not rely on a fixed pixel size to convey emphasis.",[readable("dock","Oak pier"),readable("when","Arrive by nine"),marker("warning","Gate closing"),action("more","Show map",true)]],
+  ["A complete announcement should include the label as well as the new value. Keep the separate failure urgent.",[action("renew","Extend time"),region("time","Five minutes left"),region("price","New total R40"),notice("denied","Extension denied","alert")]],
+  ["Check the flow from explanation to correction, action and confirmation. Each error needs its own accessible description.",[marker("summary","Change booking"),field("code","Booking code","Enter six digits"),action("submit","Update booking",true),region("reply","Awaiting correction")]]
+ ][j]
+ const ids=parts.map(([,code])=>"#"+code.match(/\bid="([^"]+)"/)[1])
+ return {topic:"Write an HTML fragment with inline styles. Put these parts in reading order.\n"+instructions(parts,[0,1,2,3]),
+  answer:parts.map(p=>p[1]).join("\n"),hint,html:[...parts.flatMap(p=>p.slice(2)),["order",...ids]]}
+}

@@ -460,7 +460,7 @@ export function workshop({
           ? hasInputs(t) ? "Try draft runs one example. Check all scenarios tests your program on the original inputs."
             : t.spec.webTest?.bugs ? "Run your tests against the working implementation and every listed fault."
             : t.spec.mode==="schema" ? "SQLite will try valid and invalid records in a fresh temporary database."
-            : t.spec.fieldLab || t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across three runs."
+            : t.spec.fieldLab || t.spec.ops ? "Try draft runs the selected scenario. Check all scenarios compares the behaviour of your submission across all inputs."
             : t.spec.git ? "Check repository runs your editor commands from scratch in three repositories. Match the requested history, messages, files and inspections."
             : t.spec.shell ? "Check script starts fresh on three sets of files. Output, errors, status, folders and file changes all count."
             : t.l.lang==="SQL" ? (t.spec.change?"This temporary database resets on every run. The lab shows the table automatically.":"Inspect the starting tables above. Run your query to compare rows across datasets.")

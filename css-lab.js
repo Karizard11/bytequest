@@ -8,6 +8,8 @@ export function cssLab(host,lesson,code,{css,preview=false},execute){
   }
   const previous=host.querySelector(".cssLab");
   let selected=Number(previous?.dataset.screen||0),target=preview,full=false,large=false,canceled=false;
+  // An earlier failure may have selected a breakpoint absent from this preview.
+  if(!screens[selected])selected=0;
   const root=document.createElement("section");
   root.className="cssLab";
   root.innerHTML=`<div class="cssScreens" role="group" aria-label="Preview width"></div>

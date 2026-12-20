@@ -78,6 +78,10 @@ def workers(p):
             if(t.relay){
               const wrong=t.old||"incomplete"
               if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])
+              if(t.spec.coreRevision){
+                const near=await run(t.near)
+                if(!near.error)errors.push([label,"incorrect revision passed"])
+              }
               if(t.spec.webTest?.revision){
                 const near=await run(t.near)
                 if(!/^(Input |Run |Check both calls)/.test(near.error))errors.push([label,"revision mistake",near.error])
@@ -245,7 +249,7 @@ def play_relay(p):
     def snapshot():
         v=voyage()
         return [p.inner_text("#xp")]+[v.get(k) for k in ("learning","rewards","drafts","wins","notes","lessonXP","links")]
-    py=[t for t in cases if t["id"]=="py"][:3]
+    py=[t for t in cases if t["id"]=="py" and t["p"] in (9,49,89)]
     enter(0)
     assert not p.locator("#startRelay").count()
     for t in py:
@@ -258,12 +262,19 @@ def play_relay(p):
     p.click("#startRelay")
     for i,t in enumerate([py[0],py[2],py[1]]):
         check_blank()
+        if i==1:
+            assert 'File contents · "A,2\\nB,10\\n" → ["A", "B"]' in p.inner_text("#challenge26")
+        if i==2:
+            assert '}, {"tag": "B", "weight": 5}], 3) → ["B"]' in p.inner_text("#challenge26")
         if i==0:
             p.click("#hint26")
             p.click("#hint26")
             assert p.locator("#hintText26 pre").count()==1
         if i==1:
-            submit("print('incomplete')")
+            submit(t["old"])
+            p.wait_for_function("!document.querySelector('#check26').disabled")
+            assert not p.locator("[data-relay]").count()
+            submit(t["near"])
             p.wait_for_function("!document.querySelector('#check26').disabled")
             assert not p.locator("[data-relay]").count()
         submit(t["answer"])
@@ -280,7 +291,8 @@ def play_relay(p):
     p.click("#modal #close")
     print("Mixed round, reload, hint, failure, retry and missed prediction passed")
     for t in cases:
-        if t["p"]!=9 or not (t.get("old") or t["id"] in ("js","css","sql","linux","gitops101","workai","studio36","studio45")):
+        # Python already has three wins from the mixed round.
+        if t["id"]=="py" or t["p"]!=(29 if t["id"]=="js" else 9) or not (t.get("old") or t["id"] in ("js","css","sql","linux","gitops101","workai","studio36","studio45")):
             continue
         print("Relay",t["id"])
         enter(t["ci"])
@@ -288,10 +300,17 @@ def play_relay(p):
         p.click("#startRelay")
         check_blank()
         before=snapshot()
+        if t["id"]=="js":
+            assert "index = 1 → Mia Training" in p.inner_text("#challenge26")
         if t.get("old"):
             submit(t["old"])
             p.wait_for_function("!document.querySelector('#check26').disabled")
-            if t["spec"].get("webTest",{}).get("revision"):
+            if t["spec"].get("coreRevision"):
+                assert not p.locator("[data-relay]").count()
+                submit(t["near"])
+                p.wait_for_function("!document.querySelector('#check26').disabled")
+                assert p.inner_text("#feedback26").strip()
+            elif t["spec"].get("webTest",{}).get("revision"):
                 submit(t["near"])
                 p.wait_for_function("!document.querySelector('#check26').disabled")
                 assert any(token in p.inner_text("#feedback26") for token in ["Input ","Run ","Check both calls"]),p.inner_text("#feedback26")

@@ -6,9 +6,9 @@ Claude’s [course review](COURSE_REVIEW.md) is the baseline at 57eadfb. Keep it
 
 [The course tracker](COURSE_PROGRESS.md) is the current count. It lists every path, the measures it misses and proposed work groups. Regenerate it with `npm run progress:courses`. The test suite checks it against the full audit.
 
-Phases describe the kind of work underway. A single phase can require many deliveries, and course work can carry into a later phase. Phase 4 is still active. Phases 5, 6 and 7 follow it. Phase 6 focuses on navigation and island integration, so the phase count cannot estimate course completion or time remaining.
+Phases describe the kind of work underway. A single phase can require many deliveries, and course work can carry into a later phase. All 110 main paths meet the eight structural targets. The current work checks how learners apply earlier skills when a project changes. The latest delivery below records coverage and remaining work. Navigation, island integration and learner observation need separate evidence.
 
-Deliver related courses together when they share a runtime or teaching tool. Preserve a separate set of examples, negative cases, projects and checks for each course. Report the whole-catalogue count and the gaps after every batch. Carry every missing target forward, including the remaining JavaScript chapters and all Studio paths. Record learner playtests separately from the automated results.
+Deliver related courses together when they share a runtime or teaching tool. Preserve a separate set of examples, negative cases, projects and checks for each course. Report the whole-catalogue count and the gaps after every batch. Carry any regression forward until the affected path passes again. Record learner playtests separately from the automated results.
 
 ## Starting point
 
@@ -501,3 +501,22 @@ The progress report now counts 630 changed projects and 470 rebuilds. The 47 rem
 - Devices, operations and tools (16) · pi, arduino, stm32, linux, gitops101, devops, containers, iac, sre, studio2, studio3, studio13, studio20, studio33, studio34, studio36.
 
 Recheck local time before starting. Use `python3 relay-languages.py` for the eight languages and `node --test relay.test.cjs` for the web changes and queue. The complete checks include `npm run progress:courses`, `npm run build`, `npm test`, `python3 workshop-check.py relay workers chromium` and both `relay ui` and `relay cards` with Chromium and WebKit. Rebuild the source ZIP after editing.
+
+## Thirty-first delivery · Predict the outcome of a changed brief
+
+Learners now get a new requirement and a related closing prediction for all ten projects in each of 15 paths. For example, they can handle quoted commas in CSV data, explain why a submitted form omits a disabled input, distinguish passengers from seats remaining, count distinct pilots with repeat flights or decide which notice a passenger should see after a cancellation.
+
+- Python, JavaScript, HTML, CSS, SQL, Database Design, Regular Expressions, Functional Programming, PostgreSQL and production data (Studio 6) and Accessible interface design (Studio 7) add 100 projects. Studio 6 uses local SQLite. The browser checks structure, input behavior, accessibility relationships and CSS at different sizes. A preview now resets an unavailable screen size when switching exercises.
+- Working with AI, Prompt engineering, Vibe coding, Vibe engineering and Create AI agent skills add 50 projects. Ten run Python. The other 40 use deterministic offline fixtures to check sources, private fields, public instructions, interface actions and routing. They cannot assess general writing quality or the behavior of a live model.
+- Each new project accepts its reference answer and rejects both the original answer and one deliberate error. The report on distinct pilots needed an extra scenario with several flights by the same pilot in one zone. Fixed eight inherited Python and JavaScript examples and added regression checks for the visible results.
+- `python3 relay-core-check.py` checks 112 inputs, 20 closing predictions and 40 incorrect answers with CPython. `node --test relay.test.cjs` also executes the JavaScript, functional and regex examples for 30 predictions. `node sql-check.cjs` now exercises all 30 revised SQL projects in the offline worker.
+- The full suite passed and the course audit matched the previous report. Chromium checked 1,060 worker projects. Chromium and WebKit each completed a mixed round, 80 single-course rounds and all 1,100 prediction panels at 360px, including retry and explanation behavior. Actual learner outcomes still require observation.
+
+### Checkpoint for the next run
+
+`COURSE_PROGRESS.md` counts 780 new briefs in 78 paths. All 110 courses pass the eight automated targets. The remaining 320 optional projects still use their original briefs. Preserve the original chapter lesson, update any displayed example and closing question, and check that a realistic mistaken revision fails.
+
+1. Interfaces, services, 3D and testing (16) · front, react, node, back, qa, three, blender, jslibs, studio12, studio21–27.
+2. Devices, operations and tools (16) · pi, arduino, stm32, linux, gitops101, devops, containers, iac, sre, studio2, studio3, studio13, studio20, studio33, studio34, studio36.
+
+Check local time before work. Run `npm run progress:courses`, `npm run build`, `npm test` and the relevant native tests. Verify the offline game with `python3 workshop-check.py relay workers chromium` and `relay ui` and `relay cards` on Chromium and WebKit. Refresh the source archive and rebuild it independently.

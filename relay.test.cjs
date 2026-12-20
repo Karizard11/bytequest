@@ -1,3 +1,4 @@
+const {coreMiss}=require("./relay-core-errors.cjs")
 const {nearMiss,revisionMiss}=require("./relay-errors.cjs")
 const assert=require("node:assert/strict")
 const {test}=require("node:test")
@@ -12,13 +13,13 @@ const all=library.flatMap(c=>projects(c).map(r=>({c,r,item:relayItem(c,r),origin
 if(process.argv.includes("--cases")){
  process.stdout.write(JSON.stringify(all.map(({c,r,item,original})=>{
   const t=item.model.tasks[0]
-  return {near:t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+  return {near:t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
  })))
 }else{
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
   assert.equal(all.length,1100)
   assert.equal(new Set(all.map(x=>x.r.key)).size,1100)
-  const reports=new Set(),pairs=new Set(),decisions=new Set(),revisions=new Set()
+  const reports=new Set(),pairs=new Set(),decisions=new Set(),revisions=new Set(),core=new Set()
   for(const {c,r,item,original} of all){
    const [t]=item.model.tasks
    assert.equal(item.key,r.key)
@@ -28,7 +29,35 @@ if(process.argv.includes("--cases")){
    assert.equal(new Set(item.edge.slice(1,4)).size,3,r.key)
    assert.ok(item.edge[4]?.trim(),r.key)
    assert.equal(item.edge.slice(1,4).every(x=>String(x).length>0),true)
-   if(t.spec.webTest?.revision){
+   if(t.spec.coreRevision){
+    core.add(c.id)
+    assert.equal(item.edge.length,5,r.key)
+    assert.notEqual(item.edge[0],m.exports.cases[c.id][r.j][0],r.key)
+    assert.equal(item.model.mode,"New brief")
+    assert.notEqual(t.answer,original.answer)
+    assert.notEqual(t.topic,original.topic)
+    if(original.target)assert.notEqual(t.target,original.target,r.key+" retained the old example")
+    if(t.spec.logCases)assert.ok(t.target.includes(t.spec.logCases.rows[0][1]))
+    if(t.spec.loader)assert.ok(t.target.includes(JSON.stringify(t.spec.loader.cases[1][2])))
+    assert.equal(original.spec.coreRevision,undefined)
+    const wrong=coreMiss(c.id,r.j,t.answer)
+    if(t.lab){
+     for(const bad of [wrong,original.answer])assert.equal(t.evaluate(bad).ok,false,r.key)
+     assert.equal(t.evaluate("").ok,false,r.key)
+     if(c.id==="promptai"){
+      assert.equal(t.evaluate(t.answer.replace(/keep (\w+)/,"keep $1 $1")).ok,false,r.key)
+      assert.equal(t.evaluate(t.answer.split("\n").reverse().join("\n")).ok,true,r.key)
+     }
+     if(c.id==="skillai"){
+      const rule=JSON.parse(t.answer)
+      rule.require.reverse()
+      assert.equal(t.evaluate(JSON.stringify(rule)).ok,true,r.key)
+      rule.require[0]=rule.require[1]
+      assert.equal(t.evaluate(JSON.stringify(rule)).ok,false,r.key)
+     }
+     if(c.id==="workai"||c.id==="vibeai")assert.equal(t.evaluate(t.answer.split("\n").reverse().join("\n")).ok,true)
+    }
+   }else if(t.spec.webTest?.revision){
     revisions.add(c.id)
     assert.equal(t.spec.blind,true)
     assert.equal(item.model.mode,"New brief")
@@ -91,12 +120,60 @@ if(process.argv.includes("--cases")){
   assert.equal(reports.size,27)
   assert.equal(pairs.size,6)
   assert.equal(decisions.size,23)
-  for(const id of [...decisions,...revisions]){
+  assert.equal(core.size,15)
+  for(const id of [...decisions,...revisions,...core]){
    const programs=all.filter(({c})=>c.id===id).map(({item})=>item.model.tasks[0].answer)
    assert.equal(new Set(programs).size,10,id+" duplicate relay solution")
   }
   assert.equal(revisions.size,7)
-  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,630)
+  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,780)
+ })
+ test("Trace the revised JavaScript, functional and regular expression predictions",async()=>{
+  // Only run the course author's examples. The built game checks learner
+  // submissions in isolated workers, including old answers and near misses.
+  const projects=id=>all.filter(x=>x.c.id===id).map(({item})=>item)
+  const compact=result=>JSON.stringify(result).replaceAll(",",", ")
+  const players=rows=>rows.map(([name,score])=>({name,score}))
+  const sample=[
+   ["Sam","7","2"],["Show","2","1","3"],[players([["Jo",0]]),0],[[2,6],2,1],
+   [async()=>JSON.stringify(players([["Jo",4],["Ali",5],["Jo",7],["Ali",8]])),5],
+   [[4,-4,4,2]],[players([["Bo",-1],["Di",-1],["Jo",-2]])],[["Ada","Adi","Ada"]],
+   [players([["Lee",0]])],[players([["A",2],["B",9],["A",7]])]
+  ]
+  for(const {chapter:j,edge,model:{tasks:[t]}} of projects("js")){
+   const args=sample[j]
+   let result
+   if(j<3){
+    const output=[]
+    const log=(...values)=>output.push(values.join(" "))
+    new Function("console","prompt","team","index",t.answer)({log},()=>args.shift(),...args)
+    result=j===2?output[0]:output.at(-1).split(" ").at(-1)
+   }else{
+    const fn=new Function(t.answer+"\nreturn "+(t.spec.expr||t.spec.loader?.name||"solve"))()
+    const value=await fn(...args)
+    result=[()=>compact(value),()=>value.join(", "),()=>String(value),()=>value.join(" and "),
+     ()=>String(value.length),()=>typeof value,()=>compact(value[0])][j-3]()
+   }
+   assert.equal(result,edge[1],edge[0])
+  }
+  const inputs=[[2,3,4],[-5,2,1],[{volume:8},{volume:0}],[-2,3,-4],[5,3,4,1],
+   [[4,7],[6]],[9,12,12,8,2],[50,[1,1]],{active:true,stats:{score:7}},[12,-4,1]]
+  for(const {chapter:j,edge,model:{tasks:[t]}} of projects("fp")){
+   const value=new Function(t.answer+"\nreturn solve")()(inputs[j])
+   const text=j===2?String(value.volume):j===8?inputs[j].stats.score+" and "+value.stats.score:compact(value)
+   assert.equal(text,edge[1],edge[0])
+  }
+  for(const {chapter:j,edge,model:{tasks:[t]}} of projects("regex")){
+   const regex=new RegExp(t.answer)
+   const word={2:"QR/007",4:"-0.50F",7:"[ERR] X_9",8:"Q:08 ok"}[j]
+   if(!word){
+    assert.deepEqual(edge.slice(1,4).filter(text=>regex.test(text)),[edge[1]],edge[0])
+   }else{
+    const groups=regex.exec(word).slice(1)
+    const text=j===8?String(groups.length):j===7?groups.join(" and "):groups[j===2?1:0]
+    assert.equal(text,edge[1],edge[0])
+   }
+  }
  })
  test("Each web revision rejects the previous solution and a specific valid but wrong program",async()=>{
   const errors=[]

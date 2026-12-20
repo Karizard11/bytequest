@@ -7,7 +7,7 @@ const bundle=source=>esbuild.buildSync({
 }).outputFiles[0].text
 const m={exports:{}}
 new Function("module","exports","require",bundle(
- "export * from './paths26';export {projectChecks} from './project-checks';export * from './sql-grid';"
+ "export {relayItem} from './project-relay';export * from './paths26';export {projectChecks} from './project-checks';export * from './sql-grid';"
 ))(m,m.exports,require)
 const {library,plan,projectChecks,sqlSeed,sqlResult}=m.exports
 const worker={}
@@ -134,11 +134,27 @@ async function main(){
   assert.match((await run(task(6),"SELECT nope FROM flights;")).error,/no such column/)
   const unsafe=await run(task(4),"SELECT '<b>X</b>' AS '<img>',1;")
   assert.doesNotMatch(sqlResult(unsafe),/<img>|<b>X/)
+  const {coreMiss}=require("./relay-core-errors.cjs")
+  let relays=0
+  for(const course of library.filter(c=>["sql","db","studio6"].includes(c.id))){
+    for(const r of course.lessons.slice(0,course.mainCount)){
+      if(r.foundation?.mode!=="Mini-project")continue
+      const original=plan(course.ci,r.p).tasks[0]
+      const t=m.exports.relayItem(course,r).model.tasks[0]
+      const result=await run(t)
+      assert.equal(result.error,"",r.key+" "+result.error)
+      for(const code of [original.answer,coreMiss(course.id,r.j,t.answer)]){
+        assert.ok((await run(t,code)).error,r.key+" accepted "+code)
+      }
+      relays++
+    }
+  }
+  assert.equal(relays,30)
   const design=library.find(x=>x.id==="db")
   for(const l of design.base.lessons.filter(l=>l.test.mode==="schema")){
     const res=await run({l,spec:l.test,answer:l.answer})
     assert.equal(res.error,"",l.title+" "+res.error)
   }
-  console.log(count+" SQL worker submissions, "+predictions+" live predictions, "+changes+" data changes and 5 projects passed")
+  console.log(count+" SQL worker submissions, "+predictions+" live predictions, "+changes+" data changes, 30 revised relay projects and 5 final projects passed")
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

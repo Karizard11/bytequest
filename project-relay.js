@@ -3,6 +3,8 @@ import {plan} from "./paths26"
 import {cases,projectSpec} from "./edge-cases"
 import {objectExercise,objectTracks} from "./design-objects"
 import {webRevision} from "./relay-web"
+import {coreEdge} from "./relay-core-edges"
+import {coreRevision} from "./relay-core"
 import {languageTask} from "./relay-languages"
 import {decisionTask} from "./relay-decisions"
 import {reportTask} from "./relay-python"
@@ -28,10 +30,10 @@ export function relayRound(c,v){
 export function relayItem(c,r){
  const original=plan(c.ci,r.p).tasks[0]
  const pair=objectTracks[c.id]?objectExercise(c.id,r.j,6,true):null
- const edge=pair?.edge||cases[c.id][r.j]
  const report=reportTask(c,r.j,original)
  const decision=decisionTask(c,r.j,original)||languageTask(c,r.j,original)
- const revision=webRevision(c,r.j,original)
+ const revision=webRevision(c,r.j,original)||coreRevision(c,r.j,original)
+ const edge=pair?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
  const task=pair?{...original,caption:"Two-step preview · "+c.units[r.j].title,
   topic:pair.topic,answer:pair.answer,spec:pair.spec,
   hint:"Write down two proposed values. Start the second calculation from the first proposal. A read after either preview should still find the original value.",

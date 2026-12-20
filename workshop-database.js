@@ -37,8 +37,8 @@ function registryTrace(table,tag,n,min,max,pair,schema,k){
   "What single value does SELECT return? Omit quotation marks."+(k===1||k===2?" OR IGNORE skips a row that breaks a unique or range constraint.":"")
  return ["The bases table contains IDs 1, 2 and 3. Foreign keys are on.\n"+script+"\n"+ask,value,why]
 }
-export function databaseExercise(j,k){
- const [table,tag,n,min,max,idea]=tables[j],pair=[2,7,9].includes(j)
+export function databaseExercise(j,k,relay=false){
+ const [table,tag,n,min,max,idea]=tables[j],pair=[2,7,9].includes(j)!==(relay&&j!==3)
  const key=pair?"base_id, "+tag:tag
  const flags=[
   [0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[0,1,1],[1,1,1],[1,1,1],[1,0,1]
@@ -49,7 +49,8 @@ export function databaseExercise(j,k){
  const high=cap?max-1:max
  const initial="CREATE TABLE "+table+" (id INTEGER PRIMARY KEY, "+tag+" TEXT NOT NULL, "+n+" INTEGER NOT NULL, base_id INTEGER NOT NULL);"
  function create([u,r,f]){
-  return "CREATE TABLE "+table+" (\n  id INTEGER PRIMARY KEY,\n  "+tag+" TEXT NOT NULL,\n  "+n+" INTEGER NOT NULL"+(r?" CHECK ("+n+" BETWEEN "+required+" AND "+high+")":"")+",\n  base_id INTEGER NOT NULL"+(f?" REFERENCES bases(id)":"")+(u?",\n  UNIQUE ("+key+")":"")+"\n);"
+  const check=relay&&j!==3?" CHECK (length(trim("+tag+")) > 0)":""
+  return "CREATE TABLE "+table+" (\n  id INTEGER PRIMARY KEY,\n  "+tag+" TEXT NOT NULL"+check+",\n  "+n+" INTEGER NOT NULL"+(r?" CHECK ("+n+" BETWEEN "+required+" AND "+high+")":"")+",\n  base_id INTEGER NOT NULL"+(f?" REFERENCES bases(id)":"")+(u?",\n  UNIQUE ("+key+")":"")+"\n);"
  }
  const tests=[]
  function insert(label,id,code,amount,base,reject=false){
@@ -66,11 +67,18 @@ export function databaseExercise(j,k){
  insert("Check below range",8,"F",required-1,2,range)
  insert("Check above range",9,"G",high+1,2,range)
  insert("Check reference to absent base 99",10,"H",required,99,fk)
- if(j===3&&k>=4&&k<=7)return migrateBookings(k,create(flags),idea,tests)
- const instructions=[unique?"Make "+key+" unique.":"Allow repeated labels.",
+ if(j===3&&k>=4&&k<=7)return migrateBookings(k,create(flags),idea,tests,relay)
+ if(relay){
+  if(!pair)insert("Reject the label even at another base",7,"A",required,2,true)
+  insert("Reject a space-only label",11,"   ",required,2,true)
+  insert("Reject an empty label",12,"",required,2,true)
+  insert("Keep a nonempty label with a space",13,"Bay A",high,2)
+ }
+ const uniqueness=relay&&pair?"Make the combination of base_id and "+tag+" unique. Allow the same "+tag+" at a different base.":"Make "+key+" unique."
+ const instructions=[unique?uniqueness:"Allow repeated labels.",
   range?"Require "+n+" between "+required+" and "+high+" inclusive.":"Do not restrict the numeric range yet.",
   fk?"Reference bases(id) from base_id.":"Leave base_id without a foreign key for now."].join(" ")
- const topic="Create "+table+" with id INTEGER PRIMARY KEY, "+tag+" TEXT, "+n+" INTEGER and base_id INTEGER. Require all three non-key fields. " +instructions
+ const topic="Create "+table+" with id INTEGER PRIMARY KEY, "+tag+" TEXT, "+n+" INTEGER and base_id INTEGER. Require all three non-key fields. " +instructions+(relay?" Reject empty "+tag+" values and those containing only ordinary spaces. Allow spaces within a valid label.":"")
  const answer=create(flags)
  const debug=k===1||k===3
  const start=k===0?initial.replace("PRIMARY KEY",""):debug?answer.replace(",\n  UNIQUE ("+key+")",""):""
@@ -81,7 +89,7 @@ export function databaseExercise(j,k){
  return {title,topic,answer,start,debug,idea,sample,trace:k>=6?"Check whether each label is unique everywhere or only at the same base. Try an unknown base and both ends of the range.":"Look for UNIQUE ("+key+"). The range includes "+min+" and "+max+". Each base must exist.",prediction,edge,l:{lang:"SQL",answer},spec:{mode:"schema",tests}}
 }
 
-function migrateBookings(k,create,idea,tests){
+function migrateBookings(k,create,idea,tests,relay){
  const schemaSetup=create+"\nINSERT INTO bookings VALUES (41,'OLD',3,1),(42,'KEPT',4,2);"
  const title=["Preserve old bookings","Count reminders","Record a channel","Limit attempts"][k-4]
  const sample="ALTER TABLE tags ADD COLUMN level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 4);"
@@ -95,7 +103,7 @@ function migrateBookings(k,create,idea,tests){
   ["channel","TEXT with default 'web' allowing only 'web' and 'desk'","TEXT NOT NULL DEFAULT 'web' CHECK (channel IN ('web','desk'))","web","'desk'",["'other'"]],
   ["attempts","an integer with default 0 and range 0 to 3 inclusive","INTEGER NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 3)",0,3,[-1,4]]
  ]
- const selected=k===4?[fields[0]]:[fields[0],fields[k-4]]
+ const selected=relay?[fields[1],fields[2],fields[3]]:k===4?[fields[0]]:[fields[0],fields[k-4]]
  const topic="Keep both existing bookings. Use ALTER TABLE to add the following required columns.\n"+selected.map(([field,rule])=>field+" · "+rule).join("\n")+"\nStarting database\n"+schemaSetup
  const answer=selected.map(([field,,clause])=>"ALTER TABLE bookings ADD COLUMN "+field+" "+clause+";").join("\n")
  tests.unshift(
