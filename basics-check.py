@@ -1,5 +1,6 @@
 """Check earlier predictions and complete a mixed lesson in each of ten courses."""
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -28,6 +29,90 @@ process.stdout.write(JSON.stringify(rows))
 """
 rows=json.loads(subprocess.check_output(["node","-e",source],cwd=root))
 assert len(rows)==90
+
+def check_git():
+    # Every repository and remote is an isolated directory. No network or user config.
+    results=[]
+    for j in range(9):
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"source"
+            path.mkdir()
+            env={"PATH":os.environ["PATH"],"HOME":tmp,"GIT_CONFIG_NOSYSTEM":"1",
+                 "GIT_CONFIG_GLOBAL":os.devnull,"GIT_ALLOW_PROTOCOL":"file","LC_ALL":"C"}
+            def git(*args,folder=None,expect=0):
+                run=subprocess.run(["git",*args],cwd=folder or path,env=env,text=True,
+                                   capture_output=True,timeout=15)
+                assert run.returncode==expect,(j,args,run.stderr,run.stdout)
+                return run.stdout.strip()
+            def write(file,text):
+                (path/file).write_text(text+"\n")
+            def commit(title,file="fare",text=None):
+                write(file,text or title)
+                git("add",file)
+                git("commit","-m",title)
+                return git("rev-parse","HEAD")
+
+            git("init","-b","main")
+            git("config","user.name","ByteQuest fixture")
+            git("config","user.email","fixture@example.invalid")
+            write("map","north")
+            git("add","map")
+            commit("A",text="red")
+            if j==0:
+                write("fare","blue")
+                git("add","fare")
+                write("fare","gold")
+                git("commit","-m","snapshot")
+                result=git("show","HEAD:fare")
+            elif j==1:
+                write("map","west")
+                commit("raise",text="green")
+                result=git("diff","--name-only")
+            elif j in (2,4,6):
+                git("switch","-c","pier")
+                commit("B")
+                commit("C")
+                if j==6:
+                    git("switch","main")
+                    git("merge","--ff-only","pier")
+                    result=git("log","-1","--format=%s")
+                else:
+                    if j==4:
+                        commit("D")
+                    result=git("rev-list","--count","main..pier")
+            elif j==3:
+                other=Path(tmp)/"other"
+                git("clone",str(path),str(other))
+                commit("B")
+                git("fetch","origin",folder=other)
+                assert git("log","-1","--format=%s","origin/main",folder=other)=="B"
+                result=git("log","-1","--format=%s","main",folder=other)
+            elif j==5:
+                git("switch","-c","proposal")
+                commit("raise",text="12")
+                git("switch","main")
+                commit("lower",text="5")
+                git("merge","proposal",expect=1)
+                result=len(git("diff","--name-only","--diff-filter=U").splitlines())
+            elif j==7:
+                for title in "BCDE":
+                    commit(title)
+                git("revert","--no-edit","HEAD")
+                result=git("rev-list","--count","HEAD")
+            else:
+                git("switch","-c","maintenance")
+                commit("B")
+                commit("C")
+                git("switch","main")
+                one=commit("dock","dock")
+                two=commit("pier","pier")
+                git("switch","maintenance")
+                git("cherry-pick",one,two)
+                result=git("rev-list","--count","HEAD")
+            results.append(str(result))
+    assert results==[t["steps"][0]["answer"] for t in rows if t["id"]=="gitops101"],results
+    print(len(results),"Git predictions matched isolated local histories")
+
 
 def check_examples(page):
     db=sqlite3.connect(":memory:")
@@ -101,6 +186,8 @@ def play(page):
             assert archive.testzip() is None
             name=next(n for n in archive.namelist() if n.endswith("Part-1-Prediction.txt"))
             assert "\nYour prediction\n"+t["steps"][0]["answer"]+"\n" in archive.read(name).decode().replace("\r\n","\n")
+
+check_git()
 
 with sync_playwright() as pw:
     webkit="webkit" in sys.argv

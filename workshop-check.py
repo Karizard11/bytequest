@@ -123,13 +123,34 @@ def play_relay(p):
     def submit(answer):
         write(answer)
         p.click("#check26")
-    def pick(t,correct=True):
+    def pick(t,correct=True,action="correct"):
         p.wait_for_selector("[data-relay]")
         assert not p.locator("#continue26").count()
         options=p.locator("[data-relay]")
         labels=options.all_text_contents()
         assert len(set(labels))==3
+        assert not p.locator("#relayExplain").is_visible()
         options.nth(labels.index(str(t["edge"][1 if correct else 2]))).click()
+        if not correct:
+            note=p.locator("#relayNote")
+            assert "Try once more" in note.inner_text()
+            assert not p.locator("#continue26").count()
+            assert p.locator("[data-relay]:disabled").count()==1
+            assert p.evaluate("document.activeElement.id")== "relayNote"
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            stored=voyage()["relay"][t["key"]]
+            assert not stored["predicted"]
+            if action=="correct":
+                options.nth(labels.index(str(t["edge"][1]))).click()
+                assert "Corrected with a hint" in p.inner_text(".relayCheck")
+            else:
+                if action=="miss":
+                    options.nth(labels.index(str(t["edge"][3]))).click()
+                    assert not options.count()
+                    assert not p.locator("#continue26").count()
+                p.click("#relayExplain")
+                assert "Compare your prediction" in p.inner_text(".relayCheck")
+            assert voyage()["relay"][t["key"]]==stored
         p.wait_for_selector("#continue26")
         assert not p.locator("[data-relay]").count()
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
@@ -208,6 +229,15 @@ def play_relay(p):
                 assert "previewPair(n, m)" in p.inner_text("#feedback26"),p.inner_text("#feedback26")
             assert not p.locator("[data-relay]").count()
         submit(t["answer"])
+        action="miss" if t["id"] in ("js","studio36") else "reveal" if t["id"] in ("css","workai") else "correct"
+        pick(t,False,action)
+        assert "Round complete · 0 / 1" in p.inner_text(".relayCheck")
+        p.click("#continue26")
+        assert "0 / 1" in p.inner_text(".relayIntro")
+        assert snapshot()==before
+        p.click("#startRelay")
+        check_blank()
+        submit(t["answer"])
         pick(t)
         assert "Round complete · 1 / 1" in p.inner_text(".relayCheck")
         p.click("#continue26")
@@ -216,7 +246,7 @@ def play_relay(p):
         p.click("#modal #close")
 
 
-def mixed(p,enter,write):
+def series_recall(p,enter,write):
     selected=[t for t in cases if t["p"]==16]
     assert len(selected)==(15 if framework else 20)
     exercised=False
@@ -477,7 +507,7 @@ def play(p):
             p.wait_for_selector("#continue26")
             print("Sequence",id,flush=True)
         if series and not portable:
-            mixed(p,enter,write)
+            series_recall(p,enter,write)
         return
     for id in ["cpp","react","db","qa","back"]:
         t=next(t for t in cases if t["id"]==id and t["prediction"])

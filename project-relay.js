@@ -1,3 +1,4 @@
+import {relayHint} from "./relay-hints"
 import {plan} from "./paths26"
 import {cases,projectSpec} from "./edge-cases"
 import {objectExercise,objectTracks} from "./design-objects"
@@ -34,7 +35,7 @@ export function relayItem(c,r){
  const mode=report||pair?"New brief":"Rebuild"
  const lead=(pair?"Quote two changes in order without committing either one.":report?"The output format has changed. Read the new request before you write.":"Rebuild from memory. Check the requirements before you write.")+
   " Debug as often as you like. Opening a hint or solution marks this attempt as supported."
- return {ci:c.ci,p:r.p,key:r.key,title:r.title,edge,relay:{helped:false,errors:0},model:{lead,mode,tasks:[task]}}
+ return {ci:c.ci,courseId:c.id,chapter:r.j,p:r.p,key:r.key,title:r.title,edge,relay:{helped:false,errors:0},model:{lead,mode,tasks:[task]}}
 }
 
 export function relayButton(c,v){
@@ -42,7 +43,7 @@ export function relayButton(c,v){
  if(!pool.length)return ""
  const completed=pool.filter(r=>clean(v.relay[r.key])).length
  return '<section class="relayIntro"><div><b>Project Relay · '+completed+' / '+pool.length+'</b>'+
-  '<small>Rebuild from a blank editor, then predict an edge case. Your latest result counts here when you solve without help and predict correctly. Leaving discards this practice draft. Your lesson work and XP stay the same.</small></div>'+
+  '<small>Rebuild from a blank editor, then predict an edge case. Your latest result counts here when you solve without help and predict correctly on the first try. Leaving discards this practice draft. Your lesson work and XP stay the same.</small></div>'+
   '<button type="button" class="subtle" id="startRelay">Practise '+(pool.length===1?"1 project":Math.min(pool.length,3)+" projects")+' →</button></section>'
 }
 
@@ -62,7 +63,7 @@ function summary(results,esc){
  const count=results.filter(clean).length
  const list=results.map(row=>{
   const code=row.helped?"Used help":row.errors?"Debugged without help":"Solved without help"
-  return '<li><b>'+esc(row.title)+'</b><br>'+code+' · '+(row.predicted?"Correct prediction":"Missed prediction")+'</li>'
+  return '<li><b>'+esc(row.title)+'</b><br>'+code+' · '+(row.predicted?"Correct prediction":row.corrected?"Corrected with a hint":"Missed prediction")+'</li>'
  }).join("")
  const next=results.find(x=>!clean(x))
  return '<h3>Round complete · '+count+' / '+results.length+'</h3><ul>'+list+'</ul><p>'+
@@ -70,8 +71,31 @@ function summary(results,esc){
   "Try the next round after a break. Before you run each draft, predict what a different input will do.")+'</p>'
 }
 
-// A single committed prediction, followed by a debrief. An interrupted
-// question never changes the previous result. No XP or repair timer here.
+// Record only the first committed choice. Later feedback is local to this
+// question and cannot turn a supported correction into independent credit.
+export function predictionAttempt(review){
+ const [,answer]=review.edge
+ let first,results,retried=false,done=false
+ return function choose(value){
+  const reveal=value===undefined
+  if(done||(!results&&reveal))return
+  if(!reveal&&!review.edge.slice(1,4).includes(value))return
+  if(!results){
+   first=value
+   results=review.finish(first)
+   if(value!==answer)return {stage:"retry",hint:relayHint(review.courseId,review.chapter,review.edge,value)}
+  }else if(!reveal){
+   if(retried||value===first)return
+   retried=true
+   if(value!==answer)return {stage:"review"}
+  }
+  done=true
+  const corrected=first!==answer&&!reveal
+  if(corrected)results.at(-1).corrected=true
+  return {stage:"done",first,results,corrected}
+ }
+}
+
 export function relayPrediction(host,review,esc){
  const [prompt,answer,a,b,why]=review.edge
  const choices=[answer,a,b]
@@ -79,22 +103,42 @@ export function relayPrediction(host,review,esc){
   const j=Math.floor(Math.random()*(i+1))
   ;[choices[i],choices[j]]=[choices[j],choices[i]]
  }
+ const choose=predictionAttempt(review)
  host.innerHTML='<section class="rewardCard relayCheck"><h3 tabindex="-1">Predict the edge case</h3><p>'+esc(prompt)+'</p>'+
+  '<p id="relayNote" tabindex="-1">Your first prediction counts. If you miss it, try again with a hint.</p>'+
   '<div class="rewardOptions">'+choices.map((x,i)=>'<button type="button" class="subtle" data-relay="'+i+'">'+esc(x)+'</button>').join("")+
-  '</div><p>Choose once, then compare your reasoning.</p></section>'
+  '</div><button type="button" class="subtle" id="relayExplain" hidden>Show reasoning</button></section>'
  const panel=host.firstElementChild
+ const note=panel.querySelector("#relayNote"),explain=panel.querySelector("#relayExplain")
  panel.querySelector("h3").focus()
- let answered=false
- for(const btn of panel.querySelectorAll("button"))btn.onclick=()=>{
-  if(answered)return
-  answered=true
-  const choice=choices[btn.dataset.relay]
-  const results=review.finish(choice)
-  panel.innerHTML='<h3 tabindex="-1">'+(choice===answer?"Correct prediction":"Compare your prediction")+'</h3><p>'+esc(prompt)+'</p>'+
-   (choice===answer?"":'<p>You chose '+esc(choice)+'</p>')+'<p><b>'+esc(answer)+'</b> · '+esc(why)+'</p>'+
+ function update(state){
+  if(!state)return
+  if(state.stage!=="done"){
+   explain.hidden=false
+   if(state.stage==="retry"){
+    note.textContent="Try once more. "+state.hint
+   }else{
+    panel.querySelector(".rewardOptions").remove()
+    note.textContent="That prediction also missed. Trace the example once more, then open the explanation."
+   }
+   note.focus()
+   return
+  }
+  const {first,results,corrected}=state
+  const heading=corrected?"Corrected with a hint":first===answer?"Correct prediction":"Compare your prediction"
+  panel.innerHTML='<h3 tabindex="-1">'+heading+'</h3><p>'+esc(prompt)+'</p>'+
+   (first===answer?"":'<p>Your first choice was '+esc(first)+'. Try this project again later for independent credit.</p>')+
+   '<p><b>'+esc(answer)+'</b> · '+esc(why)+'</p>'+
+   '<details><summary>Project feedback</summary><p>'+esc(review.model.tasks[0].why)+'</p></details>'+
    (review.last?summary(results,esc):"")+
    '<button type="button" class="primary" id="continue26">'+(review.last?"Back to course":"Next project")+'</button>'
   panel.querySelector("button").onclick=review.next
   panel.querySelector("h3").focus()
+ }
+ explain.onclick=()=>update(choose())
+ for(const btn of panel.querySelectorAll("[data-relay]"))btn.onclick=()=>{
+  const result=choose(choices[btn.dataset.relay])
+  if(result?.stage==="retry")btn.disabled=true
+  update(result)
  }
 }

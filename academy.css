@@ -324,4 +324,7 @@ dialog:has(#backCode){max-width:min(96vw,690px)}
 .relayIntro small{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:#c3d2e5}
 .relayCheck h3:first-child{margin-top:0;scroll-margin-top:100px}
 .relayCheck p{white-space:pre-wrap}
+#relayNote{scroll-margin-top:100px}
+#relayExplain{margin-top:12px}
+#relayExplain[hidden]{display:none}
 .relayCheck li{margin-bottom:10px;font-size:14px;line-height:1.5}

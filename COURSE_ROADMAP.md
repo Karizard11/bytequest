@@ -460,3 +460,17 @@ Lesson seven now includes a previous chapter in every path. The 50 paths with co
 - There are now 7,412 typed predictions. The threshold remains unchanged and none of the 745 eligible chapters meets it. Automated coverage does not establish classroom outcomes. The new regression test checks the order, type and blank start of every earlier-chapter step.
 
 Next, keep the same audit and extend transfer practice beyond the existing 330 changed relay briefs. Prioritize new requirements that reject a previous answer. The 770 unchanged projects still provide a blank rebuild and a chapter question. Continue to test the original solution, the new contract, an incorrect implementation and the actual offline game. Full Unreal integration, native installers, screen reader testing and learner trials remain open.
+
+## Twenty-eighth delivery · A chance to correct a prediction
+
+Project Relay now records the first prediction and offers a strategy hint on a miss. Try a second answer or choose **Show reasoning**. The game shows the worked answer after a correct choice or a request for the explanation. The recap distinguishes a corrected prediction from independent success. Only the first answer affects the score. A later independent round can earn credit. Code feedback stays available in the debrief.
+
+- Tested first-try success, correction after either distractor, a second miss and opening the explanation directly on every project. The 5,500 cases cover 1,100 projects and verify one score write per question. The hint checks cover both wrong options and compare their text with the correct answer.
+- Chromium and WebKit each played a three-project round and 41 single-course rounds, including quitting, reload, wrong answers, explicit explanations and a fresh independent retry. The ten earlier foundations and operations sequences now also check all nine Git predictions against temporary local histories. The remaining 36 delivery, container, infrastructure and reliability scenarios use authored reasoning.
+- Since the 21st delivery the audit has moved from 9,509 to 9,951 coding exercises and from 4,260 to 4,702 blank starts across the same 12,369 lessons. All 110 paths still pass all eight measures. No chapter meets the separate two-thirds repetition threshold. The test runner now distinguishes earlier coding practice from the Studio recall checks.
+
+### Checkpoint for the next run
+
+Recheck local time before work. All course gates pass. Continue with at least 15 paths together. The largest remaining relay gap is 770 unchanged briefs. A possible group is Studios 28, 29, 30, 31, 32, 35, 37–45. For each new brief change the task the program has to perform, run authentic examples plus the previous solution and a near miss, and retain local compiler parity. Leave existing chapter projects and course credit intact. A new interface alone cannot prove that learners can solve unfamiliar problems.
+
+Use `npm run progress:courses`, `npm run build` and `npm test`, then `python3 workshop-check.py relay workers chromium` and `python3 workshop-check.py relay ui chromium`. Repeat UI checks with `webkit`. Use `mixed` in place of `relay` for earlier coding steps. The Playwright Chromium headless shell avoids the installed Chrome updater delaying browser shutdown. Rebuild the source ZIP after changes. Full Unreal integration and installer testing are separate from these checks.

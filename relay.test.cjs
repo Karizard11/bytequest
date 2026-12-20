@@ -5,7 +5,7 @@ const contents=["project-relay","paths26","voyage","transfer","edge-cases"]
  .map(name=>"export * from './"+name+"'").join("\n")
 const m={exports:{}}
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
-const {library,plan,restoreVoyage,relayButton,relayPool,relayRound,relayItem,relayEvent,finishRelay,readProgress,projectSpec}=m.exports
+const {library,plan,restoreVoyage,relayButton,relayPool,relayRound,relayItem,relayEvent,finishRelay,predictionAttempt,readProgress,projectSpec}=m.exports
 const projects=c=>c.lessons.slice(0,c.mainCount).filter(r=>r.foundation?.mode==="Mini-project")
 const all=library.flatMap(c=>projects(c).map(r=>({c,r,item:relayItem(c,r),original:plan(c.ci,r.p).tasks[0]})))
 if(process.argv.includes("--cases")){
@@ -25,6 +25,7 @@ if(process.argv.includes("--cases")){
    assert.equal(t.start,"")
    assert.ok(t.answer&&t.hint&&t.why,r.key)
    assert.equal(new Set(item.edge.slice(1,4)).size,3,r.key)
+   assert.ok(item.edge[4]?.trim(),r.key)
    assert.equal(item.edge.slice(1,4).every(x=>String(x).length>0),true)
    if(t.spec.fieldLab?.report){
     reports.add(c.id)
@@ -64,6 +65,46 @@ if(process.argv.includes("--cases")){
   assert.equal(reports.size,27)
   assert.equal(pairs.size,6)
   assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,330)
+ })
+ test("Every prediction offers a safe retry, saves once and separates assisted correction from credit",()=>{
+  for(const {item} of all){
+   const [,right,a,b,why]=item.edge
+   for(const [first,second] of [[right],[a,right],[b,right],[a,b],[b]]){
+    const v={relay:{}},history=[]
+    let calls=0
+    const choose=predictionAttempt({...item,finish(answer){
+     calls++
+     history.push({...finishRelay(v,item,answer,10)})
+     return history
+    }})
+    assert.equal(choose(),undefined,"cannot reveal before a guess")
+    assert.equal(calls,0)
+    let state=choose(first)
+    const saved=JSON.stringify(v)
+    if(first!==right){
+     assert.equal(state.stage,"retry")
+     assert.ok(state.hint&&state.hint!==why,item.courseId+" "+item.p)
+     const key=String(right).trim().toLowerCase()
+     const hint=state.hint.toLowerCase()
+     assert.ok(key.length>=3?!hint.includes(key):!hint.split(/\W+/).includes(key),item.key)
+     assert.equal(choose(first),undefined)
+     state=choose(second)
+     if(second===b){
+      assert.equal(state.stage,"review")
+      assert.equal(choose(right),undefined)
+      state=choose()
+     }
+    }
+    assert.equal(state.stage,"done")
+    assert.equal(state.corrected,second===right)
+    assert.equal(!!history[0].corrected,second===right)
+    assert.equal(v.relay[item.key].predicted,first===right)
+    assert.equal(choose(right),undefined)
+    assert.equal(choose(),undefined)
+    assert.equal(calls,1)
+    assert.equal(JSON.stringify(v),saved)
+   }
+  }
  })
  test("Rounds exclude unfinished chapters, mix old and recent work and rotate through all ten",()=>{
   for(const c of library){

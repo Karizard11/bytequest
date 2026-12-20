@@ -769,7 +769,7 @@ export function workshop({
     const record=logAttempt("pass");
     if(relay){
       const result=relay.helped?"Solved with help":relay.errors?"Debugged without help":"Solved without help";
-      feedback(result+" · Checks passed.\n"+clean(t.why),true);
+      feedback(result+" · Checks passed. Use your solution to predict the next result.",true);
       relayPrediction($("actions26"),review,esc);
       return;
     }
