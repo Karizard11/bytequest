@@ -137,5 +137,11 @@ The default library groups six object-oriented courses under one entry and ten A
 
 The logo returns to Learn. The header groups Learn, Projects, Island and Arcade. Arcade includes Last Ferry, Cargo Yard and Reef Rally. Existing shortcuts remain available, including the tools in Extras. Level Studio is also linked from Lua. Chromium and WebKit passed the library and Arcade walkthroughs at widths 320, 390 and 1280. The full suite and the teaching walkthroughs also passed.
 
+## Batch N · Sunrise Bay
+
+All 80 chapter projects from the eight core paths now power signal masts across the ten existing landmarks. The first saved program, halfway point and completed set change the mast. The story economy stays independent. From a successful project, visit the landmark and choose its programs button. Run saved code on demand using the lesson runtime. Console projects accept new input. Other projects use the lesson fixtures. Replaying never awards lesson credit.
+
+The full suite passed. Chromium and WebKit each ran all 80 saved programs. The deployment walkthrough used a learner's own Python program at phone and desktop widths, reloaded the game, changed the input, verified its output and checked that XP stayed constant.
+
 ### Next teaching work
-Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Continue Phase C by using saved chapter work at Sunrise Bay landmarks. Phase D adds the first four computer science and software development courses. Phase E adds three more and continues rewriting generic courses, including the Studio tracks. More AI chapters still use the old generic function tasks.
+Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Phase D adds the first four computer science and software development courses. Phase E adds three more and continues rewriting generic courses, including the Studio tracks. More AI chapters still use the old generic function tasks.

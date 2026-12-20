@@ -1,3 +1,4 @@
+import {islandLink} from "./bay-projects"
 import {feedbackCoach,lessonFocus} from "./lesson-coach"
 import {firstStep,firstDemo} from "./first-steps"
 import {studyGuide,nudgeFor,stepHint} from "./workshop-coach"
@@ -941,6 +942,7 @@ export function workshop({
         '<button class="subtle" id="export26">' + icon("download") + (t.l?.science==="blender"?" Export to run in Blender":" Export work")+"</button>",
       );
       $("export26").onclick = exportWork;
+      if(edge)islandLink(end,c,r,v,moveTo);
       if(edge && v.rewards.stars[key]) edgeCard(end,v,key,edge,refresh,esc);
       if(completion?.rows) chapterCard(end,c,completion.rows,v,send,open,esc);
     }

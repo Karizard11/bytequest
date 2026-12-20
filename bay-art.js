@@ -3,7 +3,7 @@ import {samples,phase,sites,enabled,output,weather} from './bay-state'
 const tau=Math.PI*2, colors=['#ff7754','#4b8df2','#f0a733','#20bdb3','#ed5582','#497bea','#9472ef','#23bcd3','#f7a544','#be66d7']
 const coats=['#ff5c34','#26c1fa','#fee055','#da64ff'],clay='#ba7250',white='#fff1cf',dark='#274061',wood='#9a5a3e',water='#30b8cb',grass='#8acb5c'
 const shade=(c,k)=>Math.max(0,Math.min(255,c*k))|0
-export function drawBay({root,s,save,onSelect,onPlace,changed,active,night,build,cam}){
+export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,night,build,cam}){
  const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),pins=[...root.querySelectorAll('[data-pin]')]
  const keys=new Set(),events=[],on=(e,k,h)=>{e.addEventListener(k,h);events.push(()=>e.removeEventListener(k,h))}
  let W,H,image,pixels,zbuf,back,depth,scale,cx,cy,co,si,tilt,up,light,dirty=true,last=0,frame,target,drag,clock=0,walking=false,age=0
@@ -64,6 +64,12 @@ export function drawBay({root,s,save,onSelect,onPlace,changed,active,night,build
   const lvl=s.levels[i],c=colors[i],z=.13
   box(x+.14,y+.09,0,2.49,2,.03,'#649f59')
   box(x,y,.025,2.42,1.99,.1,lvl?'#c9c8ad':'#e7bf85')
+  if(masts[i]){
+   const height=1.25+masts[i]*.32
+   box(x-.95,y+.76,z,.12,.12,height,dark)
+   for(let b=0;b<masts[i];b++)box(x-.95,y+.76,z+1.06+b*.32,.27,.27,.2,b===2?"#ffea78":"#52fdeb")
+   box(x-.69,y+.76,z+height-.23,.45,.08,.2,masts[i]===3?"#ffea78":c)
+  }
   if(!lvl){
    for(let j of [-1,1])for(let k of [-1,1]){
     box(x+j*1.04,y+k*.83,z,.13,.13,.36,wood);box(x+j*1.04,y+k*.83,z+.3,.16,.16,.11,white)

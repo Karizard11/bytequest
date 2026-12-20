@@ -1,3 +1,4 @@
+import {waterfront,mast,projectDesk} from "./bay-projects"
 import {request,deliver,sites,degrees,careers,shifts,skies,restore,storeBay,weather,price,enabled,phase,output,tick,eventNames,signature,key,correct,rowsFor} from './bay-state'
 import {scene as picture} from './lesson-scene'
 import {learn,hunt,concepts,inputs,explain,ruleTip,coaching} from './fieldwork'
@@ -47,7 +48,7 @@ export function bayFiles(v,s,one){
  }
  return files
 }
-export function bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJob,award,exportFiles,outline,courses,lesson,tone,tools,cam}){
+export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,edit,desk,runJob,award,exportFiles,outline,courses,lesson,tone,tools,cam}){
  const n=v.notes,s=restore(v,!!n.free10),i=n.site10<10?n.site10:Math.min(s.chapter,9),p=sites[i]
  const saveNow=()=>{storeBay(v,s);refresh()}
  const win=k=>!s.free && award('sunrise_'+k)
@@ -62,8 +63,12 @@ export function bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJo
  const beacons=courses.map(c=>!!lights(v,save,c).active)
  const lightCount=beacons.filter(Boolean).length
  const hero=n.panel10===1
+ const programs=waterfront(v),masts=programs.map(mast)
+ let closeDesk
+ const showcase=()=>{closeDesk?.();closeDesk=projectDesk(programs,i,v,open,esc,studyProgram)}
  const select=a=>{
   let [k,b,c]=a.split(':'),j=+b
+  if(k==='programs')showcase()
   if(k==='back')go()
   if(k==='site'||k==='chapter')gotoSite(j)
   if(k==='bug'){n.site10=j;go('bayBug')}
@@ -177,12 +182,12 @@ export function bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJo
  <div class="wTools"><details class="atlas24"><summary>${icon('map')} Chapters ${icon('chevron-down')}</summary><div>${sites.map((t,j)=>btn('chapter:'+j,'<b>'+(j<s.chapter?'✓':j+1)+' · '+t.name+'</b><span>'+concepts[j]+'</span>',t.ic,i===j?'primary':'subtle')).join('')}</div></details>${link('guide','How to play','circle-help')}${btn('visit:town','Sailing','ship')}${btn('games','Challenges','gamepad-2')}${btn('degree','Graduation','graduation-cap')}${btn('mode',s.free?'Story':'Creative','box')}</div></div>
  <div class="header23"><span>${icon('flag')} ${s.free?'Experiment freely in your own town.':done?'All chapters complete. Try a community job.':'Choose a workshop, try its rule, then write the code that runs it.'}</span><div>${icon('star')} ${s.credits} coins ${icon('boxes')} ${s.materials} timber ${link('details','Town stats','gauge')}</div></div><div class="grid10"><div>
  <div id="land10"><canvas aria-label="Sunrise Bay in 3D. Click to walk, drag to rotate. Choose a workshop pin to visit it."></canvas>
- ${[...sites,{name:'Home',ic:'store'}].map(({name,ic},j)=>`<button class="pin10 ${s.levels[j]?'built24':''} ${(hero?j===10:i===j)?'selected':''} ${j<10&&enabled(s,j)?'lit':''}" data-pin="${j}" data-bay="${j===10?'home':'site:'+j}" title="${j===10?name:concepts[j]}" aria-label="${j===10?name:name+' · '+concepts[j]}">${j===10?icon('store'):j+1}<span>${name}</span></button>`).join('')}
+ ${[...sites,{name:'Home',ic:'store'}].map(({name,ic},j)=>`<button class="pin10 ${masts[j]?'mast'+masts[j]:''} ${s.levels[j]?'built24':''} ${(hero?j===10:i===j)?'selected':''} ${j<10&&enabled(s,j)?'lit':''}" data-pin="${j}" data-bay="${j===10?'home':'site:'+j}" title="${j===10?name:concepts[j]}" aria-label="${j===10?name:name+' · '+concepts[j]+(masts[j]?' · '+programs[j].count+' programs':'')}">${j===10?icon('store'):j+1}<span>${name}</span></button>`).join('')}
  ${cam.receipt&&!hero?`<div class="earned24">${icon('star')} ${p.name} · +${n[key(s,i)+'gain']} ${labels[p.res]}</div>`:''}
  <div class="glass10">${icon(night?'moon':'sun')} Shift ${s.turn+1} · ${shifts[s.turn%4]} · ${skies[weather(s)]}</div>
  <div id="camera10"><button id="orbit10" title="Turn camera">${icon('rotate-ccw')}</button><button id="zoomOut10" aria-label="Zoom out">−</button><button id="zoomIn10" aria-label="Zoom in">+</button><button id="cam10">${['Orbit','High','Follow'][cam.mode]}</button><button id="light10" title="Light · auto, night, day">${icon(night?'sun':'moon')}</button></div>
  <button class="primary" id="near10" hidden></button></div>
- <div class="under10">${link('details',eventNames[s.turn%8],'gauge')}${btn('jobs',s.lastJob===s.turn+1?'Delivered':'Community job',s.lastJob===s.turn+1?'circle-check':'clipboard-list')}<div class="stretch"></div>${!hero&&ready&&enabled(s,i)?'':btn('turn','Next shift','sunset')}</div>
+ <div class="under10">${btn('programs',p.name+' programs · '+programs[i].count+' / '+programs[i].rows.length,'code-2',programs[i].count?'primary':'subtle')}${link('details',eventNames[s.turn%8],'gauge')}${btn('jobs',s.lastJob===s.turn+1?'Delivered':'Community job',s.lastJob===s.turn+1?'circle-check':'clipboard-list')}<div class="stretch"></div>${!hero&&ready&&enabled(s,i)?'':btn('turn','Next shift','sunset')}</div>
  <div id="log10" role="status">${hero&&cam.receipt?'<div class="receipt23">'+icon('circle-check')+esc(cam.receipt)+'</div>':''}${esc(cam.report||'Click to walk · Drag to orbit · WASD or arrow keys to move · E to visit')}</div></div>
  <aside class="panel10 guide23">${hero?house():task()}</aside></div>
  <div class="under10">${over(done&&!s.free?'Story complete':title,'flag')}${!s.free?sites.map((x,j)=>`<button class="dot10 ${j<s.chapter?'passed':current===j&&!done?'here':''}" data-bay="site:${j}" title="${x.chapter}">${j+1}</button>`).join(''):btn('export','Export town','download')}<div class="stretch"></div>${link('home','Home','store')}${link('music',n.music10?'Music on':'Music off','volume-2')}${link('visit:bag','Portfolio','backpack')}</div></section>`)
@@ -193,7 +198,7 @@ export function bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJo
  const visit=()=>near===10?select('home'):near>=0&&gotoSite(near)
  $('near10').onclick=visit
  if($('pieces10')){$('pieces10').value=String(cam.piece??-1);placing=+$('pieces10').value;$('pieces10').onchange=e=>{cam.piece=placing=+e.target.value}}
- const scene=drawBay({root:$('land10'),cam,s,save,night,changed:saveNow,build:cam.build??-1,onSelect:visit,
+ const scene=drawBay({root:$('land10'),masts,cam,s,save,night,changed:saveNow,build:cam.build??-1,onSelect:visit,
   onPlace:point=>{
    if(!s.free||placing<0)return false
    const [x,y]=point.map(t=>Math.round(t*2)/2),d=([a,b])=>Math.hypot(x-a,y-b)
@@ -216,7 +221,7 @@ export function bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJo
  $('zoomIn10').onclick=()=>{cam.zoom=Math.min(2,cam.zoom+.16);scene.update()}
  let note=0
  const music=n.music10?setInterval(()=>{if(!document.hidden&&save.sound)tone([220,330,440,494,392,330,293,247][note++%8],.31,0,'triangle')},690):null
- return ()=>{clearInterval(music);scene.stop();storeBay(v,s)}
+ return ()=>{closeDesk?.();clearInterval(music);scene.stop();storeBay(v,s)}
 
  function challenges(){
   const id=n.game10<12?n.game10:0,game=games[id]

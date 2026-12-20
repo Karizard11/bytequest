@@ -25,7 +25,7 @@ const entries=courses.flatMap(c=>c.lessons.map((l,i)=>[c,i,l.key]))
 import {programText,extension} from './island-languages'
 const labs=[['Python','print("Hello, island!")','py'],['JavaScript','console.log([2,3,4].map(n=>2*n))','js'],['SQL','SELECT * FROM pilots;','sql'],['HTML','<h1>Welcome aboard</h1>','html'],['React','function App() { return <h1>Harbor</h1> }','jsx'],['Three.js',bosses[6].answer,'js'],['Scientific Python','import numpy as np\nprint(np.mean([3,5,10]))','py'],['Machine learning','from sklearn.linear_model import LinearRegression\nm = LinearRegression().fit([[0],[1],[2]], [1,3,5])\nprint(m.predict([[3]]))','py'],['Solar · pvlib','import pvlib as pv\nprint(pv.pvsystem.pvwatts_dc(500,25,400,-0.004))','py'],['Rust','let mut cells = 3;\ncells += 2;\nprintln!("{}", cells);','rs'],['Go','queue := []int{2, 5}\nfmt.Println(len(queue))','go'],['Lua','local hero = {points = 8}\nprint(hero.points)','lua'],['Ruby','scores = [3, 5, 7]\nputs scores.sum','rb'],['PHP','$seats = 4;\necho $seats * 5;','php']]
 import {library,earned} from './paths26'
-export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,visitPort,enter,tools}){
+export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,visitPort,enter,tools,studyProgram}){
  let leaveSea,ed,job,unmap,leaveYard,message,serial=0,angle=0,filter=-1,term='',scope=-1,token=0
  const wins=v.wins,won=i=>!!wins['b'+i],unitDone=(i,j)=>wins['r'+i+'_'+j]
  const completed=()=>bosses.filter((_,i)=>won(i)).length
@@ -98,7 +98,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
  }
  function voyageGame(fn){leaveSea=fn({v,save,enter,esc,icon,courses,menu,show,actions,btn,visitPort,open,tone,lesson,outline,refresh,award})}
  const cam={angle:.28,mode:0,zoom:1}
- function bay(){leaveSea=bayView({v,save,icon,enter,esc,refresh,show,open,edit,desk,runJob,award,exportFiles,outline,courses,lesson,tone,tools,cam})}
+ function bay(){leaveSea=bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,edit,desk,runJob,award,exportFiles,outline,courses,lesson,tone,tools,cam})}
  function town(){voyageGame(sea)}
  function race(){voyageGame(rally)}
  function city(){

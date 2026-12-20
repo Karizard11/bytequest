@@ -79,3 +79,15 @@
 @media(max-width:940px){#bay10 .grid10{grid-template-columns:100%}.header23{font-size:14px}#bay10 .guide23{grid-row:1}.header23>div{flex-wrap:wrap}.guide23 .chain23{display:grid;grid-template-columns:1fr 1fr}.chain23 .pay23{grid-column:span 2}#bay10 .pin10.selected{font-size:12px}.reverse10 aside{grid-row:2}}
 @media(max-width:570px){.guide23 .chain23{display:block}.path23>div{font-size:12px}.header23>span{display:none}.header23>div{font-size:13px;gap:6px}.header23{padding:6px 9px}#bay10 .guide23{padding:15px}.header23 button{font-size:13px;padding:4px}#bay10 .pin10.selected{padding:5px 8px}.result23 button{width:100%}}
 
+
+#bay10 .pin10.mast1{box-shadow:0 0 0 2px #52fdeb}
+#bay10 .pin10.mast2{box-shadow:0 0 0 3px #52fdeb,0 0 14px #52fdeb}
+#bay10 .pin10.mast3{box-shadow:0 0 0 3px #ffda66,0 0 18px #ffda66}
+#bayDesk label{display:grid;gap:7px;font:600 15px Body;margin:14px 0}
+#bayDesk select,#bayDesk textarea{min-width:0;width:100%;max-width:100%;background:#101933;border:1px solid #4b5c80;border-radius:9px;color:white;font:16px Body;padding:10px;box-sizing:border-box}
+#bayDesk textarea{font-family:Mono,monospace}
+#bayDesk pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#bayDesk summary{cursor:pointer;color:var(--mint)}
+#bayProgram>button{margin-top:8px;white-space:normal}
+#bayOutput{max-width:100%;overflow:auto}
+#bayOutput>iframe{width:100%;min-height:330px;background:white;border:none;border-radius:10px}

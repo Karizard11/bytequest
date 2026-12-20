@@ -113,7 +113,7 @@ export function createAcademy({levels,save,persist,saveDraft,send,panel,icon,fmt
  applyTheme(v.rewards,xp())
  setGear(v.gear)
  let crystals26=0,leave26,teacher,nav
- const voyage=createVoyage({save,v,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
+ const voyage=createVoyage({save,v,studyProgram:show26,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
   l=null;state.page='world';mount('<div id="v8">'+html+'</div><div hidden><div id="viewport"></div></div>')
   $('courses').classList.remove('on');$('town').classList.toggle('on',!['studio','kit','contract','caps','client','clients'].includes(v.view));$('studio').classList.toggle('on',['studio','kit','contract','caps','client','clients'].includes(v.view))
   const key={rally:'rally/'+v.notes.route20,city:'city/'+v.district,client:'client/'+v.client19,contract:'contract/'+v.contract+'/'+v.phase,town:'town/'+v.district,kit:'kit/'+v.kit+'/'+v.unit,cargo:'cargo/'+v.cargo+'/'+v.track,boss:'boss/'+v.district,sandbox:'sandbox/'+v.language,jobs:'studio'}[v.view]||v.view
