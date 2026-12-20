@@ -99,7 +99,7 @@ class Solution(unittest.TestCase):
                     result = runpy.run_path(str(solutions[0]), init_globals={"x": x})["result"]
                     self.assertTrue(same(result, want), (result, want))
                     continue
-                solve = runpy.run_path(str(solutions[0]))["solve"]
+                solve = runpy.run_path(str(solutions[0]))[entry]
                 if kind == "data":
                     path = Path(folder) / "readings.csv"
                     path.write_text(x, encoding="utf8")
@@ -123,8 +123,8 @@ export function seriesFiles(lab){
   ...trainingFiles(lab.series),
   "Expected.json":JSON.stringify(lab.expected,null,2),
   "Run tests.txt":"Use a fresh Python 3 environment in this directory.\n"+(dependency?"python -m pip install -r requirements.txt\n":"")+"python -m unittest discover -v\n"+
-    (django?"The test builds real Django requests and passes their values to solve. "+(model?"Edit trip.py to try the model with a temporary SQLite database.":""):""),
-  "test_solution.py":(django?setup+"\n":"")+"kind = "+JSON.stringify(django?"django":lab.kind)+"\n"+testSource+(model?modelTest:""),
+    (django?"The test builds real Django requests and passes their values to the requested function. "+(model?"Edit trip.py to try the model with a temporary SQLite database.":""):""),
+  "test_solution.py":(django?setup+"\n":"")+"entry = "+JSON.stringify(lab.entry||"solve")+"\nkind = "+JSON.stringify(django?"django":lab.kind)+"\n"+testSource+(model?modelTest:""),
   ...(model?{"trip.py":modelExample}:{}),
   ...(dependency?{"requirements.txt":dependency+"\n"}:{})
  }

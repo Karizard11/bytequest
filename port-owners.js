@@ -108,11 +108,11 @@ ${join(stages.slice(0,from))}`
   return [setup,execute(answer,fixture).slice(1).join("\n"),fixture]
  }
  const replay=(k===10?[[8,11],[5,2],[4,4]]:k===9?[[5,2],[1,4],[9,9]]:[[5,2],[1,4]]).map(make)
- const x=k+4,y=2+(k%3)
+ const x=k+4+10*j,y=2+(k%3)
  const [,output]=make([x,y]),last=output.split("\n").at(-1).split(" ")
  const field=j===8?(to===4?6:to===3?5:4):[0,1,2,3].find(i=>last[i]!=="0")??3
  const name=["a","b","c","observed","shared","held","watch.expired()"][field]
- const question=c.units[j].title+" · After these operations what value is in "+name+"? Use 0 for empty and 1 for expired.\n"+make([x,y])[0]+"\n"+answer
+ const question="After these operations what value is in "+name+"? An empty owner reads as 0. An expired watcher reads as 1.\n"+make([x,y])[0]+"\n"+answer
  const goal=idea+"\nWrite one C++ operation per step. The starter owns integers through unique_ptr. Use make_unique<int>, std::move, swap, reset, read(*owner), acquire or the shared operations shown. Each line is checked before the next runs. Try a draft to inspect the ownership timeline.\n"+actions.map((a,i)=>(i+1)+". "+a[1]).join("\n")
  const [setup,states]=make([15,7])
  const example=k<9?actions:actions.slice(0,1)

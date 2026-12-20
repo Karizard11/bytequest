@@ -1,5 +1,6 @@
 // A read-only expression lab. Tokens name values in the supplied native
 // fixture. Only the arithmetic grammar is evaluated, never arbitrary JS.
+import {reportProgram} from "./report-fields"
 import {runDotnet} from "./studio-csharp"
 const formats={
  "C++":["std::cout << (",") << std::endl;"],
@@ -48,13 +49,14 @@ export function readPort(code,lang,values){
 export function checkPort(code,spec){
  let output=""
  try{
+  code=reportProgram(code,spec.port.lang,spec.reportFields,expr=>printLine(spec.port.lang,expr))
   for(const [i,[setup,expected,values]] of spec.replay.entries()){
    const actual=readPort(code,spec.port.lang,values)
    if(i===0)output=actual
    if(!spec.practice&&actual!==expected){
     const want=expected.split("\n"),got=actual.split("\n")
     const at=want.findIndex((value,n)=>got[n]!==value)
-    const issue=at<0?"Remove extra output.":"Line "+(at+1)+" · "+spec.port.labels[at]+". Expected "+want[at]+", received "+(got[at]??"no line")+"."
+    const issue=at<0?"Remove extra output.":(spec.reportFields?.[at]||"Line "+(at+1))+" · "+spec.port.labels[at]+". Expected "+want[at]+", received "+(got[at]??"no line")+"."
     return {output:actual,error:"Input "+(i+1)+" · "+issue+"\n"+setup}
    }
   }

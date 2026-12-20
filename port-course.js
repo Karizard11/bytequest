@@ -1,3 +1,4 @@
+import {reportExercise} from "./report-fields"
 import {predict} from "./workshop-common"
 import {lab,groups,instructions} from "./series-lab"
 import {printLine,readPort} from "./port-runner"
@@ -28,24 +29,26 @@ function project(c,j,k){
  const replay=(k>=9?[0,2,3,4]:[0,1,2]).map(i=>[cases[i].setup,run(answer,i),cases[i].values])
  const labels=ids.map(i=>parts[i][0])
  const atoms=Object.keys(cases[0].values).join("  ·  ")
- const tip="Use one output statement per line. Each line must read at least one observation. Combine the listed observations with integer arithmetic, comparisons or parentheses. No imports or main function."
- const goal=heading+"\n"+idea+"\n"+tip+"\nAvailable observations\n"+atoms+"\n"+instructions(parts,ids)
+ const report=ids.length>1&&k<10?reportExercise(c,j,ids,lang,parts,make):null
+ const draft=report?.program||make
+ const tip=report?report.tip+" Use at least one listed observation per calculation. Combine observations with integer arithmetic, comparisons or parentheses.":"Use one output statement per line. Each line must read at least one observation. Combine the listed observations with integer arithmetic, comparisons or parentheses. No imports or main function."
+ const goal=heading+"\n"+idea+"\n"+tip+"\nAvailable observations\n"+atoms+"\n"+(report?.instructions||instructions(parts,ids))
  const debug=k===2||k===3||k===7
- let start=k>=8?"":debug?make(ids.length>1?[...ids].reverse():[0]):ids.length>1?make(ids.slice(0,-1)):printLine(lang,"999")
+ let initial=debug?(ids.length>1?[...ids].reverse():[0]):ids.slice(0,-1)
  // A swap can be unobservable (e.g. two database counts both equal 1).
  // In that case choose a different observed field that actually fails.
- if(debug&&[0,1,2].every(i=>run(start,i)===run(answer,i))){
+ if(debug&&[0,1,2].every(i=>run(make(initial),i)===run(answer,i))){
   for(const other of [0,1,2,3]){
-   const alternative=make([other,...ids.slice(1)])
-   if([0,1,2].some(i=>run(alternative,i)!==run(answer,i))){start=alternative;break}
+   const alternative=[other,...ids.slice(1)]
+   if([0,1,2].some(i=>run(make(alternative),i)!==run(answer,i))){initial=alternative;break}
   }
  }
  // Read individual observations first, then compare two related values
  // on the same fixture. Do not show the exact code for the pending task.
  const probes=[[2],[0],[1],[0,2],[1,2],[1,3],[0,3],[0,1],[2,3]]
- const ix=k%3,fields=probes[k]||[0],probe=make(fields)
+ const ix=k%3,fields=c.id==='studio40'&&j===4&&k===0?[3]:probes[k]||[0],probe=make(fields)
  const prediction=k<9?{setup:cases[ix].setup,code:probe,output:run(probe,ix)}:null
- const forecast=prediction?["Trace "+c.units[j].title+". "+(fields.length===1?"Type the single line printed by this program.":"Type both results in order, one per line. Use the same input for both.")+"\n"+prediction.setup+"\n"+probe,prediction.output,
+ const forecast=prediction?[(fields.length===1?"Trace one result. Type the line printed by this program.":"Trace two results on the same input. Type one result per line in print order.")+"\n"+prediction.setup+"\n"+probe,prediction.output,
   "Read "+fields.map(i=>parts[i][0]).join(", then ")+". "+idea]:null
  const edgeProbe=make([3]),edgeResult=run(edgeProbe,4)
  const edge=["Input changes. What does this print?\n"+cases[4].setup+"\n"+edgeProbe,edgeResult,...(Number.isFinite(Number(edgeResult))?[String(Number(edgeResult)+1),String(Number(edgeResult)-1)]:[edgeResult.toLowerCase()==="true"?(lang==="C#"?"False":"false"):(lang==="C#"?"True":"true"),"An exception"])]
@@ -56,8 +59,10 @@ function project(c,j,k){
  const observations=prediction?fields:[(ids.at(-1)+1)%4]
  const output=run(expression,example).split("\n").join(" followed by ")
  const trace="Read "+observations.map(i=>parts[i][0]).join(", then ")+". With these starting values the output is "+output+"."
- const result=lab(c,j,k,{lang,ext,idea,title:labels.at(-1),sample:cases[example].setup+"\n"+expression,trace,goal:(debug?"Repair the incorrect output or ordering.\n":"")+goal,answer,start,forecast,edge,
-  spec:{port:{lang,labels,prediction,imports:imports||""},workshopId:c.id,replay,blind:k>=9}})
+ const start=k>=8?"":initial.length?draft(initial):printLine(lang,"999")
+ const result=lab(c,j,k,{lang,ext,idea,title:labels.at(-1),sample:cases[example].setup+"\n"+expression,trace,goal:(debug?"Repair the calculation assigned to each incorrect result.\n":"")+goal,answer:draft(ids),start,forecast,edge,
+  spec:{reportFields:report?.fields,port:{lang,labels,prediction,imports:imports||""},workshopId:c.id,replay,blind:k>=9}})
+ if(report)result.guide.changes=[["Named values",report.example,"Read the right side first. The sum is 5. The name on the left lets the checker find that value."]]
  if(debug)result.mode="Debug"
  return result
 }
@@ -91,7 +96,7 @@ export function interleave(c,j,k,lesson){
   answer=expected.split("\n")[0]
  }
  const topic=c.units[earlier].title
- lesson.recall=predict(past.guide,["Recall · "+topic+"\n"+question,answer,past.guide.idea])
+ lesson.recall=predict(past.guide,["Recall · Chapter "+(earlier+1)+"\n"+question,answer,past.guide.idea])
  lesson.recall.prerequisiteLessons=[(earlier+1)*10]
  lesson.recall.caption="Recall · "+topic
  lesson.mode="Mixed practice"

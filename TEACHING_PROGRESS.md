@@ -197,18 +197,38 @@ The teaching-order scan now recognises selected HTTP actions and headers, local 
 
 All 117 paths pass the eight original checks. Fifteen pass the nine teaching checks as well. There are 72 Academy courses with 8,279 numbered lessons, plus 45 Studio tracks with 4,500 activities. Automated checks cannot measure whether a beginner understands a concept. In particular the syntax scan covers selected terms and the visual labs use small, constrained task languages.
 
+## Batches Z through AG · Studio
+
+These eight batches cover the 44 Studio tracks after Debugging for Beginners, with 100 activities per track. All now start with a short explanation and a different example to try. Both options explain the answer. The learner can skip the warm-up or try both options without spending an attempt, changing progress or receiving guided credit.
+
+Each activity gets a shorter objective, a first step, an optional way to reason through the subject and feedback after passing. The shared teaching code applies to all 4,400 activities. Individual changes include worked examples, new prediction inputs, named calculations and project-specific Python functions. This was a combination of shared improvements and targeted edits. It does not establish that a teacher has individually reviewed every lesson.
+
+| Batch | Studio paths | What changed |
+| --- | --- | --- |
+| Z | 28–30 | .NET, ASP.NET Core and LINQ exercises introduce named values. A booking example traces the size of a shortage. Earlier review still asks about the printed expression. |
+| AA | 31–35 | Database examples distinguish pending objects from stored rows. JUnit shows the method under test and a separate worked call. Maven introduces a project name using a small XML example. |
+| AB | 36–41 | Ownership traces use fresh inputs. Optional values, error outcomes, borrowed data and timer readings have small examples. Reports keep their meaning when declarations move. |
+| AC | 42–45 | Kotlin, Swift and Dart use named properties and results. PHP examples cover string operations, totals, missing values and zero. |
+| AD | 4–5, 8–11, 18–19 | Python automation, services, analysis, forecasting, energy and model labs use chapter-specific functions. Follow-up predictions ask learners to interpret a total, final response, error threshold or gradient sign. |
+| AE | 15–17, 20–22 | Django, Flask and FastAPI use explicit report contracts. Plotting introductions distinguish the chart, axes, data and layout. pytest shows the implementation and explains a worked case before prediction. |
+| AF | 23–27 | Next.js, Express, Vue, D3 and browser work starts with a small state, request, scale or selector problem. Examples distinguish a missing request field from a supplied zero. |
+| AG | 2–3, 6–7, 12–14 | Shell, Git, database, accessibility, 3D, delivery and concurrency gain first examples. Concurrent schedules now return named results such as submission and completion order. |
+
+### Verification and limits
+
+- All 117 paths pass the original eight checks. The stricter nine teaching checks pass on **59 of 117**, up from 15. They are enforced in `npm test` for those 59, including all 45 Studio paths. No audit threshold changed.
+- The teaching-order scan fell from 1,540 candidates in 79 paths to 411 in 48. Studio has no remaining scanner flags. Some changes resolved ordinary English words being misread as code. A scanner cannot tell whether the worked example is sufficient for a beginner.
+- Run `node --test studio-teaching.test.cjs` for the shared teaching checks, 840 native report exercises, 1,100 Python activities and 100 concurrency activities. Named declarations can be reordered. Old print-based answers still work in those native labs. Changed editor contracts start with fresh drafts.
+- Run `python3 workshop-check.py chromium warmups` and repeat with `webkit`. Both checked 44 introductions at phone width, both answers and unchanged saved data. With `series ui`, `framework ui` and `portable ui`, both browsers exercised projects and capstones across the three groups, including downloads, mixed practice and failed drafts. Chromium worker tests checked 5,200 reference answers and the supplied nonempty drafts across the three groups. They also checked 1,060 relay answers. All 110 Python chapter projects rejected an incorrect key and an incorrect value and accepted reordered entries.
+- `python3 studio-report-check.py` exercised all 1,100 Python lesson exports with valid and incorrect answers. The 660 multi-result exercises read dictionary keys. The 14 projects in `series-native.py` also passed positive and negative tests. These checks cover the NumPy exercises in the two model courses. Separate PyTorch and TensorFlow projects require their own environments.
+- `python3 port-native.py --mode all 37 38 39 43` compiled 40 C++ and Swift chapter downloads and rejected a wrong implementation in each. The other native SDKs were not verified in this pass.
+
 ### Next teaching work
 
-The following 12 work groups cover all 102 paths with outstanding flags. A group may need several batches. Of the 1,540 teaching-order candidates in 79 paths, 1,114 occur in Studio. Start by inspecting the high counts in Studio 28–30, 34 and 36 against the actual examples. Keep native project claims separate from browser simulations.
+Six work groups cover the 58 paths with remaining flags. Start with data structures and algorithms. Check actual first use, then teach the operation before a prediction or move the question. Keep the strict checks on the 59 cleared paths. The six groups describe scope and can be split into smaller batches.
 
 | Work group | Paths |
 | --- | --- |
-| Studio browser and .NET | Studio 28–32 |
-| Studio persistence and JVM | Studio 33–37 |
-| Studio native and mobile | Studio 38–45 |
-| Studio testing and web | Studio 18–27 |
-| Studio data and frameworks | Studio 9–17 |
-| Studio tools and full stack | Studio 2–8 |
 | Data structures and algorithms | ds, algo, regex, fp, data |
 | Languages and games | cs, cpp, java, rust, go, lua, ruby, php, game |
 | Objects and design | oop, objpy, objjava, objjs, objcs, objcpp, solid, patterns, arch, qa, systems |

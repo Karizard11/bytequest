@@ -69,6 +69,18 @@ const regressions=[
  [0,0,"Zero minutes must not acquire a positive minimum charge."],
  [7,1,"The last free place matters just below the capacity boundary."]
 ]
+const pytestTrace=[
+ "Read the call inside assert first. A fare of three per rider gives six for two riders. An assertion comparing that result to seven fails.",
+ "Trace one passenger through both comparisons. The count is positive and at most eight, so that passenger can board.",
+ "During discovery pytest looks at the name of the test function. A helper named check_price is skipped by the default rule.",
+ "Nine exceeds capacity. Execution stops at raise, so use pytest.raises to check the exception.",
+ "Writing the number 12 converts it to the two characters 1 and 2. Reading the file gives text. Compare against a quoted string.",
+ "With two people already present and one new arrival, five of eight places remain. A fresh fixture resets the list before the next test.",
+ "Pick one parameter row and substitute its input into price. At four, the final branch adds four, giving eight.",
+ "Supplying a clock reading of 15 leaves three hours before 18. At 20 the wait stays at zero. A patched clock makes both cases repeatable.",
+ "Thirty minutes divided by sixty gives half an hour. approx checks a number within a tolerance instead of comparing formatted strings.",
+ "At eight seats the remaining count is zero. Nine is outside the accepted interval, so test the exception on a separate call."
+]
 export function pytestLab(c,j,k,relay=false){
  const [idea,service,original,name,...edge]=chapters[j]
  const cases=relay?[...original,regressions[j].slice(0,2)]:original
@@ -105,16 +117,16 @@ export function pytestLab(c,j,k,relay=false){
   ["An assertion expects "+(k%2?3*n+1:3*n)+" from fare("+n+"). Type pass or fail.",k%2?"fail":"pass"],
   ["With party "+n+", what exact Boolean should the board test expect?",py(n>0&&n<=8)],
   ["A module has "+(k+1)+" functions named test_status_0 through test_status_"+k+" and three functions named check_*. How many tests are discovered by default?",k+1],
-  ["For reserve("+n+"), what should the test expect? Type a number or the exception class.",n<1||n>8?"ValueError":8-n],
+  ["For reserve("+n+"), what should the test expect? Type a number or the exception name.",n<1||n>8?"ValueError":8-n],
   ["A private file is written by save(path,"+n+"). What text does path.read_text() return? Omit the quotes.",n],
   ["The crew fixture returns two people. What should room(crew,"+k+") return?",Math.max(0,6-k)],
-  ["The parameter row is ("+n+", want). Give the expected integer for price.",n<=0?0:n<4?n*2:n+4],
+  ["The parameter row is ("+n+", want). Which integer should price produce?",n<=0?0:n<4?n*2:n+4],
   ["monkeypatch sets clock.now() to "+minute+". Which number should the wait test expect?",Math.max(0,18-minute)],
   ["A test expects hours("+(15*(k+1))+") to equal pytest.approx(want). Give want in hours as a decimal or whole number with no trailing zeros.",(k+1)/4],
-  ["The test calls left("+n+"). Type the remaining count or the exception class.",n<0||n>8?"ValueError":8-n]
+  ["The test calls left("+n+"). Type the remaining count or the exception name.",n<0||n>8?"ValueError":8-n]
  ][j]
  const forecast=[service+"\n\n"+question,value,idea]
- const result=lab(c,j,k,{lang:"Python",ext:"py",idea,sample:example,trace:idea,answer:examples(ids),goal,title:labels.at(-1),forecast,edge,
+ const result=lab(c,j,k,{lang:"Python",ext:"py",idea,sample:service+"\n\n# Example test\n"+example,trace:pytestTrace[j],answer:examples(ids),goal,title:labels.at(-1),forecast,edge,
   spec:{pySuite:suite,workshopId:c.id},start:k<8?(ids.length===1?"def test_"+name+"():\n    assert True":examples(ids.slice(0,-1))):""})
  if(relay){
   result.task.topic+="\nThe fifth behavior is a new regression. Keep the original four covered too."

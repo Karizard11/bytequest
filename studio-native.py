@@ -71,7 +71,7 @@ for project in projects:
             assert bad.returncode and ("AssertionError" in bad.stderr or "1 failed" in bad.stdout), bad.stderr
         else:
             broken = {20:"import matplotlib.pyplot as plt\ndef draw(x): return plt.figure()",
-                      22:"def test_pass(): assert True"}.get(i,"def solve(x): return None")
+                      22:"def test_pass(): assert True"}.get(i,files["Part-1-Solution.py"].splitlines()[0]+"\n    return None")
             Path(folder, "Part-1-Solution.py").write_text(broken)
             bad = run()
             assert bad.returncode and ("AssertionError" in bad.stderr or "incorrect implementation" in bad.stderr), bad.stderr

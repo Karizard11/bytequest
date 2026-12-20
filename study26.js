@@ -1,3 +1,4 @@
+import {showWarmup} from "./studio-warmups"
 import {islandLink} from "./bay-projects"
 import {feedbackCoach,lessonFocus} from "./lesson-coach"
 import {firstStep,firstDemo} from "./first-steps"
@@ -105,7 +106,9 @@ export function workshop({
   const won = () => cleared(state, v, r);
   // Preserve previous fragment drafts separately so a new activity never opens
   // with an unrelated snippet from an older installation.
-  const changedExercise = (ci===0 && [3,8,41,43].includes(p)) || (ci===1 && p>=13 && p<=31) || (ci===36 && p===3) || (c.id==="studio1" && p>=50) || (c.ai && r.foundation?.task?.spec?.fieldLab?.kind==="script");
+  const studioTask=r.foundation?.task?.spec
+  const newReport=c.id==="studio14" || (studioTask?.fieldLab?.entry && studioTask.fieldLab.entry!=="solve") || studioTask?.reportFields
+  const changedExercise = newReport || (ci===0 && [3,8,41,43].includes(p)) || (ci===1 && p>=13 && p<=31) || (ci===36 && p===3) || (c.id==="studio1" && p>=50) || (c.ai && r.foundation?.task?.spec?.fieldLab?.kind==="script");
   const draftKey = (n) => key + (model.revision || "") + (changedExercise ? "_sequence" : "") + (tasks[n].application && c.id==="rust" ? "_rover" : tasks[n].application || tasks[n].linked || tasks[n].repair ? "_app" : "_s") + n;
   const saved = (n) => review ? undefined : v.drafts[draftKey(n)];
   const nameKey = key + "_binding";
@@ -326,12 +329,15 @@ export function workshop({
     root.hidden = false;
     const variants = [["Original", guide.sample, guide.trace], ...(guide.changes || [])];
     root.innerHTML = '<h1>'+esc(clean(guide.title))+'</h1><p>'+esc(clean(guide.idea))+'</p>'+
+      (guide.warmup?'<section class="skillExample26" data-warmup></section>':'')+
+      (guide.coach?'<details class="review studioHabit"><summary>How to think about this</summary><p>'+esc(guide.coach)+'</p></details>':'')+
       '<div class="demoBox26"><pre></pre><p aria-live="polite"></p></div>'+
       '<div class="variants26"></div>'+
       (guide.demonstrations||[]).map(([sample,trace])=>
         '<section class="skillExample26"><strong>Try a smaller example</strong><pre>'+esc(sample)+'</pre><p>'+esc(trace)+'</p></section>').join("")+
       (edge?'<p class="projectStars"><b>Three project stars</b> · Pass the checks, finish without opening the solution and predict an edge case after submission. Hints are welcome.</p>':'')+
       '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':model.mode==='Mini-project'?'Start the project':model.mode==='Debug'?'Debug the program':'Try the activity')+icon("arrow-right")+'</button>';
+    if(guide.warmup)showWarmup(root.querySelector("[data-warmup]"),guide.warmup)
     const intro=p===0&&i===0&&["linux","gitops101"].includes(c.id)&&firstStep(c.id)
     if(intro)firstDemo(root.querySelector(".demoBox26"),intro)
     orient(root,c,r,library,show)
@@ -484,7 +490,7 @@ export function workshop({
       const repairs = t.repair ? '<details class="review"><summary>Repair brief</summary>' +
         t.repair.units.filter(x=>t.start.split("\n")[x.line-1]!==t.answer.split("\n")[x.line-1])
           .map(x=>'<p>Line '+x.line+' · '+esc(x.lesson)+'</p>').join("") + '</details>' : "";
-      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p class="${r.foundation?.series||t.spec?.workshopId||t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
+      host.innerHTML = `<h2>${esc(clean(t.caption))}</h2>${t.nextStep?'<div class="studioPlan"><strong>First step</strong><p>'+esc(t.nextStep)+'</p><strong>Your task</strong></div>':''}<p class="${r.foundation?.series||t.spec?.workshopId||t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
     <div id="tune27"></div><div class="bar26"><span>${esc(t.file || t.l?.lang || "Repair")}</span><span id="pos26"></span></div>
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="nudge26" aria-controls="hintText26">Nudge · Free</button><button class="subtle" id="hint26" aria-controls="hintText26">Hint · ½ XP</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>

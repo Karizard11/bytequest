@@ -77,8 +77,12 @@ export function junitLab(c,j,k,relay=false){
  const probes=j===3&&k>=3&&k<9?[[0,1],[1,8],[8,9],[0,9],[-1,0,1],[1,2,8]][k-3]:[input]
  const calls=probes.map(n=>call(j,n)).join(" + ")
  const probe=probes.length===1?result(input):probes.reduce((sum,n)=>sum+result(n),0)
+ const worked=values.find(n=>!probes.includes(n)&&!targets.includes(n))??values.find(n=>!probes.includes(n))
+ const exampleInput=worked??5
+ const shown=result(exampleInput)
+ const trace="Start with a fresh Gate. "+call(j,exampleInput)+(shown==null?" throws IllegalArgumentException. The test must observe the exception.":" produces "+shown+". Compare the expected value on the left of assertEquals with the call on the right.")
  const exercise=lab(c,j,k,{lang:"Java",ext:"java",idea,goal,answer:program(j,targets),start:k>=8?"":targets.length>1?program(j,targets.slice(0,-1)):"// Add a named test here.",
-  title:"Test "+name+" with "+targets.join(", "),trace:idea,sample:program(j,[values[(groups[k].at(-1)+1)%4]]),
+  title:"Test "+name+" with "+targets.join(", "),trace,sample:source(j)+"\n\n// Inside GateTest\n"+program(j,[exampleInput]),
   forecast:[source(j)+"\nWith a fresh fixture, what is the result of "+calls+"? For an exception give the class name.",probe??"IllegalArgumentException",idea],
   edge:["Which outcome should a fresh "+call(j,5)+" check?",String(result(5)??"IllegalArgumentException"),"NullPointerException","999"],spec:{junit:{j,targets},workshopId:c.id}})
  if(relay)exercise.task.reviewCase=[call(j,targets.at(-1)),result(targets.at(-1))]

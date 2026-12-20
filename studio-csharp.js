@@ -1,3 +1,4 @@
+import {reportProgram} from "./report-fields"
 import {decisionError} from "./scenario-runner"
 // Interpreter for the printed C# expressions used by the three Studio tracks.
 // Parse only the small teaching grammar. No source is evaluated as JavaScript.
@@ -183,9 +184,16 @@ export function runDotnet(code,fixture){
 export function checkDotnet(code,spec){
  let output=""
  try{
+  code=reportProgram(code,"C#",spec.reportFields,expr=>"Console.WriteLine("+expr+");")
   for(const [i,[setup,expected,fixture]] of spec.replay.entries()){
    const actual=runDotnet(code,fixture)
    if(!i)output=actual
+   if(!spec.practice&&actual!==expected&&spec.reportFields){
+    const got=actual.split("\n"),want=expected.split("\n")
+    const index=want.findIndex((value,i)=>value!==got[i])
+    const issue=index<0?"Remove the extra output.":spec.reportFields[index]+" should be "+want[index]+". Received "+(got[index]??"no value")+"."
+    return {output:actual,error:"Input "+(i+1)+" · "+issue+"\n"+setup}
+   }
    if(!spec.practice&&actual!==expected&&spec.decision)return {output:actual,error:"Input "+(i+1)+" · "+decisionError(spec.decision,expected,actual)+"\n"+setup}
    if(!spec.practice&&actual!==expected)return {output:actual,error:"Input "+(i+1)+" · "+setup+"\nExpected\n"+expected+"\nReceived\n"+actual}
   }

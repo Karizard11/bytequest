@@ -134,6 +134,15 @@ def workers(p):
                 }
               }
             }
+            if(t.series && t.spec.fieldLab?.reportKeys && t.p%10===9){
+              const key=t.spec.fieldLab.reportKeys[0]
+              const wrong=t.answer.replace('"'+key+'":','"extra_'+key+'":')
+              if(!(await run(wrong)).error?.includes("key names"))errors.push([label,"report key diagnostic"])
+              const reverse=t.answer.replace(/return (\{\n[\s\S]*\n    \})$/,"return dict(reversed(list($1.items())))")
+              if(reverse===t.answer||(await run(reverse)).error)errors.push([label,"reordered report"])
+              const changed=t.answer.replace(/return (\{\n[\s\S]*\n    \})$/,'return {**$1, "'+key+'": "wrong value"}')
+              if(!(await run(changed)).error?.includes("calculation for '"+key+"'"))errors.push([label,"report calculation diagnostic"])
+            }
             if(t.series && (t.p>=100 || t.p%10===9)){
               const broken={"Node.js":"function create(){}","C#":"Console.WriteLine(0);",React:"function App(){return null}",SQL:"SELECT 1",Python:"def solve(x): return None",JavaScript:t.l.model?"const scene = new THREE.Scene()":"function solve(x){return null}",Git:"git status",Shell:"echo missing",HTML:"<p>Empty</p>","Workflow YAML":"jobs: {}"}
               if(!(await run(broken[t.l.lang]||"incomplete")).error)errors.push([label,"wrong project passed"])
@@ -447,6 +456,28 @@ def series_recall(p,enter,write):
         p.click("#check26")
         p.wait_for_selector("#continue26")
 
+def warmups(p):
+    for track in range(1,45):
+        p.click("#studio")
+        p.click(f'[data-act="track26:{track}"]')
+        p.click('[data-pos26="0"]')
+        box=p.locator("[data-warmup]")
+        box.wait_for()
+        before=p.evaluate("localStorage.getItem('bytequest.save.v1')")
+        options=box.get_by_role("button")
+        assert options.count()==2
+        responses=[]
+        for i in range(2):
+            options.nth(i).click()
+            responses.append(box.get_by_role("status").inner_text())
+            assert options.nth(i).get_attribute("aria-pressed")=="true"
+        assert sum(text.startswith("Correct.") for text in responses)==1,track
+        assert before==p.evaluate("localStorage.getItem('bytequest.save.v1')"),track
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),track
+        p.click("#try26")
+        p.wait_for_selector("#challenge26")
+    print("44 optional warm-ups checked on a phone layout")
+
 def play(p):
     def enter(t):
         if 55<=t["ci"]<100:
@@ -454,7 +485,10 @@ def play(p):
             p.click(f'[data-act="track26:{t["ci"]-55}"]')
         else:
             p.click("#courses")
-            p.click(f'[data-course="{t["ci"]}"]')
+            card=p.locator(f'[data-course="{t["ci"]}"]')
+            if not card.is_visible():
+                p.locator(".courseFamily",has=card).locator("summary").first.click()
+            card.click()
         p.click(f'[data-pos26="{t["p"]}"]')
         p.click("#try26")
     def write(text,editor="#editor26"):
@@ -595,27 +629,27 @@ def play(p):
     if portable:
         p.click("#courses")
         p.click('[data-course="11"]')
-        p.click("#modal details.extras > summary")
+        p.click("#modal .linkedProjects > summary")
         p.click('[data-linked-path="88"]')
-        p.click("#modal details.extras > summary")
+        p.click("#modal .linkedProjects > summary")
         p.click('[data-linked-path="11"]')
         p.wait_for_selector('#modal [data-pos26="0"]')
         p.click('#modal #close')
     if framework:
         p.click("#courses")
         p.click('[data-course="5"]')
-        p.click("#modal details.extras > summary")
+        p.click("#modal .linkedProjects > summary")
         p.click('[data-linked-path="77"]')
-        p.click("#modal details.extras > summary")
+        p.click("#modal .linkedProjects > summary")
         p.click('[data-linked-path="5"]')
         p.wait_for_selector('#modal [data-pos26="0"]')
         p.click('#modal #close')
     if series and not framework and not portable:
         p.click("#courses")
         p.click('[data-course="0"]')
-        p.click("#modal details.extras > summary")
+        p.click("#modal .linkedProjects > summary")
         p.click('[data-linked-path="55"]')
-        p.click("#modal details.extras > summary")
+        p.click("#modal .linkedProjects > summary")
         p.click('[data-linked-path="0"]')
         p.wait_for_selector('#modal [data-pos26="0"]')
         p.click('#modal #close')
@@ -664,7 +698,9 @@ with sync_playwright() as pw:
     try:
         p.goto(url,timeout=90000)
         p.wait_for_selector("#predict")
-        if "cards" in sys.argv:
+        if "warmups" in sys.argv:
+            warmups(p)
+        elif "cards" in sys.argv:
             assert relay,"Use relay cards to check all relay predictions."
             relay_cards(p)
         else:

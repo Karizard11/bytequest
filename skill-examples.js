@@ -270,3 +270,62 @@ export function withSkillExamples(c, r, task, guide) {
   enriched.set(guide, result)
   return result
 }
+
+// Short transfer examples for the Studio courses. These run through the
+// relevant operation on a different value before it appears in a task.
+teach("studio2/1",'echo "Ready"\necho "$HOME"',
+ "echo prints its arguments. The first line prints Ready. The second asks the shell to look up the current user’s home directory.")
+teach("studio6/21","CREATE TABLE pier(id INTEGER PRIMARY KEY, fee INTEGER DEFAULT 3);\nINSERT INTO pier(id) VALUES (7);\nSELECT fee FROM pier;",
+ "DEFAULT supplies a value when an insert leaves out a column. This row has id 7 and fee 3.")
+teach("studio6/24","CREATE TABLE ride(pier_id INTEGER REFERENCES pier(id));\nINSERT INTO ride VALUES (7);\nSELECT fee FROM ride JOIN pier ON pier.id=ride.pier_id;",
+ "Continue the earlier pier example. The matching id connects the ride to its pier and returns 3. An unmatched row has no partner in this inner join.")
+teach("studio6/31","CREATE TABLE loads(n INTEGER);\nINSERT INTO loads VALUES (1),(2),(5);\nSELECT SUM(n) FROM loads WHERE n>1;",
+ "WHERE keeps two and five. SUM combines the surviving numbers, giving seven. An index changes the lookup work but not that answer.")
+teach("studio6/51","BEGIN;\nUPDATE pier SET fee=6 WHERE id=7;\nCOMMIT;",
+ "In the earlier pier table, COMMIT keeps the new fee of 6. ROLLBACK in its place would leave the original 3.")
+teach("studio7/11",'<input id="first"><input id="skip" disabled>\n<input id="note" readonly><input id="last" tabindex="-1">',
+ "Pressing Tab from before this group visits first and then note. Disabled controls are skipped. Read-only fields can still receive focus. A negative tabindex removes an element from the normal Tab order.")
+teach("studio7/31",'<form><input aria-label="Town" name="town" value="Bay">\n<button aria-disabled="true">Send</button></form>',
+ "The form can submit town=Bay. aria-label supplies the accessible name. aria-disabled announces a state but does not stop the click by itself.")
+teach("studio7/81",'<span id="note">Leaves at dusk</span>\n<button aria-describedby="note">Board</button>',
+ "The span holds a description. The button still has the name Board, with Leaves at dusk as additional information.")
+teach("studio5/6 studio11/4 studio16/19",'result = {"port": "Bay", "seats": 3}\nprint(len(result))',
+ "len counts the items of a list, characters of a string or keys of a dictionary. This dictionary has two keys, so the call prints 2.")
+teach("studio24/11",'const count = req.body.count ?? 2',
+ "The fallback applies only to null or a missing value. A supplied zero stays zero. An empty body object gives 2.")
+teach("studio30/1","var fares = new[] { 2, 6, 9 };\nvar regular = fares.Where(f => f >= 6);\nConsole.WriteLine(regular.Count());",
+ "Where tests each item. Read the arrow as ‘keep f when’. Only 6 and 9 survive, so Count gives 2.")
+teach("studio31/1","var stops = new[] { 2, 5, 8 };\nConsole.WriteLine(stops.Count());",
+ "Count() reports the number of items, here 3. In the project, a database query counts saved rows. A newly created object may still be outside that query.")
+teach("studio31/71",'var route = "South Pier";\nConsole.WriteLine(route.Contains("Pier"));',
+ "Contains checks whether this piece of text occurs in the name. Here it prints True. Case rules can depend on the database.")
+teach("studio32/41",'String a = new String("Bay");\nSystem.out.println(a.equals("Bay"));',
+ "equals compares these strings by their text. The result is true even though the strings can be different objects.")
+teach("studio32/65",'String code = "Pier";\nSystem.out.println(code.length());',
+ "length() counts UTF-16 units in a Java string. These four simple letters occupy four units.")
+teach("studio32/72 studio35/1","Integer key = null;\nSystem.out.println(key == null);",
+ "An Integer reference can hold null before a key is assigned. The comparison prints true. Zero would be a number instead.")
+teach("studio35/2 studio35/21",'var labels = java.util.List.of("A", "B");\nSystem.out.println(labels.contains("B"));\nSystem.out.println(labels.size());',
+ "The list contains B and holds two elements. In a Hibernate session, contains asks whether that particular entity is managed by the session.")
+teach("studio37/1","std::optional<int> score = 0;\nstd::cout << std::boolalpha << score.has_value();",
+ "An optional can contain zero. has_value() prints true here. An empty optional would give false.")
+teach("studio37/52","std::vector<int> path{6, 9};\nstd::cout << path.front();",
+ "front() reads the first item, here 6. Check that a container is nonempty before reading its front.")
+teach("studio40/12","var err error = nil\nfmt.Println(err == nil)",
+ "A nil error means this operation reported no failure. The comparison prints true. Check the error separately from the numeric result.")
+teach("studio40/31","stops := []int{4, 7, 9}\nfmt.Println(len(stops))",
+ "len counts the elements of this slice. The three numbers give a length of 3.")
+teach("studio41/21",'let stops = vec![4, 7, 9];\nprintln!("{}", stops.len());',
+ "The vector has three elements. Its len method counts items, not the sum of their values.")
+teach("studio45/2",'echo strlen("Pier");',
+ "strlen counts bytes. Pier contains four one-byte letters, so this prints 4.")
+teach("studio45/5",'echo strtoupper("Bay");',
+ "strtoupper changes ASCII letters to uppercase. Bay becomes BAY, leaving the original value alone.")
+teach("studio45/32",'echo max(0, 3 - 5);',
+ "max keeps the larger value. It chooses zero over negative two, which is useful when a result must not fall below zero.")
+teach("studio45/33",'echo array_sum([2, 4, 5]);',
+ "array_sum adds numeric elements. Here two plus four plus five produces 11.")
+teach("studio45/75",'echo strtolower("WEST");',
+ "strtolower converts ASCII capitals to lowercase. This example outputs west.")
+teach("studio45/83",'$row = ["seat" => 0];\necho isset($row["seat"]) ? "present" : "missing";',
+ "isset checks that the key exists and is not null. A zero seat count still gives present.")

@@ -1,0 +1,121 @@
+// Each chapter supplies a client-facing function and four stable keys.
+// A single measurement stays a plain value. A report links each result
+// to its meaning, even when a learner calculates the fields in another order.
+const contracts={
+ 4:`read_bookings references rows distinct first_row
+inspect_text parties spaced last_reference pairs
+clean_references references pairs empty_count unique_count
+validate_sizes valid accepted rejected total
+explain_errors labels parse_errors size_errors rejected_rows
+encode_bookings pairs json_text decoded_count preserved
+scan_folder files counts records skipped
+deduplicate bookings references duplicates passengers
+audit_rows rejected lines count all_valid
+import_bookings bookings passengers invalid duplicates`,
+ 5:`inspect_requests methods reads writes unsupported
+validate_writes references valid invalid seats
+route_requests statuses routed invalid unsupported
+reserve_seats bookings references duplicates reserved
+prepare_writes sql arguments executions writes
+look_up_bookings statuses bodies found storage
+apply_changes statuses version value conflicts
+merge_edits queued stored differences consolidated
+audit_responses statuses failures created reads
+serve_bookings statuses bodies bookings reserved`,
+ 8:`measure_coverage delays missing on_time coverage
+compare_delays mean median gap outliers
+scale_bars peak pixels_per_minute lengths empty_bars
+compare_baselines heights truncated full_height truncated_range
+convert_delays seconds total maximum labels
+label_trips labels trip_ids pairs caption
+summarise_spread minimum median maximum distances
+compare_rates rates difference weighted_rate winner
+describe_peak peak first_trip ties caption
+summarise_delays heights median fraction summary`,
+ 9:`align_times first_date hours elapsed_minutes same_date
+group_hours totals intervals peak total
+forecast_next predictions actual next_value errors
+split_series training test mean forecasts
+score_forecast errors mae bias max_error
+check_coverage covered hours fraction missed
+compare_lags predictions mae_one mae_two preferred_lag
+roll_forecast predictions observations count mae
+estimate_interval radius lower upper covered
+plan_capacity lag prediction capacity unmet`,
+ 10:`measure_sunlight irradiance peak daylight energy
+estimate_temperature temperatures peak rise windy
+correct_dc factors uncorrected corrected peak_dc
+convert_power converted limited loss peak_ac
+integrate_power intervals total_wh total_kwh hours
+size_array power peak energy_kwh yield_kwh_per_kw
+measure_clipping losses clipped lost_wh peak_loss
+compare_meter differences pairs bias mae
+fill_readings power filled coverage energy_wh
+reconcile_meter model_wh meter_wh difference coverage`,
+ 11:`prepare_features training targets serving future_count
+scale_features minimum maximum training_scaled future_scaled
+fit_trend slope intercept count predictions
+evaluate_model predictions errors mae max_error
+check_limits mae worst mean_ok accepted
+measure_drift training_mean monitoring_mean difference changed
+log_predictions count versions pairs records
+flag_inputs outside values fraction all_outside
+compare_versions old_errors new_errors improvement rollback
+assess_release live_mae shadow_mae flagged promote`,
+ 15:`parse_route pattern matches_departures matches_booking parts
+read_port present port uppercase length
+handle_request allowed status body header
+select_view handler callable_view result routes
+build_link query path url method
+render_heading context heading escaped html
+clean_booking name party valid cleaned
+validate_form errors count valid redisplay
+check_permission selected status success permitted
+handle_booking status body confirmation redisplay`,
+ 16:`inspect_app name uppercase root static_enabled
+check_route status rules is_json service
+read_parameter raw converted supplied conversion_failed
+validate_count valid reason status errors
+check_availability seats full body display
+compare_apps names testing capacity shared_config
+inspect_blueprint blueprints endpoint url matched
+inspect_response status body missing method_error
+test_boundary status body free both_ok
+fetch_availability name status body is_json`,
+ 17:`parse_payload fields valid data extra
+explain_validation errors fields party over_capacity
+build_receipt receipt fits fields schema_type
+inspect_body required content_types schema methods
+attempt_booking accepted remaining status port
+inspect_dependency dependency free overridden parameters
+handle_error status detail success body
+inspect_schema title codes schema docs
+compare_updates stale serialised remaining extra_acceptances
+process_booking status receipt invalid remaining`,
+ 18:`inspect_batch shape targets paired broadcast
+predict_batch predictions linear at_zero shape
+accumulate_gradients first_bias second_bias cleared_weight double_weight
+measure_loss errors squared total mean
+differentiate outputs contributions weight_gradient bias_gradient
+update_model weight bias predictions loss
+split_batches sizes full first_features discarded
+evaluate_holdout predictions errors mae above_one
+restore_weights state saved changed restored
+train_step training_count parameters prediction error`,
+ 19:`pair_examples count shape last rows
+activate_layer linear activated negative peak
+compare_losses errors mae mse rmse
+train_epochs losses weight bias predictions
+compare_modes inference training mean difference
+split_validation first_index training validation training_mean
+analyse_history gaps best_epoch largest_gap rises
+stop_training stopped best_epoch restored_loss epochs
+reload_layer kernel bias predictions change
+compare_baseline baseline baseline_mae model_mae promote`
+}
+export function studioContract(id,j){
+ const row=contracts[id.slice(6)]?.split("\n")[j]
+ if(!row)return
+ const [entry,...keys]=row.split(" ")
+ return {entry,keys}
+}

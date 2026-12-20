@@ -50,7 +50,7 @@ for(const id of JSON.parse(process.argv[1])){
   const t=relay?relayItem(course,course.lessons[p]).model.tasks[0]:original
   if(relay&&!t.spec.decision&&!t.spec.toolsRevision)throw Error("Missing relay decision "+id+"."+p)
   const file="Part-1-Solution."+t.spec.ext
-  const bad=relay?original.answer:plan(course.ci,p-(id===36?3:1)).tasks.at(-1).answer
+  const bad=t.spec.reportFields?t.answer.replace(/( :=? | = ).+/,(_,op)=>op+"987654"+(t.answer.split("\\n")[0].endsWith(";")?";":"")):relay?original.answer:plan(course.ci,p-(id===36?3:1)).tasks.at(-1).answer
   const near=t.spec.toolsRevision?require("./relay-tools-errors.cjs").toolMiss(course.id,k,t.answer):relay?require("./relay-errors.cjs").nearMiss(course.id,k,t.answer):undefined
   result.push({id,position:p+1,file,bad,near,files:{...workshopFiles(t,t.answer),[file]:t.answer}})
  }

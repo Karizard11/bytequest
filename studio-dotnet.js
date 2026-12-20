@@ -1,3 +1,4 @@
+import {reportExercise} from "./report-fields"
 import {groups,lab,instructions,rows} from "./series-lab"
 import {runDotnet} from "./studio-csharp"
 
@@ -200,7 +201,8 @@ const solveInputs={
  studio29:["Settings config","Booking request","int free","int[] counts"],
  studio30:["Ticket[] tickets","Ticket[] snapshot","Fare[] fares"]
 }
-export function nativeSolution(id,replay,source,label){
+export function nativeSolution(id,replay,source,label,fields){
+ if(fields&&/\breport\w+\s*=/.test(source))source+="\n"+fields.map(key=>"Console.WriteLine("+key+");").join("\n")
  const args=solveInputs[id]
  const call="Solve("+args.map(param=>param.split(" ")[1]).join(", ")+");"
  return "// Edit this function and run the checks again.\nstatic void Solve("+args.join(", ")+")\n{\n"+
@@ -208,7 +210,7 @@ export function nativeSolution(id,replay,source,label){
 }
 export function netFiles(t,source){
  const id=t.spec.workshopId
- return {"Checks.csproj":netProject,"Program.cs":netImports+nativeSolution(id,t.spec.replay,source,id)+'\nConsole.WriteLine("All inputs passed");\n'+declarations[id],
+ return {"Checks.csproj":netProject,"Program.cs":netImports+nativeSolution(id,t.spec.replay,source,id,t.spec.reportFields)+'\nConsole.WriteLine("All inputs passed");\n'+declarations[id],
  "Run tests.txt":"Use .NET 8 SDK. Run dotnet run --project Checks.csproj here. Edit Solve at the top of Program.cs to try a change across every dataset. The separate solution file is a copy. ASP.NET exercises test typed results locally. The Studio repair kit contains the HTTP server."}
 }
 export function dotnetLab(c,j,k){
@@ -221,16 +223,21 @@ export function dotnetLab(c,j,k){
   const [setup,fixture]=makeInput(c.id,i)
   return [setup,runDotnet(answer,fixture),fixture]
  })
- const probe=[1,2,3,0,3,1,0,2,2][k]??0
- const [setup,fixture]=makeInput(c.id,k%4)
- const context=parts[probe][0]
- const sample=program([probe])
- const forecast=["Trace "+c.units[j].title+" · "+context+". Use True or False for a boolean. Keep JSON quotes, omit surrounding spaces and type (blank) for empty output.\n"+setup+"\n"+sample,runDotnet(sample,fixture).trim()||"(blank)",idea]
- const goal="Build on your computer · .NET 8. The browser checks a C# subset with the declarations below. Write one Console.WriteLine expression per result in order. Use var for local calculations. The download includes native checks.\n"+declarations[c.id]+"\n"+instructions(parts,ids)
- const [example,inputs]=makeInput(c.id,(k+1)%4)
+ const probe=(c.id==='studio29'&&j===9?[2,3,0,1,3,2,1,3,0]:c.id==='studio30'&&j===5?[3,0,1,2,2,3,2,0,0]:[1,2,3,0,3,1,0,2,2])[k]??0
+ const input=k%4
+ const [setup,fixture]=makeInput(c.id,input)
+ const shortage=c.id==="studio29"&&j===9&&k===8
+ const sample=shortage?"Console.WriteLine(request.Party>free ? request.Party-free : 0);":program([probe])
+ const forecast=["Trace the printed expression. Boolean results use True or False. Keep JSON quotes and omit surrounding spaces. An empty line is written (blank).\n"+setup+"\n"+sample,runDotnet(sample,fixture).trim()||"(blank)",idea]
+ const report=ids.length>1&&k<10?reportExercise(c,j,ids,"C#",parts,program):null
+ const draft=report?.program||program
+ const goal="Build on your computer · .NET 8. The browser checks a C# subset with the declarations below. "+(report?.tip||"Write one Console.WriteLine expression per result in order. Use var for local calculations.")+" The download includes native checks.\n"+declarations[c.id]+"\n"+(report?.instructions||instructions(parts,ids))
+ const [example,inputs]=makeInput(c.id,(input+1)%4)
  const index=k<9?probe:(ids.at(-1)+1)%4
- const expression=program([index])
- const trace="Read "+parts[index][0]+". For these inputs the line prints "+(runDotnet(expression,inputs).trim()||"(blank)")+"."
- return lab(c,j,k,{lang:"C#",ext:"cs",idea,answer,goal,title:parts[ids.at(-1)][0],sample:example+"\n"+expression,trace,
-  start:k<8?(ids.length>1?program(ids.slice(0,-1)):'Console.WriteLine("TODO");'):"",spec:{dotnet:true,replay,prediction:k<9?{setup,sample,want:runDotnet(sample,fixture)}:null,blind:k>=9,workshopId:c.id},forecast,edge})
+ const expression=k<9?sample:program([index])
+ const trace=(shortage?"Subtract free seats from the request only when it is too large. Otherwise the shortage is zero.":"Read "+parts[index][0]+".")+" For these inputs the line prints "+(runDotnet(expression,inputs).trim()||"(blank)")+"."
+ const result=lab(c,j,k,{lang:"C#",ext:"cs",idea,answer:draft(ids),goal,title:parts[ids.at(-1)][0],sample:example+"\n"+expression,trace,
+  start:k<8?(ids.length>1?draft(ids.slice(0,-1)):'Console.WriteLine("TODO");'):"",spec:{dotnet:true,reportFields:report?.fields,reportProbe:report?.probe,replay,prediction:k<9?{setup,sample,want:runDotnet(sample,fixture)}:null,blind:k>=9,workshopId:c.id},forecast,edge})
+ if(report)result.guide.changes=[["Named values",report.example,"C# works out that 2 + 3 is an integer. var lets C# use that type for reportTotal. The checker can now read its value by name."]]
+ return result
 }

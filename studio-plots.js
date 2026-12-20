@@ -50,7 +50,7 @@ export function figureLab(c,j,k){
   ["Create "+n+" subplots in one column. How many Axes objects are in fig.axes?",n],
   ["Two readings are at hours "+k+" and "+(2*n)+". How many hours apart are they?",2*n-k],
   ["An axis uses kW. How many watts is "+n+" kW?",n*1000],
-  ["Of "+(n+1)+" lines, one has a private label starting with _. How many appear in an automatic legend?",n],
+  ["Of "+(n+1)+" lines, one has a private label beginning in _. How many appear in an automatic legend?",n],
   ["A "+n+" inch figure at "+dpi+" dpi has what pixel width?",n*dpi],
   ["Supply is "+(2*n)+" and demand is "+n+". How much power is left?",n],
   ["Of "+(n+1)+" measurements, one is NaN. How many are observed?",n],

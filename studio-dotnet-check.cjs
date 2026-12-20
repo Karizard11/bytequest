@@ -24,7 +24,7 @@ try{
   let tests=[],count=0
   for(let p=0;p<105;p++){
    const task=p<100?plan(c.ci,p).tasks.at(-1):projectChecks(c,p-100).at(-1)
-   tests.push(nativeSolution(c.id,task.spec.replay,task.answer,c.id+" lesson "+p))
+   tests.push(nativeSolution(c.id,task.spec.replay,task.answer,c.id+" lesson "+p,task.spec.reportFields))
    count+=task.spec.replay.length
    if(task.spec.prediction){
     const {setup,sample,want}=task.spec.prediction

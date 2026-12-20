@@ -1,3 +1,4 @@
+import {studioContract} from "./studio-reports"
 import {callGuide} from "./ai-calls"
 import {serverBanks} from "./studio-servers"
 import {modelBanks} from "./studio-models"
@@ -49,6 +50,11 @@ function reportRule(operation,raw){
   case "len(result)":return Array.isArray(raw)?"len(result) counts outer items. A list containing two pairs has length 2.":
    typeof raw==="string"?'len(result) counts characters, including spaces. "A B" has length 3.':
    "len(result) counts dictionary keys. Two keys pointing to the same value still count as two."
+  case "sum(result.values())":return "sum(result.values()) adds the stored counts. In a dictionary with Bay mapped to 2 and Port mapped to 3, the total is 5."
+  case "result[-1]":return "result[-1] reads the last response. In [201, 404] that is 404."
+  case "result > 0":return "result > 0 asks if the count is positive. Zero gives False and a count of one gives True."
+  case "result <= 1":return "result <= 1 checks the error against a limit of one. An error of exactly one passes."
+  case "result < 0":return "result < 0 checks the gradient sign. A negative gradient gives True, so subtracting a positive step size times the gradient increases the parameter."
   case "sum(result)":return "In a sum, True contributes one and False contributes zero. For [True, False, True], sum(result) is 2."
   default:return "Report the value stored in result, exactly as the function returns it."
  }
@@ -110,7 +116,16 @@ function trace(c,j,k,u,guide){
  const measure=debugging&&[1,2,7].includes(k)?{operation:"sum(result)",value:raw.filter(Boolean).length}:
   ranking&&k===4?{operation:"len(result)",value:raw.length}:null
  const example=demonstrate(c,j,k,u,guide,i,n,raw)
- const task=prediction(guide,fixture+"\nReport the following measurement — "+u.parts[i][0]+".\n"+functionFor(u,[i])+"\nresult = solve(x)",raw,measure)
+ let check=measure
+ // Revisit a calculation in a later chapter by interpreting its consequence.
+ if(c.id==="studio4"&&j===9&&[0,1,4,7,8].includes(k))check=i===0?
+  {operation:"sum(result.values())",value:Object.values(raw).reduce((a,b)=>a+b,0)}:{operation:"result > 0",value:raw>0}
+ if(c.id==="studio5"&&j===9&&[1,3,4,7].includes(k))check=i===0?
+  {operation:"result[-1]",value:raw.at(-1)}:{operation:"sum(result.values())",value:Object.values(raw).reduce((a,b)=>a+b,0)}
+ if(c.id==="studio11"&&j===4&&[0,1,4].includes(k))check={operation:"result <= 1",value:raw<=1}
+ if(c.id==="studio18"&&j===4&&[3,5,6,8].includes(k))check={operation:"result < 0",value:raw<0}
+ const task=prediction(guide,fixture+"\n"+functionFor(u,[i])+"\nresult = solve(x)",raw,check)
+ task.caption="Trace · "+u.parts[i][0]
  task.exampleInput=example
  task.predictionInput=n
  if(measure){
@@ -147,23 +162,41 @@ export function pythonSeries(c,j,k){
   guide.sample=modelExample
   guide.trace="Django maps name and party to database columns. Create and apply a migration in a real app before using Trip.objects.create(name='Jo', party=3). The export checks the model against temporary SQLite. Here, validate the form values first."
  }
- const answer=functionFor(u,ids)
+ const contract=c.kit&&k<10?studioContract(id,j):null
+ const entry=contract?.entry||"solve"
+ const keys=contract&&ids.length>1?ids.map(i=>contract.keys[i]):null
+ const answer=functionFor(u,ids,entry,keys)
  const debug=k===2||k===5||k===7
  const start=k===0||k===1?answer.slice(0,answer.lastIndexOf("\n    return "))+"\n    return None":
-  debug?functionFor(u,k===2?[0]:[...ids].reverse()):k===3?functionFor(u,[0]):""
- const request=ids.map((id,i)=>(ids.length===1?"":(i+1)+". ")+u.parts[id][0]).join("\n")
- const stem=debug?"The draft reports the wrong "+(k===2?"measurement.":"order.")+" ":""
- const topic=stem+idea+"\nWrite Python solve(x). Return "+(ids.length===1?"this value":"a list in the following order")+".\n"+request
+  debug?functionFor(u,k===2?[0]:[...ids].reverse(),entry,keys):k===3?functionFor(u,[0],entry,keys?.slice(0,1)):""
+ const request=ids.map((id,i)=>(keys?`"${keys[i]}" — `:ids.length===1?"":(i+1)+". ")+u.parts[id][0]).join("\n")
+ const stem=debug&&keys?"The draft puts values under the wrong keys. Check which calculation belongs to each name. ":debug?"The draft reports the wrong "+(k===2?"measurement.":"order.")+" ":""
+ const topic=stem+idea+"\nWrite Python "+entry+"(x). Return "+(keys?"a dictionary using exactly these keys in any order":ids.length===1?"this value":"a list in the following order")+".\n"+request
  const fixtureIds=blind?[0,2,3]:[0,1,2]
  const expected=fixtureIds.map(n=>{
   const row=outputs[id][j][n]
-  return ids.length===1?row[ids[0]]:ids.map(i=>row[i])
+  return keys?Object.fromEntries(ids.map((id,i)=>[keys[i],row[id]])):ids.length===1?row[ids[0]]:ids.map(i=>row[i])
  })
- const fieldLab={kind:u.kind||"studio",cases:fixtureIds.map(n=>u.cases[n]),expected,answer,blind,instructions:topic,chart:u.chart,labels:ids.map(i=>u.parts[i][0]),series:id,chapter:j}
+ const fieldLab={entry,reportKeys:keys,kind:u.kind||"studio",cases:fixtureIds.map(n=>u.cases[n]),expected,answer,blind,instructions:topic,chart:u.chart,labels:ids.map(i=>u.parts[i][0]),series:id,chapter:j}
  const l={lang:"Python",science:u.runtime||"core"}
  const task={caption,topic,guide,l,spec:{fieldLab,ext:"py"},answer,start,application:true,why:u.idea,hint:traceText}
  const work={task,guide,mode:k===9?"Mini-project":debug?"Debug":start?"Adapt the example":"Practice",
   forecast:blind?null:trace(c,j,k,u,guide),edge:k===9?edge(c,j,u):null}
+ if(contract){
+  const intro="The example calls its function solve. Your client calls "+entry+" with the same kind of input."
+  if(blind&&guide.sample!==modelExample){
+   guide.sample=guide.sample.split("\n").slice(0,2).join("\n")
+   guide.trace="Work out the first value on paper. Then check the name and type of each field before trying a second input."
+  }
+  const demo=keys?'def describe_trip(x):\n    return {"count": len(x), "total": sum(x)}\n\ndescribe_trip([3, 5])':
+   'def count_trips(x):\n    return len(x)\n\ncount_trips([3, 5])'
+  const detail=keys?'The caller reads count to get 2 and total to get 8. Swapping the two entries leaves the result unchanged. Swapping only their values would tell the caller there were eight trips.':
+   "The caller chooses count_trips by name and passes two items. The function returns the number 2."
+  guide.changes=[["Calling your function",demo,detail],...(guide.changes||[])]
+  task.hint=(blind?"Use the function name in the brief.":intro)+" "+detail
+  task.nextStep=keys?"Define "+entry+"(x). Start with the key "+keys[0]+" and calculate "+u.parts[ids[0]][0]+".":intro
+  if(keys&&k===3)task.nextStep+=' To return a dictionary, pair each quoted key with its value, as in {"count": 2, "total": 8}.'
+ }
  if(!c.ai||blind)return work
  const chapterData=c.units[j]
  if(k===3){

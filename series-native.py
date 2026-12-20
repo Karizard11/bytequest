@@ -18,7 +18,7 @@ const files={departures:kitFiles(14,tours[14].script)}
 for(const c of library.filter(x=>seriesIds.includes(x.id))){
  const i=c.id==="studio15"?69:99
  const t=plan(c.ci,i).tasks.at(-1),lab=t.spec?.fieldLab
- if(lab&&(!c.kit||c.ci<70))files[c.id]={...fieldFiles(lab),"Check.py":t.answer}
+ if(lab&&(!c.kit||c.ci<70))files[c.id]={...fieldFiles(lab),"Check.py":t.answer,broken:lab.kind==="script"?"result = None":"def "+(lab.entry||"solve")+"(x): return None"}
 }
 process.stdout.write(JSON.stringify(files))
 """
@@ -26,6 +26,7 @@ exports = json.loads(subprocess.check_output(["node", "-e", source], cwd=root))
 assert len(exports) == 14
 for name, files in exports.items():
     with TemporaryDirectory() as directory:
+        broken = files.pop("broken", None)
         for filename, text in files.items():
             path = Path(directory, filename)
             path.parent.mkdir(exist_ok=True, parents=True)
@@ -39,7 +40,7 @@ for name, files in exports.items():
         if name == "departures":
             Path(directory, "manage.py").write_text(files["manage.py"].replace("18:00", "08:00"))
         else:
-            Path(directory, "Check.py").write_text("def solve(x): return None\n")
+            Path(directory, "Check.py").write_text(broken, encoding="utf8")
         bad = run_tests()
         assert bad.returncode and "AssertionError" in bad.stderr, (name, bad.stderr)
         print(name, "accepted the solution and rejected the wrong result", flush=True)

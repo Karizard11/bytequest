@@ -1,4 +1,4 @@
-import {lab,groups,rows,instructions} from "./series-lab"
+import {lab,groups,rows} from "./series-lab"
 
 const inputs=[
  {jobs:[3,1,2],limit:2,cancel:1,fail:2,events:["Ar","Br","Aw","Bw"]},
@@ -120,11 +120,22 @@ function forecast(j,k){
   ["One worker skips a cancelled first job and then runs a failing job of duration "+n+" and a successful job of duration "+a+". When does work finish?",n+a]
  ][j]
 }
+const scheduleFields=[
+ "submitted completed first durations","beforeAwait log durations added",
+ "allowed work skipped durations","balances serial stale lost",
+ "durations parallel serial saved","batch waiting next duration",
+ "workers starts finishes elapsed","statuses successes failures fulfilled",
+ "timeline finalValue snapshots lost","attempted assignments completed elapsed"
+]
 export function concurrencySeries(c,j,k){
  const [idea,pre,text,...edge]=chapters[j],parts=rows(text),ids=groups[k]
- const solve=is=>"async function solve(x){\n  "+pre.replaceAll("\n","\n  ")+"\n  return ["+is.map(i=>parts[i][1]).join(", ")+"]\n}"
+ const keys=scheduleFields[j].split(" ")
+ const solve=is=>{
+  const fields=is.map(i=>"    "+keys[i]+": "+parts[i][1])
+  return ("async function solve(schedule){\n  "+pre.replaceAll("\n","\n  ")+"\n  return {\n"+fields.join(",\n")+"\n  }\n}").replace(/\bx\./g,"schedule.")
+ }
  const answer=solve(ids),sample=solve([(ids.at(-1)+1)%4])
- const goal=idea+"\nWrite async function solve(x). Keep x unchanged. x.jobs contains positive durations with zero-based IDs. limit is the worker or batch count, cancel and fail are IDs or -1. Only use the rules in this exercise. Return an array even for one item.\n"+instructions(parts,ids)
+ const goal=idea+"\nWrite async function solve(schedule). Keep schedule unchanged. schedule.jobs contains positive durations with zero-based IDs. limit is the worker or batch count, cancel and fail are IDs or -1. Only use the rules in this exercise. Return an object with these exact property names. For example, {elapsed: 7} labels a completion time of seven.\n"+ids.map(i=>keys[i]+" — "+parts[i][0]).join("\n")
  const trace="Trace the first job before following the rest. "+idea
  const scenarios=k>=9?[inputs[0],inputs[2],inputs[3]]:inputs.slice(0,3)
  return lab(c,j,k,{lang:"JavaScript",ext:"js",idea,sample,trace,goal,answer,start:k<3?sample:k<8&&ids.length>1?solve(ids.slice(0,-1)):"",

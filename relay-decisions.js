@@ -32,7 +32,7 @@ export function decisionTask(c,j,original){
   const [setup,fields]=spec.dotnet?makeInput(c.id,i):portInput(c.id,j,i)
   return [setup,spec.dotnet?runDotnet(answer,fields):readPort(answer,l.lang,fields),fields]
  })
- const next={...spec,replay,decision:labels}
+ const next={...spec,replay,reportFields:undefined,decision:labels}
  if(spec.port)next.port={...spec.port,labels}
  const context=spec.phpProject?"PHP 8.3 · Omit the opening tag. End each echo with PHP_EOL.":
   spec.dotnet?"C# · Use Console.WriteLine and optional var locals. The browser supports the methods from this chapter.\n"+declarations[c.id]:

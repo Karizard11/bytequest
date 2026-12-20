@@ -80,8 +80,9 @@ function render(host,res,lab){
   }
  }
  add(host,"pre",kind==="portfolio"||kind==="script"?"Result → "+pythonLiteral(value):"Return → "+JSON.stringify(value))
- if(lab.chart&&lab.labels.length>1&&Array.isArray(value)){
-  for(const [i,series] of value.entries()){
+ const data=lab.reportKeys?lab.reportKeys.map(key=>value?.[key]):value
+ if(lab.chart&&lab.labels.length>1&&Array.isArray(data)){
+  for(const [i,series] of data.entries()){
    if(!Array.isArray(series)||!series.length||!series.every(Number.isFinite))continue
    add(host,"b",lab.labels[i]||"Series "+(i+1))
    chartValues(host,series)

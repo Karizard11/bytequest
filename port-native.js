@@ -1,3 +1,4 @@
+import {printLine} from "./port-runner"
 import {efTypes} from "./port-services"
 import {inspectOwners} from "./port-owners"
 import kits from "./kits.json"
@@ -39,7 +40,7 @@ export function localFiles(t){
  const src=nativeProgram(port.lang,port.imports,replay.map(([setup])=>[setup,"// BYTEQUEST_SOLUTION"]))
  const cmd=x=>JSON.stringify(x)
  const check=`from pathlib import Path
-import json, subprocess, tempfile
+import json, re, subprocess, tempfile
 
 root = Path(__file__).resolve().parent
 files = list(root.glob("Part-*-Solution.${ext}")) + list(root.glob("Check.${ext}"))
@@ -47,6 +48,7 @@ if len(files) != 1:
     raise SystemExit("Keep exactly one solution file next to this checker.")
 snippet = files[0].read_text(encoding="utf8")
 ${t.spec.owner?'snippet = "\\n".join(line + "\\n" + '+JSON.stringify(inspectOwners)+' for line in snippet.splitlines() if line.strip() and not line.strip().startswith("//"))':""}
+${t.spec.reportFields?'if re.search(r"\\breport\\w+\\s*(?::=|=)", snippet): snippet += '+cmd("\n"+t.spec.reportFields.map(key=>printLine(port.lang,key)).join("\n")):""}
 program = (root/"Template.txt").read_text(encoding="utf8").replace("// BYTEQUEST_SOLUTION", snippet)
 expected = json.loads((root/"Expected.json").read_text(encoding="utf8"))
 with tempfile.TemporaryDirectory() as work:

@@ -1,3 +1,4 @@
+import {teachStudio} from "./studio-teaching"
 import {aiProject} from "./ai-projects"
 import {debugChapters,debugLesson} from "./debug-lessons"
 import {mixEarlier} from "./series-recall"
@@ -55,6 +56,7 @@ export function installSeries(c){
   const lesson=build(c,j,k)
   if(portBuilders[c.id])interleave(c,j,k,lesson)
   else mixEarlier(c,r,lesson)
+  if(c.kit)teachStudio(c,r,lesson)
   const {task,guide}=lesson
   if(c.kit&&r.kind==="Studio anchor"){
    // These tasks are independent of the optional legacy repair in the kit.

@@ -69,11 +69,11 @@ A FIFO queue receives IDs 9, 4 and 6 in that order. One ID is removed. Which ID 
 Seven equal jobs share two workers. Each job takes one tick. What is the earliest tick when all jobs finish, starting at tick 0?|4|Pair jobs into waves and include a final wave for the unpaired job.
 Three promises settle. One rejects. How many entries does the array returned by awaiting Promise.allSettled contain?|3|Both fulfilments and rejections have entries, in input order.
 Starting at 0, A reads, A increments and writes, B reads, B increments and writes. What is the final value?|2|Here the second read observes the first write, so neither increment is lost.`,
- studio20:`A figure contains a rectangular grid with 3 rows and 2 columns of plots. How many Axes objects are needed?|6|Each occupied grid cell gets one plotting area.
+ studio20:`A figure holds a rectangular grid of 3 rows and 2 columns of plots. How many Axes objects are needed?|6|Each occupied grid cell gets one plotting area.
 Hourly points start at 06:00 and end at 10:00 inclusive. How many timestamp values should be on the data series?|5|Include both endpoints when counting the hourly samples.
 The y data measures power in watts. A label reads Power (W). Which single letter identifies the unit?|W|Putting the unit next to the quantity makes the scale interpretable.
 Plot lines labelled Bay and Hill. Build the legend, then add a line labelled Cove without rebuilding the legend. How many labels appear in the existing legend?|2|Bay and Hill existed at legend creation. Cove was added later.
-A figure is 6 inches wide. Export at 120 dots per inch with no cropping. How many pixels wide is the image?|720|Multiply the physical width by the export resolution.
+A figure is 6 inches wide. Export at 120 dots per inch without cropping. How many pixels wide is the image?|720|Multiply the physical width by the export resolution.
 One series is sampled at hours 1, 2, 4 and another at 2, 3, 4. How many times can you compare both without interpolation?|2|Compare values only where both series have an observation.
 Values [2, 3, NaN, 6, 7] are plotted as a line. How many separate connected segments are visible?|2|The missing observation breaks the line instead of joining across the gap.
 Two panels share x limits. The first changes the upper limit from 10 to 25. What is the second panel’s new upper limit?|25|A shared x axis propagates changes to its viewing range.
@@ -132,8 +132,8 @@ The domain runs from 0 to the largest reading in [2, 11, 6, 4]. What is the uppe
 Ticks appear at 0, 5, 10, 15 and 20. How many intervals lie between the first and last tick?|4|Neighbouring tick marks share interval boundaries.
 Existing bar keys are A, B and C. New keys are C, B and D. How many bars keep the same data identity?|2|A keyed join reuses marks for keys present in both sets.
 A chart has 5 focusable marks. The user tabs to the first, then advances twice. Which one-based mark receives focus?|3|Keyboard navigation moves one focus target per step.`,
- studio27:`Two buttons match .save, with ids first and second in that order. Which id does root.querySelector(".save").id return?|first|A single-element query returns the first match in document order.
-Storage holds the string "07" for dock. What text does getItem("dock") return? Omit quotes.|07|Reading storage preserves the original characters until an explicit conversion.
+ studio27:`Two buttons match .save. Their ids are first and second, in that order. What is the value of root.querySelector(".save").id?|first|A single-element query returns the first match in document order.
+Storage holds the string "07" for dock. What text comes back from getItem("dock")? Omit quotes.|07|Reading storage preserves the original characters until an explicit conversion.
 An element contains Bay. The program assigns textContent = "Hill" then textContent = "Pier". What text remains?|Pier|Each assignment replaces the previous text.
 Two setItem calls write the same key, first A and then B. How many distinct keys did these writes create in empty storage?|1|Writing an existing key replaces its stored value.
 A text field has one input listener. Four input events arrive. No listener is removed. How many times does it run?|4|A registered handler runs once for each matching event.
@@ -344,8 +344,8 @@ function earlierTask(c,j){
   t=projectRecall(c,j,guide)||pythonRecall(c,j,guide)
  }else if(past.task.spec.dotnet){
   const [setup,output]=past.task.spec.replay.at(-1)
-  const sample=past.task.answer.split("\n")[0]
-  const source="What does this line print? Keep JSON quotes. Use True or False for a Boolean.\n"+setup+"\n"+sample
+  const sample=past.task.spec.reportProbe||past.task.answer.split("\n")[0]
+  const source="What does this line print? Keep JSON quotes. Boolean results use True or False.\n"+setup+"\n"+sample
   t=predict(guide,[source,output.split("\n")[0],past.guide.idea])
  }else{
   const [question,answer,why]=questions[c.id].split("\n")[j].split("|")

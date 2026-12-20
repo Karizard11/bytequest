@@ -54,8 +54,9 @@ def _field_call(lab, source, raw, trace=False):
             if trace:emit("End",{"result":repr(env["result"])[:180]})
             return env["result"]
         exec(code,env)
-        if not callable(env.get("solve")):raise ValueError("Define solve(x) in your editor.")
-        return env["solve"](x)
+        entry=lab.get("entry","solve")
+        if not callable(env.get(entry)):raise ValueError("Define "+entry+"(x) in your editor.")
+        return env[entry](x)
     def step(frame,event,arg):
         if event=="line" and frame.f_code.co_filename=="editor.py":
             cost[0]+=1
@@ -63,7 +64,7 @@ def _field_call(lab, source, raw, trace=False):
             if trace and len(events)<45:
                 values={k:repr(v)[:75] for k,v in frame.f_locals.items() if (kind=="script" and k not in ("__builtins__","__name__","bus","crc") or k in ("x","i","j","lo","hi","mid","stack","queue","seen","out","node","best","total","left","right","n","a","b","remaining","p","s","good","bad","labels","tests","exact","upper","zero"))}
                 if values:emit("Line "+str(frame.f_lineno),values)
-        if trace and event=="return" and frame.f_code.co_filename=="editor.py" and frame.f_code.co_name=="solve" and len(events)<45:
+        if trace and event=="return" and frame.f_code.co_filename=="editor.py" and frame.f_code.co_name==lab.get("entry","solve") and len(events)<45:
             emit("Return",{"result":repr(arg)[:180]})
         return step
     cost=[0]
@@ -163,11 +164,11 @@ def _field_run(lab,code,plain,same):
                         wanted=plain(wanted)
                     if not same(got,wanted):
                         error="Run "+str(i+1)+" · Expected "+repr(wanted)[:180]+", got "+repr(got)[:180]+"."
-                        if lab.get("report"):
+                        if lab.get("report") or lab.get("reportKeys"):
                             if not isinstance(got,dict):
                                 error="Return a dictionary. The dashboard looks up each value by its key."
                             elif got.keys()!=wanted.keys():
-                                error="Check the two key names, including spelling and case. Leave out any other keys."
+                                error="Check the required key names, including spelling and case. Leave out any other keys."
                             else:
                                 key=next(k for k in wanted if not same(got[k],wanted[k]))
                                 error="Run "+str(i+1)+" · Check the calculation for "+repr(key)+"."

@@ -9,7 +9,9 @@ export function unit(idea,cases,pre,rows,options={}){
  if(parts.length!==4||cases.length!==4)throw Error("Incomplete chapter "+idea)
  return {idea,cases,pre,parts,...options}
 }
-export function functionFor(u,ids){
+export function functionFor(u,ids,entry='solve',keys){
  const body=ids.map(i=>u.parts[i][1])
- return "def solve(x):\n    "+((u.pre?u.pre+"\n":"")+"return "+(ids.length===1?body[0]:"["+body.join(", ")+"]")).replaceAll("\n","\n    ")
+ const result=keys?"{\n"+body.map((expr,i)=>'    "' + keys[i] + '": '+expr).join(",\n")+"\n}":
+  ids.length===1?body[0]:"["+body.join(", ")+"]"
+ return "def "+entry+"(x):\n    "+((u.pre?u.pre+"\n":"")+"return "+result).replaceAll("\n","\n    ")
 }

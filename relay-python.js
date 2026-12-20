@@ -57,7 +57,7 @@ export function reportTask(c,j,original){
   "Keep each value in its original type. The dashboard can read the fields in either order.",
   lab.budget?"The final input has 96 prices. Stay within "+lab.budget+" executed Python lines per input.":""].filter(Boolean).join("\n")
  const fixtures=[1,3,2]
- const fieldLab={...lab,kind:lab.kind==="script"?"debug":lab.kind,answer,instructions:topic,chart:false,labels:[first,last],report:true,
+ const fieldLab={...lab,entry:"solve",reportKeys:null,kind:lab.kind==="script"?"debug":lab.kind,answer,instructions:topic,chart:false,labels:[first,last],report:true,
   cases:cases||fixtures.map(n=>u.cases[n])}
  // The field runtime executes its reference on the same input and verifies
  // bus transactions. Series labs use independently generated traces.
