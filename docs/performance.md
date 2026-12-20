@@ -13,7 +13,7 @@ Measurements were taken on the same Mac with Node 26.15.1 and Chrome 159.0.8154.
 
 The benchmark alternates builds and reports the median of five isolated offline contexts per build at 1366 × 768. First interaction waits for a visible Run or prediction control. Heap is Chrome's precise used JS heap in decimal MB. It excludes native browser, GPU and file storage. DOM counts include text nodes. The idle sample starts after a 400 ms settling period and covers one second. Task duration is a Chrome DevTools main-thread measurement, not system CPU utilization.
 
-| Measurement | Rebuilt ac49b30 | Adventure |
+| Measurement | Rebuilt cd98d89 | Adventure |
 |---|---:|---:|
 | Standalone bytes | 126,643,773 | 122,517,885 |
 | Fresh first interaction | 634.8 ms | 244.7 ms |
@@ -37,7 +37,7 @@ The visible stage wakes on movement and particles. Hidden or covered scenes paus
 
 ## Curriculum and save refactor
 
-This comparison uses the same script with the Adventure build from `5b27ae8` and the refactored build. Measurements alternate across five offline Chrome contexts per build. Use this pair for comparison because timing varies between runs.
+This comparison uses the same script with the Adventure build from `91fd5f1` and the refactored build. Measurements alternate across five offline Chrome contexts per build. Use this pair for comparison because timing varies between runs.
 
 | Median | Adventure | Refactored |
 |---|---:|---:|
@@ -58,9 +58,9 @@ The conversion check compared 19,465 previous course positions and 42,596 genera
 
 ## True Game Feel
 
-The paired run below uses the saved standalone build of `250776c` and the rebuilt sprint file, with the five-context method above on the same Mac, Node 26.15.1 and Chrome 159.0.8154.108. Both pages were loaded from disk with networking disabled.
+The paired run below uses the saved standalone build of `386544b` and the rebuilt sprint file, with the five-context method above on the same Mac, Node 26.15.1 and Chrome 159.0.8154.108. Both pages were loaded from disk with networking disabled.
 
-| Median | 250776c | True Game Feel |
+| Median | 386544b | True Game Feel |
 |---|---:|---:|
 | Standalone bytes | 122,518,493 | 122,545,606 |
 | Fresh first interaction | 245.9 ms | 248.6 ms |

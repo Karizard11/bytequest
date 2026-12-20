@@ -4,7 +4,7 @@ The Python lesson 17 report exposed a gap in the original quality audit. A quest
 
 ## What changed on 20 December 2026
 
-Compared with local commit `29f6b27`, 62 review prompts changed across 19 courses. This includes corrections to prerequisites, clearer inputs and better matches to an earlier exercise. The original Python lesson 17 correction was already in that commit.
+Compared with local commit `7a801c2`, 62 review prompts changed across 19 courses. This includes corrections to prerequisites, clearer inputs and better matches to an earlier exercise. The original Python lesson 17 correction was already in that commit.
 
 Across all formats, 3,878 main lessons in 78 paths have changed review prompts or teaching material. This includes changes to shared lesson generators. It counts each lesson once, even if the lesson has multiple activities. These are counts of affected lessons, not individual diagnoses.
 

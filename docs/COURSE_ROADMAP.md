@@ -1,6 +1,6 @@
 # ByteQuest learning improvements
 
-Claude’s [course review](COURSE_REVIEW.md) is the baseline at 57eadfb. Keep it as a snapshot. This plan sequences the work by learner impact and dependencies. A phase ends with working software and evidence. Each course gets its own checkpoint.
+Claude’s [course review](COURSE_REVIEW.md) is the baseline at 7b59bae. Keep it as a snapshot. This plan sequences the work by learner impact and dependencies. A phase ends with working software and evidence. Each course gets its own checkpoint.
 
 ## How to read progress
 
@@ -198,7 +198,7 @@ The next roadmap phase is rewards and recall, beginning with optional daily goal
 
 ## Tenth delivery · Goals, project stars and rewards
 
-Local commits `4323779` and `dda2277` cover phase 3 and a CSS preview fix found during verification.
+Local commits `e4ec927` and `f3fb0b5` cover phase 3 and a CSS preview fix found during verification.
 
 - **Daily practice** begins with goals off. Choose one, two or three new lessons per local day. The first return after one missed day uses that week’s freeze. Monday starts a new week. A longer break preserves the best streak. Weekly challenges reward debugging and completing a project without a solution. The first independent Repair Dock recall of each day earns 15 XP.
 - **Project challenges** cover lessons 10, 20 and every tenth lesson through 100 in Python, HTML, CSS and SQL, and through 50 in JavaScript. All 45 have an optional edge-case prediction with feedback after passing. The 15 Python and JavaScript projects also run one additional input through the worker on submission. The other 30 use their existing DOM, computed-style or database checks. The first two stars reflect the original pass and solution use. The final star is available on a later visit.
@@ -217,7 +217,7 @@ Begin phase 4 with an isolated filesystem and shell for Linux. Check the resulti
 
 ## Eleventh delivery · Phase 4 begins with Linux
 
-Local commit `89b4888` replaces the 104 numbered Linux activities and five Operations report checklists with runnable shell exercises. The main path includes 43 repairs and 61 blank starts. Ten of the blank starts are chapter projects with star challenges.
+Local commit `982f874` replaces the 104 numbered Linux activities and five Operations report checklists with runnable shell exercises. The main path includes 43 repairs and 61 blank starts. Ten of the blank starts are chapter projects with star challenges.
 
 | Lessons | What the learner does |
 | --- | --- |
@@ -235,7 +235,7 @@ Verification included 53 passing Node tests, all 327 reference runs across 109 e
 
 ## Twelfth delivery · Phase 4 Git repositories
 
-Local commit `54a4776` replaces the 104 Git activities and all five Collaborative release checklists with offline repository exercises. There are 51 repairs and 53 blank starts, including ten chapter projects with prediction stars.
+Local commit `44121cc` replaces the 104 Git activities and all five Collaborative release checklists with offline repository exercises. There are 51 repairs and 53 blank starts, including ten chapter projects with prediction stars.
 
 | Lessons | What the learner does |
 | --- | --- |
@@ -249,7 +249,7 @@ The Git worker creates local Git objects in a disposable filesystem. The practic
 
 Git moved from 91 choice-only lessons and 136 matching questions to zero of each. It joins Python, HTML, CSS, SQL and Linux in the mandatory course checks. The other 109 audit records are unchanged. Six of 110 paths meet all eight targets.
 
-Verification included 59 Node tests, 327 successful reference runs, all 104 worked examples, starter rejection and independent outcome checks for the ten projects. Chrome and WebKit passed phone-sized practice, grading, merge graph, bisect, XP, export and first capstone checks. The broader Chrome suite and 14 offline starters passed. Commit `64bd404` fixes a CSS timing issue found during verification. Both browsers passed 262 CSS cases each. Native builds and beginner playtests remain open.
+Verification included 59 Node tests, 327 successful reference runs, all 104 worked examples, starter rejection and independent outcome checks for the ten projects. Chrome and WebKit passed phone-sized practice, grading, merge graph, bisect, XP, export and first capstone checks. The broader Chrome suite and 14 offline starters passed. Commit `4b3dffc` fixes a CSS timing issue found during verification. Both browsers passed 262 CSS cases each. Native builds and beginner playtests remain open.
 
 ### Next delivery at that checkpoint
 
@@ -257,7 +257,7 @@ The next batch covered the four remaining operations paths together.
 
 ## Thirteenth delivery · Phase 4 operations
 
-Local commit `70b4494` delivered four paths, 416 numbered lessons and 20 capstone stages. Every chapter ends with a blank project, one practice scenario, two additional submission cases and a bonus prediction. Each course includes 20 repair exercises. The worker compares outcomes in disposable simulations and needs no credentials, network or host shell.
+Local commit `17d98d0` delivered four paths, 416 numbered lessons and 20 capstone stages. Every chapter ends with a blank project, one practice scenario, two additional submission cases and a bonus prediction. Each course includes 20 repair exercises. The worker compares outcomes in disposable simulations and needs no credentials, network or host shell.
 
 | Course | Practice | Blank starts |
 | --- | --- | ---: |

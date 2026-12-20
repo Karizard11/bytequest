@@ -1,6 +1,6 @@
 # ByteQuest — Full Teacher Review, Codex Audit & Next-Phase Execution Plan
 
-Reviewed 20 December 2026 against `main` at `4642867` (48 local commits after `57eadfb`, comparing against [COURSE_REVIEW.md](COURSE_REVIEW.md), [CODEX_HANDOFF.md](CODEX_HANDOFF.md), [COURSE_PROGRESS.md](COURSE_PROGRESS.md), [COURSE_ROADMAP.md](COURSE_ROADMAP.md), and [COURSE_SEQUENCE.md](COURSE_SEQUENCE.md)).
+Reviewed 20 December 2026 against `main` at `1e0e341` (48 local commits after `7b59bae`, comparing against [COURSE_REVIEW.md](COURSE_REVIEW.md), [CODEX_HANDOFF.md](CODEX_HANDOFF.md), [COURSE_PROGRESS.md](COURSE_PROGRESS.md), [COURSE_ROADMAP.md](COURSE_ROADMAP.md), and [COURSE_SEQUENCE.md](COURSE_SEQUENCE.md)).
 
 This document has two jobs:
 1. **Honest audit of Codex's work** against Claude's original review — separating genuine engineering wins from areas where automated metric-chasing hurt beginner readability and real pedagogy.
@@ -362,7 +362,7 @@ Execute in order. Keep `npm test`, `npm run build`, and offline Playwright check
 
 ## 10. Ready-to-Use Brief for Codex
 
-> Open `/Users/kavishchetty/Projects/ByteQuest` and read `TEACHER_REVIEW_AND_CODEX_PLAN.md` in full.
+> Open the ByteQuest repository and read `TEACHER_REVIEW_AND_CODEX_PLAN.md` in full.
 >
 > **Important rules before writing any code:**
 > - Follow Section 3 (Beginner Writing & Pedagogy Style Guide) strictly. Every lesson must read like a patient human teacher speaking to someone with zero coding experience — never a terse test specification.

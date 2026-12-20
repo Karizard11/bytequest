@@ -1,6 +1,6 @@
 # ByteQuest full course review — all 110 courses and tracks
 
-Reviewed 19 December 2026 against `main` at `57eadfb`.
+Reviewed 19 December 2026 against `main` at `7b59bae`.
 
 This review covers every course in the game: the 55 subject courses, the 10 AI courses and the 45 Studio project tracks. It also reviews how the game rewards learning. Section 9 is the recommended order of work, and section 11 is a ready-to-use brief for Codex.
 
@@ -528,7 +528,7 @@ Between phases, run a **playtest with 5 real beginners** (screen recording, thin
 
 ## 11. Brief for Codex
 
-> Open `/Users/kavishchetty/Projects/ByteQuest` and read `COURSE_REVIEW.md`. Run `npm run audit:courses` to see the current numbers.
+> Open the ByteQuest repository and read `COURSE_REVIEW.md`. Run `npm run audit:courses` to see the current numbers.
 >
 > 1. **Phase 0.** Fix every item in section 10. Add regression tests to `review-regressions.test.mjs`. Keep `npm test` passing. Commit.
 > 2. **Phase 1.** Implement G1 attempt scoring and the feedback split (hint after a wrong answer, explanation after a correct one, never the answer in a wrong-answer message). Stop the generator producing the three matching-card templates in lesson content. Commit.
