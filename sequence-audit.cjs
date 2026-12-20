@@ -40,6 +40,7 @@ function scan(c,{plan,prepareGuide}){
   if(model.legacy!=null){
    const l=c.base.lessons[model.legacy]
    add(l.lang,l.example)
+   if(l.missionExample)add(l.lang,l.missionExample[0])
    check("mission",l.lang,l.answer)
    continue
   }

@@ -147,3 +147,30 @@ test("Git and Linux show a distinct next step and takeaway for each command exer
   assert.equal(takeaways.size,104)
  }
 })
+
+test("HTML, CSS and SQL teach mission syntax and give individual feedback",()=>{
+ for(const [id,total,examples] of [["html",78,7],["css",78,2],["sql",82,2]]){
+  const c=api.library.find(c=>c.id===id)
+  const outcomes=new Set()
+  let count=0
+  for(const r of c.lessons.slice(0,c.mainCount)){
+   const model=api.plan(c.ci,r.p)
+   if(model.legacy!=null){
+    const l=c.base.lessons[model.legacy]
+    if(!l.missionExample)continue
+    count++
+    const [sample,note]=l.missionExample
+    assert.ok(sample && sample!==l.answer && note.length>40,r.title)
+    continue
+   }
+   for(const t of model.tasks.filter(t=>t.l)){
+    assert.ok(t.why && t.hint && ![t.guide.trace,model.lead,t.hint].includes(t.why),r.title)
+    assert.equal(stepHint(t,model.lead),t.hint,r.title)
+    outcomes.add(t.why)
+   }
+  }
+  assert.equal(count,examples)
+  assert.equal(outcomes.size,total)
+  assert.deepEqual(scan(c,api),[])
+ }
+})

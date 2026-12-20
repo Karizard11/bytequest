@@ -483,6 +483,7 @@ function decision(course,n=0){
    <div class="studyGrid"><div class="studyLeft"><div id="viewport"></div>
    <section class="card reader">${step===0?'<div id="coach13"></div>':`<div class="overline">${step===0?'The idea':step===1?'Make one change':index===c.lessons.length-1?'Final project':'Your mission'}</div>
     <h1>${esc(l.title)}</h1>
+    ${step===2&&l.missionExample?'<div class="missionExample"><b>Try a smaller example</b><pre>'+esc(l.missionExample[0])+'</pre><p>'+esc(l.missionExample[1])+'</p></div><b>Your turn</b>':''}
     <p>${prompt}</p>${spec.output!==undefined||targets?`<pre class="target">${esc(spec.output??targets.join('\n'))}</pre>`:''}
      <details class="review"><summary>Review the example</summary><pre>${esc(l.example)}</pre><p>${fmt(l.read.replace(/(?<!\|)\|(?!\|)/g,' '))}</p><p>${fmt(l.because)}</p></details>
      <button id="hintStudy" class="link">${icon('lightbulb')} Get a hint</button>`}

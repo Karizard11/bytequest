@@ -179,7 +179,7 @@ function forecast(row,guide) {
   const source = row.example.replace(/^x = .*/, "x = "+literal(row.probe))
   const answer=literal(row.expected)
   const question="What value does result hold at the end?\n"+source+
-    (Array.isArray(row.expected)?"\nWrite the list with a space after each comma.":"")
+    (Array.isArray(row.expected)?"\nPut a space after each comma in the list.":"")
   const t=predict(guide,[question,answer,"With x set to "+literal(row.probe)+", the final value of result is "+answer+". "+row.trace],
     "Change the starting value in the example. Follow each assignment to result and keep the last value.")
   t.reportOperation="result"

@@ -84,3 +84,11 @@ Wrote 208 hints and 208 explanations for successful submissions. Git learners ch
 The shared structural audit remains green on 110 courses. The stricter scan still finds 1,550 possible teaching-order issues across 83 courses. Check the HTML, CSS, SQL and Debugging examples first. The word “with” in a question, for example, can mean plain English or a Python statement. Review the actual exercise and its prerequisites before changing it.
 
 The catalogue also has 9,065 repeated explanations, 3,202 hints containing the introduction, 6,674 long goals, 921 repeated chapter openings and 4,111 possible repetitive coding tasks. These counts overlap. JavaScript after lesson 100 still needs practical work. Complete the core teaching pass, then continue the AI mini-builds, navigation, mastery map and computer science courses in the review.
+
+## Batch G · HTML, CSS and SQL
+
+Rewrote the success feedback for 78 HTML, 78 CSS and 82 SQL exercises. The last 28 of these also received specific first hints. The registration and standings briefs now fit the directory and retain the criteria in the editor. All three courses pass the nine teaching checks alongside Python, Linux and Git. The tests require each of the 238 exercises to have its own explanation and a working hint.
+
+Eleven missions now include an extra worked example before the assignment. The same code is visible when resuming a mission and is counted by the sequence checker. HTML 68 also demonstrates a disabled field next to a read-only one before the review in 97. Two Debugging predictions used the English word “with” in a formatting instruction. Clarified that sentence without changing the Python checks. The teaching-order scan now flags 1,535 candidates across 79 courses.
+
+Both Chromium and WebKit passed 264 HTML and 262 CSS preview cases each. Phone and desktop walkthroughs checked the extra examples in HTML 73, CSS 23 and SQL 12. The full test suite passed, including 312 SQLite submissions.

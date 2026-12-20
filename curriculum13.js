@@ -1,3 +1,4 @@
+import {missionExamples} from "./mission-examples"
 import {addBasicsRecall} from "./basics-recall"
 import {installSeries} from "./series-course"
 import {installDesign} from "./design-course"
@@ -138,6 +139,7 @@ export function organise(library,plan){
     refs.push({ci:course.ci,p,key:prev.key,title:prev.title,reason})
    }
    const u=c.units[r.j],l=c.base?.lessons[r.old]
+   if(l && r.kind==='Existing')l.missionExample=missionExamples[c.id]?.[r.p+1]
    if(r.portfolio){
     link(c,r.p-1,"Previous project step")
    }else if(r.foundation){

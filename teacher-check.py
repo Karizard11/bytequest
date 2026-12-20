@@ -62,6 +62,13 @@ def verify(page):
     assert "Branch" in read("#content")
     click("#close")
     click("#courses")
+    for number, lesson, text in [(2,73,"selected"),(3,23,"flex-direction"),(8,12,"COALESCE")]:
+        click(f'[data-course="{number}"]')
+        click(f'[data-pos26="{lesson-1}"]')
+        click('[data-step="2"]')
+        assert text in read(".missionExample pre")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        click("#courses")
     click('[data-course="1"]')
     click('[data-pos26="50"]')
     assert "DOM" in read("#teach26")
