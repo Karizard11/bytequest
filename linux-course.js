@@ -1,3 +1,4 @@
+import {shellFeedback} from "./terminal-feedback"
 import {runShell} from "./shell"
 
 // Each lesson has an independent workspace. These variations deliberately
@@ -26,8 +27,8 @@ function fixture(j,x,i){
 }
 const tasks=[]
 // Title, explanation, worked command, assignment, reference script and optional broken starter.
-function lesson(title,idea,sample,topic,answer,start="",hint=""){
-  tasks.push({title,idea,sample,topic,answer,start,hint})
+function lesson(title,idea,sample,topic,answer,start=""){
+  tasks.push({title,idea,sample,topic,answer,start})
 }
 
 // 1 · Station file map
@@ -177,10 +178,9 @@ export function installLinux(c){
     const project=i<100 && i%10===9
     const guide={title,idea,sample,trace:describe(sample,fixtures[0])}
     const mode=project?"Mini-project":start?"Debug":"Shell workshop"
-    const hint=data.hint || (start?"Compare the starter with the example. ":"")+
-      (project?projectHints[j]:"Try this in the practice terminal first.\n"+sample+"\n"+guide.trace+"\n"+idea)
+    const {hint,why}=shellFeedback.get(title)
     const shell={fixtures,answer,cron:i>=64 && i<=69}
-    const task={l:{lang:"Shell"},spec:{shell},start,answer,topic,caption:title,guide,hint,why:idea,application:true}
+    const task={l:{lang:"Shell"},spec:{shell},start,answer,topic,caption:title,guide,hint,why,application:true}
     if(i>=100 && r.kind!=="Final review")r.kind="Shell assessment"
     r.title=title
     if(i>=100)r.group=c.units[r.j].title=title

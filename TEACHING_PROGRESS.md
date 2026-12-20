@@ -74,3 +74,13 @@ The 101 lessons build six projects. Download the ZIP after a delivery lesson and
 The supplied helpers are working reference implementations of earlier steps. Learners can inspect them even if they skipped a lesson. Later tasks remove starter code and the six deliveries reserve additional inputs for submission. Corrected early examples of lower, len and all, separated feedback in lesson 2 and shortened eight directory objectives. The editor keeps the full requirements.
 
 Python passes all nine automated teaching checks. The full test suite now enforces this. The checks recognise a limited set of constructs and cannot judge every explanation. The project checks passed 101 correct and 101 incomplete or faulty submissions each in native Python, Chromium and WebKit. All six exported applications ran in native Python. The two persistent apps were reopened. The phone and desktop walkthroughs in both browsers tested a failed preview, a different correct solution and the downloaded ZIP for lesson 201.
+
+## Batch F · Git and Linux 1–104
+
+Wrote 208 hints and 208 explanations for successful submissions. Git learners check the index, working files, history and release labels. Linux learners inspect paths, streams, process lists, scripts and reports. Each lesson looks up its feedback by title. Tests verify that the actual hint function returns each clue, that it omits the full answer and that no two lessons in a course share a hint or success explanation. Both simulators passed their 104 exercises and five capstone stages. Python, Git and Linux now have all nine teaching checks enforced by `npm test`.
+
+### Next teaching work
+
+The shared structural audit remains green on 110 courses. The stricter scan still finds 1,550 possible teaching-order issues across 83 courses. Check the HTML, CSS, SQL and Debugging examples first. The word “with” in a question, for example, can mean plain English or a Python statement. Review the actual exercise and its prerequisites before changing it.
+
+The catalogue also has 9,065 repeated explanations, 3,202 hints containing the introduction, 6,674 long goals, 921 repeated chapter openings and 4,111 possible repetitive coding tasks. These counts overlap. JavaScript after lesson 100 still needs practical work. Complete the core teaching pass, then continue the AI mini-builds, navigation, mastery map and computer science courses in the review.

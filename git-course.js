@@ -1,3 +1,4 @@
+import {gitFeedback} from "./terminal-feedback"
 // A scenario is built by playing these commands against a fresh local repo.
 // Files vary across checks. No entry contains a real remote URL.
 const add=f=>"git add "+f
@@ -201,8 +202,8 @@ export function installGit(c){
     const guide={title,idea,sample,trace}
     const mode=project?"Mini-project":start?"Debug":"Git workshop"
     const git={fixtures:fixturesFor(scene),answer}
-    const hint=(start?"Compare the starter with the command form. ":"")+"Try one line at a time in the practice repository.\n"+sample+"\n"+idea
-    const task={l:{lang:"Git"},spec:{git},start,answer,topic:goal,caption:title,guide,hint,why:idea,application:true}
+    const {hint,why}=gitFeedback.get(title)
+    const task={l:{lang:"Git"},spec:{git},start,answer,topic:goal,caption:title,guide,hint,why,application:true}
     if(i>=100 && r.kind!=="Final review")r.kind="Git assessment"
     r.title=title
     if(i>=100)r.group=c.units[r.j].title=title

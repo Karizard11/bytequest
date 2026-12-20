@@ -127,3 +127,23 @@ test("Python 101–201 builds six runnable projects with progressively less scaf
  }
  assert.deepEqual(releases,[120,132,152,171,181,201])
 })
+
+test("Git and Linux show a distinct next step and takeaway for each command exercise",()=>{
+ for(const id of ["gitops101","linux"]){
+  const c=api.library.find(c=>c.id===id)
+  const hints=new Set(),takeaways=new Set()
+  for(const r of c.lessons.slice(0,c.mainCount)){
+   const model=api.plan(c.ci,r.p)
+   const t=model.tasks.at(-1)
+   const label=id+" "+(r.p+1)
+   assert.equal(stepHint(t,model.lead),t.hint,label)
+   assert.ok(t.hint.length>30 && t.why.length>30,label)
+   assert.ok(!t.hint.includes(t.answer) && !t.hint.includes(model.lead),label)
+   assert.ok(![model.lead,t.guide.trace,t.hint].includes(t.why),label)
+   hints.add(t.hint)
+   takeaways.add(t.why)
+  }
+  assert.equal(hints.size,104)
+  assert.equal(takeaways.size,104)
+ }
+})
