@@ -421,3 +421,13 @@ The last 33 flagged chapters now use varied observations. Zero of 745 eligible c
 - The full suite passed, as did the 5,250 Studio and AI worker checks. Both browsers exercised wrong and correct predictions in all 30 paths at 390 pixels.
 
 Next, change the requirements in more relay projects and test the previous answers against them. Preserve the blank start, the original projects, separate practice scores and retry behavior.
+
+## Twenty-fourth delivery · Transfer in another 16 paths
+
+Project Relay now changes the brief for 330 of 1,100 projects. The other 770 remain blank rebuilds. The original lessons and eight audit results are unchanged.
+
+- Data Structures, Algorithms, Data Analysis, Scientific Python, Machine Learning, Solar, I2C, RS-485, Modbus and Network+ now have 100 reports. They combine the second and fourth chapter measurements in a dictionary. Each task supplies the input format and both key definitions. The checks accept reversed key order and flag a wrong key or calculation. They retain transaction checks and the linear scan budget.
+- Introductory OOP and the five object language courses add 60 two-step previews. The second proposal must use the first result without committing either change. Tests check two instances, a later read and another preview after a real update. Each final prediction asks for the proposed and stored values. The six tracks matched 5,880 observations outside the browser.
+- The full suite and all 1,060 executable relay projects passed, including rejections of old solutions, previews that overwrite state and reports with wrong keys. The remaining 40 evaluation projects run in Node. Phone checks covered a mixed Python round and 41 individual courses in both browser engines.
+
+Next, extend mixed practice beyond the 50 Studio and AI paths. Check that each added question is distinct from its chapter’s original exercise, and verify the submitted answer against the underlying behavior.

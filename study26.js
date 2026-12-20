@@ -660,7 +660,9 @@ export function workshop({
         binding = res.binding;
         if(t.l.view && error==='The page did not pass the check yet.'&&t.guide?.trace)error+=' '+t.guide.trace;
         if (error && t.application) {
-          if (c.id==="sql" && /no such (table|column)/i.test(error))
+          if (relay && t.spec.probes && /previewPair/.test(error))
+            error+="\nCheck previewPair(n, m). Use the first proposal as the starting point for the second, then check that a separate read still gives the original value.";
+          else if (c.id==="sql" && /no such (table|column)/i.test(error))
             error+="\nOpen Starting tables and check the names. Use single quotes around a text value.";
           else if(c.id==="sql" && /syntax error|incomplete input/i.test(error))
             error+="\nCheck commas, closing quotes and parentheses. Separate statements with a semicolon.";

@@ -1,5 +1,6 @@
 import {plan} from "./paths26"
 import {cases,projectSpec} from "./edge-cases"
+import {objectExercise,objectTracks} from "./design-objects"
 import {reportTask} from "./relay-python"
 
 // A round is deliberately short. Always take the oldest two, then revisit
@@ -22,11 +23,16 @@ export function relayRound(c,v){
 
 export function relayItem(c,r){
  const original=plan(c.ci,r.p).tasks[0]
- const edge=cases[c.id][r.j]
+ const pair=objectTracks[c.id]?objectExercise(c.id,r.j,6,true):null
+ const edge=pair?.edge||cases[c.id][r.j]
  const report=reportTask(c,r.j,original)
- const task=report||{...original,spec:projectSpec(original.spec,edge)}
- const mode=report?"New brief":"Rebuild"
- const lead=(report?"The output format has changed. Read the new request before you write.":"Rebuild from memory. Check the requirements before you write.")+
+ const task=pair?{...original,caption:"Two-step preview · "+c.units[r.j].title,
+  topic:pair.topic,answer:pair.answer,spec:pair.spec,
+  hint:"Write down two proposed values. Start the second calculation from the first proposal. A read after either preview should still find the original value.",
+  why:"Treat each proposal as the input to the next step. Only the update and reset methods can change the stored value. "+pair.idea}:
+  report||{...original,spec:projectSpec(original.spec,edge)}
+ const mode=report||pair?"New brief":"Rebuild"
+ const lead=(pair?"Quote two changes in order without committing either one.":report?"The output format has changed. Read the new request before you write.":"Rebuild from memory. Check the requirements before you write.")+
   " Debug as often as you like. Opening a hint or solution marks this attempt as supported."
  return {ci:c.ci,p:r.p,key:r.key,title:r.title,edge,relay:{helped:false,errors:0},model:{lead,mode,tasks:[task]}}
 }

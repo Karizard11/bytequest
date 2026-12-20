@@ -35,6 +35,13 @@ function transfer(kind,j,u,cap){
   case "fp":return j===2?[{volume:0},{volume:n,light:true}]:j===5?[[0,2,4],[3,n]]:j===7?[25,[17,n,99]]:j===8?{name:"Jo",stats:{score:n,level:4},active:true}:[n,1,6,10,2]
  }
 }
+// Keep the field setup and transaction rules. Revisit a workshop input
+// plus the independent check instead of replaying the three project runs.
+export function reportInputs(kind,j,lab){
+ const u=courses[kind][j]
+ const third=lab.budget?lab.cases[2]:transfer(kind,j,u,true)
+ return {u,cases:[u.cases[2],u.cases[0],third]}
+}
 const stages=[[0],[1],[2],[0,1],[3],[1,2],[0,2,3],[0,1,2]]
 // Each fault is a runnable misconception or a deliberate write to frozen
 // input. Keep the target behaviour identical to the ordinary lesson.

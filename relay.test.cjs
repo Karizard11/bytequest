@@ -17,7 +17,7 @@ if(process.argv.includes("--cases")){
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
   assert.equal(all.length,1100)
   assert.equal(new Set(all.map(x=>x.r.key)).size,1100)
-  const reports=new Set()
+  const reports=new Set(),pairs=new Set()
   for(const {c,r,item,original} of all){
    const [t]=item.model.tasks
    assert.equal(item.key,r.key)
@@ -36,7 +36,22 @@ if(process.argv.includes("--cases")){
     assert.notEqual(t.answer,original.answer)
     assert.equal(lab.answer,t.answer)
     assert.equal(original.spec.fieldLab.report,undefined)
-    for(const expected of lab.expected)assert.deepEqual(Object.keys(expected),lab.labels)
+    if(lab.expected)for(const expected of lab.expected)assert.deepEqual(Object.keys(expected),lab.labels)
+    else{
+     assert.equal(new Set(lab.cases.map(x=>JSON.stringify(x))).size,3,r.key)
+     assert.notDeepEqual(lab.cases,original.spec.fieldLab.cases)
+     assert.equal(lab.transaction,original.spec.fieldLab.transaction)
+     assert.equal(lab.budget,original.spec.fieldLab.budget)
+     assert.ok(!t.topic.includes("Return a list in this order"))
+    }
+   }else if(t.spec.probes&&t.answer.includes("previewPair")){
+    pairs.add(c.id)
+    assert.match(t.topic,/previewPair\(n, m\)/)
+    assert.equal(t.spec.probes.filter(([call])=>call.includes(".previewPair(")).length,18)
+    assert.ok(!original.answer.includes("previewPair"))
+    assert.ok(item.edge.slice(1,4).every(x=>/^\d+, \d+$/.test(x)),r.key)
+    assert.match(item.edge[0],/previewPair/)
+    assert.equal(item.model.mode,"New brief")
    }else{
     assert.deepEqual(t.spec,projectSpec(original.spec,item.edge))
     assert.equal(t.answer,original.answer)
@@ -46,7 +61,9 @@ if(process.argv.includes("--cases")){
     assert.equal(t.evaluate("incomplete").ok,false,r.key)
    }
   }
-  assert.equal(reports.size,17)
+  assert.equal(reports.size,27)
+  assert.equal(pairs.size,6)
+  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,330)
  })
  test("Rounds exclude unfinished chapters, mix old and recent work and rotate through all ten",()=>{
   for(const c of library){

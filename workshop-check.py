@@ -32,7 +32,7 @@ def workers(p):
             t["series"]=True
     selected=sorted((t for t in cases if not t.get("lab")),key=lambda t:t["id"] not in ["php","ruby","react","front","three","blender"])
     for i in range(0,len(selected),20):
-        result=p.evaluate("""async items=>{
+        result=p.evaluate(r"""async items=>{
           const host=document.createElement("div")
           document.body.append(host)
           const errors=[]
@@ -74,11 +74,25 @@ def workers(p):
             if(t.relay){
               const wrong=t.old||"incomplete"
               if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])
-              if(t.old){
+              if(t.old && t.spec.probes){
+                // A faulty preview can return a plausible number while mutating the receiver.
+                const change=t.answer.match(/(?:self\.|this\.|this->)#?\w+\s*=\s*initial/)[0]
+                const broken=t.answer.replace(/(previewPair\([^)]*\)\s*(?:\{|:)\s*)return /,"$1"+change.replace("initial","1")+(t.l.lang==="Python"?"\n        ":";\n    ")+"return ")
+                if(broken===t.answer||!(await run(broken)).error)errors.push([label,"mutating preview passed"])
+              }
+              if(t.old && t.spec.fieldLab?.report){
                 const key=t.spec.fieldLab.labels[0]
                 const wrongKey=t.answer.replace('return {"'+key+'": ','return {"extra_'+key+'": ')
                 if(wrongKey===t.answer)errors.push([label,"dashboard mutation failed"])
-                if(!(await run(wrongKey)).error)errors.push([label,"wrong dashboard key passed"])
+                const keyError=await run(wrongKey)
+                if(!keyError.error?.includes("key names"))errors.push([label,"wrong key diagnostic",keyError.error])
+                if(!t.spec.fieldLab.series){
+                  const reversed=t.answer.replace(/return (\{[^\n]+\})$/,"return dict(reversed(list($1.items())))")
+                  if(reversed===t.answer||(await run(reversed)).error)errors.push([label,"reordered keys rejected"])
+                  const badValue=t.answer.replace(/return (\{[^\n]+\})$/,'return {**$1, "'+key+'": "changed value"}')
+                  const result=await run(badValue)
+                  if(!result.error?.includes("calculation for '"+key+"'"))errors.push([label,"wrong value diagnostic",result.error])
+                }
               }
             }
             if(t.series && (t.p>=100 || t.p%10===9)){
@@ -184,7 +198,10 @@ def play_relay(p):
         if t.get("old"):
             submit(t["old"])
             p.wait_for_function("!document.querySelector('#check26').disabled")
-            assert "dictionary" in p.inner_text("#feedback26")
+            if t["spec"].get("fieldLab",{}).get("report"):
+                assert "dictionary" in p.inner_text("#feedback26")
+            else:
+                assert "previewPair(n, m)" in p.inner_text("#feedback26"),p.inner_text("#feedback26")
             assert not p.locator("[data-relay]").count()
         submit(t["answer"])
         pick(t)

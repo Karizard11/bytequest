@@ -40,7 +40,7 @@ function expression(j,s,n,py){
   choose(n+" >= "+s,s,s+" - "+n),choose(n+" > 10","10",n),choose(n+" > "+s,n,s),
   s+" + "+choose(n+" > 4","10",n+" * 3"),choose(n+" + 1 > "+s,s,s+" - "+n+" - 1"),choose(s+" + "+n+" > 12","12",s+" + "+n)][j]
 }
-export function objectExercise(id,j,k){
+export function objectExercise(id,j,k,pair=false){
  const lang=objectTracks[id],py=lang==="Python",cpp=lang==="C++",js=lang==="JavaScript",typed=!py&&!js
  const [name,field,read,update]=id==="oop"?intro[j]:contracts[j]
  const [rule,idea]=id==="oop"?[introRules[j],lessons[j]]:contracts[j].slice(4,6)
@@ -62,13 +62,18 @@ export function objectExercise(id,j,k){
  const tail=py?"":cpp?"\n};":"\n}"
  const actions=[look,look,look+preview,look+act,look+reset,look+act+preview,look+act+reset+preview,look+act+preview+twice]
  const active=[3,5,6,7].includes(k),forecast=[2,5,6,7].includes(k),clear=[4,6].includes(k)
- const answer=head+actions[k]+tail
+ // A relay client needs a quote for two consecutive operations. Calling
+ // preview for the first step reuses its rule without touching the receiver.
+ const proposed=(py?"self.":cpp?"this->":"this.")+"preview(n)"
+ const pairMethod=pair?method("previewPair","n, "+integer+"m",expression(j,proposed,"m",py),false):""
+ const answer=head+actions[k]+pairMethod+tail
  const start=k===0?answer.replace("= initial","= 0"):k===1?answer.replace("return "+member,"return 1"):k===2?head+look+tail:k===3?head+look+method(update,"n",expression(j,member,"n",py),false)+tail:""
  const promises=[
   "Write class "+name+" with constructor parameter initial. Store it on each instance in "+(py?"the internal field ": "the private field ")+fieldName+". "+read+"() returns that value.",
   active||forecast?rule+" Inputs are nonnegative integers.":"",
   active?update+"(n) changes the stored value and returns its new value.":"",
   forecast?"preview(n) returns the proposed value without changing anything.":"",
+  pair?"Add previewPair(n, m). Apply the rule to n, then to m using the proposed result of the first step. Return the final proposal without changing this instance. Evaluate each request separately, even if one is refused.":"",
   clear?"reset() stores "+j%3+" and returns it.":"",
   k===7?"repeat(n) delegates one update to "+update+"(n) and returns that result.":""
  ]
@@ -80,12 +85,17 @@ export function objectExercise(id,j,k){
   let s=x
   probes.push([a+"."+read+"()",s,statement(a,x)+"\n"+statement(b,m)])
   if(forecast)probes.push([a+".preview("+n+")",evaluate(j,s,n)],[a+"."+read+"()",s])
+  if(pair){
+   probes.push([a+".previewPair("+n+", "+m+")",evaluate(j,evaluate(j,s,n),m)],[a+"."+read+"()",s])
+   probes.push([b+".previewPair("+m+", "+n+")",evaluate(j,evaluate(j,m,m),n)],[b+"."+read+"()",m])
+  }
   if(active){
    s=evaluate(j,s,n)
    probes.push([a+"."+update+"("+n+")",s],[a+"."+read+"()",s])
    s=evaluate(j,s,m)
    probes.push([a+"."+(k===7?"repeat":update)+"("+m+")",s],[a+"."+read+"()",s])
   }
+  if(pair)probes.push([a+".previewPair(2, 5)",evaluate(j,evaluate(j,s,2),5)],[a+"."+read+"()",s])
   if(clear)probes.push([a+".reset()",j%3],[a+"."+read+"()",j%3])
   probes.push([b+"."+read+"()",m])
  }
@@ -107,7 +117,18 @@ export function objectExercise(id,j,k){
   ["Which test catches a reset that accidentally changes every "+name+"?","Reset A while B holds 8, then read B","Reset only one instance and read it","Read both before the reset","Test isolation with another live instance whose value differs from the reset value."],
   null
  ][k]
- const edge=numbers(lang+" · "+name+" starts at 6. Apply "+update+"(5) twice. What is stored?",evaluate(j,evaluate(j,6,5),5),rule+" "+trace)
+ const edge=pair?pairPrediction(name,read,j,rule):numbers(lang+" · "+name+" starts at 6. Apply "+update+"(5) twice. What is stored?",evaluate(j,evaluate(j,6,5),5),rule+" "+trace)
  return {title,idea,decision,topic:promises.filter(Boolean).join(" "),start,answer,prediction,edge,sample,trace,debug:k===1||k===3,
   l:{lang,...typed?{poly:{name,privateField:field}}:{}},spec:{probes,need}}
+}
+
+function pairPrediction(name,read,j,rule){
+ const initial=j===6?2:6,n=4,m=3
+ const first=evaluate(j,initial,n),last=evaluate(j,first,m)
+ const correct=last+", "+initial
+ const options=[first+", "+initial,last+", "+last,evaluate(j,initial,n+m)+", "+initial,
+  initial+", "+initial,last+", "+first].filter(x=>x!==correct)
+ const [a,b]=new Set(options)
+ return [name+" starts at "+initial+". What do previewPair("+n+", "+m+") and then "+read+"() return, in that order?",
+  correct,a,b,rule+" The first proposal is "+first+" and the second is "+last+". A preview leaves the stored value at "+initial+"."]
 }
