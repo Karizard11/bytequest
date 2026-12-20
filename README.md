@@ -6,6 +6,18 @@
 - **Works offline.** Python, SQL, PHP, Ruby and the other runtimes are built in, so it runs without an internet connection.
 - **Learn by playing.** Your code drives what happens on screen. Hints and retries never cost XP.
 
+## Download
+
+| Platform | Download |
+|---|---|
+| **Android** (9 or newer) | [ByteQuest-Android.apk](https://github.com/Karizard11/bytequest/releases/latest/download/ByteQuest-Android.apk) |
+| **Any browser**, no install | [ByteQuest.html](https://github.com/Karizard11/bytequest/releases/latest/download/ByteQuest.html): download it, then open it |
+| **Windows** | [ByteQuest-Windows.zip](https://github.com/Karizard11/bytequest/releases/latest/download/ByteQuest-Windows.zip) |
+| **Mac** (Apple Silicon) | [ByteQuest-Mac-Apple-Silicon.zip](https://github.com/Karizard11/bytequest/releases/latest/download/ByteQuest-Mac-Apple-Silicon.zip) |
+| **Linux** (x64) | [ByteQuest-Linux-x64.tar.gz](https://github.com/Karizard11/bytequest/releases/latest/download/ByteQuest-Linux-x64.tar.gz) |
+
+Installation steps and checksums are on the [latest release page](https://github.com/Karizard11/bytequest/releases/latest).
+
 ## What's new in 13.2
 
 - **Choose your first course** on the pier: Python, JavaScript, HTML, CSS, SQL, C#, Java, C++, Rust, Go, Lua, or browse all 117.
@@ -29,6 +41,10 @@ New to computers? Start with **Library → How Computers Work**. Its 80 lessons 
 ## Platforms
 
 ByteQuest runs as a single offline web page in Chrome, Edge, Safari or Firefox. It's also packaged for Android 9 or newer, Windows, macOS on Apple Silicon and Linux x64. To build the browser version yourself, follow [Build and play](#build-and-play) below.
+
+## Licence
+
+ByteQuest is free and open source under the [MIT licence](LICENSE). Teachers, schools and anyone else can use it, share it, adapt the lessons and build on it. Bundled third-party components keep their own licences, which are listed in the game's credits.
 
 ---
 
