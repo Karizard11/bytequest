@@ -1,3 +1,4 @@
+import {projectRecall} from "./ai-projects"
 import {debugRecall} from "./debug-lessons"
 import {predict} from "./workshop-common"
 import {pythonRecall,pythonBanks} from "./series-python"
@@ -340,7 +341,7 @@ function earlierTask(c,j){
  if(c.id==="studio1"){
   t=debugRecall(j,guide)
  }else if(pythonBanks[c.id]){
-  t=pythonRecall(c,j,guide)
+  t=projectRecall(c,j,guide)||pythonRecall(c,j,guide)
  }else if(past.task.spec.dotnet){
   const [setup,output]=past.task.spec.replay.at(-1)
   const sample=past.task.answer.split("\n")[0]

@@ -121,5 +121,13 @@ All 100 advanced lessons now have a specific directory goal. The 66 generic codi
 
 All original grading inputs plus the new cases passed. Tests cover mutation, malformed input and exports. Chromium and WebKit ran all 66 functions and rejected unfinished drafts. Walkthroughs in both engines at 390 and 1280 pixels verified a changed input, an invalid input, unchanged learning progress during practice and a successful graded submission. The full suite passed.
 
+## Batch L · AI projects and worked calls
+
+Five chapters now build a departure-time estimate, a word counter, a next-word predictor, a keyword search and a prompt evaluator. The 35 new scripts include empty inputs, ties, cases where no evidence is available and mistakes that cancel each other out. Each chapter keeps its interactive experiment. The next chapter revisits the previous project with a fresh prediction.
+
+All 100 repair and rebuild lessons across the five Python AI courses now demonstrate the called function on another input before asking for a prediction. The check runs each demonstration and question against the reference code. The projects are deliberately small. Word overlap is a retrieval baseline and the prompt evaluator checks short route codes only.
+
+Python passed 135 exported test suites, 139 script predictions and 100 worked calls and predictions. Chromium and WebKit each passed 301 positive and 301 negative checks across batches J–L. The full suite passed. The unchanged audit counts 1,540 possible teaching-order gaps across 79 courses, up five from the previous checkpoint. Inspecting the five AI courses showed the remaining flags there are English words such as “with” and “break” in questions. The heuristic treats these as Python keywords. The audit also reports 8,761 repeated explanations, 3,102 repeated hints, 6,579 long goal lines, 911 repeated chapter openings and 3,960 possible repetitive coding tasks.
+
 ### Next teaching work
-Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Continue with the AI mini-builds and the remaining language families.
+Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Continue with the library, navigation and island progression, then the new computer science courses and the remaining language families. More AI chapters still use the old generic function tasks.

@@ -104,7 +104,7 @@ export function workshop({
   const won = () => cleared(state, v, r);
   // Preserve previous fragment drafts separately so a new activity never opens
   // with an unrelated snippet from an older installation.
-  const changedExercise = (ci===0 && [3,8,41,43].includes(p)) || (ci===1 && p>=13 && p<=31) || (ci===36 && p===3) || (c.id==="studio1" && p>=50);
+  const changedExercise = (ci===0 && [3,8,41,43].includes(p)) || (ci===1 && p>=13 && p<=31) || (ci===36 && p===3) || (c.id==="studio1" && p>=50) || (c.ai && r.foundation?.task?.spec?.fieldLab?.kind==="script");
   const draftKey = (n) => key + (model.revision || "") + (changedExercise ? "_sequence" : "") + (tasks[n].application && c.id==="rust" ? "_rover" : tasks[n].application || tasks[n].linked || tasks[n].repair ? "_app" : "_s") + n;
   const saved = (n) => review ? undefined : v.drafts[draftKey(n)];
   const nameKey = key + "_binding";

@@ -1,3 +1,4 @@
+import {callGuide} from "./ai-calls"
 import {serverBanks} from "./studio-servers"
 import {modelBanks} from "./studio-models"
 import {modelExample} from "./series-export"
@@ -178,11 +179,11 @@ export function pythonSeries(c,j,k){
   const small=codeTask(c.ci-100,j,k===7)
   const row=small.spec.rows[k===7?0:1]
   const args=row[0].map(pythonLiteral).join(", ")
-  const [term,meaning,snippet]=chapterData.facts[k===7?1:2]
-  const focus={title:term,idea:meaning+" "+chapterData.why,sample:snippet,trace:meaning+" "+small.caption}
+  const focus=callGuide(id,j,small,k===7)
+  work.goal=focus.idea
   work.guide=focus
   work.forecast=prediction(focus,small.caption+"\nresult = "+small.spec.expr+"("+args+")",row[1])
-  work.task={...small,topic:small.topic+"\n"+small.caption,guide:focus,start:k===7?small.start:"",hint:focus.idea,
+  work.task={...small,topic:small.topic+"\n"+small.caption,guide:focus,start:k===7?small.start:"",hint:focus.trace,why:focus.trace,
    spec:{...small.spec,workshopId:id,ext:"py"},application:true}
  }
  return work

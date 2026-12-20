@@ -1,3 +1,4 @@
+import {aiProject} from "./ai-projects"
 import {debugChapters,debugLesson} from "./debug-lessons"
 import {mixEarlier} from "./series-recall"
 import {portBuilders,interleave} from "./port-course"
@@ -34,7 +35,8 @@ export const seriesIds=Object.keys({...pythonBanks,...builders})
 export const seriesEdges=Object.fromEntries(seriesIds.map(id=>[id,[]]))
 function build(c,j,k){
  if(c.id==="studio1" && k<10)return debugLesson(j,k)
- return (builders[c.id]||pythonSeries)(c,j,k)
+ const lesson=(builders[c.id]||pythonSeries)(c,j,k)
+ return c.ai?aiProject(c,j,k,lesson):lesson
 }
 const stepNames=["Explore","Adapt","Repair","Combine","Experiment","Compare","Apply","Debug","Rebuild","Project"]
 export function installSeries(c){

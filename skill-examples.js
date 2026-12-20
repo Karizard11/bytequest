@@ -244,6 +244,19 @@ teach("py/197", "tuple([2, 5])",
 teach("py/199", 'for n in [2, 0, 4]:\n    if n == 0:\n        break\n    print(n)',
   "The loop prints 2. When it reaches zero, break leaves the loop altogether. It never gets to 4.")
 
+teach("trainai/1 evalai/1 llmai/7", "labels = []\nfor item in ['A', 'B']:\n    labels.append(item)",
+  "Start with an empty list. The indented line runs once per item. append adds the current item at the end, so the list grows from [] to ['A'] and then ['A', 'B'].")
+teach("evalai/4", "hits = 0\nfor n in [2, 0]:\n    if n > 0:\n        hits += 1",
+  "The line below if only runs for a positive number. The second value is zero, so the counter stays at one.")
+teach("trainai/8 llmai/8 evalai/8", "def extra(n):\n    return n + 1\nresult = extra(3)",
+  "def defines a reusable rule. Inside extra, n is the number supplied by the caller. Calling extra(3) runs the indented code and return sends four back to result.")
+teach("evalai/10", "size = 1\nif size == 0:\n    label = 'empty'\nelif size == 1:\n    label = 'single'\nelse:\n    label = 'many'",
+  "With size set to one the first test fails. elif tries another condition, which succeeds, so the else block is skipped.")
+teach("trainai/23", "list(zip([1, 2], [3, 5]))",
+  "zip pairs the first value on the left with the first value on the right, and so on. The pairs are (1, 3) and (2, 5).")
+teach("ragai/31", 'sorted({"west", "east"})',
+  "A set has no fixed display order. sorted returns a list in order, so east always appears before west.")
+
 // Shared question and coding steps must keep the same guide identity, even
 // when resuming directly on the second step.
 const enriched = new WeakMap()
