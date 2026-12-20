@@ -213,7 +213,7 @@ port in uppercase|port.upper()
 length of the trimmed value|len(port)`),
  view("A response has a status and a body. In this preview endpoint a GET returns 200, other methods return 405.",port+"\nok=x['method']=='GET'",`whether the method is allowed|ok
 HTTP status|200 if ok else 405
-body containing port and time 18:00 on success, otherwise an empty dictionary|{"port":port,"time":"18:00"} if ok else {}
+body containing port and time 18:00 on success, otherwise an empty dictionary|{ "port": port, "time": "18:00" } if ok else {}
 header value for the allowed method as text|"GET"`),
  view("A route stores a callable and invokes it with the current request. Calling the function while building the route would lose the request.",`def departures(r):return 'list'
 def booking(r):return 'form'
@@ -226,14 +226,14 @@ number of registered routes|len(routes)`),
 path with the normalized query|x["path"]+"?"+query
 complete local URL on http://127.0.0.1:8000 with query|"http://127.0.0.1:8000"+x["path"]+"?"+query
 method to replay|x["method"]`),
- view("Pass values into a template context. Escape a display string once at the rendering boundary. Django templates normally do this automatically.",port+"\nfrom html import escape\ntitle=port+' & Pier'",`template context with just a port key|{"port":port}
+ view("Pass values into a template context. Escape a display string once at the rendering boundary. Django templates normally do this automatically.",port+"\nfrom html import escape\ntitle=port+' & Pier'",`template context with just a port key|{ "port": port }
 heading with the port followed by a space and & Pier|title
 escaped heading text|escape(title)
 heading inside an h1 tag with escaped text|"<h1>"+escape(title)+"</h1>"`),
  view("Before saving a model, map only expected fields. This preview builds a plain dictionary, leaving real persistence to the database course.",form,`trimmed name|name
 numeric party or zero for absent or nondecimal text|int(size) if size.isdecimal() else 0
 whether both fields pass validation|valid
-dictionary of name and integer party when valid, otherwise an empty dictionary|{"name":name,"party":int(size)} if valid else {}`),
+dictionary of name and integer party when valid, otherwise an empty dictionary|{ "name": name, "party": int(size) } if valid else {}`),
  view("Validate name and group size independently so a user can fix both in one pass. The group must be one to eight.",form+"\nerrors=[]\nif not name: errors.append('name')\nif not size.isdecimal() or not 1<=int(size)<=8: errors.append('party')",`error field names in name then party order|errors
 number of problems|len(errors)
 whether it is valid|valid

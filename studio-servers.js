@@ -36,7 +36,7 @@ status 200 for valid input or 400 otherwise|200 if valid else 400
 list containing aboard only on failure|[] if valid else ["aboard"]`),
  flask("Capacity is eight. Never display a negative number of places. This exercise computes the response for the query independently of routing.",app+"\n"+read+"\nfree=8-n if n is not None and 0<=n<=8 else None",`free seats or None for invalid input|free
 whether the boat is exactly full|free==0
-success dictionary with free or an error key with value count|{"free":free} if free is not None else {"error":"count"}
+success dictionary with free or an error key with value count|{ "free": free } if free is not None else { "error": "count" }
 formatted availability as N free or invalid|str(free)+" free" if free is not None else "invalid"`),
  flask("A factory creates independent applications. Create two using the supplied name and the name with -test appended. Set TESTING only on the second. Set CAPACITY to eight on the first and three on the second.",`from flask import Flask
 def create(name,testing):
@@ -92,7 +92,7 @@ class Receipt(BaseModel):
     fits:bool
 @app.post("/check",response_model=Receipt)
 def check(item:Booking):
-    return {"fits":item.party<=x["capacity"]}
+    return { "fits": item.party<=x["capacity"] }
 schema=app.openapi()
 op=schema["paths"]["/check"]["post"]`
 const api=(idea,pre,rows)=>unit(idea,payloads,pre,rows,{runtime:"fastapi",intro:"Use FastAPI and Pydantic v2 locally. x supplies port and capacity, and may include party. A valid party is a positive integer. Inspect the schema or call a function directly. No HTTP server is started."})
@@ -141,7 +141,7 @@ except HTTPException as exc:
     status,detail=exc.status_code,exc.detail`,`HTTP status|status
 detail as invalid, full or booked|detail
 whether the status is in the success range|200<=status<300
-dictionary with status and detail|{"status":status,"detail":detail}`),
+dictionary with status and detail|{ "status": status, "detail": detail }`),
  api("Set the app title to port. Register POST /check with required Booking body containing party and response_model Receipt containing fits. Read the success and validation schemas from OpenAPI.",service,`generated API title|schema["info"]["title"]
 sorted response codes as strings|sorted(op["responses"])
 name at the end of the 200 JSON schema reference|op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].split("/")[-1]

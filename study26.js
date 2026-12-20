@@ -327,6 +327,8 @@ export function workshop({
     root.innerHTML = '<h1>'+esc(clean(guide.title))+'</h1><p>'+esc(clean(guide.idea))+'</p>'+
       '<div class="demoBox26"><pre></pre><p aria-live="polite"></p></div>'+
       '<div class="variants26"></div>'+
+      (guide.demonstrations||[]).map(([sample,trace])=>
+        '<section class="skillExample26"><strong>Try a smaller example</strong><pre>'+esc(sample)+'</pre><p>'+esc(trace)+'</p></section>').join("")+
       (edge?'<p class="projectStars"><b>Three project stars</b> · Pass the checks, finish without opening the solution and predict an edge case after submission. Hints are welcome.</p>':'')+
       '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':model.mode==='Mini-project'?'Start the project':model.mode==='Debug'?'Debug the program':'Try the activity')+icon("arrow-right")+'</button>';
     const intro=p===0&&i===0&&["linux","gitops101"].includes(c.id)&&firstStep(c.id)

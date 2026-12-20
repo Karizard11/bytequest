@@ -50,7 +50,7 @@ held-out absolute errors|abs(tail).ravel().tolist()
 held-out mean absolute error|abs(tail).mean()
 number of held-out errors strictly above one|int((abs(tail)>1).sum())`),
  torch("A Linear layer state dictionary stores a matrix for weight and a vector for bias. Reload a snapshot rather than retaining a mutable reference.",base+`
-state={"weight":[[w]],"bias":[b]}
+state = { "weight": [[w]], "bias": [b] }
 saved=state["weight"][0][0]*a+state["bias"][0]`,`state dictionary with weight and bias|state
 saved prediction at the first row|saved[0,0]
 prediction there with weight increased by one and bias unchanged|saved[0,0]+a[0,0]

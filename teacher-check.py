@@ -60,6 +60,21 @@ def verify(page):
     click("#guidebook")
     assert "Branch" in read("#content")
     click("#close")
+    for ci, lesson, snippet in [(1,56,"reduce"),(14,102,"null"),(56,1,"pwd"),(57,3,"git switch")]:
+        if ci>=55:
+            click("#studio")
+            click(f'[data-act="track26:{ci-55}"]')
+        else:
+            click("#courses")
+            click(f'[data-course="{ci}"]')
+        click(f'[data-pos26="{lesson-1}"]')
+        assert snippet in read("#teach26 .skillExample26")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        if ci==56:
+            click("#try26")
+            text=read("#challenge26")
+            assert "• app/.version" in text and "3.10" in text and "Environment variables" in text
+            assert '{"files"' not in text
     assert not errors,errors
 
 with sync_playwright() as pw:

@@ -29,3 +29,11 @@ After the first pass, no title or mechanical-goal flags remain. The syntax basel
 ### Verification
 
 `npm test`, `node check-unused.cjs` and the offline build passed. `teacher-check.py` passed in Chromium and WebKit at 390 and 1280 pixels. These are targeted walkthroughs of the new controls and navigation, not a playthrough of every lesson.
+
+## Batch B · examples before the first attempt
+
+Added worked examples in 165 lessons across 39 courses. They appear before the question or coding task and remain available after a reload. Coverage includes the Git commands, JavaScript array operations, CSS properties, typed languages, data structures, terminal, database, browser APIs and AI examples raised in section 2B. The audit now recognises questions in language courses even when a coding step is absent.
+
+The 984 compact-object flags covered both simulated environments and real code. File trees now show filenames and indented contents. Variable lists, requests and input fields preserve their values and types. Inline code and exercises about JSON still show their syntax with readable spacing. The compact-object check now reports zero. The sequence scan reports 1,557 candidates across 85 courses. The count includes repeated uses and ordinary words in questions.
+
+Verified the rebuilt game with `npm test`, both widths in Chromium and WebKit, and 23 Chromium prediction sequences with incorrect and correct submissions. The walkthrough checks the new examples and the terminal file display. Automated checks also parse the inputs shown in design exercises and execute the examples against them.

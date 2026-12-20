@@ -51,6 +51,9 @@
 .grid26 [hidden]:is(#teach26,#demo26,#overview26,#teach26 pre,#teach26 p) {display:none!important}
 .grid26[data-teaching]:not([data-panel]){display:block;max-width:660px;margin:0 auto}
 .grid26:has(#teach26:not([hidden])) #scene:not(.big){max-height:130px}
+#teach26 .skillExample26{padding:10px 12px;margin:10px 0;border-left:3px solid #52cebc;background:#10233a;border-radius:4px;color:#c9f8ef}
+#teach26 .skillExample26 pre{margin:7px 0;font-size:14px;line-height:1.45;color:white;white-space:pre-wrap;overflow-wrap:anywhere}
+#teach26 .skillExample26 p{margin:0;color:#d8e8ff;font-size:15px;line-height:1.45}
 #teach26 .demoBox26{background:#0b1426;border:1px solid #334567;border-radius:12px;margin:12px 0 8px}
 #teach26 .demoBox26:has(pre[hidden]+p[hidden]){display:none}
 #teach26 .demoBox26 pre{padding:11px 12px;margin:0;background:transparent;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}

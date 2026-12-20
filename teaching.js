@@ -110,8 +110,10 @@ export function syntaxCheck(question) {
 // use the failure or decision rationale as the explanation.
 import {withPredictionReading} from "./prediction-reading"
 import {withOpeningTrace} from './opening-traces'
+import {withSkillExamples} from "./skill-examples"
 export function prepareGuide(c,r,model,step) {
-  return withPredictionReading(c.id,withOpeningTrace(c,guideFor(c,r,model,step)),model.tasks)
+  const guide = withPredictionReading(c.id,withOpeningTrace(c,guideFor(c,r,model,step)),model.tasks)
+  return withSkillExamples(c,r,model.tasks[step],guide)
 }
 function guideFor(c,r,model,step) {
   const current=model.tasks[step];

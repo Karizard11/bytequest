@@ -42,3 +42,60 @@ test("A later worked example cannot justify an earlier question or solution",()=
  assert.deepEqual(features("CSS",".box { z-index: 1; }"),["z-index"])
  assert.deepEqual(features("Git","git status --short"),["git status --short"])
 })
+
+test("A worked example precedes the reviewed operations, including prediction-only tasks",()=>{
+ const cases={
+  gitops101:{2:"git status --short",23:"git switch",25:"git merge-base",26:"git merge",30:"git switch",36:"git merge-base"},
+  studio3:{2:"git branch",3:"echo",5:"git commit -m",13:"git diff --staged",23:"git tag",25:"git show",52:"git merge",83:"git revert",93:"git cherry-pick"},
+  cpp:{128:"public",129:"map"},java:{102:"null"},rust:{114:"enum"},
+  go:{56:"range"},ruby:{56:"do"},lua:{56:"ipairs"},
+  css:{58:"text-decoration-style",95:"z-index",97:"margin-left",104:"--custom-property",106:"padding-top"},
+  js:{55:".flatMap",56:".reduce",59:".reduce",60:".reduce",66:"?.",68:".slice",116:".trim",123:".reverse"},
+  ts:{16:".filter",18:"??",28:".trim",48:"new Set"},ds:{18:"enumerate",20:"enumerate",26:".join",58:".items"},
+  algo:{16:"max",36:"lambda",58:".fromkeys"},studio1:{25:"zip",43:"range",53:"sum",55:"set"},
+  studio2:{1:"pwd",21:"head"},studio6:{83:"JOIN"},studio27:{31:".setItem",41:".toUpperCase"},
+  trainai:{33:"map"},llmai:{33:".items",93:".join"},agentai:{18:".strip"},evalai:{18:".intersection"}
+ }
+ let lessons=0,paths=0
+ for(const c of api.library){
+  let count=0
+  const issues=cases[c.id]?scan(c,api):[]
+  for(const r of c.lessons.slice(0,c.mainCount)){
+   const m=api.plan(c.ci,r.p)
+   if(!m.tasks)continue
+   const i=m.tasks.findIndex(t=>t!==r.foundation?.recall)
+   if(i<0)continue
+   const g=api.prepareGuide(c,r,m,i)
+   const key=cases[c.id]?.[r.p+1],label=c.id+" "+(r.p+1)
+   if(key){
+    assert.ok(g?.demonstrations?.length,label)
+    assert.ok(!issues.some(f=>f.lesson===r.p+1&&f.missing.includes(key)),label+" "+key)
+   }
+   if(!g?.demonstrations)continue
+   count++
+   for(const [code,note] of g.demonstrations){
+    assert.ok(code&&note.length>40,label)
+    assert.ok(!m.tasks.some(t=>t.l&&t.answer.trim()===code.trim()),label+" copies the answer")
+   }
+  }
+  if(count)paths++
+  lessons+=count
+ }
+ assert.ok(paths>=39&&lessons>=160)
+ console.log("Worked examples in",lessons,"lessons across",paths,"courses")
+})
+test("Prediction pages present the actual files, variables and input types",()=>{
+ const read=(id,n)=>api.plan(api.library.find(c=>c.id===id).ci,n-1).tasks.find(t=>t.file==="Prediction.txt").source
+ const shell=read("studio2",1)
+ assert.match(shell,/• app\/.version\n    3.10/)
+ assert.match(shell,/port,seats\n    East,2/)
+ assert.match(shell,/SITE = "East"/)
+ assert.match(read("studio13",1),/• source\n    Bay/)
+ assert.match(read("studio16",1),/x\[3\].aboard = "3"/)
+ assert.match(read("studio17",1),/x.party = 5/)
+ for(const c of api.library)for(const r of c.lessons.slice(0,c.mainCount)){
+  for(const t of api.plan(c.ci,r.p).tasks||[])if(t.file==="Prediction.txt"){
+   assert.doesNotMatch(t.source,/\{"[\w.-]+":/,c.id+" "+(r.p+1))
+  }
+ }
+})

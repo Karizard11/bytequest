@@ -1,0 +1,257 @@
+// Put a short worked example on the teaching screen before the first question.
+// One-based lesson numbers match the course directory. Reuse examples only when
+// the same operation is needed, even if a learner starts with a specialist path.
+const examples = new Map()
+function teach(places, code, trace) {
+  for (const place of places.split(" ")) {
+    const [id, ...numbers] = place.split("/")
+    for (const n of numbers) {
+      const key = id + "/" + n
+      if (!examples.has(key)) examples.set(key, [])
+      examples.get(key).push([code, trace])
+    }
+  }
+}
+
+teach("gitops101/2 studio3/1", "git status --short\n M menu.txt\nA  logo.png",
+  "Only the first line is a command. The two columns below it describe changes. The M on the right means you edited the menu but haven’t staged it. The A on the left means the new logo is ready for the next commit.")
+teach("studio3/1", "git init",
+  "This starts a Git repository in the current folder. It creates the place where Git will keep history. The lab has already done this for you.")
+teach("studio3/2", "git branch posters",
+  "A branch is a name pointing to a saved version. This gives the current version another name, posters. You are still working on your original branch.")
+teach("gitops101/23 studio3/3", 'git switch posters\necho June > month.txt\ncat month.txt',
+  "Switch to the existing posters branch first. The shell sends June into month.txt, replacing its contents. The last line reads the file back. Nothing has been committed yet.")
+teach("studio3/5", 'git add month.txt\ngit commit -m "Set June date"',
+  "The first command stages a copy of month.txt as it looks now. The second saves the staged work. The text after -m is the message you’ll see in the history.")
+teach("studio3/13 gitops101/6", "git add menu.txt\ngit diff --staged",
+  "Imagine you changed tea to coffee and then staged the file. Look for −tea and +coffee. A later edit stays out of this comparison until you stage it too.")
+teach("studio3/15", "git diff",
+  "You staged coffee and then typed juice. This compares your working file with the staged copy, so you see coffee removed and juice added.")
+teach("gitops101/17", "git diff menu.txt\ngit restore menu.txt",
+  "Read the changes first. In this practice folder, restore replaces the working file with its staged copy. Any edits you made to this file since staging it are lost.")
+teach("studio3/21 gitops101/22", "git switch -c posters",
+  "The -c option creates posters and switches to it in one step. Leave out -c when the branch already exists.")
+teach("studio3/23", "git tag spring",
+  "This gives the current commit a label. When you make another commit, spring still points to the version you marked.")
+teach("studio3/25", "git show spring:menu.txt",
+  "Read the part before the colon as the version and the part after it as the file. Git prints the old menu without replacing the one you’re editing.")
+teach("gitops101/25", "git merge-base release posters",
+  "Suppose both branches started at commit A. One continued to B and the other to C. Git prints the ID of A, their most recent shared starting point in this history.")
+teach("gitops101/26 studio3/52", "git switch release\ngit merge posters",
+  "Read these lines in order. You move to release, then bring the work from posters into release. Check which branch you are on before merging.")
+teach("gitops101/27", "git merge --no-ff posters",
+  "If the current branch could simply move ahead to posters, --no-ff asks Git to record a separate merge commit so you can see where the work came together.")
+teach("gitops101/30", "git switch release\ngit status --short",
+  "After saving work on a new branch, switch back to the original branch to inspect it. A clean working folder produces no short status lines.")
+teach("gitops101/36", "git fetch origin\ngit merge-base release origin/release",
+  "Fetch updates your local picture of the remote history. Compare the local branch with that picture to find their shared commit. Fetch leaves your working files alone.")
+teach("studio3/71", "git fetch team",
+  "If a remote is named team, this updates your view of its branches. Your current branch stays in place until you choose how to bring the work in.")
+teach("gitops101/38", "git push origin posters",
+  "Here origin is the remote repository and posters is the local branch to publish. If the remote accepts the update, your teammates can fetch those commits.")
+teach("studio3/83", "git revert HEAD~2",
+  "HEAD names the current commit. Walk back two first-parent steps to select the older change. Revert makes a new commit that undoes that change while keeping the history.")
+teach("studio3/93", "git cherry-pick posters~2",
+  "Start at posters and step back twice along the first parent. Git tries to apply just that commit’s change to your current branch.")
+
+teach("studio2/1", "pwd\n/home/river",
+  "The first line asks where you are. The second is one possible answer, the full path to your current folder. In the lab, look for the folder you start in.")
+teach("studio2/21", "head -n 2 menu.txt",
+  "If the file has tea, coffee and juice on separate lines, you see tea and coffee. Head starts at the top. The number after -n tells it how many lines to keep.")
+teach("studio2/31", "grep West stops.csv",
+  "Imagine two lines, West,8 and East,3. Only West,8 contains West, so grep prints that entire line. It looks for a match anywhere in a line.")
+teach("linux/25", 'echo "$1"\necho "$2"',
+  "If the script receives blue then red, the first line prints blue and the second prints red. The numbers refer to the order of the arguments.")
+teach("linux/36", 'jobs -l\nkill "$WORKER"',
+  "Suppose WORKER holds the process ID of your practice job. Check that ID in the list first. The second command asks that process to stop.")
+teach("linux/50", "exit 3",
+  "This ends the script immediately. A program that started it can read the status 3. Zero usually means success and a nonzero status signals a problem.")
+teach("linux/85", "ls\nrm draft.txt",
+  "In this practice folder, check the name before removing the file. The second line removes draft.txt without moving it to a trash folder.")
+
+teach("css/7", ".note { background: ivory; }",
+  "The background fills the area behind the text, including the space inside its border. The letters keep their own colour.")
+teach("css/58", ".link { text-decoration-line: underline;\n  text-decoration-style: double; }",
+  "The first declaration puts a line under the text. The second makes it two strokes. A style by itself won’t add an underline.")
+teach("css/95", ".photo { position: relative; z-index: 2; }\n.tag { position: relative; z-index: 3; }",
+  "Imagine these two neighbours overlap in the same stacking context. The tag covers the photo because 3 is higher than 2. The numbers control which sits in front.")
+teach("css/97", ".stamp { margin-left: 8px; }",
+  "The gap goes outside the stamp’s left edge. If the stamp has a border, the gap is on the far side of that border.")
+teach("css/104", ".badge { --accent: teal;\n  border: 2px solid var(--accent); }",
+  "Two dashes begin a name you choose. The first line stores teal under that name. Read var(--accent) as ‘use the value stored here’. Changing teal to red changes the border.")
+teach("css/106", ".label { padding-top: 6px; }",
+  "The text starts six pixels below the inside of the top border. The label’s background also covers that space.")
+
+teach("js/55", '["in", "out", "in"].flatMap((word, i) =>\n  word === "in" ? [i] : [])',
+  "At positions 0, 1 and 2 the function produces [0], [] and [2]. flatMap joins those little arrays into [0, 2]. An empty array contributes nothing.")
+teach("js/56", "[2, 4].reduce((total, n) => total + n, 10)",
+  "Start at the last argument, 10. The first call makes 12. That becomes total for the next call, which makes 16. With no items the starting value comes straight back.")
+teach("js/59", "[3, -2, 1].reduce((s, n) => s + Math.abs(n), 0)",
+  "Trace the running total from 0 to 3, then 5, then 6. Here every distance counts. For your rule, decide which numbers should leave the total unchanged.")
+teach("js/60", "const xs = [2, 5];\n[xs.length, xs.reduce((a, b) => a + b, 0)]",
+  "Work out each result separately. There are two items and their sum is seven, so the outer array holds [2, 7] in that order.")
+teach("js/66 ts/18", 'const stops = [{city: "Lima"}];\nstops[1]?.city ?? "Unknown"',
+  "There is no second stop. The ?. stops the lookup safely and produces undefined. The ?? supplies Unknown when the result is undefined or null. Try index 0 in your head and you get Lima.")
+teach("js/68", '["a", "b", "c", "d"].slice(1, 3)',
+  "Start at index 1 and stop just before 3. You get a new array containing b and c. The original four entries stay in place.")
+teach("js/116", '"  BAY ".trim().toLowerCase()',
+  "Read from left to right. trim removes the outside spaces, leaving BAY. toLowerCase then gives bay. Now two spellings can be compared on equal terms.")
+teach("js/123", "const a = [1, 2, 3, 4];\na.slice(-2).reverse()",
+  "A negative start counts back from the end. slice makes a copy containing 3 and 4. reverse changes that copy to [4, 3], so a keeps its original order.")
+teach("js/157", '"Bay 2".startsWith("Ba")',
+  "The first two letters match, so this gives true. Changing Ba to ba gives false because the comparison checks capital letters too.")
+teach("ts/16", "[1, 2, 3].filter(n => n < 3)",
+  "Test each item separately. The first two numbers pass, so filter gives [1, 2]. A later map would only see those two numbers.")
+teach("ts/28 studio24/31", '"  North Bay  ".trim()',
+  "The result is North Bay. Only the spaces at the ends disappear. The space between the words stays.")
+teach("ts/48", 'const tags = new Set(["red", "blue", "red"]);\n[...tags]',
+  "A Set keeps each distinct value once. The three dots copy those values into an array in the order they first appeared, giving red then blue.")
+teach("ts/74 studio27/41", '"Bay 2".toUpperCase()',
+  "This gives a new string, BAY 2. The space and the digit stay as they were. Use the returned string wherever the capitalised text should appear.")
+teach("studio27/31", 'storage.setItem("colour", "blue");\nstorage.setItem("colour", "green");',
+  "Think of a labelled drawer. The first argument names the drawer and the second is the text to keep. Reusing the name replaces blue with green. Inside a click handler this happens only when the button is clicked.")
+teach("studio6/1", "CREATE TABLE fruit(id INTEGER PRIMARY KEY);\nINSERT INTO fruit VALUES (5);\nSELECT COUNT(*) FROM fruit;",
+  "The first line creates an empty table. The next adds one row. The last counts the rows, giving 1. Adding 5 again would break the rule that each primary key must be unique.")
+teach("js/154", 'const counts = new Map([["red", 2], ["blue", 1]]);\n[...counts.values()]',
+  "values reads the stored counts in the order the keys were added. The three dots collect them into a new array, [2, 1].")
+teach("js/168", 'const tags = new Set(["red", "blue"]);\ntags.delete("red");',
+  "After deletion only blue remains. Removing red a second time leaves the set alone. This lets you handle a repeated request to remove an item.")
+teach("js/191", '["waiting", "sent"].includes("sent")',
+  "Look for a whole entry that equals the value in parentheses. Here the result is true. Looking for just the letters sen would give false.")
+teach("studio6/52", "BEGIN;\nUPDATE books SET copies = 2 WHERE id = 7;\nCOMMIT;",
+  "BEGIN starts a group of changes. COMMIT finishes the group and keeps the new count. Until then you could use ROLLBACK to cancel the group.")
+teach("studio6/83", "SELECT id, title, price\nFROM books JOIN prices USING (id);",
+  "Match a book with a price when both rows have the same id. If books has IDs 1 and 2 and prices has only 2, just book 2 appears. If both tables have a title, write books.title to choose one.")
+
+teach("go/56", "scores := []int{3, 8}\nfor _, score := range scores {\n  fmt.Println(score)\n}",
+  "The loop visits each entry in order, printing 3 and then 8. range gives you a position and a value. The underscore discards the position because only the value is needed.")
+teach("lua/56", "local scores = {3, 8}\nfor i, score in ipairs(scores) do\n  print(i, score)\nend",
+  "ipairs visits consecutive entries starting at 1. The first pair is 1 and 3, the next is 2 and 8. The lines between do and end run once for each pair.")
+teach("ruby/56", "[3, 8].each do |score|\n  puts score\nend",
+  "The lines between do and end form a block. each runs it twice. The name between the bars holds 3 on the first visit and 8 on the second.")
+teach("cpp/128", "class Shape {\npublic:\n  virtual ~Shape() = default;\n};",
+  "Everything after public here is accessible from outside Shape. The tilde marks cleanup. If a Shape pointer owns a Circle, virtual lets deletion through that pointer run Circle’s cleanup too.")
+teach("cpp/129", 'std::map<int, int> points{{2, 7}};\nauto it = points.find(9);',
+  "The map holds one key, 2. Searching for 9 gives points.end(), the marker for no match. A search only reads the map. In contrast, points[9] would insert the missing key.")
+teach("java/102", 'String label = null;\nboolean ready = "Ready".equals(label);',
+  "null means label points to no object. Calling a method on label would fail. The word Ready is a real string, so it can safely check whether the other value is the same text.")
+teach("rust/114", "enum Light { Red, Green }\nlet light = Light::Red;\nmatch light { Light::Red => 0, Light::Green => 1 }",
+  "An enum names the possible forms of a value. Here light can be Red or Green. Each branch of match, called an arm, handles one possibility. Leaving Green out would leave a case uncovered.")
+
+teach("studio1/1", "def total(rows):\n    red, blue = rows[0]\n    return red + blue\n\ntotal([[2, 5], [3, 4]])",
+  "The last line calls the function with two rows. Counting starts at zero, so rows[0] is the first pair, [2, 5]. The two names take one value each, red gets 2 and blue gets 5. return sends 7 back to the caller.")
+teach("studio1/25 studio9/25 studio10/13", "a = [6, 4]\nb = [2, 1]\nsum(v - w for v, w in zip(a, b))",
+  "zip pairs the first entries, then the second entries. Stop when either list ends. Subtract within each pair to get 4 and 3. sum adds them to make 7.")
+teach("studio1/43 ds/76", "list(range(3))",
+  "Read 3 as the stopping point. Counting starts at 0 and stops before 3, so the list holds [0, 1, 2]. These are exactly the positions in a three-item list.")
+teach("studio1/53", "flags = [True, False, False]\nsum(not flag for flag in flags)",
+  "Flip each result with not. That gives False, True, True. When added up, each True counts as 1 and each False counts as 0. Two checks failed.")
+teach("studio1/55", "len(set([True, True, False]))",
+  "A set keeps one copy of each distinct value. Two kinds of results appeared here. If every result were True, the set would have only one member.")
+teach("ds/18 studio4/45 studio9/55", 'words = ["up", "out", "up"]\n[i for i, word in enumerate(words) if word == "up"]',
+  "enumerate gives you both the position and the word. The pairs are 0 and up, 1 and out, 2 and up. Keep the positions where the test passes and you get [0, 2].")
+teach("ds/20", 'names = ["A", "B", "A"]\nlist(enumerate(names))',
+  "Each entry now carries its position. The pairs (0, A) and (2, A) have the same name but different positions. Decide which part your answer should keep.")
+teach("ds/26 studio8/55 llmai/93", '"-".join(["sun", "rise", "walk"])',
+  "The text before the dot goes between consecutive strings. The result is sun-rise-walk. There is no extra dash at either end.")
+teach("ds/58 llmai/33", 'counts = {"tea": 3, "water": 1}\nfor drink, n in counts.items():\n    print(drink, n)',
+  "items gives each key together with its value. You see tea with 3, then water with 1. Looping over counts alone would give only the names.")
+teach("ds/78 evalai/88 studio11/11", "min([5, 2, 7])",
+  "Compare the numbers. The smallest is 2. min returns that value, even though it is in the middle of the list.")
+teach("algo/16 llmai/28 agentai/8 ragai/33 studio9/13 studio19/15", "scores = [7, 12, 4]\nmax(scores)",
+  "Start with 7. Replace it when you see 12, then keep 12 when you see 4. max returns the largest value. The original order stays the same.")
+teach("algo/36", "min([1, 6, 9], key=lambda n: abs(n - 5), default=-1)",
+  "The short function after key measures distance from 5. The distances are 4, 1 and 4. The smallest distance belongs to 6, so min returns 6. An empty list would give the default, −1.")
+teach("algo/58", 'list(dict.fromkeys(["B", "A", "B"]))',
+  "A dictionary can hold each key once. The second B uses the key already present. Reading the keys back as a list gives B then A, in first-seen order.")
+teach("trainai/33 ds/88 studio10/75", "list(map(abs, [-4, 2]))",
+  "map passes each value to the same function. Here abs gives the distance from zero for each number. list collects the results into [4, 2].")
+teach("ds/88 studio4/75 studio5/35", 'counts = {"sun": 2, "rain": 1}\nlist(counts.values())',
+  "values gives just the stored counts. You get [2, 1] in the order the names were added, with the names left out.")
+teach("trainai/83 evalai/8 studio17/3 studio9/65 studio19/75", 'n = 0\nlabel = "open" if n > 0 else "full"',
+  "Check the condition in the middle first. Zero is not above zero, so take the value after else. With n set to 2 you would get open instead.")
+teach("studio5/13 studio8/5 studio10/45 studio11/5 studio15/15 studio17/4 studio18/1 studio19/1 llmai/1 agentai/6", 'items = ["sun", "sun", "rain"]\nlen(items)',
+  "Count each entry once, even if the same word appears twice. len gives 3 here. An empty list has length 0.")
+teach("llmai/98", 'words = ["red", "blue", "red"]\ncounts = {}\nfor i in range(len(words)):\n    w = words[i]\n    counts[w] = counts.get(w, 0) + 1',
+  "The loop visits positions 0, 1 and 2. get reads the old count, using 0 for a new word. The first red sets its count to 1. The next red brings it to 2.")
+teach("agentai/11 studio4/3 studio17/5", 'sorted(set(["red", "blue", "red"]))',
+  "Work from the inside out. set removes the repeated red. sorted puts the remaining words in alphabetical order, giving blue then red.")
+teach("ragai/41 algo/28", "sorted([7, 1, 4], reverse=True)",
+  "Sorting produces a new list. With reverse turned on, the largest comes first, giving [7, 4, 1]. The original list is unchanged.")
+teach("ragai/98", 'title, score = ["Sky", 4]',
+  "The names on the left take the values on the right in order. title gets Sky and score gets 4. This is called unpacking.")
+teach("agentai/18 evalai/28", 'note = "   "\ntext = note.strip() if note else ""',
+  "strip removes spaces at both ends. This note contains only spaces, so the result is empty. For a note like ‘  red fox  ’ the space between the words stays.")
+teach("agentai/23 studio5/15 studio9/11 studio10/3 studio11/33 studio18/33 py/76", "sum([2, 5, 1])",
+  "Begin at zero and add one value at a time. The running total goes from 2 to 7 to 8. With an empty list the total stays at zero.")
+teach("evalai/18", 'a = set(["red", "blue", "red"])\na.intersection(["blue", "green"])',
+  "The set keeps red once. The intersection keeps only values found on both sides, so just blue remains. An empty result would mean no overlap.")
+teach("evalai/58", "all(n > 0 for n in [4, 0, 7])",
+  "The first comparison passes. Zero fails the next comparison, so all can already return False. Every item would have to pass to produce True.")
+teach("studio4/25", "[n for n in [3, 0, 1] if n > 0]",
+  "Visit each number in order. The test after if keeps 3 and 1. Zero fails, so the new list has just two items.")
+teach("studio5/3", '["red", "blue", "red"].count("red")',
+  "The first and third entries match. count returns 2. Asking for a colour that never appears gives 0.")
+teach("studio8/13 studio9/41", "abs(3 - 7)",
+  "The difference is −4. abs measures distance from zero, which gives 4 regardless of which number you subtract first.")
+teach("studio8/23", "round(4.276, 2)",
+  "The second argument asks for two places after the decimal point. The next digit is 6, so 4.27 rounds up to 4.28.")
+teach("studio8/43 studio16/45", '"Gate " + str(7)',
+  "str turns the number into text. Now both parts are strings, so + joins them into Gate 7.")
+teach("studio11/63", 'list(enumerate(["red", "blue"]))',
+  "enumerate pairs each entry with its position starting at zero. list collects the pairs so you can read them again, first (0, red), then (1, blue).")
+teach("studio15/5", 'path = "/map/east"\n[p for p in path.split("/") if p]',
+  "Cut at every slash. The first piece is empty because the path starts with a slash. The test if p drops empty pieces, leaving map and east.")
+teach("studio15/13", '"Bay".upper()',
+  "This returns the text BAY. Save the result if you need it later. The original text stays as it was.")
+teach("studio16/61 studio17/1 studio18/1", 'list(("Bay", "Hill"))',
+  "The inner pair is a tuple, a sequence with fixed entries. list copies those entries into a list, giving two place names in the same order.")
+teach("studio16/65 studio17/33", '"sun,rain".split(",")',
+  "Cut at each comma and keep the pieces in order. The resulting list has two entries, sun and rain. The separator disappears.")
+teach("studio17/15 studio19/95", 'bool("")\nbool("0")',
+  "An empty string gives False. The second string contains a character, so it gives True even though that character is the digit zero.")
+teach("studio17/85 studio19/13", 'sum(int(s) for s in ["3", "5"])',
+  "Convert the two strings into whole numbers first. Adding those numbers gives 8. Joining the original text would have given 35.")
+teach("studio18/75", 'int("12") + 1',
+  "int turns the digits into a whole number, so the addition gives 13. A word such as twelve cannot be converted this way.")
+teach("studio20/61", 'xs = ["2", "", "4"]\n[float(v) if v else i for i, v in enumerate(xs)]',
+  "Take each position and its text. Convert a filled entry into a number. For the empty entry, use its position instead. You get [2.0, 1, 4.0].")
+teach("studio23/85", "String(42) + 1",
+  "String converts 42 to text. The plus now joins text, producing the three characters 421. A numeric addition would give 43.")
+teach("studio28/11", 'string city = "Lima";\nConsole.WriteLine(city.Length);',
+  "The property after the dot gives the length of the string. Lima has four letters, so the line displays 4. There are no parentheses after Length.")
+
+teach("py/27", '"LuNa".lower()',
+  "This gives the text luna. If you want to compare two names without worrying about capital letters, convert both to lowercase before comparing.")
+teach("py/87", 'with open("poem.txt") as poem:\n    line = poem.readline()',
+  "open finds a file for reading. Inside the indented block, poem is your way to read it. readline takes one line. Leaving the block closes the file automatically.")
+teach("py/100", 'groups = {}\ngroups.setdefault("A", []).append(4)',
+  "The first time A appears, setdefault stores an empty list. It hands back that list so append can add 4. The next time, you get the same list back.")
+teach("py/129", 'dict([("tea", 4), ("milk", 2)])',
+  "Each pair becomes a key and a value. In the new dictionary the key tea gives 4 and milk gives 2.")
+teach("py/130", "a = [1]\na.extend([2, 3])",
+  "extend adds the new entries one at a time. The list now holds [1, 2, 3]. Using append with the whole list would put a list inside a list.")
+teach("py/152", 'if age < 0:\n    raise ValueError("Age must be positive or zero")',
+  "If age is −2, raise stops normal work and reports the problem. A surrounding try block can catch this kind of error. For age 0, execution continues.")
+teach("py/155", '"Map 4".startswith("Ma")',
+  "Look at the beginning of the text. The first two letters match exactly, so the test gives True. Lowercase ma would fail.")
+teach("py/169", 'a = {"tea": 2, "milk": 3}\nset(a.values()).union({3, 4})',
+  "values supplies the counts 2 and 3. The union keeps every distinct number from either side, so you get 2, 3 and 4 with no repeated 3.")
+teach("py/197", "tuple([2, 5])",
+  "This copies two entries into a tuple, (2, 5). The order stays the same. You can read either position, but you cannot replace it in the tuple.")
+teach("py/199", 'for n in [2, 0, 4]:\n    if n == 0:\n        break\n    print(n)',
+  "The loop prints 2. When it reaches zero, break leaves the loop altogether. It never gets to 4.")
+
+// Shared question and coding steps must keep the same guide identity, even
+// when resuming directly on the second step.
+const enriched = new WeakMap()
+export function withSkillExamples(c, r, task, guide) {
+  if (!guide || task === r.foundation?.recall) return guide
+  const demonstrations = examples.get(c.id + "/" + (r.p + 1))
+  if (!demonstrations) return guide
+  const cached = enriched.get(guide)
+  if (cached?.demonstrations === demonstrations) return cached
+  const result = {...guide, demonstrations}
+  enriched.set(guide, result)
+  return result
+}

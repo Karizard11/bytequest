@@ -113,9 +113,13 @@ function relatedLab(l,[code,,name]){
 // Keep calls stateless. Comparing the two raw plans also works when jumping
 // directly into a checkpoint or restoring a lesson in the middle of a course.
 const questionKey=t=>JSON.stringify([t.prompt,t.answer])
+import {readablePrediction} from './prediction-inputs'
 export function plan(ci,p){
  const model=lessonPlan(ci,p)
  const r=library[ci].lessons[p]
+ if(!r.foundation && model.tasks)for(const t of model.tasks){
+  if(t.file==="Prediction.txt") t.source=readablePrediction(library[ci].id,t.source)
+ }
  if(!model.tasks || r.studio)return model
  if(p && model.tasks.some(t=>t.choices)){
   const previous=lessonPlan(ci,p-1).tasks||[]
@@ -397,6 +401,14 @@ function lessonPlan(ci,p){
 }
 
 organise(library,plan)
+// Prepare the stored forecasts once, including the prior chapter questions.
+// Keep the same task object for the lesson, mixed review and resumption.
+for (const c of library) for (const r of c.lessons) {
+ if (!r.foundation) continue
+ for (const t of [r.foundation.forecast,r.foundation.recall]) {
+  if (t?.file==="Prediction.txt") t.source=readablePrediction(c.id,t.source)
+ }
+}
 
 // Restore project credit only for real chapter assessments in this catalogue.
 export const projectKeys=new Set(library.flatMap(c=>c.lessons

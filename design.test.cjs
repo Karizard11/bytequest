@@ -131,7 +131,10 @@ if(process.argv.includes("--mixed")){
       assert.equal(JSON.stringify(new Function("x",t.answer+";return solve(x)")(entry)),change.answer,label)
      }
      const f=steps.find(s=>s.lab)
-     const row=w.inputs.find(x=>f.source.includes("solve("+JSON.stringify(x)+")"))
+     const call=f.source.match(/What does solve\((.*)\) return\?/)
+     assert.ok(call,label+" missing prediction input")
+     const row=JSON.parse(call[1])
+     assert.ok(w.inputs.some(x=>JSON.stringify(x)===JSON.stringify(row)),label+" unknown prediction input")
      assert.equal(JSON.stringify(new Function("x",t.guide.sample+";return solve(x)")(row)),f.answer,label)
     }
    }
