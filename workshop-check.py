@@ -106,7 +106,13 @@ def play(p):
                 assert archive.testzip() is None
                 needed={"studio16":"test_solution.py","studio20":"check_chart.py","studio22":"check_suite.py",
                         "studio23":"check.mjs","studio24":"check.mjs","studio30":"Program.cs","studio15":"test_solution.py","studio4":"Expected.json","studio6":"Starting-data.sql","studio12":"Frames.json"}
-                assert any(name.endswith(needed[t["id"]]) for name in archive.namelist())
+                exported=next(name for name in archive.namelist() if name.endswith(needed[t["id"]]))
+                if t["id"]=="studio30":
+                    source=archive.read(exported).decode("utf8")
+                    assert source.count("static void Solve(")==1
+                    assert source.count("Solve(tickets, snapshot, fares);")==5
+                    for line in t["answer"].splitlines():
+                        assert source.count(line)==1, line
         if design and t["id"] in ["blender","vibeai","skillai"]:
             with p.expect_download() as outgoing:
                 p.click("#export26")

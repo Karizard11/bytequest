@@ -17,22 +17,30 @@ const {library,plan,fieldFiles,workshopFiles,kitFiles,tours}=m.exports
 const output=[]
 for(const i of [16,17,18,19,20,21,22]){
  const c=library.find(x=>x.id==="studio"+i)
- const t=plan(c.ci,i===22?49:99).tasks.at(-1)
  const kit=tours[i-1]
  output.push({i,files:kitFiles(i-1,kit.script),kit:true})
  if(i===21)continue
- const files=t.spec.fieldLab?fieldFiles(t.spec.fieldLab):workshopFiles(t)
- output.push({i,files:{...files,"Check.py":t.answer}})
+ const positions=process.argv.includes("chapters")?Array.from({length:10},(_,j)=>10*j+9):[i===22?49:99]
+ for(const p of positions){
+  const t=plan(c.ci,p).tasks.at(-1)
+  const files=t.spec.fieldLab?fieldFiles(t.spec.fieldLab):workshopFiles(t)
+  output.push({i,position:p+1,files:{...files,"Part-1-Solution.py":t.answer}})
+ }
 }
 process.stdout.write(JSON.stringify(output))
 """
-projects = json.loads(subprocess.check_output(["node", "-e", source], cwd=root))
+full = "--chapters" in sys.argv
+projects = json.loads(subprocess.check_output(["node", "-e", source, "chapters" if full else "sample"], cwd=root))
+assert len(projects) == (67 if full else 13)
 for project in projects:
     i = project["i"]
     kit = project.get("kit", False)
     files = project["files"]
     python = os.getenv("MODEL_PYTHON", sys.executable) if i in (18,19) else sys.executable
     command = ["-m", "unittest", "discover", "-v"]
+    if not kit and i in (18, 19) and project["position"] != 100:
+        # The same optimizer experiment ships with each chapter. Run it once per path.
+        command = ["-m", "unittest", "-v", "test_solution"]
     if i == 22:
         command = ["-m", "pytest", "-q", "test_gate.py"] if kit else ["check_suite.py"]
     if i == 20 and not kit:
@@ -64,7 +72,7 @@ for project in projects:
         else:
             broken = {20:"import matplotlib.pyplot as plt\ndef draw(x): return plt.figure()",
                       22:"def test_pass(): assert True"}.get(i,"def solve(x): return None")
-            Path(folder, "Check.py").write_text(broken)
+            Path(folder, "Part-1-Solution.py").write_text(broken)
             bad = run()
             assert bad.returncode and ("AssertionError" in bad.stderr or "incorrect implementation" in bad.stderr), bad.stderr
-        print(i,"starter kit and mutation" if kit else "solution and failure",flush=True)
+        print(i,"starter kit and mutation" if kit else f"lesson {project['position']} solution and failure",flush=True)

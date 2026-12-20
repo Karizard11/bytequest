@@ -5,7 +5,7 @@ const {buildSync}=require("esbuild")
 const m={exports:{}}
 const src=buildSync({stdin:{contents:"export * from './voyage';export * from './paths26';export * from './studio-dotnet';export * from './project-checks'",resolveDir:__dirname},platform:"node",bundle:true,write:false})
 new Function("module","exports","require",src.outputFiles[0].text)(m,m.exports,require)
-const {tours,kitFiles,library,plan,projectChecks,netImports,declarations,netProject,nativeRun}=m.exports
+const {tours,kitFiles,library,plan,projectChecks,netImports,declarations,netProject,nativeRun,nativeSolution}=m.exports
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"bytequest-dotnet-"))
 function run(program,shouldPass){
  fs.writeFileSync(path.join(tmp,"Program.cs"),program)
@@ -24,7 +24,7 @@ try{
   let tests=[],count=0
   for(let p=0;p<105;p++){
    const task=p<100?plan(c.ci,p).tasks.at(-1):projectChecks(c,p-100).at(-1)
-   tests.push(nativeRun(task.spec.replay,task.answer,c.id+" lesson "+p))
+   tests.push(nativeSolution(c.id,task.spec.replay,task.answer,c.id+" lesson "+p))
    count+=task.spec.replay.length
    if(task.spec.prediction){
     const {setup,sample,want}=task.spec.prediction
@@ -36,6 +36,7 @@ try{
   let program=netImports+tests.map((body,i)=>"void Case"+i+"(){\n"+body+"\n}\nCase"+i+"();").join("\n")+"\n"+declarations[c.id]
   run(program,true)
   const t=projectChecks(c,0).at(-1)
+  run(t.files(t.answer)['Program.cs'],true)
   run(t.files('Console.WriteLine("wrong");')["Program.cs"],false)
   console.log(c.name,count,"native checks passed and incorrect export rejected")
  }

@@ -183,16 +183,30 @@ ${setup}
 var savedOutput = Console.Out;
 using var buffer = new StringWriter();
 Console.SetOut(buffer);
+try {
 ${source}
-Console.SetOut(savedOutput);
+} finally {
+    Console.SetOut(savedOutput);
+}
 var actual = buffer.ToString().ReplaceLineEndings("\\n");
 if (actual != ${q(expected+"\n")}) throw new Exception("${label} input ${i+1} returned " + actual);
 }`).join("\n")
 }
+const solveInputs={
+ studio28:["string json","Trip trip","string? note","Settings config","int limit","int[] counts"],
+ studio29:["Settings config","Booking request","int free","int[] counts"],
+ studio30:["Ticket[] tickets","Ticket[] snapshot","Fare[] fares"]
+}
+export function nativeSolution(id,replay,source,label){
+ const args=solveInputs[id]
+ const call="Solve("+args.map(param=>param.split(" ")[1]).join(", ")+");"
+ return "// Edit this function and run the checks again.\nstatic void Solve("+args.join(", ")+")\n{\n"+
+  source.split("\n").map(line=>"    "+line).join("\n")+"\n}\n\n// One check per input\n"+nativeRun(replay,call,label)
+}
 export function netFiles(t,source){
  const id=t.spec.workshopId
- return {"Checks.csproj":netProject,"Program.cs":netImports+nativeRun(t.spec.replay,source,id)+'\nConsole.WriteLine("All inputs passed");\n'+declarations[id],
- "Run tests.txt":"Use .NET 8 SDK. Run dotnet run --project Checks.csproj here. Program.cs embeds your submission once per dataset. Edit those blocks to experiment. The separate solution file is a copy. ASP.NET exercises test typed results locally. The Studio repair kit contains the HTTP server."}
+ return {"Checks.csproj":netProject,"Program.cs":netImports+nativeSolution(id,t.spec.replay,source,id)+'\nConsole.WriteLine("All inputs passed");\n'+declarations[id],
+ "Run tests.txt":"Use .NET 8 SDK. Run dotnet run --project Checks.csproj here. Edit Solve at the top of Program.cs to try a change across every dataset. The separate solution file is a copy. ASP.NET exercises test typed results locally. The Studio repair kit contains the HTTP server."}
 }
 export function dotnetLab(c,j,k){
  const [idea,text,...edge]=({studio28:cli,studio29:api,studio30:linq})[c.id][j]

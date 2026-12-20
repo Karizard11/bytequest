@@ -352,7 +352,7 @@ Studio 16–30 now meet all eight original targets. The tracker moved from 80 to
 
 - The full suite, tracker, audit, offline build and worked Python results passed. All 1,575 new answers passed in the offline runner. It rejected 1,120 nonempty drafts and 225 incorrect chapter or capstone submissions. There are 1,349 typed predictions. The Express checks replay all 90 request forecasts. The older series of 2,050 programs and 50 experiments passed its checks again.
 - Chrome and WebKit at 390 pixels covered all 15 project and capstone flows, eight prediction sequences, a parent link in both directions, a rendered PNG and six ZIP contents. The browser checks report unexpected external requests. Mobile hardware, desktop installers and Unreal packaging have not been tested in this batch.
-- Native tests covered all 15 repair kits with a deliberate error in each. Six sampled Python lesson exports, all 60 web chapter exports, ten Next.js production builds and 1,575 C# examples and predictions passed. See [the verification commands](README.md#studio-1630).
+- Native tests covered all 15 repair kits with a deliberate error in each. All 60 Python chapter exports, 60 web chapter exports, ten Next.js production builds and 1,575 C# examples and predictions passed. The C# downloads now use one editable `Solve` function across all test inputs. See [the verification commands](README.md#studio-1630).
 - The in-game repair kits still assess constrained file patches. Server, network, filesystem and framework simulations do not establish production behavior. Next.js downloads use local data and illustrative writes. The chart and DOM checks cover selected outputs, not every aspect of accessibility or appearance. Classroom trials are still needed.
 
 ### Next batch
