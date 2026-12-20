@@ -8,6 +8,49 @@ A pass covers the audit’s structural measures. It does not certify every lesso
 
 Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md) and [the original targets](COURSE_REVIEW.md#8-quality-gates).
 
+## Prediction variety
+
+The 7,322 typed predictions include 450 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
+
+**75 of 745 eligible chapters across 30 paths need a closer look.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.
+
+For each of the first ten chapters, count main-path Prediction.txt tasks excluding explicit recalls. Include chapters with at least six such tasks. Flag a chapter when one exact answer, after trimming, occurs at least two thirds of the time. Each entry gives the chapter number and the most frequent answer’s count over the chapter total.
+
+Inspect the source and reasoning before editing. Try a boundary input that changes the result or ask for a different observation from the same run. Keep the examples executable and verify the wrong answer fails.
+
+| Course | ID | Chapters to inspect |
+| --- | --- | --- |
+| Frontend | `front` | 1 (4/6), 2 (4/6), 3 (4/6), 4 (4/6), 5 (4/6), 6 (4/6), 7 (4/6), 8 (4/6), 9 (4/6), 10 (4/6) |
+| React | `react` | 1 (4/6), 3 (4/6), 4 (4/6), 5 (4/6), 6 (4/6), 7 (4/6), 8 (4/6), 9 (4/6), 10 (4/6) |
+| Database Design | `db` | 1 (5/6), 2 (5/6), 3 (4/6), 5 (5/6), 6 (6/6), 7 (5/6), 9 (4/6), 10 (4/6) |
+| Software Testing | `qa` | 3 (5/6), 6 (4/6), 7 (4/6), 9 (4/6) |
+| Accessible interface design | `studio7` | 2 (9/9), 4 (9/9), 5 (9/9), 9 (9/9) |
+| Express | `studio24` | 3 (6/9), 4 (7/9), 7 (8/9), 8 (7/9) |
+| Hibernate | `studio35` | 2 (6/9), 5 (6/9), 8 (6/9), 9 (6/9) |
+| Vue | `studio25` | 3 (9/9), 5 (9/9), 9 (9/9) |
+| Entity Framework Core | `studio31` | 1 (6/9), 3 (6/9), 5 (6/9) |
+| Rust | `studio41` | 2 (6/9), 6 (6/9), 9 (6/9) |
+| PostgreSQL and production data | `studio6` | 3 (6/9), 10 (6/9) |
+| Spring Boot | `studio32` | 1 (6/9), 8 (6/9) |
+| JUnit | `studio34` | 4 (6/9), 5 (9/9) |
+| Architecture | `arch` | 2 (4/6) |
+| C# | `cs` | 9 (4/6) |
+| C++ | `cpp` | 9 (4/6) |
+| Java | `java` | 5 (4/6) |
+| Design Patterns | `patterns` | 9 (4/6) |
+| Rust | `rust` | 7 (4/6) |
+| Ruby | `ruby` | 5 (4/6) |
+| PHP | `php` | 5 (4/6) |
+| Debugging for beginners | `studio1` | 9 (6/9) |
+| Terminal and developer tools | `studio2` | 7 (6/9) |
+| Next.js | `studio23` | 2 (9/9) |
+| Maven | `studio33` | 8 (9/9) |
+| Unreal Engine C++ | `studio38` | 3 (7/9) |
+| Kotlin | `studio42` | 4 (6/9) |
+| Swift | `studio43` | 4 (6/9) |
+| Dart | `studio44` | 4 (6/9) |
+| Retrieval and RAG | `ragai` | 6 (6/9) |
+
 ## Work groups
 
 | Group | Paths | Passing | Need work |

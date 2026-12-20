@@ -1,3 +1,4 @@
+import {mixEarlier} from "./series-recall"
 import {portBuilders,interleave} from "./port-course"
 import {concurrencySeries} from "./series-concurrency"
 import {dotnetLab} from "./studio-dotnet"
@@ -46,14 +47,15 @@ export function installSeries(c){
  for(const r of c.lessons.slice(0,100)){
   const {j,k}=r
   const lesson=build(c,j,k)
-  interleave(c,j,k,lesson)
+  if(portBuilders[c.id])interleave(c,j,k,lesson)
+  else mixEarlier(c,r,lesson)
   const {task,guide}=lesson
   if(c.kit&&r.kind==="Studio anchor"){
    // These tasks are independent of the optional legacy repair in the kit.
    r.key="learn26_"+c.ci+"_"+r.p
   }
   if(c.kit)r.kind="Project step"
-  r.title=k===9?c.units[j].title:stepNames[k]+" · "+(c.ai&&[4,7,8].includes(k)?c.units[j].title:task.caption)
+  r.title=k===9?c.units[j].title:(lesson.recall?"Mixed practice":task.reproduce?"Debug":stepNames[k])+" · "+(c.ai&&[4,7,8].includes(k)?c.units[j].title:task.caption)
   r.info=[guide.sample,guide.trace]
   r.foundation={...lesson,series:true,requires:r.p?[r.p]:[]}
   if(k===9)edges.push(lesson.edge)

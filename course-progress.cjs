@@ -35,6 +35,60 @@ const reports=groups.map(([title,ids])=>{
   return {title,paths,open}
 })
 if(left.size)throw Error("Assign the new paths to a work group · "+[...left.keys()].join(", "))
+// Teaching diagnostics, independent of the eight pass/fail targets. Repeated
+// outputs can be intentional, for example when demonstrating invariants.
+function predictionReview(){
+  const bundle=require("esbuild").buildSync({
+    stdin:{contents:"export * from './paths26'",resolveDir:process.cwd()},
+    platform:"node",bundle:true,write:false,
+  }).outputFiles[0].text
+  const target={exports:{}}
+  new Function("module","exports","require",bundle)(target,target.exports,require)
+  const {library,plan}=target.exports
+  const findings=[]
+  let eligible=0,flagged=0,total=0,recalls=0
+  for(const course of library){
+    const chapters=Array.from({length:10},()=>new Map())
+    for(const row of course.lessons.slice(0,course.mainCount)){
+      if(row.kind==="Existing")continue
+      for(const task of plan(course.ci,row.p).tasks){
+        if(task.file!=="Prediction.txt")continue
+        total++
+        if(task===row.foundation?.recall){recalls++;continue}
+        const frequencies=chapters[row.j]
+        if(!frequencies)continue
+        const key=task.answer.trim()
+        frequencies.set(key,(frequencies.get(key)||0)+1)
+      }
+    }
+    const hits=[]
+    chapters.forEach((frequencies,j)=>{
+      const counts=[...frequencies.values()]
+      const n=counts.reduce((a,b)=>a+b,0)
+      if(n<6)return
+      eligible++
+      const peak=Math.max(...counts)
+      if(peak*3>=n*2){
+        hits.push((j+1)+" ("+peak+"/"+n+")")
+        flagged++
+      }
+    })
+    if(hits.length)findings.push({course,hits})
+  }
+  return [
+    "## Prediction variety","",
+    "The "+total.toLocaleString("en-US")+" typed predictions include "+recalls+" explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?","",
+    "**"+flagged+" of "+eligible+" eligible chapters across "+findings.length+" paths need a closer look.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.","",
+    "For each of the first ten chapters, count main-path Prediction.txt tasks excluding explicit recalls. Include chapters with at least six such tasks. Flag a chapter when one exact answer, after trimming, occurs at least two thirds of the time. Each entry gives the chapter number and the most frequent answer’s count over the chapter total.","",
+    "Inspect the source and reasoning before editing. Try a boundary input that changes the result or ask for a different observation from the same run. Keep the examples executable and verify the wrong answer fails.","",
+    "| Course | ID | Chapters to inspect |","| --- | --- | --- |",
+    ...findings.sort((a,b)=>b.hits.length-a.hits.length).map(({course,hits})=>
+      "| "+course.name.replaceAll("|","\\|")+" | `"+course.id+"` | "+hits.join(", ")+" |"),
+    ""
+  ]
+}
+
+
 const lines=[
   "# Course quality tracker","",
   "**"+passing.length+" of "+rows.length+" paths meet all eight automated targets."+(passing.length===rows.length?"":" "+(rows.length-passing.length)+" need work.")+"**",
@@ -44,6 +98,7 @@ const lines=[
   "A pass covers the audit’s structural measures. It does not certify every lesson, native build or learning outcome. The audit counts a path with no code exercises as 0% blank starts. Creative subjects also need appropriate artifact checks and learner observation.",
   "",
   "Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md) and [the original targets](COURSE_REVIEW.md#8-quality-gates).","",
+  ...predictionReview(),
   "## Work groups","","| Group | Paths | Passing | Need work |","| --- | ---: | ---: | ---: |",
   ...reports.map(({title,paths,open})=>"| "+title+" | "+paths.length+" | "+(paths.length-open.length)+" | "+open.length+" |"),
   "","## Remaining gaps","","A path may miss more than one target. Percentages use the same denominators and rounding as the audit.","",

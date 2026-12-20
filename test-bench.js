@@ -44,7 +44,7 @@ export function benchUnits(c) {
    if(Object.hasOwn(fieldEdges,c.id)||exerciseIds.includes(c.id)||designIds.includes(c.id)){
     const answer=target[1]
     const write={lab:true,guide,file:"Prediction.txt",caption:"Trace the input",source:target[0]+"\n\n"+l.answer,
-     answer,start:"",why:l.why,hint:guide.trace,customHint:"Enter the result using the same notation as the worked example. Include quotes around text values.",
+     answer,start:"",why:l.why,hint:"Substitute the given input in the implementation. Follow the branch that runs and preserve the output type.",customHint:"Enter the result using the same notation as the worked example. Include quotes around text values.",
      evaluate(text){
       let ok=text.trim()===answer.trim()
       if(!ok)try{ok=JSON.stringify(JSON.parse(text))===JSON.stringify(JSON.parse(answer))}catch{}

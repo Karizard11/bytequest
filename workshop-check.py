@@ -47,6 +47,7 @@ def workers(p):
             const r=await run(t.answer)
             if(r.error)errors.push([label,r.error])
             if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
+            if(t.scaffold && !(await run(t.scaffold)).error)errors.push([label,"partial example passed"])
             if(t.relay){
               const wrong=t.old||"incomplete"
               if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])
@@ -170,6 +171,77 @@ def play_relay(p):
         assert "1 / 1" in p.inner_text(".relayIntro")
         p.click("#modal #close")
 
+
+def mixed(p,enter,write):
+    selected=[t for t in cases if t["p"]==16]
+    assert len(selected)==(15 if framework else 20)
+    exercised=False
+    for t in selected:
+        print("Recall",t["id"])
+        enter(t)
+        assert "Recall" in p.inner_text("#challenge26 h2")
+        steps=t["steps"]
+        assert len(steps)>=1
+        for i,f in enumerate(steps):
+            if not i and not exercised:
+                p.click("#check26")
+                assert "guess" in p.inner_text("#feedback26")
+                write("wrong output")
+                p.click("#check26")
+                assert not p.locator("#continue26").count()
+                assert p.inner_text("#feedback26").strip()
+            write(f["answer"])
+            assert not p.inner_text("#live27").strip()
+            p.click("#check26")
+            if not i and not exercised:
+                result=p.evaluate("""([ci,pos])=>{
+                    const v=JSON.parse(localStorage.getItem('bytequest.save.v1')).voyage
+                    return v.learning['learn26_'+ci+'_'+pos+':mixed1:0']||v.learning['ai27_'+(ci-100)+'_'+pos+':mixed1:0']
+                }""",[t["ci"],t["p"]])
+                assert result["credit"]==5 and result["attempts"]==2,result
+                exercised=True
+            p.click("#continue26")
+            if p.locator("#try26").is_visible():
+                p.click("#try26")
+        write(t["answer"])
+        p.click("#check26")
+        p.wait_for_selector("#continue26")
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        if t["id"] in ("studio1","studio16","studio24","trainai"):
+            with p.expect_download() as outgoing:
+                p.click("#export26")
+            with zipfile.ZipFile(outgoing.value.path()) as archive:
+                assert archive.testzip() is None
+                for index,f in enumerate(steps,1):
+                    name=next(n for n in archive.namelist() if n.endswith(f"Part-{index}-Prediction.txt"))
+                    body=archive.read(name).decode().replace("\r\n","\n")
+                    assert "\nYour prediction\n"+f["answer"]+"\n" in body
+                    assert ("Recall" in body.splitlines()[0])==(index==1)
+            print("Prediction export",t["id"])
+    for flag in ["scaffold","reproduce"]:
+        t=next(t for t in cases if t.get(flag) and t["id"]==("studio24" if framework else "studio2"))
+        print(flag,t["id"],t["p"])
+        enter(t)
+        for f in t["steps"]:
+            write(f["answer"])
+            p.click("#check26")
+            p.click("#continue26")
+            if p.locator("#try26").is_visible():
+                p.click("#try26")
+        if flag=="scaffold":
+            assert p.inner_text("#editor26 .cm-content").strip()==""
+            write("preserved")
+            p.click("#hint26")
+            assert p.text_content("#hintText26 pre")==t["scaffold"]
+            assert p.inner_text("#editor26 .cm-content").strip()=="preserved"
+        else:
+            before=p.evaluate("JSON.parse(localStorage.getItem('bytequest.save.v1')).voyage.learning")
+            p.click("#check26")
+            p.wait_for_selector('#feedback26:has-text("Failure reproduced")')
+            assert p.evaluate("JSON.parse(localStorage.getItem('bytequest.save.v1')).voyage.learning")==before
+        write(t["answer"])
+        p.click("#check26")
+        p.wait_for_selector("#continue26")
 
 def play(p):
     def enter(t):
@@ -305,6 +377,8 @@ def play(p):
             p.click("#check26")
             p.wait_for_selector("#continue26")
             print("Sequence",id,flush=True)
+        if series and not portable:
+            mixed(p,enter,write)
         return
     for id in ["cpp","react","db","qa","back"]:
         t=next(t for t in cases if t["id"]==id and t["prediction"])
@@ -336,8 +410,10 @@ with sync_playwright() as pw:
         if "workers" not in sys.argv:
             (play_relay if relay else play)(p)
         assert not errors,errors
+        print("All selected checks passed",flush=True)
     except Exception:
         print(errors[:4],p.evaluate("document.body.innerText.slice(-500)"),flush=True)
         raise
     finally:
+        p.context.close()
         browser.close()

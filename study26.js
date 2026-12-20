@@ -113,7 +113,7 @@ export function workshop({
       "Module " + (r.j + 1) + "  /  " + u.title,
       r.title,
       "",
-      ...tasks.flatMap((t, n) => [clean(t.prompt || t.caption), saved(n) ?? t.answer, clean(t.why), ""]),
+      ...tasks.flatMap((t, n) => [clean(t.prompt || (t.file==="Prediction.txt"?t.caption+"\n"+t.source:t.caption)), saved(n) ?? t.answer, clean(t.why), ""]),
     ];
     const files = { "Review.txt": report.join("\n") };
     tasks.forEach((t, n) => {
@@ -193,6 +193,10 @@ export function workshop({
       if (!t.lab) return;
       const s = saved(n) ?? t.answer;
       
+      if (t.file === "Prediction.txt") {
+        files["Part-"+(n+1)+"-Prediction.txt"] = [t.caption,t.source,"","Your prediction",s,"",clean(t.why)].join("\n");
+        return;
+      }
       if (t.file !== "SKILL.md") files[t.field?"Test-"+(n+1)+".txt":t.file] = s;
       if (t.files) Object.assign(files, t.files(s));
     });
@@ -471,6 +475,12 @@ export function workshop({
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
+      if(t.reproduce){
+        const note=document.createElement("p");
+        note.className="note26";
+        note.textContent="Run the starter unchanged to reproduce the failure without spending an attempt. Compare the first failed check with your prediction, then repair the draft.";
+        host.querySelector(".bar26").before(note);
+      }
       if(hasInputs(t)||t.spec?.fieldLab||t.spec?.ops){
         practice=(hasInputs(t)?inputPanel:t.spec.fieldLab?fieldPanel:operationsPanel)(t,()=>ed.state.doc.toString(),()=>busy);
         host.querySelector(".bar26").before(practice.box);
@@ -585,6 +595,9 @@ export function workshop({
             : hints === 1
               ? "<p>" + esc(clean(t.hint || (t.spec?.inputs?t.guide.idea:t.why))) + "</p>"
               : "";
+        if(hints===1&&t.scaffold){
+          $("hintText26").insertAdjacentHTML("beforeend","<p>Partial example · This draft still fails a check. Use it to plan the missing step.</p><pre>"+esc(t.scaffold)+"</pre>");
+        }
         $("hint26").textContent = ["Hint", "Show solution", "Hide"][hints];
       };
     }
@@ -598,6 +611,7 @@ export function workshop({
     if (closed || busy || !ed || $("modal").open) return;
     const t = tasks[i],
       src = ed.state.doc.toString();
+    if(t.file==="Prediction.txt"&&!src.trim())return feedback("Enter your guess before checking it.");
     const trialButton = $("trial26");
     const preview = trial === true && !!trialButton;
     let spec=t.spec, program=src;
@@ -705,7 +719,12 @@ export function workshop({
       return;
     }
     if (error) {
-      const attempt=logAttempt("error");
+      if(t.reproduce&&src===t.start){
+        feedback("Failure reproduced · Your attempt is still available.\n"+error);
+        if(narrow.matches)$("feedback26").scrollIntoView({block:"nearest"});
+        return;
+      }
+      const attempt=logAttempt(t.file==="Prediction.txt"?"wrong":"error");
       tone(230, 0.08);
       feedback(error+(!review && attempt.misses>=2?"\nSaved for practice in Repair Dock.":""));
       if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});

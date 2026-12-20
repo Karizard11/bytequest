@@ -53,11 +53,17 @@ function prediction(guide,source,raw){
  }
  return t
 }
+export function pythonRecall(c,j,guide){
+ const u=pythonBanks[c.id][j]
+ const task=trace(c,j,9,u,guide)
+ task.why=u.idea
+ return task
+}
 function trace(c,j,k,u,guide){
- const [i,n]=c.id==="studio5"&&j===8&&k===8?[1,1]:probe[k]
+ const [i,n]=k===9?[3,3]:c.id==="studio5"&&j===8&&k===8?[1,1]:probe[k]
  const raw=outputs[c.id][j][n][i]
  const fixture=u.kind==="data"?"Contents of the CSV at x\n"+u.cases[n]:u.kind==="folder"?"Files in folder x\n"+JSON.stringify(u.cases[n]):"x = "+pythonLiteral(u.cases[n])
- return prediction(guide,fixture+"\nFind the "+u.parts[i][0]+".\n"+functionFor(u,[i])+"\nresult = solve(x)",raw)
+ return prediction(guide,fixture+"\nReport the following measurement — "+u.parts[i][0]+".\n"+functionFor(u,[i])+"\nresult = solve(x)",raw)
 }
 function edge(c,j,u){
  // Select a scalar that varies across inputs. A fresh fourth fixture

@@ -3,6 +3,9 @@ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 export function showLive(t,src){
  const target=$('live27')
  if(!target)return
+ // A prediction is a committed answer. Live feedback would reveal the
+ // correct value while typing and bypass first-attempt scoring.
+ if(t.file==="Prediction.txt"){target.replaceChildren();return}
  const data=t.evaluate(src)
  const rows=data.bars.map(([name,fraction,value])=>`<div class="stat27"><span>${esc(name)}</span><i><i style="width:${Math.min(100,Math.max(0,fraction*100))}%"></i></i><b>${esc(value)}</b></div>`).join('')
  const [route,time,status,button]=data.kiosk||[]

@@ -18,7 +18,7 @@ for(const c of library.filter(c=>seriesIds.includes(c.id))){
  }
 }
 if(process.argv.includes("--cases")){
- process.stdout.write(JSON.stringify(records.map(({task,steps,...row})=>({...row,l:task.l,answer:task.answer,start:task.start,spec:task.spec,lab:task.lab,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer)}))}))))
+ process.stdout.write(JSON.stringify(records.map(({task,steps,...row})=>({...row,l:task.l,answer:task.answer,start:task.start,scaffold:task.scaffold,reproduce:task.reproduce,spec:task.spec,lab:task.lab,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer)}))}))))
 }else{
  test("All 90 Express forecasts agree with their executed request logs",async()=>{
   let count=0
@@ -26,7 +26,7 @@ if(process.argv.includes("--cases")){
    const {source,requests,field}=task.spec.routeTrace
    const create=new Function(source+"\nreturn create")()
    const [status,data]=(await m.exports.runRouter(create,requests)).at(-1)
-   assert.equal(String(field?data[field]:status),steps[0].answer,source)
+   assert.equal(String(field?data[field]:status),steps.at(-1).answer,source)
    count++
   }
   assert.equal(count,90)
@@ -98,5 +98,74 @@ if(process.argv.includes("--cases")){
     }
    }
   }
+ })
+}
+
+if(!process.argv.includes("--cases")){
+ test("All 50 series mix nine prior chapters with current work. All 320 partial examples remain optional",()=>{
+  let scaffolds=0,debug=0
+  for(const id of seriesIds){
+   const c=library.find(c=>c.id===id)
+   const rows=c.lessons.slice(0,100)
+   assert.equal(rows.filter(r=>r.foundation.recall).length,9,id)
+   for(const r of rows){
+    const model=plan(c.ci,r.p),t=model.tasks.at(-1)
+    if(r.j&&r.k===6){
+     const f=model.tasks[0]
+     assert.equal(f,r.foundation.recall)
+     assert.equal(model.revision,"mixed1")
+     assert.equal(f.caption,"Recall · "+c.units[r.j-1].title)
+     assert.notEqual(f,t)
+     assert.ok(f.source&&f.why&&f.hint)
+     if(t.spec.dotnet){
+      const past=rows[r.p-7].foundation.task
+      assert.ok(f.source.includes(past.spec.replay.at(-1)[0]))
+      assert.equal(f.answer,past.spec.replay.at(-1)[1].split("\n")[0])
+     }
+    }
+    if(t.scaffold){
+     assert.ok([4,5,8].includes(r.k))
+     assert.equal(t.start,"")
+     assert.notEqual(t.scaffold,t.answer)
+     scaffolds++
+    }
+    if(t.reproduce){
+     assert.ok(t.start&&t.start!==t.answer)
+     assert.equal(model.mode,"Debug")
+     debug++
+    }
+   }
+  }
+  assert.equal(scaffolds,320)
+  assert.equal(debug,680)
+ })
+ test("Typed prediction feedback and hints keep the explanation for after submission",()=>{
+  let checked=0,paths=0
+  for(const c of library){
+   const before=checked
+   for(const r of c.lessons.slice(0,c.mainCount)){
+    if(r.kind==="Existing")continue
+    for(const t of plan(c.ci,r.p).tasks){
+     if(t.file!=="Prediction.txt")continue
+     const label=c.id+" · "+r.p
+     assert.ok(t.evaluate(t.answer).ok,label)
+     for(const input of ["","wrong output"]){
+      const result=t.evaluate(input)
+      assert.ok(!result.ok&&result.error,label)
+      if(t.answer.length>=3){
+       assert.ok(!result.error.includes(t.answer),label+" failure reveals "+t.answer)
+       assert.ok(!t.hint.includes(t.answer),label+" hint reveals "+t.answer)
+      }
+     }
+     checked++
+    }
+   }
+   if(checked>before)paths++
+  }
+  assert.ok(checked>=7322)
+  assert.ok(paths>=100)
+  const storage=plan(library.find(c=>c.id==="studio27").ci,26).tasks[0]
+  assert.equal(storage.answer,"07")
+  assert.ok(!storage.evaluate("7").ok)
  })
 }
