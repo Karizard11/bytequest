@@ -60,8 +60,8 @@ export function objectExercise(id,j,k,pair=false){
  const reset=method("reset","",String(j%3),true)
  const twice=method("repeat","n",(py?"self.":cpp?"this->":"this.")+update+"(n)",true)
  const tail=py?"":cpp?"\n};":"\n}"
- const actions=[look,look,look+preview,look+act,look+reset,look+act+preview,look+act+reset+preview,look+act+preview+twice]
- const active=[3,5,6,7].includes(k),forecast=[2,5,6,7].includes(k),clear=[4,6].includes(k)
+ const actions=[look,look,look+preview,look+act,look+reset,look+act+preview,look+act+reset+preview,look+act+preview+twice,look+preview+reset]
+ const active=[3,5,6,7].includes(k),forecast=[2,5,6,7,8].includes(k),clear=[4,6,8].includes(k)
  // A relay client needs a quote for two consecutive operations. Calling
  // preview for the first step reuses its rule without touching the receiver.
  const proposed=(py?"self.":cpp?"this->":"this.")+"preview(n)"
@@ -97,13 +97,14 @@ export function objectExercise(id,j,k,pair=false){
   }
   if(pair)probes.push([a+".previewPair(2, 5)",evaluate(j,evaluate(j,s,2),5)],[a+"."+read+"()",s])
   if(clear)probes.push([a+".reset()",j%3],[a+"."+read+"()",j%3])
+  if(k===8)probes.push([a+".preview("+m+")",evaluate(j,j%3,m)],[a+"."+read+"()",j%3])
   probes.push([b+"."+read+"()",m])
  }
  const requirements=py?"\\bself\\._"+field+"\\b":js?"#"+field+"\\s*[;=]":"\\bclass\\s+"+name+"\\b"
  const need=k===7?"(?=[\\s\\S]*"+requirements+")(?=[\\s\\S]*(?:self\\.|this\\.|this->)"+update+"\\s*\\()":requirements
- const sample=(head+(k<3?look:k===4?look+preview:look+act)+tail).replaceAll(name,"Example").replaceAll(field,"stored")
+ const sample=(head+(k<3||k===8?look:k===4?look+preview:look+act)+tail).replaceAll(name,"Example").replaceAll(field,"stored")
  const x=2+(j+k)%7,n=k+2,after=evaluate(j,x,n)
- const title=["Build an instance","Repair a read","Offer a preview","Remember a change","Reset one instance","Separate preview and commit","Protect two instances","Delegate an update"][k]
+ const title=["Build an instance","Repair a read","Offer a preview","Remember a change","Reset one instance","Separate preview and commit","Protect two instances","Delegate an update","Preview again after a reset"][k]
  const trace="Track each receiver separately. A preview calculates a possible next value. Only a committed change or a reset should replace the stored value."
  const prediction=k>=6?null:[rule+"\nA starts at "+x+", B at "+n+". "+[
   "Read A twice. What is its second value?","Change A once with n = 1. What does B report?","Preview n = "+n+" on A. What does A still store?",

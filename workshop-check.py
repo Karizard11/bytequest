@@ -15,10 +15,11 @@ portable="portable" in sys.argv
 series="series" in sys.argv or framework or portable
 cases=json.loads(subprocess.check_output(["node","relay.test.cjs" if relay else "series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--mixed" if mixed else "--cases"]))
 if mixed:
-    cases+=json.loads(subprocess.check_output(["node","field.test.cjs","--mixed"]))
+    for script in ["field.test.cjs","design.test.cjs"]:
+        cases+=json.loads(subprocess.check_output(["node",script,"--mixed"]))
 if series:
     cases=[t for t in cases if (85<=t["ci"]<100 if portable else 70<=t["ci"]<85 if framework else not 70<=t["ci"]<100)]
-assert len(cases)==(280 if mixed else 1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
+assert len(cases)==(442 if mixed else 1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
@@ -318,8 +319,11 @@ def play(p):
                 p.click("#continue26")
                 if p.locator("#try26").is_visible():
                     p.click("#try26")
+                if isinstance(forecast,dict):
+                    p.click(f'[data-choice26="{forecast["choice"]}"]')
+                    continue
                 if forecast is None:
-                    assert p.inner_text("#editor26 .cm-content").strip()
+                    assert bool(p.inner_text("#editor26 .cm-content").strip())==bool(t["current"]["start"])
                     write(t["current"]["answer"])
                 else:
                     assert not p.inner_text("#editor26 .cm-content").strip()
@@ -345,8 +349,9 @@ def play(p):
                 assert read("Part-1-Solution."+ext)==t["answer"].strip()
                 last=2+len(t["steps"])
                 assert read(f"Part-{last}-Solution."+ext)==t["current"]["answer"].strip()
-                if t["steps"]:
-                    assert "\nYour prediction\n"+t["steps"][0]+"\n" in read("Part-2-Prediction.txt")
+                for i,step in enumerate(t["steps"],2):
+                    if isinstance(step,str):
+                        assert "\nYour prediction\n"+step+"\n" in read(f"Part-{i}-Prediction.txt")
                 for extra in ["Inputs.txt","Inputs.json","Starting-data.sql","Starting-page.html"]:
                     if any(n.split("/")[-1]==extra for n in archive.namelist()):
                         assert read("Earlier-"+extra)

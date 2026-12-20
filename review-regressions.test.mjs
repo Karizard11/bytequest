@@ -465,8 +465,15 @@ test("HTML workshops, hints, prerequisites and five festival builds stay in sync
       anchors++;
       continue;
     }
-    assert.equal(q.tasks.length,1);
-    const [t]=q.tasks;
+    const mixed=r.j>0 && r.k===6;
+    assert.equal(q.tasks.length,mixed?2:1);
+    if(mixed){
+      assert.equal(q.tasks[0].file,"Prediction.txt");
+      assert.equal(q.tasks[0],r.foundation.recall);
+      assert.equal(q.tasks[0].evaluate(q.tasks[0].answer).ok,true);
+      assert.equal(q.tasks[0].evaluate("wrong answer").ok,false);
+    }
+    const t=q.tasks.at(-1);
     assert.equal(t.l.lang,"HTML");
     assert.ok(t.l.view && t.spec.html.length);
     assert.ok(t.hint && t.hint!==t.guide.trace);
@@ -521,8 +528,15 @@ test("CSS lessons keep visual references, earlier prerequisites and independent 
   for(const r of c.lessons.slice(0,100)){
     const q=plan(c.ci,r.p);
     if(q.legacy!=null){anchors++;continue}
-    assert.equal(q.tasks.length,1);
-    const [t]=q.tasks;
+    const mixed=r.j>0 && r.k===6;
+    assert.equal(q.tasks.length,mixed?2:1);
+    if(mixed){
+      assert.equal(q.tasks[0].file,"Prediction.txt");
+      assert.equal(q.tasks[0],r.foundation.recall);
+      assert.equal(q.tasks[0].evaluate(q.tasks[0].answer).ok,true);
+      assert.equal(q.tasks[0].evaluate("wrong answer").ok,false);
+    }
+    const t=q.tasks.at(-1);
     checkTarget(t);
     assert.equal(r.title,t.guide.title);
     assert.equal(r.skill.goal,t.topic);

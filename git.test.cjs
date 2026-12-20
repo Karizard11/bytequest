@@ -10,7 +10,7 @@ function bundle(contents){
 const {library,plan,projectChecks}=bundle("export * from './paths26'; export * from './project-checks'")
 const {checkGit,repository}=bundle("export * from './git-engine'")
 const course=library.find(c=>c.id==="gitops101")
-const task=n=>plan(course.ci,n-1).tasks[0]
+const task=n=>plan(course.ci,n-1).tasks.at(-1)
 const scene=n=>task(n).spec.git.fixtures[0]
 async function run(n,code){
   const r=await repository()

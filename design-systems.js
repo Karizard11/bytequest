@@ -33,7 +33,7 @@ export function capacityExercise(j,k){
   [name,expr,rule],
   ["errorPercent","x.requests?Math.round(errors*100/x.requests):0","percentage of requests refused, rounded to the nearest integer, zero for no requests"]
  ]
- const targets=[[0],[1],[2],[3],[4],[1,4],[2,3,4],[3,4,5]][k]
+ const targets=[[0],[1],[2],[3],[4],[1,4],[2,3,4],[3,4,5],[0,4]][k]
  const rules="A burst of x.requests arrives at once. x.hits are cached (1 ms each). Other requests occupy one of x.workers for x.ms milliseconds each. Up to x.queue extra jobs can wait. Refuse the rest. Charge 4 per worker, 1 per waiting slot and 2 per cache hit."
  const topic=rules+"\nWrite JavaScript solve(x). Return an object with these keys.\n"+targets.map(i=>statements[i][0]+" · "+statements[i][2]).join("\n")
  const program=ids=>{
@@ -53,6 +53,6 @@ export function capacityExercise(j,k){
   k===3?[name+" · A worker costs four credits. What costs the same?","Two cache hits","Three waiting slots","Four cache hits","Each hit costs two credits and one waiting slot costs one."]:null
  const probe={...records[0],...burst(records[0])}
  const edge=numbers(name+" · "+JSON.stringify(records[0])+". Predict "+rule+".",calculate(probe),idea)
- return {title:["Count misses","Repair admission","Count rejections","Budget credits","Repair "+name,"Combine two measures","Build the burst report","Report a new service level"][k],topic,idea,sample,trace,prediction,edge,answer,start,debug:k===1||k===4,
+ return {title:["Count misses","Repair admission","Count rejections","Budget credits","Repair "+name,"Combine two measures","Build the burst report","Report a new service level","Compare misses and performance"][k],topic,idea,sample,trace,prediction,edge,answer,start,debug:k===1||k===4,
   decision,l:{lang:"JavaScript"},spec:{webTest:{kind:"capacity",inputs:records,reference:answer}}}
 }

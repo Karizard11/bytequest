@@ -42,7 +42,7 @@ function describe(py,[shape,r,h,n,,x,y,z,w,a,d,,,color]){
 export function modelExercise(id,j,k){
  const py=id==="blender"
  const [name,note,parts]=builds[j]
- const sets=[[0],[1],[0,1],[2],[0,2],[1,2,3],[0,1,2,3],[0,1,2,3]]
+ const sets=[[0],[1],[0,1],[2],[0,2],[1,2,3],[0,1,2,3],[0,1,2,3],[0,3]]
  const pieces=sets[k].map(i=>parts[i].slice())
  const move=py?1:-1
  if(k===7)pieces.forEach(s=>s[5]+=move*2)
@@ -59,7 +59,7 @@ export function modelExercise(id,j,k){
  const trace="For a box, its top is the centre height plus half of its scaled height. For a sphere, add the radius. Drag the preview to check the spacing."
  const height=2+j,centre=k+1
  const prediction=k>=6?null:[(py?"Z":"Y")+" is up. A unit cube is centred at height "+centre+" and scaled vertically by "+height+". What height is its "+(k%2?"bottom":"top")+" face?",centre+(k%2?-1:1)*height/2,trace]
- const title=name+" · "+["Place the base","Repair elevation","Combine two parts","Restore width","Assemble a pair","Add the details","Build the whole scene","Relocate the model"][k]
+ const title=name+" · "+["Place the base","Repair elevation","Combine two parts","Restore width","Assemble a pair","Add the details","Build the whole scene","Relocate the model","Position two separated parts"][k]
  return {title,topic,decision,start,answer,sample,trace,idea,prediction,debug:k===0||k===1||k===3,
   edge:numbers((py?"Blender":"Three.js")+" · "+name+" · A sphere is at height "+height+" with radius 2. How high is its bottom?",height-2,trace),
   l:{lang:py?"Python":"JavaScript",view:true,model:true,science:py?"blender":null},spec:{model:pieces}}

@@ -32,7 +32,7 @@ for(let n=0;n<5;n++){
   add("festival "+n,t.answer,t.spec);
   add("festival "+n+" unfinished","<h1>Festival</h1>",t.spec,"reject");
 }
-const check=(n,src,expect)=>add("alternative "+n,src,plan(2,n-1).tasks[0].spec,expect);
+const check=(n,src,expect)=>add("alternative "+n,src,plan(2,n-1).tasks.at(-1).spec,expect);
 check(16,"<OL><li>Queue<li>Scan<li>Board</OL>");
 check(35,"<input name=reply id=x required type=email><label for=x>Reply</label>");
 check(35,"<input name=reply type=email required placeholder=Reply>","Name the");
@@ -62,7 +62,7 @@ console.log(JSON.stringify({tests,runner,frame}));
 data = json.loads(payload)
 with tempfile.NamedTemporaryFile(suffix=".html") as host, sync_playwright() as pw:
     webkit = "webkit" in sys.argv
-    browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel="chrome")
+    browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
     page = browser.new_page(offline=not webkit)
     # WebKit also blocks file navigation in offline mode.
     page.route("http://**/*", lambda route: route.abort())

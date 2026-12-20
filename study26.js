@@ -370,7 +370,7 @@ export function workshop({
         exampleJob?.cancel();
         if(!example.open || closed || !example.isConnected)return;
         const host=example.querySelector("div");
-        const run=exampleJob=executeLesson(host,t.l,guide.sample,{});
+        const run=exampleJob=executeLesson(host,t.l||{lang:"HTML",view:true},guide.sample,{});
         host.querySelector("iframe").title="Worked example";
         const result=await run.result;
         if(!closed && !result.canceled)example.querySelector("small").textContent=result.error||result.output||"";

@@ -5,7 +5,7 @@ const mod={exports:{}}
 const result=buildSync({stdin:{resolveDir:process.cwd(),contents:"export * from './paths26';export * from './project-checks';export * from './ops-engine'"},platform:"browser",format:"cjs",write:false,bundle:true})
 new Function("module","exports",result.outputFiles[0].text)(mod,mod.exports)
 const {library,plan,projectChecks,checkOps,simulate}=mod.exports
-const task=(ci,p)=>plan(ci,p-1).tasks[0]
+const task=(ci,p)=>plan(ci,p-1).tasks.at(-1)
 function outcome(ci,p,i=0,src){
   const t=task(ci,p),{mode,fixtures}=t.spec.ops
   return simulate(mode,src||t.answer,fixtures[i]).state

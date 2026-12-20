@@ -32,8 +32,8 @@ function retry(guess,exact,hint){
  if(/^-?\d+(\.\d+)?$/.test(exact)&&!Number.isFinite(Number(guess)))return "Enter just the numeric result. Leave out labels, code and units."
  return hint
 }
-export function predict(guide,[source,answer,why]){
- const exact=String(answer),hint=traceHint(source)
+export function predict(guide,[source,answer,why],hint=traceHint(source)){
+ const exact=String(answer)
  return {lab:true,guide,caption:"Trace the example",file:"Prediction.txt",source,answer:exact,start:"",
   customHint:"Type the predicted result. Use a new line for each printed line.",hint,why,
   evaluate(value){

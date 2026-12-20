@@ -142,7 +142,7 @@ export function changeExercise(id,j,k){
   fn+" · "+note+" What should the revised policy return for "+JSON.stringify(records[check[0]])+"?",
   check[1],check[2],check[3]??(Number.isFinite(Number(check[1]))?String(Number(check[1])+1)===check[2]?String(Number(check[1])-1):String(Number(check[1])+1):"undefined"),idea
  ]:null
- const title=["Extend the rule","Replace a stale rule","Add a new policy","Restore the earlier requirement","Introduce the final override","Combine two changes","Accept the full change request","Retire the second policy"][k]
+ const title=["Extend the rule","Replace a stale rule","Add a new policy","Restore the earlier requirement","Introduce the final override","Combine two changes","Accept the full change request","Retire the second policy","Combine the first and final rules"][k]
  const trace="Start at x."+field+". Track value after each line. Retest an ordinary input and one that activates the new rule."
  const row=records[duplicate?2:k%records.length]
  const prediction=k>=6?null:[sample+"\nWhat does solve("+JSON.stringify(row)+") return? Use compact JSON, including quotes around text.",forecasts[id][j][0][k],

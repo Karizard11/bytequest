@@ -36,7 +36,7 @@ for(let n=0;n<5;n++){
   }
 }
 const check=(n,src,expect)=>{
-  const [t]=plan(3,n-1).tasks;
+  const t=plan(3,n-1).tasks.at(-1);
   add("variation "+n,src,t.l,t.spec,expect);
 };
 check(4,"article {color:#0000ff}");
@@ -60,7 +60,7 @@ console.log(JSON.stringify({tests,runner,frame}));
 data = json.loads(payload)
 with tempfile.NamedTemporaryFile(suffix=".html") as host, sync_playwright() as pw:
     webkit = "webkit" in sys.argv
-    browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel="chrome")
+    browser = pw.webkit.launch() if webkit else pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
     page = browser.new_page(offline=not webkit)
     # WebKit also blocks file navigation in offline mode.
     page.route("http://**/*", lambda route: route.abort())

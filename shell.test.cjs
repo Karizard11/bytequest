@@ -8,7 +8,7 @@ const mod={exports:{}};
 new Function("module","exports","require",bundle("export * from './paths26'; export * from './shell'; export * from './project-checks'; export * from './repair-dock'; export * from './learning'; export * from './voyage'"))(mod,mod.exports,require);
 const {library,plan,runShell,checkShell,cronError,projectChecks,restoreVoyage,recordTask,taskId,repairSession}=mod.exports;
 const linux=library.find(c=>c.id==="linux");
-const task=n=>plan(linux.ci,n-1).tasks[0];
+const task=n=>plan(linux.ci,n-1).tasks.at(-1);
 const worker={};
 let response;
 new Function("self","Sk","postMessage","require",bundle("import './sandbox'"))(worker,require("skulpt"),r=>response=r,require);

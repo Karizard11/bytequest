@@ -450,3 +450,13 @@ Each field course adds nine exercises with an empty editor. The audit gained 135
 - All 280 mixed exercises accepted the reference answers and rejected a partial solution from an earlier lesson. Both browsers completed a lesson per course and checked the 32 downloads, including separate instructions and fixtures for both steps. The full suite passed.
 
 Next, extend mixed practice to the design and workflow courses, including two-instance behavior, composition, frame-by-frame state and acceptance tests.
+
+## Twenty-seventh delivery · Complete mixed practice across 110 paths
+
+Lesson seven now includes a previous chapter in every path. The 50 paths with coding practice have 442 extra blank exercises. The other 60 paths have 540 typed recalls. Each path has nine except for JavaScript and C#, whose earlier chapters keep their own foundations. These changes preserve the number of lessons and the eight original audit standards.
+
+- Added 162 exercises across 18 design and AI paths. Learners test state after a reset, combine policies, update a scene or validate a public record against missing, altered, reordered and additional fields. The earlier task has its own example and export. All 442 coding recalls passed in the browser workers and rejected a partial or earlier answer. Chromium and WebKit each completed a lesson and inspected the ZIP in every one of the 50 paths.
+- Added 90 earlier predictions across Python, HTML, CSS, SQL, Linux, Git, DevOps, containers, infrastructure and reliability. The executable checks verify 45 examples with Python, SQLite, a shell and browser observations. The other 45 are short authored scenarios. Both browsers checked the ten lesson flows at 390 pixels. HTML and CSS preview tests each passed in both engines.
+- There are now 7,412 typed predictions. The threshold remains unchanged and none of the 745 eligible chapters meets it. Automated coverage does not establish classroom outcomes. The new regression test checks the order, type and blank start of every earlier-chapter step.
+
+Next, keep the same audit and extend transfer practice beyond the existing 330 changed relay briefs. Prioritize new requirements that reject a previous answer. The 770 unchanged projects still provide a blank rebuild and a chapter question. Continue to test the original solution, the new contract, an incorrect implementation and the actual offline game. Full Unreal integration, native installers, screen reader testing and learner trials remain open.

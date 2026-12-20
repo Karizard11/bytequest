@@ -1,3 +1,4 @@
+import {addBasicsRecall} from "./basics-recall"
 import {installSeries} from "./series-course"
 import {installDesign} from "./design-course"
 import {installBatch} from './workshop-batch'
@@ -106,6 +107,7 @@ export function organise(library,plan){
   installBatch(c)
   installDesign(c)
   installSeries(c)
+  addBasicsRecall(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

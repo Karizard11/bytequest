@@ -11,14 +11,23 @@ for(const c of library.filter(c=>designIds.includes(c.id))){
  for(const r of c.lessons.slice(0,100)){
   if(!r.foundation)continue
   const tasks=plan(c.ci,r.p).tasks
-  records.push({...common,p:r.p,task:tasks.at(-1),steps:tasks.slice(0,-1)})
+  const prior=tasks.find(t=>t.priorChapter)
+  records.push({...common,p:r.p,task:tasks.at(-1),steps:tasks.slice(prior?1:0,-1),prior})
  }
  for(let n=0;n<5;n++){
   const checks=projectChecks(c,n)
   records.push({...common,p:n+100,task:checks.at(-1),steps:[],index:checks.length-1})
  }
 }
-if(process.argv.includes("--cases")){
+const mixed=records.filter(item=>item.prior)
+if(process.argv.includes("--mixed")){
+ process.stdout.write(JSON.stringify(mixed.map(({id,ci,p,task,prior,steps})=>{
+  const previous=records.find(row=>row.id===id&&row.p===p-10).task
+  return {id,ci,p,answer:prior.answer,l:prior.l,spec:prior.spec,topic:prior.topic,start:previous.answer,
+   current:{topic:task.topic,answer:task.answer,start:task.start},
+   steps:steps.map(t=>t.choices?{choice:t.choices.indexOf(t.answer)}:t.answer)}
+ })))
+}else if(process.argv.includes("--cases")){
  process.stdout.write(JSON.stringify(records.map(({task,steps,...row})=>({...row,l:task.l,answer:task.answer,start:task.start,spec:task.spec,lab:task.lab,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer)}))}))))
 }else{
  const worker={}
@@ -60,6 +69,29 @@ if(process.argv.includes("--cases")){
     assert.ok(!a.evaluate(a.answer.replace("missing unknown","missing guess")).ok,id+j)
     assert.ok(!a.evaluate(a.answer.replace("keep ","keep internal ")).ok,id+j)
    }
+  }
+ })
+ test("162 mixed design exercises reject last chapter’s single solution",async()=>{
+  assert.equal(mixed.length,162)
+  for(const {id,p,prior:t,ci} of mixed){
+   const label=id+" "+p
+   assert.equal(plan(ci,p).tasks[0],t)
+   assert.equal(t.priorChapter,Math.floor(p/10))
+   assert.equal(p%10,6)
+   assert.equal(t.start,"",label)
+   assert.ok(t.topic&&!t.topic.includes("undefined")&&t.hint&&t.why,label)
+   assert.ok(!records.some(r=>r.id===id&&r.task.answer===t.answer),label)
+   if(library[ci].ai){
+    const solve=new Function(t.answer+";return solve")()
+    const inputs=t.spec.webTest.inputs
+    assert.equal(inputs.length,12)
+    assert.deepEqual(inputs.map(solve),inputs.map((_,i)=>i<2),label)
+   }
+   if(t.l.model)continue
+   const wrong=records.find(row=>row.id===id&&row.p===p-10).task.answer
+   const result=await run(t,t.answer)
+   assert.ok(!result.error,label+" "+result.error)
+   assert.ok((await run(t,wrong)).error,label)
   }
  })
  for(const id of designIds)test(id+" · exercises, counterexamples and capstones",async()=>{

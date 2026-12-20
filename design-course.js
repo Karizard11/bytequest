@@ -4,7 +4,7 @@ import {changeExercise} from "./design-changes"
 import {capacityExercise} from "./design-systems"
 import {gameExercise} from "./design-game"
 import {modelExercise} from "./design-models"
-import {workflowExercise,workflowCheck,workflows} from "./design-workflows"
+import {recordReview,workflowExercise,workflowCheck,workflows} from "./design-workflows"
 import {predict} from "./workshop-common"
 import {workshopFiles} from "./workshop-batch"
 
@@ -37,6 +37,11 @@ export function installDesign(c){
   const rows=c.lessons.slice(j*10,j*10+10).filter(r=>r.kind!=="Existing")
   rows.forEach((r,k)=>{
    const work=c.ai?workflowExercise(c,j,k):prepare(c,j,k)
+   if(j>0&&r.p%10===6){
+    const prior=c.ai?recordReview(c.id,j-1):prepare(c,j-1,8).task
+    const caption="Revisit chapter "+j+" · "+c.units[j-1].title
+    work.recall={...prior,caption,priorChapter:j,guide:{...prior.guide,title:caption}}
+   }
    if(!c.ai)r.title=c.units[j].title+" · "+work.guide.title
    r.info=[work.guide.sample,work.guide.trace]
    r.foundation={...work,requires:r.p?[r.p]:[]}

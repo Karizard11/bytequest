@@ -55,7 +55,8 @@ async function main(){
       if(t.start)assert.ok((await run(t,t.start)).error,"Broken starter passed "+n)
       if(r.foundation.prediction){
         predictions++
-        const [p]=q.tasks
+        const p=q.tasks.at(-2)
+        if(r.foundation.recall)assert.equal(q.tasks[0].file,"Prediction.txt")
         assert.equal(p.choices.length,3)
         assert.equal(new Set(p.choices).size,3)
         const [result]=db.exec(r.foundation.prediction.sql)

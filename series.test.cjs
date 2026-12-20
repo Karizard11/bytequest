@@ -139,6 +139,33 @@ if(!process.argv.includes("--cases")){
   assert.equal(scaffolds,320)
   assert.equal(debug,680)
  })
+ test("All 110 paths revisit earlier work before the current task",()=>{
+  let code=0,typed=0
+  for(const c of library){
+   const seen=new Set()
+   const begin=c.id==="js"?6:c.id==="cs"?4:1
+   for(let j=begin;j<10;j++){
+    const p=j*10+6,prior=c.lessons[p].foundation.recall
+    const model=plan(c.ci,p)
+    assert.equal(model.revision,"mixed1",c.id+" "+p)
+    assert.ok(prior&&prior===model.tasks[0]&&model.tasks.length>1)
+    assert.notEqual(model.tasks.at(-1),prior)
+    assert.equal(prior.start,"")
+    if(prior.priorChapter){
+     code++
+     assert.equal(prior.priorChapter,j)
+     assert.ok(prior.application&&prior.topic&&prior.hint)
+    }else{
+     typed++
+     assert.equal(prior.file,"Prediction.txt")
+     assert.ok(!seen.has(prior.source),c.id+" "+p)
+     seen.add(prior.source)
+    }
+   }
+  }
+  assert.equal(code,442)
+  assert.equal(typed,540)
+ })
  test("Typed prediction feedback and hints keep the explanation for after submission",()=>{
   let checked=0,paths=0
   for(const c of library){
@@ -162,8 +189,8 @@ if(!process.argv.includes("--cases")){
    }
    if(checked>before)paths++
   }
-  assert.ok(checked>=7322)
-  assert.ok(paths>=100)
+  assert.ok(checked>=7412)
+  assert.equal(paths,110)
   const storage=plan(library.find(c=>c.id==="studio27").ci,26).tasks[0]
   assert.equal(storage.answer,"07")
   assert.ok(!storage.evaluate("7").ok)

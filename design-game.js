@@ -16,7 +16,7 @@ const levels=[
 ]
 export function gameExercise(j,k){
  const [name,rule,logic,idea]=levels[j]
- const use=k!==0,score=[2,3,5,6,7].includes(k),cost=[4,5,6,7].includes(k),bonus=k===7
+ const use=k!==0,score=[2,3,5,6,7].includes(k),cost=[4,5,6,7,8].includes(k),bonus=k===7||k===8
  const inputs=[
   [0,[1,1,1,1,1,1,1,-1,-1,-1,1,-1,-1,-1,-1]],[6,[-1,1,1,-1,-1,-1,-1,1,1,1,1]],
   [4,[1,1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1]],[1,[-1,-1,1,1,1,1,1,1,1]]
@@ -43,6 +43,6 @@ export function gameExercise(j,k){
   ["From 3, try to cross a closed bridge. Final tile?",3],["With checkpoint 2, step onto 5. Final tile?",2],["Trigger a flash and spend two turns away. Flash left?",1],
   ["At 0, move left, left, right. New bumps?",2],["Reach the finish twice with the key. Total new points?",5]
  ]
- return {title:["Stay on the board","Wire the "+name,"Count moves","Fix the blocked step","Drain energy","Track both counters","Replay the level","Add a recharge tile"][k],
+ return {title:["Stay on the board","Wire the "+name,"Count moves","Fix the blocked step","Drain energy","Track both counters","Replay the level","Add a recharge tile","Recharge without counting moves"][k],
   topic,idea,decision,sample,trace,answer,start,prediction,edge:numbers(...questions[j],idea),debug:k===0||k===3,l:{lang:"JavaScript"},spec:{webTest:{kind:"game",reference:answer,inputs}}}
 }

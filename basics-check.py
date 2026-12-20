@@ -1,0 +1,125 @@
+"""Check earlier predictions and complete a mixed lesson in each of ten courses."""
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import zipfile
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parent
+source="""
+const m={exports:{}}
+new Function("module","exports","require",require("esbuild").buildSync({
+ stdin:{contents:"export * from './paths26';export * from './basics-recall'",resolveDir:process.cwd()},
+ platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
+const {library,plan,recallExamples}=m.exports
+const rows=Object.entries(recallExamples).flatMap(([id,examples])=>{
+ const c=library.find(c=>c.id===id)
+ return examples.map((row,j)=>{
+  const p=16+j*10,lesson=c.lessons[p]
+  const {tasks}=plan(c.ci,p),t=tasks[0]
+  if(t!==lesson.foundation.recall||!t.evaluate(t.answer).ok||t.evaluate("wrong").ok)throw Error(id+" "+p)
+  return {id,p,ci:c.ci,row,steps:tasks.map(x=>({answer:x.answer,choice:x.choices?.indexOf(x.answer)}))}
+ })
+})
+process.stdout.write(JSON.stringify(rows))
+"""
+rows=json.loads(subprocess.check_output(["node","-e",source],cwd=root))
+assert len(rows)==90
+
+def check_examples(page):
+    db=sqlite3.connect(":memory:")
+    db.executescript("""CREATE TABLE trips(id INTEGER, pilot TEXT, hours INTEGER, zone TEXT);
+      INSERT INTO trips VALUES(1,'Mia',2,'E'),(2,'Kai',5,'E'),(3,'Mia',5,'W'),(4,NULL,1,'W');""")
+    count=0
+    for t in rows:
+        kind=t["id"]
+        code=t["row"][0]
+        expected=t["steps"][0]["answer"]
+        if kind in ["py","linux"]:
+            with TemporaryDirectory() as tmp:
+                command=[sys.executable,"-I","-c"] if kind=="py" else ["/bin/sh","-c"]
+                result=subprocess.check_output(command+[code],cwd=tmp,text=True,timeout=10).strip()
+        elif kind=="sql":
+            result=db.execute(code).fetchone()[0]
+        elif kind=="html":
+            page.set_content(code)
+            result=page.evaluate(t["row"][-1])
+        elif kind=="css":
+            page.set_content('<style>'+code+'</style><section style="width:400px"><div id="box" aria-expanded="true"><a href="#"></a><span></span></div></section>')
+            result=page.evaluate("""key=>{
+              const box=document.querySelector("#box")
+              if(key==="child")return box.firstChild.getBoundingClientRect().width
+              if(key==="width")return box.getBoundingClientRect().width
+              if(key==="link")return getComputedStyle(box.firstChild).fontWeight
+              return parseFloat(getComputedStyle(box)[key])
+            }""",t["row"][-1])
+        else:
+            continue
+        assert str(result)==expected,(kind,t["p"],result,expected)
+        count+=1
+    db.close()
+    assert count==45
+    print(count,"examples matched Python, shell, SQLite, HTML and CSS execution")
+
+def play(page):
+    def write(text):
+        page.click("#editor26 .cm-content")
+        page.keyboard.press("ControlOrMeta+a")
+        page.keyboard.insert_text(text)
+    for t in rows:
+        if t["p"]!=16:
+            continue
+        print("Recall",t["id"],flush=True)
+        page.click("#courses")
+        page.click(f'[data-course="{t["ci"]}"]')
+        page.click(f'[data-pos26="{t["p"]}"]')
+        for index,step in enumerate(t["steps"]):
+            if page.locator("#try26").is_visible():
+                page.click("#try26")
+            if index==0:
+                assert "Recall" in page.inner_text("#challenge26 h2")
+                write("wrong")
+                page.click("#check26")
+                assert page.inner_text("#feedback26").strip() and not page.locator("#continue26").count()
+                if len(step["answer"])>=3:
+                    assert step["answer"] not in page.inner_text("#feedback26")
+            if "choice" in step:
+                page.click(f'[data-choice26="{step["choice"]}"]')
+            else:
+                write(step["answer"])
+                page.click("#check26")
+            page.wait_for_selector("#continue26")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            if index+1<len(t["steps"]):
+                page.click("#continue26")
+        with page.expect_download() as outgoing:
+            page.click("#export26")
+        with zipfile.ZipFile(outgoing.value.path()) as archive:
+            assert archive.testzip() is None
+            name=next(n for n in archive.namelist() if n.endswith("Part-1-Prediction.txt"))
+            assert "\nYour prediction\n"+t["steps"][0]["answer"]+"\n" in archive.read(name).decode().replace("\r\n","\n")
+
+with sync_playwright() as pw:
+    webkit="webkit" in sys.argv
+    browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
+    p=browser.new_page(viewport={"width":390,"height":844},offline=not webkit,reduced_motion="reduce")
+    errors=[]
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
+    p.set_default_timeout(12000)
+    try:
+        check_examples(p)
+        p.goto((root.parent/"outputs"/"ByteQuest.html").as_uri(),timeout=90000)
+        p.wait_for_selector("#predict")
+        play(p)
+        assert not errors,errors
+        print("All ten mixed lessons passed")
+    except Exception:
+        print(errors[:3],p.inner_text("body")[-360:])
+        raise
+    finally:
+        p.context.close()
+        browser.close()

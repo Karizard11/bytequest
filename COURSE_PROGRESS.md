@@ -10,11 +10,11 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 
 ## Mixed practice
 
-Lesson seven brings back previous chapters in 82 paths. Across 32 paths, 280 exercises ask learners to write code using an earlier skill. Another 450 exercises in 50 paths ask learners to predict a result. These are steps inside existing lessons. The count excludes other review activities.
+Lesson seven brings back previous chapters in 110 paths. Across 50 paths, 442 exercises ask learners to write code using an earlier skill. Another 540 exercises in 60 paths ask learners to predict a result. These are steps inside existing lessons. The count excludes other review activities.
 
 ## Prediction variety
 
-The 7,322 typed predictions include 450 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
+The 7,412 typed predictions include 540 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
 
 **No chapter reached the repetition threshold out of 745 eligible chapters.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.
 

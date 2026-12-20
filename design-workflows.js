@@ -120,6 +120,26 @@ function assistantTask(id,j,k){
    return {ok,bars,preview:outputs.map(row=>row.error||row.text).join("\n"),error:ok?"":"Compare the selected fields, missing value and format on both records."}
   }}
 }
+// A public record must survive reordering, but fail on a missing,
+// altered or unexpected field. Test each possible omission separately.
+export function recordReview(id,j){
+ const {fields,record,action}=fixtures(id,j)
+ const inputs=[record,Object.fromEntries(Object.entries(record).reverse()),
+  {...record,internal:""},{...record,note:"extra"}]
+ for(const key of fields){
+  const {[key]:value,...rest}=record
+  inputs.push(rest,{...record,[key]:typeof value==="number"?String(value):"changed"})
+ }
+ const checks=fields.map(key=>"x."+key+" === "+JSON.stringify(record[key]))
+ const answer="function solve(x) {\n  return Object.keys(x).length === "+fields.length+" &&\n    "+checks.join(" &&\n    ")+";\n}"
+ const idea="A public copy must preserve each approved value and leave out every extra field. Key order can change."
+ const sample="function solve(x) {\n  return Object.keys(x).length === 1 && x.zone === 'A';\n}"
+ const trace="Check the number of keys and compare each required value with ===. A numeric string is different from a number."
+ const topic="Write JavaScript solve(x). Check this "+action+" record. Return true only for the same keys with the same values and types in any order. Reject missing keys and all additional keys, even if empty.\n"+JSON.stringify(record)
+ return {topic,answer,start:"",l:{lang:"JavaScript"},why:idea,hint:trace,
+  guide:{idea,sample,trace},spec:{workshopId:id,ext:"js",blind:true,webTest:{kind:"js",inputs,reference:answer}},application:true}
+}
+
 function verifier(id,j,k){
  const {fields,record}=fixtures(id,j)
  const key=fields[(j+(k===6?1:0))%4]
