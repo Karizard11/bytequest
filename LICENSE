@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-This licence covers ByteQuest's own code, lessons and artwork. Third-party
-components bundled with ByteQuest keep their own licences. These include the
-language runtimes (for example the PHP runtime, which is GPL-2.0-or-later),
-the Python packages, editor libraries and fonts. The build collects their
-licence texts into the game's credits from science/notices.txt,
-science/studio-notices.txt and each npm package listed in package-lock.json.

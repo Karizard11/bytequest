@@ -44,7 +44,7 @@ ByteQuest runs as a single offline web page in Chrome, Edge, Safari or Firefox. 
 
 ## Licence
 
-ByteQuest is free and open source under the [MIT licence](LICENSE). Teachers, schools and anyone else can use it, share it, adapt the lessons and build on it. Bundled third-party components keep their own licences, which are listed in the game's credits.
+ByteQuest is free and open source under the [MIT licence](LICENSE). Teachers, schools and anyone else can use it, share it, adapt the lessons and build on it. The MIT licence covers ByteQuest's own code, lessons and artwork. Bundled third-party components keep their own licences. These include the language runtimes (the PHP runtime is GPL-2.0-or-later), the Python packages, editor libraries and fonts. The build collects their licence texts into the game's credits from `science/notices.txt`, `science/studio-notices.txt` and each npm package in `package-lock.json`.
 
 ---
 
