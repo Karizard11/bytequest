@@ -3,9 +3,9 @@ const fs=require("node:fs"),path=require("node:path"),os=require("node:os")
 const {spawnSync}=require("node:child_process")
 const {buildSync}=require("esbuild")
 const m={exports:{}}
-const src=buildSync({stdin:{contents:"export * from './voyage';export * from './paths26';export * from './studio-dotnet';export * from './project-checks'",resolveDir:__dirname},platform:"node",bundle:true,write:false})
+const src=buildSync({stdin:{contents:"export * from './project-relay';export * from './voyage';export * from './paths26';export * from './studio-dotnet';export * from './project-checks'",resolveDir:__dirname},platform:"node",bundle:true,write:false})
 new Function("module","exports","require",src.outputFiles[0].text)(m,m.exports,require)
-const {tours,kitFiles,library,plan,projectChecks,netImports,declarations,netProject,nativeRun,nativeSolution}=m.exports
+const {relayItem,tours,kitFiles,library,plan,projectChecks,netImports,declarations,netProject,nativeRun,nativeSolution}=m.exports
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"bytequest-dotnet-"))
 function run(program,shouldPass){
  fs.writeFileSync(path.join(tmp,"Program.cs"),program)
@@ -31,6 +31,18 @@ try{
     tests.push(nativeRun([[setup,want]],sample,c.id+" prediction "+p))
     count++
    }
+  }
+  for(const r of c.lessons.slice(0,c.mainCount).filter(r=>r.foundation?.mode==="Mini-project")){
+   const t=relayItem(c,r).model.tasks[0]
+   if(!t.spec.decision)throw Error("Missing relay decision "+r.key)
+   tests.push(nativeSolution(c.id,t.spec.replay,t.answer,c.id+" relay "+r.j))
+   for(const wrong of [plan(c.ci,r.p).tasks[0].answer,require("./relay-errors.cjs").nearMiss(c.id,r.j,t.answer)]){
+    // A compiler failure is not a useful negative control. Require the
+    // well-formed program to fail specifically on a wrong output.
+    const check=nativeSolution(c.id,t.spec.replay,wrong,"Incorrect")
+    tests.push('try {\n'+check+'\n} catch (Exception e) when (e.Message.StartsWith("Incorrect input ")) { return; } throw new Exception("Missed incorrect output");')
+   }
+   count+=t.spec.replay.length
   }
   // Separate local functions keep the generated IL methods small.
   let program=netImports+tests.map((body,i)=>"void Case"+i+"(){\n"+body+"\n}\nCase"+i+"();").join("\n")+"\n"+declarations[c.id]

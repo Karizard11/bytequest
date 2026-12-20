@@ -12,6 +12,10 @@ import {ownerLab} from "./port-owners"
 // Each fixture supplies real source declarations, observed fields and a small
 // API. The native suite executes those declarations with the same submissions.
 const families={...mobile,...systems,...services}
+export function portInput(id,j,i){
+ const {setup,values}=families[id].build(j,i)
+ return [setup,values]
+}
 const special={studio33:pomLab,studio34:junitLab,studio36:ownerLab,studio45:phpLab}
 export const portBuilders={...Object.fromEntries(Object.keys(families).map(id=>[id,project])),...special}
 function project(c,j,k){

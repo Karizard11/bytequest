@@ -78,6 +78,11 @@ def workers(p):
             if(t.relay){
               const wrong=t.old||"incomplete"
               if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])
+              if(t.spec.decision){
+                const near=await run(t.near)
+                if(!t.spec.decision.some(label=>near.error?.includes(label)))
+                  errors.push([label,"near miss needs a line-specific diagnostic",near.error])
+              }
               if(t.old && t.spec.probes){
                 // A faulty preview can return a plausible number while mutating the receiver.
                 const change=t.answer.match(/(?:self\.|this\.|this->)#?\w+\s*=\s*initial/)[0]
@@ -282,7 +287,12 @@ def play_relay(p):
         if t.get("old"):
             submit(t["old"])
             p.wait_for_function("!document.querySelector('#check26').disabled")
-            if t["spec"].get("fieldLab",{}).get("report"):
+            if t["spec"].get("decision"):
+                assert "Line " in p.inner_text("#feedback26") or "extra output" in p.inner_text("#feedback26")
+                submit(t["near"])
+                p.wait_for_function("!document.querySelector('#check26').disabled")
+                assert any(label in p.inner_text("#feedback26") for label in t["spec"]["decision"]),p.inner_text("#feedback26")
+            elif t["spec"].get("fieldLab",{}).get("report"):
                 assert "dictionary" in p.inner_text("#feedback26")
             else:
                 assert "previewPair(n, m)" in p.inner_text("#feedback26"),p.inner_text("#feedback26")

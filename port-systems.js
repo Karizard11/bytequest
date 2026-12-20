@@ -1,6 +1,6 @@
 // Explicit, reproducible datasets avoid wall-clock timing and nondeterministic
 // scheduling in the browser. Native projects exercise the language primitives.
-const data=[[3,8,2],[8,8,1],[9,6,4],[0,5,3],[5,7,3]]
+const data=[[3,8,2],[8,8,1],[9,6,4],[0,5,3],[5,7,3],[4,8,2],[7,8,1]]
 const rows=(idea,setup,values,...parts)=>({idea,setup,values,parts})
 const CPP=`#include <algorithm>
 #include <array>
@@ -234,7 +234,7 @@ function rust(j,i){
    ["Length of the slice","view.len()"],["First borrowed element","view[0]"],["Sum of the borrowed elements","view[0] + view[1]"],["Whether the first element matches the middle of the owner","view[0] == counts[1]"])
  }
  if(j===5||j===8){
-  const raw=(j===5?["3","x","9","-1","7"]:["0","8","","5","no"])[i]
+  const raw=(j===5?["3","x","9","-1","7","4","7"]:["0","8","","5","no","4","9"])[i]
   const parsed=raw!==""&&Number.isInteger(Number(raw)),ok=parsed&&+raw>=0&&+raw<=cap
   return lab(j===5?"The question-mark operator exits early on parse failure. A number outside the permitted range is a different error.":"Test borrowed text without consuming the string. Separate the empty string, the exact fit and nonnumeric input from the zero case.",
    'let raw="'+raw+'";\nlet result=read(raw,limit);',

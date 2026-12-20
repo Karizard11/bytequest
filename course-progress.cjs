@@ -39,18 +39,24 @@ if(left.size)throw Error("Assign the new paths to a work group · "+[...left.key
 // outputs can be intentional, for example when demonstrating invariants.
 function predictionReview(){
   const bundle=require("esbuild").buildSync({
-    stdin:{contents:"export * from './paths26'",resolveDir:process.cwd()},
+    stdin:{contents:"export * from './paths26';export * from './project-relay'",resolveDir:process.cwd()},
     platform:"node",bundle:true,write:false,
   }).outputFiles[0].text
   const target={exports:{}}
   new Function("module","exports","require",bundle)(target,target.exports,require)
-  const {library,plan}=target.exports
+  const {library,plan,relayItem}=target.exports
+  let projects=0,changed=0,complete=0
   const findings=[]
   const typedPaths=new Set(),codingPaths=new Set()
   let eligible=0,flagged=0,total=0,recalls=0,coding=0
   for(const course of library){
+    let count=0,changes=0
     const chapters=Array.from({length:10},()=>new Map())
     for(const row of course.lessons.slice(0,course.mainCount)){
+      if(row.foundation?.mode==="Mini-project"){
+        count++
+        if(relayItem(course,row).model.mode==="New brief")changes++
+      }
       if(row.kind==="Existing")continue
       for(const task of plan(course.ci,row.p).tasks){
         if(task.priorChapter&&task.application){
@@ -66,6 +72,9 @@ function predictionReview(){
         frequencies.set(key,(frequencies.get(key)||0)+1)
       }
     }
+    projects+=count
+    changed+=changes
+    if(count&&changes===count)complete++
     const hits=[]
     chapters.forEach((frequencies,j)=>{
       const counts=[...frequencies.values()]
@@ -83,6 +92,8 @@ function predictionReview(){
   return [
     "## Mixed practice","",
     "Lesson seven brings back previous chapters in "+new Set([...typedPaths,...codingPaths]).size+" paths. Across "+codingPaths.size+" paths, "+coding+" exercises ask learners to write code using an earlier skill. Another "+recalls+" exercises in "+typedPaths.size+" paths ask learners to predict a result. These are steps inside existing lessons. The count excludes other review activities.","",
+    "## Project Relay","",
+    "**"+changed+" of "+projects.toLocaleString("en-US")+" practice projects have a new brief.** Every chapter has a changed requirement in "+complete+" of "+library.length+" paths. The remaining "+(projects-changed)+" ask for a rebuild from memory with the original requirements. These optional rounds do not affect the course audit or lesson credit.","",
     "## Prediction variety","",
     "The "+total.toLocaleString("en-US")+" typed predictions include "+recalls+" explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?","",
     (flagged?"**"+flagged+" of "+eligible+" eligible chapters across "+findings.length+" paths need a closer look.**":"**No chapter reached the repetition threshold out of "+eligible+" eligible chapters.**")+" This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.","",

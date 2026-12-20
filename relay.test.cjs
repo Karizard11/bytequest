@@ -1,3 +1,4 @@
+const {nearMiss}=require("./relay-errors.cjs")
 const assert=require("node:assert/strict")
 const {test}=require("node:test")
 const {buildSync}=require("esbuild")
@@ -11,13 +12,13 @@ const all=library.flatMap(c=>projects(c).map(r=>({c,r,item:relayItem(c,r),origin
 if(process.argv.includes("--cases")){
  process.stdout.write(JSON.stringify(all.map(({c,r,item,original})=>{
   const t=item.model.tasks[0]
-  return {ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+  return {near:t.spec.decision?nearMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
  })))
 }else{
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
   assert.equal(all.length,1100)
   assert.equal(new Set(all.map(x=>x.r.key)).size,1100)
-  const reports=new Set(),pairs=new Set()
+  const reports=new Set(),pairs=new Set(),decisions=new Set()
   for(const {c,r,item,original} of all){
    const [t]=item.model.tasks
    assert.equal(item.key,r.key)
@@ -27,7 +28,25 @@ if(process.argv.includes("--cases")){
    assert.equal(new Set(item.edge.slice(1,4)).size,3,r.key)
    assert.ok(item.edge[4]?.trim(),r.key)
    assert.equal(item.edge.slice(1,4).every(x=>String(x).length>0),true)
-   if(t.spec.fieldLab?.report){
+   if(t.spec.decision){
+    decisions.add(c.id)
+    const {decision,replay,blind}=t.spec
+    assert.equal(item.model.mode,"New brief")
+    assert.equal(blind,true)
+    assert.ok(t.topic.includes("seven inputs"))
+    assert.doesNotMatch(t.topic,/download|exported/i,r.key)
+    assert.equal(replay.length,7)
+    assert.equal(new Set(replay.map(([setup])=>setup)).size,7,r.key)
+    assert.equal(new Set(decision).size,2)
+    assert.equal(original.spec.decision,undefined)
+    assert.notEqual(nearMiss(c.id,r.j,t.answer),t.answer)
+    assert.notEqual(t.answer,original.answer)
+    assert.ok(replay.every(([,out])=>out.split("\n").length===2))
+    for(const [i,label] of decision.entries()){
+     assert.ok(t.topic.includes("\n"+(i+1)+". "+label))
+     assert.ok(new Set(replay.map(([,out])=>out.split("\n")[i])).size>=2,r.key+" constant "+label)
+    }
+   }else if(t.spec.fieldLab?.report){
     reports.add(c.id)
     const lab=t.spec.fieldLab
     assert.equal(lab.cases.length,3)
@@ -64,7 +83,8 @@ if(process.argv.includes("--cases")){
   }
   assert.equal(reports.size,27)
   assert.equal(pairs.size,6)
-  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,330)
+  assert.equal(decisions.size,15)
+  assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,480)
  })
  test("Every prediction offers a safe retry, saves once and separates assisted correction from credit",()=>{
   for(const {item} of all){

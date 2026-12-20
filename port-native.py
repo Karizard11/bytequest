@@ -11,10 +11,10 @@ root = Path(__file__).resolve().parent
 source = """
 const m={exports:{}}
 const src=require('esbuild').buildSync({stdin:{contents:
- "export * from './paths26'; export * from './workshop-batch'; export * from './voyage'",
+ "export * from './project-relay'; export * from './paths26'; export * from './workshop-batch'; export * from './voyage'",
  resolveDir:process.cwd()},platform:"node",bundle:true,write:false})
 new Function("module","exports","require",src.outputFiles[0].text)(m,m.exports,require)
-const {library,plan,workshopFiles,kitFiles,tours}=m.exports
+const {library,relayItem,plan,workshopFiles,kitFiles,tours}=m.exports
 const result=[]
 for(const id of JSON.parse(process.argv[1])){
  const course=library.find(c=>c.id==="studio"+id)
@@ -44,11 +44,15 @@ for(const id of JSON.parse(process.argv[1])){
   result.push({id,position:0,files:kitFiles(id-1,kit.script),file:kit.file})
   continue
  }
- for(const k of (process.argv[2]==="all"?Array.from({length:10},(_,j)=>j):[9])){
-  const p=k*10+9,t=plan(course.ci,p).tasks.at(-1)
+ const relay=process.argv[2]==="relay"
+ for(const k of (relay||process.argv[2]==="all"?Array.from({length:10},(_,j)=>j):[9])){
+  const p=k*10+9,original=plan(course.ci,p).tasks.at(-1)
+  const t=relay?relayItem(course,course.lessons[p]).model.tasks[0]:original
+  if(relay&&!t.spec.decision)throw Error("Missing relay decision "+id+"."+p)
   const file="Part-1-Solution."+t.spec.ext
-  const bad=plan(course.ci,p-(id===36?3:1)).tasks.at(-1).answer
-  result.push({id,position:p+1,file,bad,files:{...workshopFiles(t,t.answer),[file]:t.answer}})
+  const bad=relay?original.answer:plan(course.ci,p-(id===36?3:1)).tasks.at(-1).answer
+  const near=relay?require("./relay-errors.cjs").nearMiss(course.id,k,t.answer):undefined
+  result.push({id,position:p+1,file,bad,near,files:{...workshopFiles(t,t.answer),[file]:t.answer}})
  }
 }
 process.stdout.write(JSON.stringify(result))
@@ -79,26 +83,31 @@ def inspect(job):
             original=job["files"][job["file"]]
             job["bad"]=original.replace(*mutations[path-31])
             assert original!=job["bad"],path
-        if "bad" in job:
-            Path(cwd,job["file"]).write_text(job["bad"],encoding="utf8")
+        for mistake in ("bad","near"):
+            if mistake not in job:
+                continue
+            Path(cwd,job["file"]).write_text(job[mistake],encoding="utf8")
             bad=run()
             assert bad.returncode and any(reason in bad.stderr+bad.stdout for reason in
                 ("Expected ","differs from the brief","escaped detection","AssertionError")),error(bad)
-        print(path,step,"passed", "and rejected wrong implementation" if "bad" in job else "",flush=True)
+        print(path,step,"passed", "and rejected original and near miss" if "near" in job else
+              "and rejected wrong implementation" if "bad" in job else "",flush=True)
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("tracks",nargs="*",type=int,default=list(range(31,46)))
-    cli.add_argument("--mode",choices=["sample","all","kits","forecasts"],default="sample")
+    cli.add_argument("--mode",choices=["sample","all","kits","forecasts","relay"],default="sample")
     cli.add_argument("--jobs",type=int,default=1)
     args=cli.parse_args()
-    if args.mode=="forecasts":
+    if args.mode in ("forecasts","relay"):
         allowed=[31,32,35,37,38,39,40,41,42,43,44]
+        if args.mode=="relay":
+            allowed.append(45)
         if args.tracks==list(range(31,46)):
             args.tracks=allowed
         if not set(args.tracks)<=set(allowed):
-            cli.error("The forecasts mode covers expression labs in Studio "+str(allowed))
+            cli.error(args.mode+" covers Studio "+str(allowed))
     data=json.loads(subprocess.check_output(["node","-e",source,json.dumps(args.tracks),args.mode],cwd=root))
-    assert len(data)==len(args.tracks)*(10 if args.mode in ("all","forecasts") else 1)
+    assert len(data)==len(args.tracks)*(10 if args.mode in ("all","forecasts","relay") else 1)
     with ThreadPoolExecutor(args.jobs) as pool:
         list(pool.map(inspect,data))

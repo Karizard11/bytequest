@@ -1,7 +1,11 @@
 import {groups,instructions,lab} from "./series-lab"
-const data=[["Bay","3",8],["East","bad",4],["Pier","0",5],["Dock","8",8],["West","11",6]]
-function context(j,i){
+const data=[["Bay","3",8],["East","bad",4],["Pier","0",5],["Dock","8",8],["West","11",6],["Lake","-1",7],["Cove","7",8]]
+function fields(i){
  const [port,raw,limit]=data[i],n=Number(raw),parsed=Number.isInteger(n),valid=parsed&&n>=0&&n<=limit,free=valid?limit-n:null
+ return {port,raw,limit,n,parsed,free,valid}
+}
+function context(j,i){
+ const {port,raw,limit,n,parsed,free,valid}=fields(i)
  const prefix='declare(strict_types=1);\n$port="'+port+'"; $raw="'+raw+'"; $limit='+limit+';\n'
  const lab=(idea,extra,...parts)=>({idea,setup:prefix+extra,parts})
  const load='$n=filter_var($raw,FILTER_VALIDATE_INT);\n'
@@ -30,6 +34,9 @@ function context(j,i){
  default:return lab("Simulate an event intake request. A valid input includes zero and the exact capacity. Build the status, response and audit record from one decision.",seats+'$left=seats($raw,$limit);',
   ["Status 422 for invalid data, 201 otherwise","$left===null ? 422 : 201",valid?201:422],["JSON object with port then free","json_encode(['port'=>$port,'free'=>$left])",JSON.stringify(payload)],["Audit label PORT:raw using uppercase port",'strtoupper($port).":".$raw',port.toUpperCase()+":"+raw],["One if the valid trip is full, zero otherwise","(int)($left===0)",+(free===0)])
  }
+}
+export function phpInput(j,i){
+ return [context(j,i).setup,fields(i)]
 }
 export function phpLab(c,j,k){
  const ids=groups[k],{idea,parts}=context(j,0)

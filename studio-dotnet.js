@@ -134,10 +134,13 @@ const datasets=[
  ["Hill",9,8,9,"2025-01-10",null,"GET","/book",1],
  ["East",-1,5,0,"2024-02-28","  ","POST","/other",5],
  ["Bay",4,4,5,"2026-04-02","Kay","POST","/book",1],
- ["Dock",0,6,-1,"2025-10-11","Lee","POST","/book",0]
+ ["Dock",0,6,-1,"2025-10-11","Lee","POST","/book",0],
+ // Extra relay inputs include an exact fit and a valid party on the wrong path.
+ ["Lake",2,7,3,"2024-02-29"," Li ","POST","/book",3],
+ ["Hill",7,9,2,"2024-12-31","A","GET","/other",4]
 ]
 const q=JSON.stringify
-function makeInput(id,i){
+export function makeInput(id,i){
  const [Port,Aboard,limit,Party,Day,note,Method,Path,free]=datasets[i]
  const counts=[Party,0,-1,limit+1,free,2],array='int[] counts = {' + counts.join(",") + '};'
  if(id==="studio28"){

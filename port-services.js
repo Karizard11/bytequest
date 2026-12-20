@@ -1,6 +1,6 @@
 // Browser observations model one request or context lifetime. The download
 // builds the same setup against EF with SQLite, Hibernate with H2 or Spring MVC.
-const inputs=[[3,8],[8,8],[0,7],[10,7],[1,5]]
+const inputs=[[3,8],[8,8],[0,7],[10,7],[1,5],[4,8],[7,8]]
 const efImports=`using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System;`
@@ -263,7 +263,7 @@ Receipt empty=mapper.readValue(mvc.perform(get("/seats")).andReturn().getRespons
  'var call=mvc.perform(post("/book").contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsBytes(new Party(n)))).andReturn();\nvar response=call.getResponse();',
  {[http]:status,"call.getResolvedException() != null":status===409},
  ["Response status",http],["Whether an exception was handled","call.getResolvedException() != null"],["Whether the response indicates conflict",http+" == 409"],["Whether any client error occurred",http+" >= 400"])
- if(j===8)return lab("Use MockMvc to exercise real binding and JSON conversion in the exported project. Check both content type and response data so a status alone cannot mask a wrong result.",
+ if(j===8)return lab("MockMvc exercises request binding and JSON conversion. Check both content type and response data so a status alone cannot mask a wrong result.",
  get+"\n"+body,{[http]:200,...read,'response.getContentType().startsWith("application/json")':true},
  ["Status",http],["Whether this is JSON",'response.getContentType().startsWith("application/json")'],["Decoded available count","body.free()"],["Decoded fit decision","body.fits()"])
  return lab("Compose the listing and booking contracts. A zero occupancy is valid when reading the list but a booking must request a positive group.",

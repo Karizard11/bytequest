@@ -1,3 +1,4 @@
+import {decisionError} from "./scenario-runner"
 // Interpreter for the printed C# expressions used by the three Studio tracks.
 // Parse only the small teaching grammar. No source is evaluated as JavaScript.
 const priority={"??":1,"||":2,"&&":3,"==":4,"!=":4,"<":5,">":5,"<=":5,">=":5,"+":6,"-":6,"*":7,"/":7,"%":7}
@@ -185,6 +186,7 @@ export function checkDotnet(code,spec){
   for(const [i,[setup,expected,fixture]] of spec.replay.entries()){
    const actual=runDotnet(code,fixture)
    if(!i)output=actual
+   if(!spec.practice&&actual!==expected&&spec.decision)return {output:actual,error:"Input "+(i+1)+" · "+decisionError(spec.decision,expected,actual)+"\n"+setup}
    if(!spec.practice&&actual!==expected)return {output:actual,error:"Input "+(i+1)+" · "+setup+"\nExpected\n"+expected+"\nReceived\n"+actual}
   }
   return {output,error:""}

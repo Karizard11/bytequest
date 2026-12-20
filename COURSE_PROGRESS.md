@@ -12,6 +12,10 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 
 Lesson seven brings back previous chapters in 110 paths. Across 50 paths, 442 exercises ask learners to write code using an earlier skill. Another 540 exercises in 60 paths ask learners to predict a result. These are steps inside existing lessons. The count excludes other review activities.
 
+## Project Relay
+
+**480 of 1,100 practice projects have a new brief.** Every chapter has a changed requirement in 48 of 110 paths. The remaining 620 ask for a rebuild from memory with the original requirements. These optional rounds do not affect the course audit or lesson credit.
+
 ## Prediction variety
 
 The 7,412 typed predictions include 540 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
