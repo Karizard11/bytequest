@@ -24,7 +24,7 @@ const rule=(selector,props)=>selector+" {\n  "+props.split("; ").join(";\n  ")+"
 function targetSpec(target,checks,breakpoints=[]){
   return {css:{target,checks,breakpoints}};
 }
-const thresholds={36:[640],39:[600],40:[600,1000],80:[600],85:[532],90:[532]};
+const thresholds={36:[640],39:[600],40:[600,1000],80:[600],85:[532],90:[532],100:[640]};
 function lab(n,title,why,requires,fixture,idea,sample,trace,topic,hint,answer,checks,start=""){
   const guide={title,idea,sample,trace};
   const mode=n%10===0?"Mini-project":start?"Debug":n%10===7?"Mixed review":"Write";
@@ -447,12 +447,39 @@ lab(99,"Protect a second toolbar line",
  [C(".toolbar","display flex-wrap align-items fits "+gaps),big(".toolbar","fits")],
  ".toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; }");
 const tools=".toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }";
+const workshopPage=`<main>
+  <form class="toolbar">
+    <h1>Trips</h1>
+    <label>Seats <input type="number" name="seats" min="1" max="6" value="1"></label>
+    <button type="reset" data-action>Reset</button>
+    <span class="badge">Live</span>
+  </form>
+  <div class="board">
+    <section><h2>Bay</h2><p>09:00 · East pier</p>
+      <details><summary>Boarding</summary>Use gate A.</details>
+    </section>
+    <section><h2>Oak</h2><p>11:00 · West pier</p>
+      <details><summary>Boarding</summary>Use gate B.</details>
+    </section>
+  </div>
+</main>`
 lab(100,"Workshop toolbar",
-  "The toolbar can adapt to the available space while keeping each control reachable. Check how the focus ring follows the actions after wrapping.",[75,94,97,99],toolbar,
- "Treat layout, state and input as parts of one interface.",".tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n.tag { border-radius: 10px; }","Test the keyboard action after the layout works at every size.",
- "Use a wrapping horizontal flex .toolbar with centred items, space-between, 12px gaps and 16px padding. Make .badge navy with white text and 12px corners. Add a keyboard-only 3px solid navy button outline offset 3px. Fit double text.","Check the phone with large text, then Tab to Filter and inspect its focus values.",
- tools+"\n.badge { background: navy; color: white; border-radius: 12px; }\n"+focusRule,
- [C(".toolbar","display flex-direction flex-wrap align-items justify-content "+gaps),C(".toolbar",pad),C(".badge","color background-color "+corners),C("button","outline-style"),focus(),big(".toolbar","fits")]);
+  "Change --ink in one place and both route headings and the badge follow. Try opening each boarding note, then change the seat count and use Reset.",[40,75,94,97,99],workshopPage,
+ "Style a travel page that adapts to different widths. A traveller should be able to read both departures, change a seat count and open the boarding details using the keyboard.",".tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n.tag { border-radius: 10px; }","Test the keyboard action after the layout works at every size.",
+ "Build a responsive departure board with a wrapping toolbar, keyboard focus and a shared theme colour.","Start with the narrow layout. Then test the two columns at the breakpoint and Tab to Reset to see the focus ring.",
+ "body { --ink: navy; }\n"+tools+
+ "\n.badge { background: var(--ink); color: white; border-radius: 12px; }\nh2 { color: var(--ink); }\n"+
+ ".board { display: grid; grid-template-columns: 1fr; gap: 12px; }\n@media (min-width: 640px) { .board { grid-template-columns: 1fr 1fr; } }\n"+focusRule,
+ [C(".toolbar","display flex-direction flex-wrap align-items justify-content "+gaps),C(".toolbar",pad),C(".badge","color background-color "+corners),C("button","outline-style"),focus(),big(".toolbar","fits"),
+  C("body","defines-ink"),C(".board",grid),C("h2","color"),C("h2","color","theme"),C(".badge","background-color","theme"),big(".board","fits")]);
+const finalPage=workshops.get(100)
+finalPage.revision="tripPage1"
+finalPage.task.requirements=[
+ "Use a wrapping horizontal flex .toolbar with centred items, space-between, 12px gaps and 16px padding. Make .badge navy with white text and 12px corners. Add a keyboard-only 3px solid navy button outline offset 3px. Fit double text.",
+ "On body, define --ink as navy. Use var(--ink) for the badge background and both h2 text colours. The check changes --ink to test both connections.",
+ "Give .board a grid with 12px gaps. Show one column below 640px and two equal columns from 640px.",
+ "Try Reset and both boarding summaries using the keyboard. Use 200% text to check the layout."
+]
 
 // Each pair of chapters ends with an independent island noticeboard brief.
 const bulletin='<article class="notice"><h2>Extra evening ferry from East Landing</h2><p>Tickets at the harbour office.</p></article>';

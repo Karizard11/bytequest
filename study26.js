@@ -116,7 +116,7 @@ export function workshop({
       "Module " + (r.j + 1) + "  /  " + u.title,
       r.title,
       "",
-      ...tasks.flatMap((t, n) => [clean(t.prompt || (t.file==="Prediction.txt"?t.caption+"\n"+t.source:t.caption)), saved(n) ?? t.answer, clean(t.why), ""]),
+      ...tasks.flatMap((t, n) => [clean(t.prompt || (t.file==="Prediction.txt"?t.caption+"\n"+t.source:t.caption)), ...(t.requirements?[t.topic,...t.requirements]:[]), saved(n) ?? t.answer, clean(t.why), ""]),
     ];
     const files = { "Review.txt": report.join("\n") };
     tasks.forEach((t, n) => {
@@ -143,7 +143,7 @@ export function workshop({
         setup=sqlSeed(t.spec)+"\n";
         if(t.spec?.change)example="\nSELECT * FROM "+t.spec.change.table+" ORDER BY id;";
       }
-      if(t.spec?.css)files["Part-"+(n+1)+".html"]=cssDocument(t.l.fixture,"Part-"+(n+1)+"-Solution.css");
+      if(t.spec?.css || (c.id==="css" && t.l?.lang==="CSS" && t.l.fixture))files["Part-"+(n+1)+".html"]=cssDocument(t.l.fixture,"Part-"+(n+1)+"-Solution.css");
       if(t.l?.lang==="HTML" && (saved(n) ?? t.answer)?.includes("gem.svg"))files["gem.svg"]=gem;
       if(t.spec?.stdin)files["Sample-input.txt"]=t.spec.stdin[0][0].join("\n")+"\n";
       if (t.l?.lang === "JavaScript" && r.foundation) {
@@ -473,8 +473,8 @@ export function workshop({
             : t.spec.shell ? "Check script starts fresh on three sets of files. Output, errors, status, folders and file changes all count."
             : c.id==="sql" && t.l.lang==="SQL" && ["change","query"].includes(t.spec.mode) ? "Try SQL uses a fresh copy of the starting tables. It costs no attempts. Check SQL tests your solution on multiple datasets."
             : t.l.lang==="SQL" ? (t.spec.change?"This temporary database resets on every run. The lab shows the table automatically.":"Inspect the starting tables above. Run your query to compare rows across datasets.")
-            : t.spec.css ? "Compare your page with the target below. Run your CSS to inspect the result at all three widths."
-            : t.spec.html ? "Run your page to check its structure and accessibility. Try local links and controls in the preview."
+            : t.spec.css ? "Try CSS to compare your draft with the target at three widths without spending an attempt."
+            : t.spec.html ? "Try HTML to test your links and controls without spending an attempt. Check HTML also checks structure and accessibility."
             : t.spec.crewAssignment ? "Keep print available for the next step. Spaces around = are optional."
             : t.spec.capacity ? "The last check changes the limit to 12. Use your named constant so the calculation adapts."
             : t.spec.stdin ? "Try your own replies or run all "+t.spec.stdin.length+" checks to complete this lesson."
@@ -488,14 +488,25 @@ export function workshop({
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="nudge26" aria-controls="hintText26">Nudge · Free</button><button class="subtle" id="hint26" aria-controls="hintText26">Hint · ½ XP</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26" aria-live="polite"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
-      if(c.id==="sql" && t.l?.lang==="SQL" && ["change","query"].includes(t.spec.mode)){
+      if(t.requirements){
+        const list=document.createElement("ul")
+        for(const requirement of t.requirements){
+          const item=document.createElement("li")
+          item.textContent=requirement
+          list.append(item)
+        }
+        host.querySelector(".bar26").before(list)
+      }
+      const draftKind=c.id==="sql" && t.l?.lang==="SQL" && ["change","query"].includes(t.spec.mode) ? "SQL" :
+        (c.id==="html"||c.id==="css") && t.l?.view ? t.l.lang : null
+      if(draftKind){
         const button=document.createElement("button")
         button.className="subtle"
-        button.id="trySql26"
-        button.textContent="Try SQL"
+        button.id="tryDraft26"
+        button.textContent="Try "+draftKind
         button.onclick=()=>run(true)
         $("check26").before(button)
-        $("check26").textContent="Check SQL"
+        $("check26").textContent="Check "+draftKind
         if(t.sqlExperiment){
           const panel=document.createElement("details")
           panel.className="review"
@@ -666,10 +677,11 @@ export function workshop({
       src = ed.state.doc.toString();
     if(t.file==="Prediction.txt"&&!src.trim())return feedback("Enter your guess before checking it.");
     const trialButton = $("trial26");
-    const sqlButton = $("trySql26");
-    const preview = trial === true && (!!trialButton || !!sqlButton || !!t.spec?.browserLab);
+    const draftButton = $("tryDraft26");
+    const preview = trial === true && (!!trialButton || !!draftButton || !!t.spec?.browserLab);
     let spec=t.spec, program=src;
-    if(preview&&(sqlButton||t.spec.browserLab))spec={...spec,preview:true};
+    if(preview && draftButton && t.l.view)spec=t.spec.css ? {css:t.spec.css,practice:true} : {};
+    else if(preview&&(draftButton||t.spec.browserLab))spec={...spec,preview:true};
     else if(preview){
       const lines=$("replies26").value.split("\n");
       if(spec.stdin)spec={previewInput:lines};
@@ -699,7 +711,7 @@ export function workshop({
     } else {
       busy = true;
       $("check26").disabled = true;
-      if(sqlButton)sqlButton.disabled=true;
+      if(draftButton)draftButton.disabled=true;
       if(trialButton)trialButton.disabled=$("replies26").disabled=true;
       feedback(preview ? "Trying your input…" : "Running lesson checks…");
       job?.cancel();
@@ -766,14 +778,14 @@ export function workshop({
       if (closed) return;
       busy = false;
       $("check26").disabled = false;
-      if(sqlButton)sqlButton.disabled=false;
+      if(draftButton)draftButton.disabled=false;
       if(trialButton)trialButton.disabled=$("replies26").disabled=false;
       if (src !== ed.state.doc.toString())
         return feedback("Your code changed during the run. Check the new version.");
     }
     if (preview) {
-      if(sqlButton){
-        feedback(error || "Practice only. Review the result below. Choose Check SQL to submit your solution.")
+      if(draftButton){
+        feedback(error || "Practice only. Review the result below. Choose Check "+t.l.lang+" to submit your solution.")
         if(narrow.matches)$("feedback26").scrollIntoView({block:"nearest"})
         return
       }

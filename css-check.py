@@ -23,6 +23,7 @@ for(const r of c.lessons.slice(0,c.mainCount)){
   }else for(const t of q.tasks){
     if(t.l?.lang!=="CSS")continue;
     add(n+" answer",t.answer,t.l,t.spec);
+    add(n+" draft",".test { color:red }",t.l,t.spec.css?{css:t.spec.css,practice:true}:{});
     if(r.foundation){
       add(n+" unrelated",".elsewhere { color: tomato; }",t.l,t.spec,"reject");
       if(t.start.trim())add(n+" repair",t.start,t.l,t.spec,"reject");
@@ -51,6 +52,13 @@ check(40,".board {display:grid;gap:12px;grid-template-columns:1fr} @media(min-wi
 check(75,"button {outline:3px solid navy;outline-offset:3px}","outline-style");
 check(75,"button:focus-visible {outline:solid #000080 3px;outline-offset:3px}");
 check(96,"button{transition:background-color 0s}","no-preference");
+const page=plan(3,99).tasks.at(-1)
+check(100,page.answer.replaceAll("var(--ink)","navy"),"Changed --ink")
+check(100,page.answer.replace("--ink: navy;","").replaceAll("var(--ink)","var(--ink, navy)"),"missing --ink")
+check(100,page.answer.replace("640px","641px"),"At 640px")
+check(100,page.answer.replace("640px","639px"),"Below 639px")
+check(100,page.answer.replace("navy","rgb(0 0 128)"))
+add("ungraded comparison",".board { display:block }",page.l,{...page.spec,practice:true},"")
 const [final]=projectChecks(c,4);
 add("missing filter",final.answer.split("body:has")[0],final.l,final.spec,"Ferries");
 const frame=build({entryPoints:["frame.js"],format:"iife"});

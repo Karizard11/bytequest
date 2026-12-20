@@ -79,7 +79,7 @@ Python passes all nine automated teaching checks. The full test suite now enforc
 
 Wrote 208 hints and 208 explanations for successful submissions. Git learners check the index, working files, history and release labels. Linux learners inspect paths, streams, process lists, scripts and reports. Each lesson looks up its feedback by title. Tests verify that the actual hint function returns each clue, that it omits the full answer and that no two lessons in a course share a hint or success explanation. Both simulators passed their 104 exercises and five capstone stages. Python, Git and Linux now have all nine teaching checks enforced by `npm test`.
 
-### Next teaching work
+### Checkpoint after Batch F
 
 The shared structural audit remains green on 110 courses. The stricter scan still finds 1,550 possible teaching-order issues across 83 courses. Check the HTML, CSS, SQL and Debugging examples first. The word “with” in a question, for example, can mean plain English or a Python statement. Review the actual exercise and its prerequisites before changing it.
 
@@ -100,3 +100,17 @@ Try SQL now runs an ungraded draft on the starting records for all 82 editor wor
 Lesson 46 lets learners run the inner query and its outer filter separately. Lesson 98 compares actual SQLite plans before and after an index. An index on the wrong column is a useful experiment. The plan shows how SQLite accesses the data and does not measure elapsed time.
 
 All 406 worker submissions passed, including resets, alternative indexes, invalid statements and original graded submissions. Chromium and WebKit at 390 and 1280 pixels checked the comparison, verified unchanged progress and completed the graded pilot query. The full suite passed.
+
+## Batch I · HTML and CSS practice
+
+The 78 HTML and 78 CSS editor workshops now offer an ungraded preview. A draft can be incomplete and does not consume an attempt or mark a lesson complete. The CSS comparison workshops retain phone, tablet and desktop frames and let learners inspect differences between their computed styles and the target. The final eight CSS labs also export a matching HTML file beside the learner’s stylesheet.
+
+CSS 100 extends the toolbar into a departure board. ByteQuest supplies the HTML, including two boarding panels, a labelled seat control and a reset button. The learner writes a responsive layout, focus indicator and shared colour rule. The checks resize on both sides of 640 pixels, simulate a new theme colour and check for overflow at double text size. Existing completion keys stay in place. A separate draft key keeps the older toolbar solution out of this changed exercise.
+
+Chromium and WebKit each passed 342 HTML and 346 CSS preview cases. The walkthroughs checked ungraded drafts, the completed project, native controls and the downloadable HTML, CSS and brief. The tests include fixed colours that look right until the theme changes and breakpoints that miss by one pixel.
+
+### Next teaching work
+
+Six core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Across the catalogue, the stricter review reports 1,535 possible teaching-order issues across 79 paths, 8,827 repeated explanations, 3,202 repeated hint introductions, 6,672 long goal lines, 921 repeated chapter openings and 4,111 possible repetitive coding tasks. These are overlapping review candidates. The scanner cannot establish that a beginner will understand the material.
+
+Next priorities are practical JavaScript past lesson 100, Debugging 51–100, and the AI mini-builds in the review. Continue checking teaching order as each course changes.

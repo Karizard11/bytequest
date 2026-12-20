@@ -69,6 +69,59 @@ def verify(page):
         assert text in read(".missionExample pre")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         click("#courses")
+    click('[data-course="2"]')
+    click('[data-pos26="3"]')
+    click("#try26")
+    click("#editor26 .cm-content")
+    page.keyboard.press("ControlOrMeta+a")
+    page.keyboard.insert_text("<h2>Preview only</h2>")
+    before=record()
+    click("#tryDraft26")
+    page.wait_for_function("document.querySelector('#feedback26').innerText.includes('Practice only')")
+    assert page.frame_locator("#previewPane iframe").locator("h2").inner_text()=="Preview only"
+    assert before==record() and not page.locator("#continue26").is_visible()
+    click("#courses")
+    click('[data-course="3"]')
+    click('[data-pos26="99"]')
+    assert "--sea" in read("#teach26")
+    click("#try26")
+    assert "var(--ink)" in read("#challenge26")
+    click("#editor26 .cm-content")
+    page.keyboard.insert_text(".board { display: block }")
+    before=record()
+    click("#tryDraft26")
+    page.wait_for_function("document.querySelector('#feedback26').innerText.includes('Practice only')")
+    assert before==record() and not page.locator("#continue26").is_visible()
+    assert page.locator(".cssMismatch").count()>0
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    click("#editor26 .cm-content")
+    page.keyboard.press("ControlOrMeta+a")
+    page.keyboard.insert_text("""body { --ink: navy }
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:16px }
+.badge { background:var(--ink); color:white; border-radius:12px }
+h2 { color:var(--ink) }
+.board { display:grid; grid-template-columns:1fr; gap:12px }
+@media (min-width:640px) { .board { grid-template-columns:repeat(2,1fr) } }
+button:focus-visible { outline:3px solid navy; outline-offset:3px }""")
+    click("#check26")
+    page.wait_for_selector("#continue26")
+    frame=page.frame_locator('iframe[title="Phone CSS preview"]')
+    frame.locator("input").fill("3")
+    frame.locator("button").click()
+    assert frame.locator("input").input_value()=="1"
+    frame.locator("summary").first.click()
+    assert frame.locator("details[open]").count()==1
+    with page.expect_download() as download:
+        click("#export26")
+    with zipfile.ZipFile(download.value.path()) as archive:
+        assert archive.testzip() is None
+        def content(name):
+            return archive.read(next(n for n in archive.namelist() if n.endswith(name))).decode()
+        assert 'href="Part-1-Solution.css"' in content("Part-1.html")
+        assert '<button type="reset"' in content("Part-1.html")
+        assert "repeat(2,1fr)" in content("Part-1-Solution.css")
+        assert "640px" in content("Review.txt")
+    click("#courses")
     click('[data-course="8"]')
     click('[data-pos26="97"]')
     click("#try26")
@@ -76,7 +129,7 @@ def verify(page):
     click("#editor26 .cm-content")
     page.keyboard.insert_text("CREATE INDEX by_zone ON flights(zone);\nSELECT hours FROM flights WHERE zone = 'Ice';")
     before=record()
-    click("#trySql26")
+    click("#tryDraft26")
     page.wait_for_selector("#previewPane .indexComparison")
     assert "SCAN flights" in read(".indexComparison")
     assert "SEARCH flights USING INDEX by_zone" in read(".indexComparison")

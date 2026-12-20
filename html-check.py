@@ -23,6 +23,7 @@ for(const r of c.lessons.slice(0,c.mainCount)){
   }else for(const t of q.tasks){
     if(t.l?.lang!=="HTML")continue;
     add(n+" answer",t.answer,t.spec);
+    add(n+" draft","<p>Work in progress</p>",{});
     if(t.start.trim())add(n+" repair",t.start,t.spec,"reject");
     if(r.foundation)add(n+" empty page","<p>unfinished</p>",t.spec,"reject");
   }

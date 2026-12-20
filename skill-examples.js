@@ -77,6 +77,8 @@ teach("css/95", ".photo { position: relative; z-index: 2; }\n.tag { position: re
   "Imagine these two neighbours overlap in the same stacking context. The tag covers the photo because 3 is higher than 2. The numbers control which sits in front.")
 teach("css/97", ".stamp { margin-left: 8px; }",
   "The gap goes outside the stamp’s left edge. If the stamp has a border, the gap is on the far side of that border.")
+teach("css/100", "body { --sea: teal; }\n.title { color: var(--sea); }\n.flag { background: var(--sea); }",
+  "The two dashes start a custom property. The body gives it a value that its children inherit. var reads that value. Switch teal to purple and both the title text and flag background change together.")
 teach("css/104", ".badge { --accent: teal;\n  border: 2px solid var(--accent); }",
   "Two dashes begin a name you choose. The first line stores teal under that name. Read var(--accent) as ‘use the value stored here’. Changing teal to red changes the border.")
 teach("css/106", ".label { padding-top: 6px; }",

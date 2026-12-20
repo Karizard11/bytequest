@@ -15,6 +15,7 @@ export function cssDocument(fixture,file){
 
 function measure(el,key){
   const rect=el.getBoundingClientRect();
+  if(key==="defines-ink")return getComputedStyle(el).getPropertyValue("--ink").trim() ? "defined" : "missing --ink";
   if(key==="outer-width")return Math.round(rect.width*10)/10+"px";
   if(key==="outer-height")return Math.round(rect.height*10)/10+"px";
   if(key==="fits")return el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1 ? "fits" : "overflows";
@@ -41,6 +42,11 @@ function states(style,css,checks){
   style.textContent=css;
   capture("");
   // Simulate user preferences without changing the device or stealing keyboard focus.
+  if(checks.some(c=>c[2]==="theme")){
+    document.body.style.setProperty("--ink","rebeccapurple","important");
+    capture("Changed --ink · ","theme");
+    document.body.style.removeProperty("--ink");
+  }
   if(checks.some(c=>c[2]==="filter")){
     const menu=document.querySelector("select");
     menu.selectedIndex=1;
@@ -86,7 +92,7 @@ function equivalent(a,b){
   const px=/^-?[\d.]+px$/;
   return px.test(a)&&px.test(b)&&Math.abs(parseFloat(a)-parseFloat(b))<0.1;
 }
-export function inspectCss(style,code,{target,checks,preview}){
+export function inspectCss(style,code,{target,checks,preview,practice}){
   document.head.querySelector("style").textContent=cssBase;
   const freeze=document.createElement("style");
   freeze.textContent="*{animation-name:none!important}";
@@ -106,6 +112,6 @@ export function inspectCss(style,code,{target,checks,preview}){
     show(e.data.cssTarget);
   });
   const failed=rows.find(row=>!row.pass);
-  const error=failed ? failed.selector+" · "+failed.key+" is "+(failed.actual||"unset")+". Aim for "+(failed.target||"unset")+"." : "";
+  const error=failed&&!practice ? failed.selector+" · "+failed.key+" is "+(failed.actual||"unset")+". Aim for "+(failed.target||"unset")+"." : "";
   parent.postMessage({error,rows,width:innerWidth},"*");
 }

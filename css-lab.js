@@ -1,9 +1,9 @@
 const presets=[["Phone",360],["Tablet",768],["Desktop",1200]];
 
 // Each frame has a real CSS viewport. Only the outer display is scaled to fit.
-export function cssLab(host,lesson,code,{css,preview=false},execute){
+export function cssLab(host,lesson,code,{css,preview=false,practice=false},execute){
   const screens=[...presets];
-  if(!preview)for(const point of css.breakpoints){
+  if(!preview&&!practice)for(const point of css.breakpoints){
     screens.push(["Below",point-1],["At",point]);
   }
   const previous=host.querySelector(".cssLab");
@@ -57,7 +57,7 @@ export function cssLab(host,lesson,code,{css,preview=false},execute){
     if(!results)return;
     const {rows=[],error}=results[selected];
     status.textContent=preview?"Match this example. Run your CSS to compare all three widths.":
-      error || "✓ "+rows.length+" checks passed here.";
+      error || (practice?"Draft · compare the highlighted differences in Computed styles.":"✓ "+rows.length+" checks passed here.");
     body.replaceChildren();
     for(const row of rows){
       const tr=body.insertRow();
@@ -80,7 +80,7 @@ export function cssLab(host,lesson,code,{css,preview=false},execute){
     const slot=document.createElement("div");
     slots.push(slot);
     windowBox.append(slot);
-    const job=execute(slot,lesson,preview?css.target:code,{cssProbe:{...css,preview},width});
+    const job=execute(slot,lesson,preview?css.target:code,{cssProbe:{...css,preview,practice},width});
     jobs.push(job);
     const frame=slot.querySelector("iframe");
     if(frame)frame.title=name+" CSS preview";
@@ -103,7 +103,7 @@ export function cssLab(host,lesson,code,{css,preview=false},execute){
         entry.error="Measured "+entry.width+"px instead of "+screens[i][1]+"px. Run again.";
       if(entry.error && first<0)first=i;
       if(i>=presets.length)buttons[i].hidden=!entry.error;
-      if(!preview)buttons[i].textContent=(entry.error?"× ":"✓ ")+buttons[i].textContent;
+      if(!preview&&!practice)buttons[i].textContent=(entry.error?"× ":"✓ ")+buttons[i].textContent;
     }
     if(first>=0){
       selected=first;
