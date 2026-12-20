@@ -1,4 +1,5 @@
 """Offline scoring, reload and isolated review checks against a fresh profile."""
+from journey import start_python
 from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright
@@ -23,15 +24,15 @@ def check(page):
         page.keyboard.insert_text(text)
 
     page.goto(url, timeout=90000)
-    wait('#predict')
+    start_python(page)
     replace('print("My experiment")', '#code .cm-content')
     click('#execute')
-    wait('#statusText:has-text("Experiment")')
-    assert read('#xp') == '0 XP'
+    wait('#feedback:has-text("Explorer Bonus")')
+    assert read('#xp') == '10 XP'
     click('#restore')
     click('[data-guess="1"]')
     wait('#proceed')
-    assert read('#xp') == '3 XP', read('#xp')
+    assert read('#xp') == '10 XP', read('#xp')
     click('#outline')
     click('[data-pos26="1"]')
     click('#try26')
@@ -43,14 +44,14 @@ def check(page):
     click('#continue26')
     click('#hint26')
     click('#hint26')
-    wait('#hintText26 pre')
+    click('#hintText26 summary'); wait('#hintText26 pre')
     page.reload(timeout=90000)
     if page.is_visible('#try26'):
         click('#try26')
     replace("print('Hi')")
     click('#check26')
     wait('#continue26')
-    assert 'Guided' in read('#feedback26') and read('#xp') == '7 XP', read('#feedback26')
+    assert 'Guided' in read('#feedback26') and read('#xp') == '20 XP', read('#feedback26')
     click('#courses')
     wait('#startReview')
     before = saved()
@@ -58,8 +59,8 @@ def check(page):
     assert records['py0:stage:0']['first'] is False
     assert records['learn26_0_1::0']['attempts'] == 2
     assert records['learn26_0_1::1']['solutions'] == 1
-    assert before['voyage']['lessonXP']['learn26_0_1'] == 4
-    assert 'Review 3 tasks' in read('#startReview')
+    assert before['voyage']['lessonXP']['learn26_0_1'] == 10
+    assert 'Squash 3 glitches' in read('#startReview')
     print('Experiment, missed prediction, persisted retry and reveal passed', flush=True)
 
     page.set_viewport_size(dict(width=390, height=844))
@@ -78,7 +79,7 @@ def check(page):
     assert 'Next review' in read('#repairDock')
     assert not page.is_visible('#startReview')
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert read('#xp') == '22 XP'
+    assert read('#xp') == '35 XP'
     page.reload(timeout=90000)
     wait('#repairDock')
     after = saved()
@@ -89,6 +90,7 @@ def check(page):
     print('Phone review, untouched drafts and next-day scheduling passed', flush=True)
 
     page.set_viewport_size(dict(width=1366,height=820))
+    click("#courses")
     click('[data-course="0"]')
     click('[data-pos26="1"]')
     click('#try26')
@@ -97,7 +99,7 @@ def check(page):
     replace("print('Hi')")
     click('#check26')
     wait('#continue26')
-    assert 'Practice complete' in read('#feedback26') and read('#xp') == '22 XP'
+    assert 'Practice complete' in read('#feedback26') and read('#xp') == '35 XP'
     click('#outline')
     click('[data-pos26="0"]')
     click('[data-step="2"]')
@@ -108,10 +110,10 @@ def check(page):
     replace('print("Welcome Byte")','#code .cm-content')
     click('#execute')
     wait('#proceed')
-    assert read('#xp') == '27 XP', read('#xp')
-    assert 'Guided' in read('#statusText')
+    assert read('#xp') == '60 XP', read('#xp')
+    assert '+25 XP' in read('#statusText')
     assert not errors,errors
-    print('No repeat credit and original mission solution weighting passed',flush=True)
+    print('No repeat credit and original mission full XP after help passed',flush=True)
 
 
 def goals(page):
@@ -119,7 +121,7 @@ def goals(page):
     import zipfile
     page.set_default_timeout(12000)
     page.goto(url,timeout=90000)
-    page.wait_for_selector('#predict')
+    start_python(page)
     page.click('#courses')
     page.click('[data-reward="open"]')
     page.click('[data-reward="goal1"]')
@@ -155,9 +157,9 @@ def goals(page):
     page.click('[data-reward="open"]')
     page.click('[data-reward="theme1"]')
     page.click('[data-reward="gear1"]')
-    assert page.is_disabled('[data-reward="theme3"]')
+    assert page.is_enabled('[data-reward="theme3"]')
     assert '1 day streak' in page.inner_text('[data-rewards="full"]')
-    assert '3 crystals' in page.inner_text('[data-rewards="full"] .rewardRow')
+    assert '5 Sparks' in page.inner_text('[data-rewards="full"] .rewardRow')
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
     assert page.evaluate("document.querySelector('#content').scrollWidth <= document.querySelector('#content').clientWidth+1")
     page.click('#close')

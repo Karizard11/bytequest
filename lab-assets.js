@@ -10,17 +10,18 @@ export function decodeBytes(encoded) {
 
 // Expand worker source on first use. Keep the same PACK interface for every runner.
 export function installSources(pack) {
-  for (const [name, value] of Object.entries(pack.compressed)) {
+  for (const node of document.querySelectorAll("script[data-source]")) {
+    const name = node.dataset.source;
     Object.defineProperty(pack, name, {
       configurable: true,
       get() {
-        const source = strFromU8(gunzipSync(decodeBytes(value)));
+        const source = strFromU8(gunzipSync(decodeBytes(node.textContent)));
+        node.remove();
         Object.defineProperty(pack, name, { value: source });
         return source;
       },
     });
   }
-  delete pack.compressed;
 }
 
 // The standalone browser edition embeds all data. Desktop builds read only

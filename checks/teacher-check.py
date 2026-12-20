@@ -1,4 +1,5 @@
 """Run against the rebuilt offline page with bundled Playwright browsers."""
+from journey import start_python
 from pathlib import Path
 import sys
 import zipfile
@@ -12,7 +13,7 @@ def verify(page):
     page.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
     page.set_default_timeout(9000)
     page.goto(url,timeout=90000)
-    page.wait_for_selector("#predict")
+    start_python(page)
     click=page.click
     read=page.inner_text
     def run(code):
@@ -33,7 +34,7 @@ def verify(page):
     click('[data-choice26="2"]')
     click("#continue26")
     before=record()
-    assert "½ XP" in read("#hint26")
+    assert "Spotlight" in read("#hint26")
     click("#nudge26")
     assert read("#hintText26") and before==record()
     run('print("welcome")\nprint("Aboard")')
@@ -47,8 +48,9 @@ def verify(page):
     assert "quotes" in read("#feedback26")
     assert page.locator("#feedback26 .engine13").count()
     click("#hint26")
-    assert "Guided credit" in read("#hint26")
+    assert "Co-op Fix" in read("#hint26")
     click("#hint26")
+    click("#hintText26 summary")
     assert "Welcome" in read("#hintText26")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
     click("#courses")
@@ -126,6 +128,7 @@ button:focus-visible { outline:3px solid navy; outline-offset:3px }""")
     click("#check26")
     page.wait_for_selector("#continue26")
     frame=page.frame_locator('iframe[title="Phone CSS preview"]')
+    page.get_by_role("button", name="Full size",exact=True).click()
     frame.locator("input").fill("3")
     frame.locator("button").click()
     assert frame.locator("input").input_value()=="1"
@@ -252,7 +255,7 @@ button:focus-visible { outline:3px solid navy; outline-offset:3px }""")
 
 with sync_playwright() as pw:
     for engine in sys.argv[1:] or ["chromium","webkit"]:
-        browser=getattr(pw,engine).launch()
+        browser=pw.chromium.launch(channel="chrome") if engine=="chromium" else pw.webkit.launch()
         for width in [390,1280]:
             page=browser.new_page(viewport={"width":width,"height":844},offline=engine=="chromium",reduced_motion="reduce")
             try:

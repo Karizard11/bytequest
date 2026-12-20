@@ -1,3 +1,4 @@
+import {synth} from './src/feedback/audio'
 import {installSources} from './lab-assets'
 import {saveQueue} from './save-queue'
 import {addTransfer,saveNotice} from './transfer'
@@ -24,13 +25,8 @@ import { initArt, setScene, move, collect, burst, frame } from "./art";
 import { editor } from "./editor";
 import { levels, worlds, reward, choose, examples } from "./levels";
 const $ = (id) => document.getElementById(id);
-const icon = (s, color = "") =>
-  PACK.ico[s]
-    ? '<svg aria-hidden="true" style="color:' + color + '" ' + PACK.ico[s]
-    : "";
-document
-  .querySelectorAll("[data-i]")
-  .forEach((e) => (e.outerHTML = icon(e.dataset.i)));
+import {icon,chrome} from './src/adventure/chrome'
+chrome()
 const fmt = (s) =>
   s
     .replaceAll("&", "&amp;")
@@ -111,7 +107,6 @@ let level,
   timeout,
   running = false,
   id = 0,
-  audio,
   advance = null,
   stepping = false;
 const idx = () => save.idx,
@@ -129,24 +124,12 @@ function log(s, kind = "") {
 function clear() {
   $("log").replaceChildren();
 }
-function tone(freq, duration = 0.09, delay = 0, type = "sine") {
-  if (!save.sound) return;
-  try {
-    audio ??= new AudioContext();
-    if (audio.state === "suspended") audio.resume();
-    let osc = audio.createOscillator(),
-      g = audio.createGain(),
-      at = audio.currentTime + delay;
-    osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(0.065, at + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    osc.connect(g).connect(audio.destination);
-    osc.start(at);
-    osc.stop(at + duration + 0.01);
-  } catch {}
-}
+const sound=synth(()=>save.sound);
+const tone=sound.tone;
+document.addEventListener("click",event=>{
+  if(event.target.closest("button") && save.sound)sound.effect("tap");
+});
+document.addEventListener("visibilitychange",()=>sound.ambient(save.voyage?.rewards?.collection.music));
 function updateSound() {
   $("sound").innerHTML = icon(save.sound ? "volume-2" : "volume-x");
   $("sound").title = save.sound ? "Mute sound" : "Enable sound";
@@ -454,7 +437,7 @@ function settings() {
       '<label class="setting">Playback speed<select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>' +
       '<label class="setting">Editor font size<select id="size"><option value="">Default</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option></select></label>' +
       '<label class="setting">Reduce motion<input type="checkbox" id="reduce"></label>' +
-      '<h3>Keyboard shortcuts</h3><p>Ctrl or ⌘ + K opens Find. Alt + Left goes back. Ctrl or ⌘ + Enter runs your code. F10 steps through a path. Tab indents. Press Escape then Tab to leave the editor.</p><br><p>Progress and drafts save automatically on this device.</p><details><summary>About ByteQuest</summary><p>Python runs with Skulpt. JavaScript runs in a browser worker. React uses Sucrase and interactive components in Courses, or server rendering in Arcade. Node.js modules and backend requests are simulated. Arcade levels 13–15 use a limited interpreter.</p><details><summary>Artwork · built-in image generator</summary><pre id="artinfo"></pre></details><details><summary>Open-source licenses</summary><pre id="licenses"></pre></details></details>',
+      '<h3>Keyboard shortcuts</h3><p>Ctrl or ⌘ + K opens Find. Alt + Left goes back. Ctrl or ⌘ + Enter runs your code. F10 steps through a path. Tab indents. Press Escape then Tab to leave the editor.</p><br><p>Progress and drafts save automatically on this device.</p><details><summary>About ByteQuest</summary><p>PHP and Ruby run locally in temporary WebAssembly workers. Python runs with Skulpt. JavaScript runs in a browser worker. React uses Sucrase and interactive components in Courses, or server rendering in Arcade. Node.js modules and backend requests are simulated. Arcade levels 13–15 use a limited interpreter.</p><details><summary>Artwork · built-in image generator</summary><pre id="artinfo"></pre></details><details><summary>Open-source licenses</summary><pre id="licenses"></pre></details></details>',
   );
   if (native) {
     const quit = document.createElement("button");
@@ -521,8 +504,12 @@ function settings() {
 function success() {
   let i = idx(),
     first = !save.done.includes(i);
-  if (first) save.done.push(i);
-  persist();
+  if (first) {
+    save.done.push(i);
+    save.voyage.rewards.sparks+=2;
+    save.voyage.rewards.badges.arcade=true;
+  }
+  academy.refresh();
   $("xp").textContent = xp() + " XP";
   $("reward").textContent = "✓ Complete";
   let all = save.done.length === levels.length,
@@ -531,7 +518,7 @@ function success() {
         ? i + 1
         : levels.findIndex((_, j) => !save.done.includes(j));
   log("Level complete!" + (first ? " +" + reward(i) + " XP" : ""), "good");
-  [523, 659, 784, 1046].forEach((n, j) => tone(n, 0.26, j * 0.09, "triangle"));
+  if(!first)sound.effect("win");
   open(
     '<div class="eyebrow" style="color:var(--gold)">' +
       icon("trophy") +
@@ -802,7 +789,7 @@ async function run(manual = false) {
       log(String(error), "error");
       let tip = advice(String(error), level, lang);
       if (tip) log(tip, "warn");
-      tone(145, 0.21, 0, "triangle");
+      sound.effect("bonk");
       if (innerWidth <= 900) $("log").scrollIntoView({ block: "nearest" });
     } else {
       send("finish");
@@ -830,6 +817,7 @@ modal.addEventListener("click", (e) => {
 });
 $("sound").onclick = () => {
   save.sound = !save.sound;
+  sound.ambient(save.voyage.rewards.collection.music);
   persist();
   updateSound();
   tone(620);
@@ -963,10 +951,10 @@ window.startQuest = (data, test = false) => {
     new ResizeObserver(panel).observe(scene);
   } else observeStage();
   console.log("Quest ready, level " + (idx() + 1) + ", XP " + xp());
-  academy=createAcademy({levels,save,persist,saveDraft,send,panel,icon,fmt,files,xp,open,tone,
+  academy=createAcademy({sound,levels,save,persist,saveDraft,send,panel,icon,fmt,files,xp,open,tone,
   leaveArcade(){stop();ed?.destroy();ed=null;if($("scene").classList.contains("big"))expand()},
   arcade(i){ $("map").onclick=map;go(i??idx()) }})
-  academy.start()
+  academy.start(window.questDestination)
   if(test)academy.autoTest(validate)
 
 };

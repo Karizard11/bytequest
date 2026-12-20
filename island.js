@@ -1,3 +1,4 @@
+import {visibleFrames} from './src/feedback/frames'
 // Coordinates use X to the right, Y toward the harbor and Z above sea level.
 // Both renderers consume the same list of solid blocks.
 const plots=[[-315,112],[-105,133],[105,108],[315,126],[315,-115],[105,-132],[-105,-110],[-315,-130]]
@@ -110,7 +111,7 @@ export function mapView(host,settings,send,select,labels){
  const town=blocks(levels,selected,night,gear,settings.flags),native=!!window.QUEST_NATIVE&&!settings.flat
  const c=canvas.getContext('2d'),deg=Math.PI/180
  let baseKey,baseImage,baseDepth,boatImage,boatDepth
- let yaw=settings.angle||0,frame,drag,last=0,active=true,width=1000
+ let yaw=settings.angle||0,frames,drag,last=0,active=true,width=1000
  host.classList.toggle('nativeTown',native)
  const pins=plots.map((_,i)=>{
   const p=document.createElement('button');p.className='pin8'+(i===selected?' chosen':'')+(levels[i]?' restored':'');p.title=labels[i];p.setAttribute('aria-label',labels[i]);p.textContent=(i+1);p.onclick=()=>select(i);host.append(p);return p
@@ -180,15 +181,14 @@ export function mapView(host,settings,send,select,labels){
  function tick(ms){
   if(!active)return
   if(ms-last>85&&!document.hidden){render(ms);last=ms}
-  frame=requestAnimationFrame(tick)
  }
- if(!native&&!save.reduce&&!settings.docked&&levels[0])frame=requestAnimationFrame(tick)
+ if(!native&&!save.reduce&&!settings.docked&&levels[0])frames=visibleFrames(canvas,tick)
  const obs=new ResizeObserver(resize);obs.observe(host)
  window.addEventListener('scroll',panel)
  window.addEventListener('resize',resize)
  canvas.onpointerdown=e=>{drag=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{if(drag){yaw=Math.max(-34,Math.min(34,drag[1]+(e.clientX-drag[0])*.19));settings.angle=yaw;resize()}}
  canvas.onlostpointercapture=()=>drag=null
- return ()=>{active=false;cancelAnimationFrame(frame);obs.disconnect();window.removeEventListener('scroll',panel);window.removeEventListener('resize',resize)}
+ return ()=>{active=false;frames?.stop();obs.disconnect();window.removeEventListener('scroll',panel);window.removeEventListener('resize',resize)}
 }
 

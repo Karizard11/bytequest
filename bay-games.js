@@ -48,7 +48,7 @@ export function puzzle(i,j,a){
  }else if(i===1){
   let r=a.slice(0,3).map((x,k)=>(x+j+k)%4)
   change=k=>a[k]++
-  html+='Feed → '+r.map((x,k)=>button(k,arrow[x],x===[1,2,1][k])).join('')+' → Ship'
+  html+='<div class="belts"><span>📦</span>'+r.map((x,k)=>button(k,'<b>'+arrow[x]+'</b>',x===[1,2,1][k])).join('')+'<span>🚢</span></div>'
   let gap=r.findIndex((x,k)=>x!==[1,2,1][k])
   ok=gap<0;hint='Tile '+(gap+1)+' sends a crate the wrong way.'
  }else if(i===2){
@@ -59,7 +59,7 @@ export function puzzle(i,j,a){
    if(bad||p<0||p>8||rock.includes(p)){bad=true;break}
    trail.push(p)
   }
-  html+='<div class="board10">'+Array.from({length:9},(_,k)=>'<b>'+(['🤖','◆','★','•','·'][k===0?0:rock.includes(k)?1:k===8?2:trail.includes(k)?3:4])+'</b>').join('')+'</div><div>'+arrow.map((d,k)=>button(k,d)).join('')+button(4,'Undo')+'<p>'+path.map(k=>arrow[k]).join(' ')+' · '+path.length+'/4</p></div>'
+  html+='<div class="board10">'+Array.from({length:9},(_,k)=>'<b>'+(['🤖','◆','★','•','·'][k===trail.at(-1)?0:rock.includes(k)?1:k===8?2:trail.includes(k)?3:4])+'</b>').join('')+'</div><div>'+arrow.map((d,k)=>button(k,d)).join('')+button(4,'Undo')+'<p>'+path.map(k=>arrow[k]).join(' ')+' · '+path.length+'/4</p></div>'
   change=k=>k===4?(a.length>5&&a.pop()):a.length<9&&a.push(k)
   ok=!bad&&p===8;hint=bad?'Blocked on move '+trail.length+'. Undo and take another direction.':'Reach the bottom right in four moves.'
  }else if(i===4){
@@ -81,18 +81,27 @@ export function puzzle(i,j,a){
   hint='Aim for '+load/3+' seconds by giving B twice as many jobs as A.'
  }else if(i===9){
   let end=4+2*j,f=a[0]
-  html+=counter(0,'Speed',10)+'<div class="arc10">'+Array.from({length:end+1},(_,t)=>'<b style="height:'+Math.max(2,Math.min(100,(f*t-t*t)*5))+'px"></b>').join('')+'</div><p>Wall at t = '+end/2+' · height '+(end*end/4-1)+' · flag at t = '+end+'</p>'
+  const path=Array.from({length:end+1},(_,t)=>[16+t*280/end,125-Math.max(0,f*t-t*t)*6].join(",")).join(" ")
+  html+=`<label>Jump speed <input aria-label="Jump speed" type="range" min="0" max="10" value="${f}"><output>${f}</output></label>
+    <svg class="flight" viewBox="0 -40 320 190" role="img" aria-label="Jump preview">
+    <path d="M0 128H320" stroke="#6cf7d2" stroke-width="6"/>
+    <rect x="155" width="10" y="${125-6*(end*end/4-1)}" height="${6*(end*end/4-1)}" fill="#ff9854"/>
+    <polyline points="${path}" fill="none" stroke="#ffda76" stroke-width="4" stroke-dasharray="5 5"/>
+    <text x="285" y="121">🚩</text><text x="7" y="121">🤖</text></svg>
+    <p>Wall at ${end/2} · flag at ${end}</p>`
+  change=k=>a[0]=Math.min(10,Math.max(0,a[0]+(k?1:-1)))
   ok=f===end;hint='At the flag your height is '+(f*end-end*end)+'. Aim for zero.'
  }else if(i===10){
   let xs=[[3,1,4,2],[4,3,1,2],[4,3,2,1]][j]
   for(let k of a.slice(5))[xs[k],xs[k+1]]=[xs[k+1],xs[k]]
-  html+=xs.map((x,k)=>'<strong>'+x+'</strong>'+(k<3?button(k,'⇄'):'')).join('')
+  html+=xs.map((x,k)=>'<strong style="--tint:'+x*65+'deg;height:'+(32+x*15)+'px">'+x+'</strong>'+(k<3?button(k,'⇄'):'')).join('')
   change=k=>a.push(k)
   ok=xs.join('')==='1234';hint='Look for a larger number on the left.';score=' · '+(a.length-5)+' swaps'
  }else{
   change=k=>a[k]^=1
   let x=a[0]&a[1],y=a[1]^a[2],target=[[1,1],[0,1],[1,0]][j]
-  html+='ABC'.split('').map((x,k)=>button(k,x+' '+(a[k]?'ON':'OFF'),!!a[k])).join('')+bar('A AND B · need '+target[0],x,1)+bar('B XOR C · need '+target[1],y,1)
+  html+='<div class="lamps">'+[x,y].map((on,k)=>'<span class="'+(on?'glow':'')+'"><i></i>'+['A AND B','B XOR C'][k]+' · aim '+(target[k]?'ON':'OFF')+'</span>').join('')+'</div>'
+  html+='ABC'.split('').map((x,k)=>button(k,x+' '+(a[k]?'ON':'OFF'),!!a[k])).join('')
   ok=x===target[0]&&y===target[1];hint='B controls both lamps. Set A and B first.'
  }
  return {name,html,change,ok,hint,score}

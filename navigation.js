@@ -8,7 +8,7 @@ import {fleet,langName} from './cargo-lessons'
 import {names,bosses} from './missions'
 const $=id=>document.getElementById(id)
 const pad=n=>String(n+1).padStart(2,'0')
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+import {esc} from './src/play/text'
 const labs=['Python','JavaScript','SQL','HTML','React','Three.js','Scientific Python','Machine learning','Solar · pvlib','Rust','Go','Lua','Ruby','PHP']
 import {clients} from './clients'
 import {contracts} from './contracts'
@@ -32,7 +32,8 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
  add('town','Sailing','Captain’s chart · 49 course beacons','map','Places','home map world sea sailing shipyard race buoy sprint')
  add('city','3D city','Original island and challenges','box','Places','island orbit unreal district')
  courses.forEach(c=>seas.forEach((name,k)=>add('rally/'+(c.ci*3+k),'Reef Rally · '+c.name,name+' · Route '+(k+1),'ship','Games','island sail game '+c.id,0)))
- add('home','Learn','Browse '+academyPaths.length+' courses','graduation-cap','Places','academy library courses learn')
+ add('adventure','Adventure','Sunrise Bay trail','compass','Places')
+ add('home','Library','Browse '+library.length+' courses','graduation-cap','Places','academy library courses learn')
  add('clients','Course capstones',clients.length+' briefs · 3 per original course','hammer','Projects','real world projects portfolio')
  clients.forEach((p,i)=>add('client/'+i,p.title,p.course+' · Project '+(p.number+1),'hammer','Projects','capstone '+p.id+' '+p.lang+' '+p.brief,1))
  add('caps','Field capstones','10 client briefs','hammer','Projects','portfolio projects field trial')
@@ -51,7 +52,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   const project=c.visual?null:projectFor(c)
   if(!c.visual)gates.forEach((g,n)=>add('project11/'+i+'/'+n,project.title+' · '+stageNames[n],c.name+' · Capstone '+(n+1)+' after lesson '+(g+1),'hammer','Projects',c.name+' capstone '+project.sprints[n][0]))
   add('outline/'+i,c.name,'Course · '+c.mainCount+' course lessons',c.icon,'Courses',c.id+' '+c.desc+' '+c.project,2,()=>outline(c))
-  c.lessons.forEach((t,j)=>add(t.kind==='Existing'?'study/'+i+'/'+t.old:'study26/'+i+'/'+j,t.title,c.name+(t.optional?' · Practice '+pad(j-c.mainCount):' · Lesson '+pad(j)),c.icon,'Lessons',c.id+' '+t.group,0,t.kind==='Existing'?()=>study(c.base,t.old):undefined))
+
  })
  tours.forEach((k,i)=>{
   add('project/'+i,k.name,(i<14?'Project':'Workshop')+' · '+names[k.loc],'hammer','Projects',k.file+' '+k.goal,1,()=>{
@@ -72,7 +73,18 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
  practice16.register(add)
  lab17.register(add)
  add('levelstudio','Level Studio','Game Design · Build and play a puzzle','gamepad-2','Games','game design level editor playtest crystals',0,()=>game15())
+ let indexed=false
+ function indexLessons(){
+  if(indexed)return
+  indexed=true
+  library.forEach((c,i)=>{c.lessons.forEach((t,j)=>add(t.kind==='Existing'?'study/'+i+'/'+t.old:'study26/'+i+'/'+j,t.title,c.name+(t.optional?' · Practice '+pad(j-c.mainCount):' · Lesson '+pad(j)),c.icon,'Lessons',c.id+' '+t.group,0,t.kind==='Existing'?()=>study(c.base,t.old):undefined))})
+ }
  function item(id){
+  if(!indexed&&/^(lesson|study|study26)\//.test(id)){
+   const [kind,ci,j,step]=id.split('/'), c=library[ci]
+   const t=kind==='study26'?c?.lessons[j]:c?.lessons.find(x=>x.kind==='Existing'&&x.old===+j)
+   if(t)return {id,title:t.title,where:c.name+' · Lesson '+pad(t.p)+(phases[step]?' · '+phases[step]:''),glyph:c.icon,go:kind==='study'?()=>study(c.base,t.old):null}
+  }
   if(byID.has(id))return byID.get(id)
   const [type,a,b,p]=id.split('/')
   if(type==='lesson'&&byID.has('study/'+a+'/'+b)&&phases[p]){
@@ -93,6 +105,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   host.querySelectorAll('[data-go11]').forEach(el=>el.onclick=()=>enter(el.dataset.go11))
  }
  function find(){
+  indexLessons()
   if(modal.open)return
   const groups=['All','Courses','Lessons','Projects','Games','Places']
   let group='All',selected=0,max=30,results=[]
@@ -212,14 +225,14 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   bouncing=false
   current={id,y:old?.y||0}
   const number=++revision
-  if(!['town','studio','home','bag'].includes(parts[0])){
+  if(!['town','studio','home','adventure','bag'].includes(parts[0])){
    const base=parts[0]==='lesson'?id.split('/').slice(0,3).join('/')+'/':id
    const next=[id,...v.links.filter(x=>parts[0]==='lesson'?!x.startsWith(base):x!==base)].slice(0,8)
    // The caller commits recent links together with the page state.
    v.links=next
   }
-  const dest=['study26','project11'].includes(parts[0])?(library[+parts[1]]?.kit?'studio':'courses'):['arcade','rally','cargo','ferry'].includes(parts[0])?'map':['studio','kit','caps','contract','clients','client'].includes(parts[0])?'studio':['lesson','home'].includes(parts[0])?'courses':'town'
-  for(const k of ['town','courses','studio','map']){
+  const dest=['study26','project11'].includes(parts[0])?(library[+parts[1]]?.kit?'studio':'courses'):['arcade','rally','cargo','ferry'].includes(parts[0])?'map':['studio','kit','caps','contract','clients','client'].includes(parts[0])?'studio':parts[0]==='adventure'?'brand11':['lesson','home'].includes(parts[0])?'courses':'town'
+  for(const k of ['brand11','town','courses','studio','map']){
    $(k).classList.toggle('on',dest===k)
    if(dest===k)$(k).setAttribute('aria-current','page');else $(k).removeAttribute('aria-current')
   }
@@ -241,7 +254,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   move(stack[stack.length-1].id)
  }
  back.onclick=prior;bar.onclick=find;$('progress11').onclick=progress
- $('brand11').onclick=()=>move('home')
+ $('brand11').onclick=()=>move('adventure')
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||modal.open)return
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();find()}

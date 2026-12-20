@@ -1,4 +1,5 @@
 """Test the built offline application. Requires Playwright and local Chrome."""
+from journey import start_python
 from pathlib import Path
 import subprocess
 import json
@@ -424,7 +425,7 @@ def series_recall(p,enter,write):
                     const v=JSON.parse(localStorage.getItem('bytequest.save.v1')).voyage
                     return v.learning['learn26_'+ci+'_'+pos+':mixed1:0']||v.learning['ai27_'+(ci-100)+'_'+pos+':mixed1:0']
                 }""",[t["ci"],t["p"]])
-                assert result["credit"]==5 and result["attempts"]==2,result
+                assert result["credit"]==10 and result["attempts"]==2,result
                 exercised=True
             p.click("#continue26")
             if p.locator("#try26").is_visible():
@@ -732,7 +733,7 @@ with sync_playwright() as pw:
     p.on("request",lambda req:errors.append(req.url) if req.url.startswith(("http:","https:")) else None)
     try:
         p.goto(url,timeout=90000)
-        p.wait_for_selector("#predict")
+        start_python(p)
         if "warmups" in sys.argv:
             warmups(p)
         elif "cards" in sys.argv:

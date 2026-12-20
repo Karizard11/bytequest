@@ -12,28 +12,28 @@ const {library,plan,studyTasks,taskId,stageId,recordTask,reviewAttempt,finishRev
 const day=86400000;
 const resume=v=>restoreVoyage(JSON.parse(JSON.stringify(v)));
 
-test("First attempts survive retry, save and import. A solution caps credit only once",()=>{
+test("First attempts survive retry, save and import. Help keeps full XP",()=>{
   let v=restoreVoyage();
   const a=taskId("learn26_0_1","",0),b=taskId("learn26_0_1","",1);
   recordTask(v,a,"wrong",1);
   v=resume(v);
-  assert.equal(recordTask(v,a,"pass",2).credit,5);
+  assert.equal(recordTask(v,a,"pass",2).credit,10);
   assert.equal(v.learning[a].attempts,2);
   assert.equal(v.learning[a].first,false);
   recordTask(v,b,"hint",3);
   recordTask(v,b,"solution",4);
   v=resume(v);
-  assert.equal(recordTask(v,b,"pass",5).credit,2);
-  assert.equal(awardWorkshop(v,"learn26_0_1",[a,b],10),4);
+  assert.equal(recordTask(v,b,"pass",5).credit,10);
+  assert.equal(awardWorkshop(v,"learn26_0_1",10),10);
   const save={idx:0,done:[],language:"Python",drafts:{},voyage:v};
   const file=Buffer.from(JSON.stringify({format:"ByteQuest-1",progress:save}));
   const imported=readProgress(file,21);
   v=imported.voyage;
   assert.equal(v.learning[b].solutions,1);
-  assert.equal(voyageXP(imported),4);
+  assert.equal(voyageXP(imported),10);
   recordTask(v,b,"pass",7);
-  assert.equal(awardWorkshop(v,"learn26_0_1",[a,b],10),0);
-  assert.equal(voyageXP(imported),4);
+  assert.equal(awardWorkshop(v,"learn26_0_1",10),0);
+  assert.equal(voyageXP(imported),10);
   assert.equal(repairSession(v,8).length,2);
 });
 
@@ -52,7 +52,7 @@ test("Debugging earns full credit. An unfinished task can be reviewed after two 
   assert.equal(repairSession(v,16).length,0);
 });
 
-test("Predictions, hints and reveals use distinct weights. Old saves retain their XP",()=>{
+test("Predictions, hints and reveals preserve full credit. Old saves retain their XP",()=>{
   const v=restoreVoyage({wins:{learn26_0_1:true,project11_5_0:true}});
   assert.equal(voyageXP({voyage:v}),40);
   assert.equal(stageXP(v,"py0",7),40);
@@ -63,7 +63,7 @@ test("Predictions, hints and reveals use distinct weights. Old saves retain thei
   recordTask(v,stageId("py0",1),"pass");
   recordTask(v,stageId("py0",2),"solution");
   recordTask(v,stageId("py0",2),"pass");
-  assert.equal(stageXP(resume(v),"py0",7),3+5+5);
+  assert.equal(stageXP(resume(v),"py0",7),40);
   const bad=restoreVoyage({learning:{"py0:stage:0":{credit:500,level:88,first:"yes"},bad:42},lessonXP:{other:50}});
   assert.deepEqual(bad.learning,{"py0:stage:0":{}});
   assert.deepEqual(bad.lessonXP,{});

@@ -2,16 +2,10 @@
 #school {max-width:1510px;padding:0 0 28px}
 #school #expand {display:none}
 #courses.on{color:var(--mint);background:#142f36;border-color:#265553}
-.welcome,.coursesHead,.shelf,.rail,.studyRight,.reader{position:relative;z-index:1}
-.camp{display:grid;grid-template-columns:1.16fr 1fr;gap:5%;align-items:center;margin:clamp(18px,3.5vh,44px) 0 20px}
-.camp #scene {aspect-ratio:2.4}
+.coursesHead,.shelf,.rail,.studyRight,.reader{position:relative;z-index:1}
 .overline,.coursesHead span,#lessonXP{font:500 13px Mono;color:var(--mint);display:flex;align-items:center;gap:10px}
 .overline{letter-spacing:1.55px;text-transform:uppercase}
-.welcome h1{font-size:clamp(34px,3.8vw,66px);letter-spacing:-.052em;margin:10px 0}
-.welcome em{font-style:normal;color:var(--mint)}
-.welcome p{max-width:570px;font-size:clamp(15px,1.3vw,19px);line-height:1.55}
-.campActions,.coursesHead,.rail,#steps,.courseTitle,.courseFoot,.resultHead{display:flex;align-items:center}
-.campActions{margin-top:20px;gap:10px}
+.coursesHead,.rail,#steps,.courseTitle,.courseFoot,.resultHead{display:flex;align-items:center}
 #how{color:#b4bcdb}
 .coursesHead{justify-content:space-between;margin:24px 0 14px;border-top:1px solid var(--line);padding-top:18px}
 .coursesHead h2{font-size:25px;letter-spacing:-.7px;margin:0}
@@ -80,8 +74,6 @@
 .review{margin:15px 0 6px}
 .review summary{color:#b0c3ff;font-size:15px;cursor:pointer;font-weight:650}
 @media(min-width:901px) and (max-height:820px){
-.camp{margin:18px 0 14px}
-.camp #scene{aspect-ratio:2.6}
 .coursesHead{margin:15px 0 12px;padding-top:12px}
 .course{padding:14px 16px;gap:9px}
 .courseTitle{font-size:20px}
@@ -96,20 +88,18 @@
 }
 @media(max-width:1100px){
 .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
-.camp #scene{aspect-ratio:2.1}
 .rail{gap:8px}
 #steps button{padding-inline:10px}
 #lessonXP{display:none}
 }
 @media(max-width:900px){
-.camp,.studyGrid{grid-template-columns:1fr;gap:16px}
-.camp #scene,#school .studyLeft #scene{aspect-ratio:2.45}
+.studyGrid{grid-template-columns:1fr;gap:16px}
+#school .studyLeft #scene{aspect-ratio:2.45}
 .rail{flex-wrap:wrap}
 #steps{order:5;flex:1 0 100%}
 #steps button{flex:1}
 .rail .stretch:nth-of-type(2){display:none}
 #courses{font-size:0;gap:0;padding:7px}
-.campActions{margin-top:12px}
 }
 @media(max-width:570px){
 .shelf{grid-template-columns:1fr}
@@ -204,13 +194,11 @@ dialog:has(.relations){max-width:min(94vw,685px)}
 #impact p{font-size:15px;margin-top:5px}
 .goodReview{background:#10353a;color:var(--mint)}
 .retryReview{background:#3a2c2d;color:#ffc496}
-.campActions{flex-wrap:wrap}
 @media(min-width:1101px) and (max-width:1300px){.courseTitle{font-size:17px;gap:8px}.course{padding-inline:13px}}
 @media(max-width:600px){
 .relations{gap:4px}.relations button span{padding:1px 4px;font-size:11px}
 .relations button b{font-size:14px;padding:7px}.relations i{font-size:0}.relations i::after{content:"→";font-size:13px}
 .sqlGrid td,.sqlGrid th{padding:4px 7px;font-size:12px}
-.campActions button{font-size:14px;padding:9px 11px}
 #reviewDesign{margin-left:0}
 }
 
@@ -234,7 +222,6 @@ dialog:has(.relations){max-width:min(94vw,685px)}
 .noLessons{padding:50px 12px;text-align:center;color:#b1c1e6}
 #program,#algoLab{color:var(--mint)}
 #traceLab{margin:0 20px 6px}
-.campActions{gap:8px}
 .courseGroup h3{margin-top:20px}
 .courseTitle{flex-wrap:nowrap}
 .courseTitle>svg{flex-shrink:0}

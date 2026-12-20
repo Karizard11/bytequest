@@ -11,7 +11,7 @@ import {editor} from './editor'
 import {executeLesson} from './runner'
 import {archive} from './voyage'
 import {sqlSeed,sqlTables,sqlResult} from './sql-grid'
-const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+import {esc} from './src/play/text'
 const words=x=>esc(x).replace(/~([^~\n]+)~/g,'$1')
 const el=id=>document.getElementById(id)
 const reward=(n)=>[30,45,60,80,120][n]
@@ -64,7 +64,7 @@ function exportProject(c,v,until,send,open){
  }
  archive(files,send,(title,body)=>open('<h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'))
 }
-export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,send,open}){
+export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,saveDraft,tone,send,open}){
  const p=projectFor(c),[brief,trial]=p.sprints[n],id=projectKey(c,n)
  const tasks=projectChecks(c,n)
  const field=name=>id+'_'+name
@@ -83,7 +83,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
  }
  mount('<div hidden><div id="viewport"></div></div><div class="build11" style="--accent:'+c.color+'">'+
   '<div class="projectTop"><button class="subtle" id="outline">‹ '+esc(c.name)+'</button><span id="projectCount"></span></div>'+
-  '<section class="card release11"><div class="overline">Capstone '+(n+1)+' of 5 · After lesson '+(gates[n]+1)+'</div><h1>'+esc(p.title)+'</h1>'+
+  '<section class="card release11"><div class="overline">Island Emergency · Capstone '+(n+1)+' of 5 · After lesson '+(gates[n]+1)+'</div><h1>'+esc(p.title)+'</h1>'+
   '<div class="buildSteps">'+gates.map((g,i)=>'<button data-stage11="'+i+'" class="subtle" aria-label="'+stageNames[i]+'" '+(i===n?'aria-current="step"':'')+'><b>'+(v.wins[projectKey(c,i)]?'✓':i+1)+'</b><span>'+stageNames[i]+'</span></button>').join('')+'</div>'+
   '<div id="projectPage"></div></section></div>')
  el('outline').onclick=()=>outline(c)
@@ -106,7 +106,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
   const step=next()
   page('<div class="projectSplit"><section><h2>'+stageNames[n]+'</h2><p>'+esc(brief)+'</p><div class="trial11"><b>How to test it</b><p style="white-space:pre-wrap">'+esc(trial)+'</p></div>'+
    '<p>'+support[n]+'</p><details><summary>What is a capstone?</summary><p>A project where you decide how to use what you learned. First prove a few skills with short practical checks. Then make your own version of the project. You review the open-ended work yourself and keep it in your portfolio.</p></details>'+
-   past()+'</section><section><h2>Your checklist</h2><p class="muted11">Skills from '+esc(c.units[n*2].title)+' and '+esc(c.units[n*2+1].title)+'</p>'+
+   past()+'</section><section><h2>👾 Bug Boss · clear the glitches</h2><p class="muted11">Skills from '+esc(c.units[n*2].title)+' and '+esc(c.units[n*2+1].title)+'</p>'+
    tasks.map((t,i)=>'<button class="task11" data-task11="'+i+'"><b>'+(verified(i)?'✓':i+1)+'</b> '+esc(t.title)+' <span>›</span></button>').join('')+
    '<button class="task11" id="write11"><b>'+(won()?'✓':tasks.length+1)+'</b> Your project &amp; test record <span>›</span></button>'+
    (won()?'<p class="passed11">Delivered · '+(v.notes[field('guided')]?'With coaching':'No project hints used')+'</p>':'')+
@@ -218,7 +218,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
    }else{ delete v.deployed[field('pass'+i)];saveDraft() }
    el('pass11').hidden=!!err
    output.className=err?'failed11':'passed11'
-   output.textContent=(err||'✓ '+(isPatch?'Patch set verified':isPlan?'Plan meets all '+t.rows.length+' conditions':code?'Runner checks passed':'File checklist passed'))+(result?'\n'+String(result).slice(0,550):'')
+   output.textContent=(err||'✓ '+(isPatch?'Patch set verified':isPlan?'Plan meets all '+t.rows.length+' conditions':code?'Glitch squashed!':'File checklist passed'))+(result?'\n'+String(result).slice(0,550):'')
    el('verify11').scrollIntoView({block:'nearest'})
   }
   el('verify11').onclick=run
@@ -245,7 +245,7 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
    (todo()>=0?'<button class="subtle" id="remaining11">Finish checks</button>':'')+'</div></section></div>')
   const own=el('own11'), notice=el('notice11')
   function bind(input,key){
-   input.value=get(key)
+   input.value=replay&&key==='work'?v.deployed[field('work')]??get(key):get(key)
    input.oninput=()=>{
     store(key,input.value)
     el('self11').checked=false
@@ -288,18 +288,19 @@ export function projectRoom({c,n,v,mount,go,outline,show,refresh,saveDraft,tone,
    v.deployed[field('work')]=work
    tasks.forEach((_,j)=>v.deployed[field(j)]=src(j))
    if(n===0||v.notes[field('used')])v.notes[field('guided')]=1
+   if(first){v.rewards.sparks+=5;v.rewards.badges.boss=true}
    v.wins[id]=true
    refresh();tone(855,0.2)
    document.querySelector('[data-stage11="'+n+'"] b').textContent='✓'
    page('<section class="finish11"><div class="overline">'+(first?'+'+reward(n)+' XP':'Portfolio updated')+' · '+(n+1)+' of 5</div>'+
-    '<h2>'+(n===4?'All five builds delivered':'Build delivered')+'</h2><p>'+(tasks.length===1?'Skill check passed.':tasks.length+' skill checks passed.')+' Project evidence recorded as self-reviewed.</p>'+
+    '<h2>'+(n===4?'All five builds delivered':'Bay rescued! Build delivered')+'</h2><p>'+(tasks.length===1?'Skill check passed.':tasks.length+' skill checks passed.')+' Project evidence recorded as self-reviewed.</p>'+
     (n<4?'<div class="trial11"><b>Next project · Lesson '+(gates[n+1]+1)+'</b><p>'+esc(p.sprints[n+1][0])+'</p></div>':'')+
     '<div class="commands11"><button class="primary" id="resume11">Continue course →</button><button class="subtle" id="zip11">Export portfolio</button></div></section>')
    el('resume11').onclick=resume
    el('zip11').onclick=()=>exportProject(c,v,n,send,open)
   }
  }
- home()
+ if(replay&&won())deliver();else home()
  return dispose
 }
 

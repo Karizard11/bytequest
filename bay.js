@@ -1,5 +1,5 @@
 import {waterfront,mast,projectDesk} from "./bay-projects"
-import {request,deliver,sites,degrees,careers,shifts,skies,restore,storeBay,weather,price,enabled,phase,output,tick,eventNames,signature,key,correct,rowsFor} from './bay-state'
+import {request,deliver,sites,degrees,careers,shifts,skies,restore,storeBay,weather,enabled,phase,output,tick,eventNames,signature,key,correct,rowsFor} from './bay-state'
 import {scene as picture} from './lesson-scene'
 import {learn,hunt,concepts,inputs,explain,ruleTip,coaching} from './fieldwork'
 import {recordShift,impact,guideFor,islandLesson,shiftReceipt,courseTitle} from './island-guide'
@@ -8,10 +8,10 @@ import {drawBay} from './bay-art'
 import {clients,clientPortfolio,delivered} from './client-files'
 import {lights} from './tides'
 const $=id=>document.getElementById(id)
-const labels={credits:'Coins',materials:'Timber',energy:'Power',compute:'Compute',research:'Research',people:'People',joy:'Mood',rep:'Renown'}
+const labels={credits:'Cargo',materials:'Timber',energy:'Power',compute:'Compute',research:'Research',people:'People',joy:'Mood',rep:'Renown'}
 const glyphs=['star','boxes','zap','server','flask-conical','store','sun','medal']
 const decor=['Sawmill','Solar roof','Server','Shop','Garden','Cottage']
-const bonus=['timber','2 power','compute','coin','mood','resident when happy']
+const bonus=['timber','2 power','compute','cargo','mood','resident when happy']
 const audit=['Readability · I chose clear names and consistent indentation.','Performance · I avoid unnecessary work and repeated calls.','Architecture · The function depends only on its inputs.','Error handling · I checked zero and unusually uneven inputs.','Documentation · I explained the rule and its limits in a comment.']
 const weights=[10,10,15,10,5]
 const count=b=>b.toString(2).split('1').length-1
@@ -63,7 +63,7 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
  const beacons=courses.map(c=>!!lights(v,save,c).active)
  const lightCount=beacons.filter(Boolean).length
  const hero=n.panel10===1
- const programs=waterfront(v),masts=programs.map(mast)
+ const programs=waterfront(v),masts=programs.map((p,j)=>Math.max(mast(p),Number(j<v.rewards.collection.chapters.length)))
  let closeDesk
  const showcase=()=>{closeDesk?.();closeDesk=projectDesk(programs,i,v,open,esc,studyProgram)}
  const select=a=>{
@@ -95,31 +95,28 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
    s[b]=(s[b]+1)%owned;go()
   }
   if(k==='build'&&s.levels[i]<3){
-   let cost=price(s,i)
-   if(!s.free&&!cost.every((x,l)=>s[['credits','materials','research'][l]]>=x))return
-   if(!s.free){s.credits-=cost[0];s.materials-=cost[1];s.research-=cost[2]}
    s.levels[i]++;s.wear[i]=0;cam.build=i;tone(349,.13);tone(523,.15,.12);go()
   }
-  if(k==='repair'&&s.wear[i]){s.wear[i]=0;s.materials=Math.max(0,s.materials-1);go()}
+  if(k==='repair'&&s.wear[i]){s.wear[i]=0;go()}
   if(k==='next'&&ready&&n[key(s,i)+'paid']&&i===s.chapter){s.chapter++;s.rep+=10;s.credits+=20;s.research+=3;win('chapter'+i);gotoSite(Math.min(9,s.chapter))}
   if(k==='turn'){
    n.light10=0
    for(const t of sites)if(enabled(s,t.i))recordShift(s,t.i,lightCount,n,key(s,t.i))
    cam.receipt=enabled(s,i)?shiftReceipt(i,labels,n,key(s,i)):''
    const r=tick(s,lightCount)
-   cam.report=(r.short?'Shortage · half production. ':'')+Object.entries(r.changes).filter(([k,x])=>x).map(([k,x])=>(x>0?'+':'')+x+' '+labels[k]).join('   ')
+   cam.report=r.short?'The crew is sharing power. Check the forecast.':'Shift complete! '+s.people+' neighbours · '+s.joy+'% happy'
    tone(440);go()
   }
   if(k==='details')ledger()
   if(k==='jobs')go('bayJobs')
   if(k==='rush')dispatch(j)
   if(k==='fulfill'&&deliver(s,j)){
-   cam.report=request(s).name+' completed · +'+(j?50:20)+' coins · +'+(j?10:4)+' mood and renown'
+   cam.report=request(s).name+' completed · +'+(j?50:20)+' cargo · +'+(j?10:4)+' mood and renown'
    win('request'+request(s).idx+'_'+j)
    tone(570);tone(850,.2,.09);go()
   }
-  if(k==='music'){n.music10=+!n.music10;go()}
-  if(k==='guide')open('<h2>How your code runs the island</h2><p>Each building needs one small program. You can click its pin without walking there. Follow the highlighted button for your next step.</p><p><b>At the Harbor</b>, a ferry arrives with two cargo counts. Your function adds them. If it returns 5, the level 1 Harbor earns 5 coins on a normal shift. The rest of the town earns its own income too.</p><p><b>Run checks</b> tests eight sets of inputs. <b>Send to Harbor</b> saves your results. <b>Next shift</b> uses the current result, pays the town and changes the inputs. You can edit the code and send it again.</p><p><b>Courses</b> teach concepts step by step. Use them whenever you want practice. Try it lets you change two inputs and predict the output. Challenges are optional games that earn medals. An existing medal also counts for the practice step.</p><h3>Moving around</h3><p>Click the ground to walk or use WASD or arrows. Drag to orbit. E opens a nearby workshop. Open the house for careers and outfits.</p><p>Advance shifts when you want. Each shift feeds new inputs into your deployed rules. Your town stays put while you study. Every active course beacon adds a coin before shortages. Visit Sailing to earn beacons.</p><p>Creative mode has its own town. Build for free, place new structures and try different policies. It awards no campaign progress for town challenges.</p>')
+  if(k==='music'){v.rewards.collection.music=!v.rewards.collection.music;go()}
+  if(k==='guide')open('<h2>How your code runs the island</h2><p>Each building needs one small program. You can click its pin without walking there. Follow the highlighted button for your next step.</p><p><b>At the Harbor</b>, a ferry arrives with two cargo counts. Your function adds them. If it returns 5, the level 1 Harbor earns 5 cargo on a normal shift. The rest of the town earns its own income too.</p><p><b>Run checks</b> tests eight sets of inputs. <b>Send to Harbor</b> saves your results. <b>Next shift</b> uses the current result, pays the town and changes the inputs. You can edit the code and send it again.</p><p><b>Courses</b> teach concepts step by step. Use them whenever you want practice. Try it lets you change two inputs and predict the output. Challenges are optional games that earn medals. An existing medal also counts for the practice step.</p><h3>Moving around</h3><p>Click the ground to walk or use WASD or arrows. Drag to orbit. E opens a nearby workshop. Open the house for careers and outfits.</p><p>Advance shifts when you want. Each shift feeds new inputs into your deployed rules. Your town stays put while you study. Every active course beacon adds a coin before shortages. Visit Sailing to earn beacons.</p><p>Creative mode has its own town. Build for free, place new structures and try different policies. It awards no campaign progress for town challenges.</p>')
  }
  const bind=(root,fn=select)=>root.querySelectorAll('[data-bay]').forEach(el=>el.onclick=()=>fn(el.dataset.bay))
  const practiced=!!(n[key(s,i)+'try']===3||s.solved[i])
@@ -127,7 +124,7 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
  const stats=()=>Object.entries(labels).map(([k,label],a)=>`<div>${icon(glyphs[a])}<span>${label}</span><b>${s[k]}${k==='joy'?'%':''}</b></div>`).join('')
  function ledger(){
   const preview=tick(JSON.parse(JSON.stringify(s)),beacons.filter(Boolean).length)
-  open(`<h2>Shift ${s.turn+1} forecast</h2><div class="stats10">${stats()}</div><p>${eventNames[s.turn%8]} · ${preview.cost} power and ${preview.demand} compute required. ${preview.short?'Supply falls short. Production is halved.':'Supply covers demand.'}</p><div class="ledger10">${sites.map(({name,res},j)=>`<div>${name} <b>${s.wear[j]>=5?'Needs repair':enabled(s,j)?'+'+preview.raw[j]+' '+labels[res]:'Idle'}</b></div>`).join('')}</div><p>Projected change including upkeep, trade, buildings and ${beacons.filter(Boolean).length} course beacons</p><p>${Object.entries(preview.changes).map(([k,x])=>labels[k]+' '+(x>0?'+':'')+x).join(' · ')}</p><p>Each shift supplies at least 8 coins, 3 timber, 6 power, 1 compute and 1 research. Mood of 60% or better attracts new residents. Wear at 5 pauses a site. The repair crew visits every eighth shift.</p>`)
+  open(`<h2>Shift ${s.turn+1} forecast</h2><div class="stats10">${stats()}</div><p>${eventNames[s.turn%8]} · ${preview.cost} power and ${preview.demand} compute required. ${preview.short?'Supply falls short. Production is halved.':'Supply covers demand.'}</p><div class="ledger10">${sites.map(({name,res},j)=>`<div>${name} <b>${s.wear[j]>=5?'Needs repair':enabled(s,j)?'+'+preview.raw[j]+' '+labels[res]:'Idle'}</b></div>`).join('')}</div><p>Projected change including upkeep, trade, buildings and ${beacons.filter(Boolean).length} course beacons</p><p>${Object.entries(preview.changes).map(([k,x])=>labels[k]+' '+(x>0?'+':'')+x).join(' · ')}</p><p>Each shift supplies at least 8 cargo, 3 timber, 6 power, 1 compute and 1 research. Mood of 60% or better attracts new residents. Wear at 5 pauses a site. The repair crew visits every eighth shift.</p>`)
  }
  if(v.view==='bayJobs')return dispatch()
  if(v.view==='bayGames')return challenges()
@@ -144,21 +141,20 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
    <p>Both workshops need power, a full set of passing checks and enough output this shift. Increase production by upgrading a workshop. Each shift brings a different pair.</p>
    ${d.pair.map((j,t)=>`<div class="live10">${icon(d.ready[t]?'circle-check':'circle-dot')}${sites[j].name} · ${output(s,j)} / ${d.need[t]} ${sites[j].unit}</div>${btn('site:'+j,d.ready[t]?'Visit '+sites[j].name:!s.levels[j]?'Build '+sites[j].name:!correct(s.runs[j],j)?'Program '+sites[j].name:s.wear[j]===5?'Repair '+sites[j].name:'Upgrade '+sites[j].name,'arrow-right')}`).join('')}
    <p>Spend ${d.expense} ${labels[d.resource].toLowerCase()} · ${s[d.resource]} available</p>
-   ${primary('fulfill:'+rush,'Deliver for '+(rush?50:20)+' coins','ship',!d.ok)}`}
-   ${btn('back','Back to the island','arrow-left')}</article><aside class="panel10"><h2>Why take a job?</h2><p>Trade resources for coins, raise morale and earn renown. Double orders pay more and need twice the normal production.</p><p>Standard · +4 mood and renown</p><p>Double · +10 mood and renown</p>${btn('details','Forecast shift','gauge')}${btn('turn','Advance to next job','sunset')}</aside></div>`)
+   ${primary('fulfill:'+rush,'Deliver for '+(rush?50:20)+' cargo','ship',!d.ok)}`}
+   ${btn('back','Back to the island','arrow-left')}</article><aside class="panel10"><h2>Why take a job?</h2><p>Trade resources for cargo, raise morale and earn renown. Double orders pay more and need twice the normal production.</p><p>Standard · +4 mood and renown</p><p>Double · +10 mood and renown</p>${btn('details','Forecast shift','gauge')}${btn('turn','Advance to next job','sunset')}</aside></div>`)
   bind($('v8'))
  }
  const current=Math.min(9,s.chapter),done=s.chapter===10
  const title=s.free?'Creative coast':done?'Future City':sites[current].chapter
- let [money,wood,tech]=price(s,i),afford=s.free||s.credits>=money&&s.materials>=wood&&s.research>=tech
  let near=-1,placing=-1,night=n.light10===1||(!n.light10&&s.turn%4===3),activeGame=s.solved[i]
  function house(){
   const medals=s.solved.reduce((u,t)=>u+t,0)
-  return `${over('My cottage' ,'store')}<h2>Meet your crew</h2><p>Choose a career perk. You can change it at home between shifts.</p>${careers.map((x,j)=>btn('skill:'+j,x+' · '+['save 2 timber','+1 research','slower wear'][j],s.career===j?'check':null)).join('')}<h3>Appearance</h3><p>${s.free||medals>=6?'All colors unlocked.':'A new palette unlocks every two challenge medals. Next at '+(2+2*Math.floor(medals/2))+'.'}</p>${btn('style:coat','Jacket · '+['Tangerine','Ocean','Lemon','Lilac'][s.coat],'star','subtle',!s.free&&medals<2)}${btn('style:pet','Drone · '+['Gold','Plum','Mint'][s.pet],'orbit','subtle',!s.free&&medals<2)}${btn('style:roof','Roof · '+['Poppy','Blue','Sun','Orchid'][s.roof],'store','subtle',!s.free&&medals<2)}<p>${s.solved.reduce((a,b)=>a+b,0)}/36 challenge medals · ${s.rep} renown</p>${primary('home','Back to work','arrow-left')}`
+  return `${over('My cottage' ,'store')}<h2>Meet your crew</h2><p>🏡 ${v.rewards.collection.chapters.length} chapter beacons · Finish a chapter to hang a new lantern at home.</p><p>Choose a career perk. You can change it at home between shifts.</p>${careers.map((x,j)=>btn('skill:'+j,x+' · '+['+2 timber','+1 research','slower wear'][j],s.career===j?'check':null)).join('')}<h3>Appearance</h3><p>${s.free||medals>=6?'All colors unlocked.':'A new palette unlocks every two challenge medals. Next at '+(2+2*Math.floor(medals/2))+'.'}</p>${btn('style:coat','Jacket · '+['Tangerine','Ocean','Lemon','Lilac'][s.coat],'star','subtle',!s.free&&medals<2)}${btn('style:pet','Drone · '+['Gold','Plum','Mint'][s.pet],'orbit','subtle',!s.free&&medals<2)}${btn('style:roof','Roof · '+['Poppy','Blue','Sun','Orchid'][s.roof],'store','subtle',!s.free&&medals<2)}<p>${s.solved.reduce((a,b)=>a+b,0)}/36 challenge medals · ${s.rep} renown</p>${primary('home','Back to work','arrow-left')}`
  }
  function task(){
   const ok=correct(s.runs[i],i),lv=s.levels[i],story=!s.free&&i===current&&!done
-  const build=lv===3?'':btn('build',(lv?'Upgrade':'Build '+p.name)+(s.free?' · free':' · '+money+' coins, '+wood+' timber'+(tech?', '+tech+' research':'')),'hammer',!lv?'primary':'subtle',!afford)
+  const build=lv===3?'':btn('build',(lv?'Upgrade':'Build '+p.name)+' · free','hammer',!lv?'primary':'subtle')
   const active=enabled(s,i),info=impact(s,i,lightCount),paid=ready&&!!n[key(s,i)+'paid']
   const puzzleBtn=btn('play:'+i,(activeGame?'Replay ':'Play ')+games[i][0]+(activeGame?' · '+activeGame+'/3':''),activeGame?'circle-check':'gamepad-2','subtle')
   const codeBtn=btn('lab:'+i,ok?'Edit your code':s.runs[i]?'Fix your code':'Write '+p.name+' code',ok?'circle-check':'code-2',lv&&practiced&&!ok?'primary':'subtle')
@@ -171,16 +167,16 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
   ${needsRepair?primary('repair','Repair workshop','wrench'):''}
   ${lv&&practiced&&ok&&active?btn('turn','Next shift · +'+info.delta+' '+labels[p.res].toLowerCase(),'sunset',paid&&story?'subtle':'primary'):''}
   ${story&&ready&&paid?btn('next',i===9?'Complete the story':'Next chapter · '+sites[i+1].name,'arrow-right',paid?'primary':'subtle'):''}
-  </div>${!afford&&!lv?'<small>Advance a shift to gather supplies.</small>':''}
+  </div>
   ${active?`<div class="live10">${icon('circle-check')} +${info.delta} ${labels[p.res]} this shift<span>Wear ${s.wear[i]}/5</span></div>`:''}
   <div class="skip23">${practiced?link('learn:'+i,'Practice','play'):''}${!practiced||ok?link('lab:'+i,ok?'Edit your code':'Go straight to code','code-2'):''}${lv?link('play:'+i,'Side game','gamepad-2'):''}${lv&&practiced?link('bug:'+i,n[key(s,i)+'bug']?'Bug caught':'Find the bug','flask-conical'):''}</div>
   <details class="courses10"><summary>Learn the skills · ${p.classes.length} courses</summary><p>These courses are optional. They teach the ideas behind this workshop. Open one to study, then use Island to return here.</p>${link('start:0:14','Python · Functions and return','code-2')}${link('start:1:10','JavaScript · Functions and return','code-2')}${p.classes.map(j=>link('lesson:'+j,courses[j].name,beacons[j]?'circle-check':'book-open')).join('')}</details>
-  <details class="courses10 extra23"><summary>Workshop options</summary><div class="steps10">${puzzleBtn}${lv?build:''}${!afford&&lv&&lv<3?'<small>Advance a shift for more upgrade supplies.</small>':''}${s.wear[i]&&!needsRepair?btn('repair','Repair · '+(s.materials?'1 timber':'crew grant'),'wrench'):''}</div><p>${p.story}</p></details>
+  <details class="courses10 extra23"><summary>Workshop options</summary><div class="steps10">${puzzleBtn}${lv?build:''}${s.wear[i]&&!needsRepair?btn('repair','Repair · free','wrench'):''}</div><p>${p.story}</p></details>
   ${s.free?`<h3>Place a building</h3><select id="pieces10"><option value="-1">Walk</option>${decor.map((x,j)=>'<option value="'+j+'">'+x+' · +'+(j===1?'':'1 ')+bonus[j]+'</option>').join('')}<option value="6">Remove nearest</option></select><p id="placement10">Pick a design, then tap open ground. ${s.plots.length}/36 placed.</p>`:''}`
  }
  enter(`<section id="bay10"><div class="cityHead head10"><div>${over(s.free?'Creative · separate save':'Campaign · chapter '+(current+1)+' / 10','flag')}<h1>Sunrise Bay</h1></div>
  <div class="wTools"><details class="atlas24"><summary>${icon('map')} Chapters ${icon('chevron-down')}</summary><div>${sites.map((t,j)=>btn('chapter:'+j,'<b>'+(j<s.chapter?'✓':j+1)+' · '+t.name+'</b><span>'+concepts[j]+'</span>',t.ic,i===j?'primary':'subtle')).join('')}</div></details>${link('guide','How to play','circle-help')}${btn('visit:town','Sailing','ship')}${btn('games','Challenges','gamepad-2')}${btn('degree','Graduation','graduation-cap')}${btn('mode',s.free?'Story':'Creative','box')}</div></div>
- <div class="header23"><span>${icon('flag')} ${s.free?'Experiment freely in your own town.':done?'All chapters complete. Try a community job.':'Choose a workshop, try its rule, then write the code that runs it.'}</span><div>${icon('star')} ${s.credits} coins ${icon('boxes')} ${s.materials} timber ${link('details','Town stats','gauge')}</div></div><div class="grid10"><div>
+ <div class="header23"><span>${icon('flag')} ${s.free?'Experiment freely in your own town.':done?'All chapters complete. Try a community job.':'Choose a workshop, try its rule, then write the code that runs it.'}</span><div>${icon('star')} ${v.rewards.sparks} Sparks · ${v.rewards.collection.chapters.length} beacons ${link('details','Town stats','gauge')}</div></div><div class="grid10"><div>
  <div id="land10"><canvas aria-label="Sunrise Bay in 3D. Click to walk, drag to rotate. Choose a workshop pin to visit it."></canvas>
  ${[...sites,{name:'Home',ic:'store'}].map(({name,ic},j)=>`<button class="pin10 ${masts[j]?'mast'+masts[j]:''} ${s.levels[j]?'built24':''} ${(hero?j===10:i===j)?'selected':''} ${j<10&&enabled(s,j)?'lit':''}" data-pin="${j}" data-bay="${j===10?'home':'site:'+j}" title="${j===10?name:concepts[j]}" aria-label="${j===10?name:name+' · '+concepts[j]+(masts[j]?' · '+programs[j].count+' programs':'')}">${j===10?icon('store'):j+1}<span>${name}</span></button>`).join('')}
  ${cam.receipt&&!hero?`<div class="earned24">${icon('star')} ${p.name} · +${n[key(s,i)+'gain']} ${labels[p.res]}</div>`:''}
@@ -190,7 +186,7 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
  <div class="under10">${btn('programs',p.name+' programs · '+programs[i].count+' / '+programs[i].rows.length,'code-2',programs[i].count?'primary':'subtle')}${link('details',eventNames[s.turn%8],'gauge')}${btn('jobs',s.lastJob===s.turn+1?'Delivered':'Community job',s.lastJob===s.turn+1?'circle-check':'clipboard-list')}<div class="stretch"></div>${!hero&&ready&&enabled(s,i)?'':btn('turn','Next shift','sunset')}</div>
  <div id="log10" role="status">${hero&&cam.receipt?'<div class="receipt23">'+icon('circle-check')+esc(cam.receipt)+'</div>':''}${esc(cam.report||'Click to walk · Drag to orbit · WASD or arrow keys to move · E to visit')}</div></div>
  <aside class="panel10 guide23">${hero?house():task()}</aside></div>
- <div class="under10">${over(done&&!s.free?'Story complete':title,'flag')}${!s.free?sites.map((x,j)=>`<button class="dot10 ${j<s.chapter?'passed':current===j&&!done?'here':''}" data-bay="site:${j}" title="${x.chapter}">${j+1}</button>`).join(''):btn('export','Export town','download')}<div class="stretch"></div>${link('home','Home','store')}${link('music',n.music10?'Music on':'Music off','volume-2')}${link('visit:bag','Portfolio','backpack')}</div></section>`)
+ <div class="under10">${over(done&&!s.free?'Story complete':title,'flag')}${!s.free?sites.map((x,j)=>`<button class="dot10 ${j<s.chapter?'passed':current===j&&!done?'here':''}" data-bay="site:${j}" title="${x.chapter}">${j+1}</button>`).join(''):btn('export','Export town','download')}<div class="stretch"></div>${link('home','Home','store')}${link('music',v.rewards.collection.music?'Music on':'Music off','volume-2')}${link('visit:bag','Portfolio','backpack')}</div></section>`)
  bind($('bay10'))
  const atlas=$('bay10').querySelector('.atlas24')
  $('bay10').addEventListener('click',ev=>{if(!atlas.contains(ev.target))atlas.open=false})
@@ -219,14 +215,12 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
  $('light10').title='Preview lighting until next shift'
  $('zoomOut10').onclick=()=>{cam.zoom=Math.max(.74,cam.zoom-.16);scene.update()}
  $('zoomIn10').onclick=()=>{cam.zoom=Math.min(2,cam.zoom+.16);scene.update()}
- let note=0
- const music=n.music10?setInterval(()=>{if(!document.hidden&&save.sound)tone([220,330,440,494,392,330,293,247][note++%8],.31,0,'triangle')},690):null
- return ()=>{closeDesk?.();clearInterval(music);scene.stop();storeBay(v,s)}
+ return ()=>{closeDesk?.();scene.stop();storeBay(v,s)}
 
  function challenges(){
   const id=n.game10<12?n.game10:0,game=games[id]
   let level=Math.min(2,s.solved[id]),a=[0,0,0,0,0]
-  enter(top('Challenge room','Twelve games · '+s.solved.reduce((a,b)=>a+b,0)+' of 36 medals','gamepad-2')+`<section id="games10" class="grid10 reverse10"><aside class="panel10">${games.map(([name],j)=>btn('play:'+j,name+' · '+s.solved[j]+'/3',sites[j]?.ic||'puzzle',id===j?'primary':'subtle')).join('')}</aside><section class="panel10"><div class="wTools" id="round10"></div><h2>${game[0]}</h2>${id<10?'<div class="context23">'+sites[id].name+' · Optional side game · Earn medals and coins.</div>':''}<p>${game[1]}</p><div id="play10"></div><div class="wTools">${primary('verify',id===2?'Run':'Check','play')}${btn('reset','Reset','rotate-ccw')}</div><p id="answer10" role="status"></p><div class="quote10">${game[2]}</div><div class="wTools">${id<10?btn('lab:'+id,'Code '+sites[id].name,'code-2',s.solved[id]?'primary':'subtle'):btn('lesson:'+(id===10?18:43),'Open course','book-open')}${btn('site:'+Math.min(9,id),'Return to site','arrow-left')}</div><h3>Open a larger simulation</h3><div class="wTools">${btn('visit:cargo','Cargo Yard','boxes')}${btn('tool:game','Level Studio','gamepad-2')}${btn('tool:signal','Signal Lab','circuit-board')}${btn('visit:sandbox','Code sandbox','terminal')}</div></section></section>`)
+  enter(top('Challenge room','Twelve games · '+s.solved.reduce((a,b)=>a+b,0)+' of 36 medals','gamepad-2')+`<section id="games10" class="grid10 reverse10"><aside class="panel10">${games.map(([name],j)=>btn('play:'+j,name+' · '+s.solved[j]+'/3',sites[j]?.ic||'puzzle',id===j?'primary':'subtle')).join('')}</aside><section class="panel10"><div class="wTools" id="round10"></div><h2>${game[0]}</h2>${id<10?'<div class="context23">'+sites[id].name+' · Optional side game · Earn medals and cargo.</div>':''}<p>${game[1]}</p><div id="play10"></div><div class="wTools">${primary('verify',id===2?'Run':'Check','play')}${btn('reset','Reset','rotate-ccw')}</div><p id="answer10" role="status"></p><div class="quote10">${game[2]}</div><div class="wTools">${id<10?btn('lab:'+id,'Code '+sites[id].name,'code-2',s.solved[id]?'primary':'subtle'):btn('lesson:'+(id===10?18:43),'Open course','book-open')}${btn('site:'+Math.min(9,id),'Return to site','arrow-left')}</div><h3>Open a larger simulation</h3><div class="wTools">${btn('visit:cargo','Cargo Yard','boxes')}${btn('tool:game','Level Studio','gamepad-2')}${btn('tool:signal','Signal Lab','circuit-board')}${btn('visit:sandbox','Code sandbox','terminal')}</div></section></section>`)
   function update(){
    const r=puzzle(id,level,a)
    if(id<10){
@@ -236,8 +230,19 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
    }
    $('round10').innerHTML=[0,1,2].map(j=>btn('round:'+j,'Round '+(j+1),s.solved[id]>j?'check':null,j===level?'primary':'subtle',j>s.solved[id])).join('')
    $('play10').innerHTML=r.html
+   $('play10').dataset.game=id
+   const slider=$('play10').querySelector('input')
+   if(slider)slider.oninput=()=>{
+    a[0]=+slider.value
+    const preview=document.createElement('div')
+    preview.innerHTML=puzzle(id,level,a).html
+    $('play10').querySelector('.flight').replaceWith(preview.querySelector('.flight'))
+    slider.nextElementSibling.textContent=slider.value
+   }
+   if(slider)slider.onchange=()=>{update();$('play10').querySelector('input').focus({preventScroll:true})}
    $('answer10').textContent='Try a move. Check whenever you are ready.'+r.score
-   $('play10').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{r.change(+b.dataset.pick);tone(390);update()})
+   $('play10').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{r.change(+b.dataset.pick);tone(390);update()
+    $('play10').querySelector('[data-pick="'+b.dataset.pick+'"]')?.focus({preventScroll:true})})
    bind($('v8'),action=>{
     if(action==='verify'){
      if(!r.ok){$('answer10').textContent=r.hint;tone(180);return}
@@ -245,9 +250,9 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
      let crystal=0
      if(first){s.solved[id]++;s.credits+=8;s.rep+=2;crystal=win('game'+id+'_'+level);saveNow()}
      update()
-     $('answer10').textContent=(first?'Medal earned · +8 coins · +2 renown. ':'Solved. ')+(level<2?'Try the next round or write your rule.':'All three rounds complete.')+r.score
-     if(id<10)$('answer10').textContent=(first?'Medal earned · +8 coins · +2 renown. ':'Solved. ')+guideFor(id).after+' Choose Code '+sites[id].name+' below.'
-     if(crystal)$('answer10').textContent+=' · +1 crystal'
+     $('answer10').textContent=(first?'Medal earned! ':'Solved. ')+(level<2?'Try the next round or write your rule.':'All three rounds complete.')+r.score
+     if(id<10)$('answer10').textContent=(first?'Medal earned! ':'Solved. ')+guideFor(id).after+' Choose Code '+sites[id].name+' below.'
+     if(crystal)$('answer10').textContent+=' · +1 Spark'
      tone(800)
     }else if(action==='reset'||action.startsWith('round:')){
      if(action!=='reset')level=+action.split(':')[1]

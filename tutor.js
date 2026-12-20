@@ -1,11 +1,11 @@
 export const coach = [
   [
     "Arguments",
-    "The 1 inside move(1) tells Byte how many tiles to walk. Try changing it to 2 and press Step twice. Count the crystals and the last tile under the portal.",
+    "One tiny step for Byte! The 1 in move(1) means one tile. Try changing it to 2 and press Step twice. Count the crystals and the last tile under the portal.",
   ],
   [
     "Order matters",
-    "Byte starts at 0. Walking twice stops on 2. Jump skips 3 and lands on 4. Use a separate line for the last move so the order is easy to read.",
+    "Mind the gap! Byte starts at 0. Walking twice stops on 2. Jump skips 3 and lands on 4. Use a separate line for the last move so the order is easy to read.",
   ],
   [
     "Names explain intent",

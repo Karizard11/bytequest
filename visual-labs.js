@@ -201,7 +201,7 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   ${t.l?'<textarea id="visualAnswer" rows="8" maxlength="500" spellcheck="false" aria-labelledby="labPrompt"></textarea>':'<input id="visualAnswer" aria-labelledby="labPrompt" autocomplete="off" spellcheck="false" maxlength="120">'}
   <p><button id="checkLab" class="primary">Check ${t.l?"program":"answer"}</button>
   <button id="hintLab">Free hint</button>
-  <button id="revealLab" hidden>Show solution · 5 XP</button></p>
+  <button id="revealLab" hidden>Show solution · full XP</button></p>
   <p id="labHint" hidden></p>
   <output id="labFeedback" role="status"></output>
   <pre id="labSolution" hidden></pre>
@@ -209,7 +209,7 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   <div id="labChapter"></div></section></div></div><div hidden><div id="viewport"></div></div>`)
  const input=el("visualAnswer"),feedback=el("labFeedback")
  input.value=v.drafts[r.key]||""
- const score=()=>display("labScore",v.wins[r.key]?"✓ "+v.lessonXP[r.key]+" XP":(v.notes[guided]?5:10)+" XP available")
+ const score=()=>display("labScore",v.wins[r.key]?"✓ "+v.lessonXP[r.key]+" XP":(10)+" XP available")
  score()
  el("continueLab").hidden=!v.wins[r.key]
  el("outline").onclick=()=>outline(c)
@@ -246,7 +246,7 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   let message="Correct. "
   if(!v.wins[r.key]){
    v.wins[r.key]=true
-   v.lessonXP[r.key]=v.notes[guided]?5:10
+   v.lessonXP[r.key]=10
    const completion=finishLesson(c,r,state,v,{guided:!!v.notes[guided],blank:!!t.l,project:last&&!!t.l})
    if(completion.rows)chapterCard(el("labChapter"),c,completion.rows,v,send,open,esc)
    message="+"+v.lessonXP[r.key]+" XP · "+completion.notes.map(note=>note+" · ").join("")

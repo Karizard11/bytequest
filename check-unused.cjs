@@ -4,6 +4,7 @@ const ts = require("typescript");
 const esbuild = require("esbuild");
 const entries = [
   "app.js",
+  "src/adventure/arrival.js",
   "ferry.js",
   "frame.js",
   "jsx.js",

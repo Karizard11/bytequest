@@ -7,12 +7,12 @@ with sync_playwright() as pw:
  t=b.new_page(viewport=dict(width=1440,height=900),reduced_motion='reduce',offline=engine=='chrome')
  errors=[]
  t.on('pageerror', lambda e:(errors.append(str(e)),print('FAIL',str(e),flush=True)))
- t.set_default_timeout(30000)
+ t.set_default_timeout(8000)
  t.goto(Path('../outputs/ByteQuest.html').resolve().as_uri(),timeout=120000)
  mod='Meta' if 'Mac' in t.evaluate('navigator.platform') else 'Control'
  def shot(s):
   t.wait_for_timeout(230)
-  t.screenshot(path=engine+'11'+s+'.png',animations='disabled',timeout=75000)
+  if '--shots' in sys.argv:t.screenshot(path=engine+'11'+s+'.png',animations='disabled')
  def click(s):t.locator(s).first.click()
  def read(s):return t.inner_text(s)
  def find(q):
@@ -23,7 +23,8 @@ with sync_playwright() as pw:
   size=t.evaluate("document.documentElement.scrollWidth")
   assert size<=t.viewport_size['width'],(size,t.viewport_size)
   assert t.locator('header [aria-current=page]').count()==1
- click('#start11');go('study/0/0');click('[data-step="2"]')
+ from journey import start_python
+ start_python(t);click('[data-step="2"]')
  click('.cm-content:visible');t.keyboard.press(mod+'+a');t.keyboard.insert_text('print("Keep my draft")')
  find('weigh a batch')
  shot('search')
@@ -32,10 +33,10 @@ with sync_playwright() as pw:
  assert t.get_attribute('[data-track="1"]','aria-pressed')=='true'
  click('#navBack')
  assert 'Keep my draft' in read('.cm-content')
- click('#next11');assert '02 / 30' in read('.pager11')
+ click('#next11');assert '2 / 201' in read('.pager11')
  click('#prev11');assert 'Keep my draft' in read('.cm-content')
- click('#town');shot('home')
- click('#return11 button')
+ click('#brand11');shot('home')
+ click('#progress11');click('#content .navRow')
  assert 'Keep my draft' in read('.cm-content')
  click('#progress11');shot('progress');click('#close')
  print('Recent work, stages, keyboard, draft and progress OK',flush=True)
@@ -46,26 +47,27 @@ with sync_playwright() as pw:
  assert t.input_value('#searchLessons')=='python'
  assert t.get_attribute('[data-filter="1"]','aria-pressed')=='true'
  click('#clearCourse11')
- assert t.locator('.course').count()==49
+ assert t.locator('#library [data-course]').count()==73
  click('#studio')
  t.fill('#filter8','git')
- click('[data-act="course:2"]')
- click('[data-act="unit:2"]')
+ click('.studioCard')
+ click('[data-pos26="0"]')
+ click('#next11')
  click('#navBack')
- assert t.locator('#exec8').is_visible()
+ assert '1 /' in read('.pager11')
  click('#navBack')
  assert t.input_value('#filter8')=='git'
  click('#clearProject11')
  assert t.locator('.studioCard').count()==45
- t.locator('[data-act="course:41"]').scroll_into_view_if_needed()
+ t.locator('[data-act="track26:41"]').scroll_into_view_if_needed()
  before=t.evaluate('window.scrollY')
- click('[data-act="course:41"]');click('#navBack')
+ click('[data-act="track26:41"]');click('[data-pos26="0"]');click('#navBack')
  t.wait_for_timeout(300)
  print('Scroll',before,t.evaluate('window.scrollY'),flush=True)
  assert abs(t.evaluate('window.scrollY')-before)<60
  find('nonsense099xyz')
  click('#clear11');click('[data-type11="Lessons"]')
- assert t.locator('#status11').inner_text().startswith('1490')
+ assert int(read('#status11').split()[0])>10000
  click('#more11')
  assert t.locator('#results11 .navRow').count()==60
  t.keyboard.press('Escape')
@@ -73,8 +75,8 @@ with sync_playwright() as pw:
  click('#level');click('[data-level="1"]')
  click('#courses');click('#navBack');assert '02' in read('#level')
  find('solar');click('[data-type11="Places"]');go('sandbox/8')
- click('#town');t.reload(timeout=120000)
- click('#return11 button')
+ click('#brand11');t.reload(timeout=120000)
+ t.wait_for_selector('#begin');click('#progress11');click('#content .navRow')
  assert 'pvlib' in read('#v8')
  print('Filters, Arcade and saved resume OK',flush=True)
  click('#town')
@@ -87,8 +89,7 @@ with sync_playwright() as pw:
    click('#close')
   print(w,t.locator('header').bounding_box()['height'],flush=True)
  t.set_viewport_size(dict(width=390,height=844))
- click('[data-act="pick:0"]')
- click('[data-act="challenge:0"]')
+ click('#map');click('#arcadeFerry')
  t.frame_locator('#boat8').locator('#run').wait_for()
  click('[data-jump11="1"]')
  t.wait_for_function('scrollY>280')

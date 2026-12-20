@@ -1,7 +1,7 @@
 // First contact with the editor. Model the visible effect before showing a quiz.
 const intros={
- py:['print("§")','print is a built-in action. Parentheses tell Python to do it now. Put the message between the quotation marks.'],
- js:['console.log("§");','console is the place for messages. The dot selects its log action. The parentheses contain the message. The semicolon ends this instruction.'],
+ py:['print("§")','Give the sign a voice! Put your words between quotes. print shows them on the screen.'],
+ js:['console.log("§");','Send a message to the dock! console.log shows the words inside the quotes. The semicolon ends the instruction.'],
  cs:['Console.WriteLine("§");','Console is the text screen. The dot selects WriteLine, which displays a message and moves to the next line. Put the message inside the parentheses. The semicolon ends the instruction.'],
  cpp:['std::cout << "§" << "\\n";','std::cout is the destination for text. Each << sends something there. The final \\n moves to a new line. A semicolon ends this instruction.'],
  java:['System.out.println("§");','System.out is where Java sends text. println displays the message in parentheses and moves to a new line. A full Java program starts inside a block called main. ByteQuest writes that part so you can focus on one line.'],
@@ -27,7 +27,7 @@ export function firstStep(id){
  const entry=intros[id]
  if(!entry)return
  const html=id==='html'
- return {intro:id==='py'?'Python follows the instructions you write. The ~print~ instruction shows a message. Choose a word below and watch how the code and its output change.':html?'HTML describes a page. Change the words between the tags to change the heading.':'Code is a set of instructions for a computer. Output is what you see after those instructions run. Quotation marks tell the computer which characters are text. Choose a message to see the output.',explain:entry[1],make:text=>entry[0].replace('§',text),html}
+ return {intro:id==='py'?'Pick a greeting for the crew. Watch the code change with your sign!':html?'HTML describes a page. Change the words between the tags to change the heading.':'Pick a message. Can you make the crew say something new?',explain:entry[1],make:text=>entry[0].replace('§',text),html}
 }
 export function firstDemo(root,card){
  const demo=document.createElement('div')

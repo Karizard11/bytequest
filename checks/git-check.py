@@ -1,4 +1,5 @@
 """Exercise the offline Git repository, grading, transfer and project room."""
+from journey import start_python
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
@@ -14,7 +15,7 @@ def check(p):
     p.set_default_timeout(15000)
     p.goto(url,timeout=90000)
     click, read, wait = p.click, p.inner_text, p.wait_for_selector
-    wait('#predict')
+    start_python(p)
     def enter(position):
         click('[data-pos26="'+str(position-1)+'"]')
         click('#try26')

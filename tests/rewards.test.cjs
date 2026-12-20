@@ -78,11 +78,11 @@ test("Independent weekly quests pay once. Side games cap at three and never pay 
   assert.equal(r.project,false);
   for(let i=0;i<4;i++)completeLesson(r,{debug:true},monday+i);
   for(let i=0;i<2;i++)completeLesson(r,{project:true},monday+4);
-  assert.equal(r.crystals,6);
+  assert.equal(r.sparks,6);
   assert.equal(status(r,monday+7).bugs,0);
   assert.equal(status(r,monday+7).project,false);
   for(let i=0;i<7;i++)gameReward(r,monday+4);
-  assert.equal(r.crystals,9);
+  assert.equal(r.sparks,9);
   selectTheme(r,90,1);
   assert.equal(r.theme,0);
   selectTheme(r,100,1);
@@ -92,17 +92,16 @@ test("Independent weekly quests pay once. Side games cap at three and never pay 
   selectTheme(r,100,3);
   selectTheme(r,100,0);
   selectTheme(r,100,3);
-  assert.equal(r.crystals,4);
+  assert.equal(r.sparks,4);
   assert.equal(gameReward(r,monday+5),1);
   assert.deepEqual(restoreRewards(JSON.parse(JSON.stringify(r))),r);
 });
 
-test("Only independent daily recall pays, replays never build a first-try chain",()=>{
+test("First daily rescue pays, replays never build a first-try chain",()=>{
   const v=restoreVoyage(), r=v.rewards;
-  assert.equal(reviewReward(r,false,monday),0);
-  assert.equal(reviewReward(r,true,monday),15);
-  assert.equal(reviewReward(r,true,monday),0);
-  assert.equal(reviewReward(r,true,monday+1),15);
+  assert.equal(reviewReward(r,monday),15);
+  assert.equal(reviewReward(r,monday),0);
+  assert.equal(reviewReward(r,monday+1),15);
   for(let i=0;i<15;i++)recordTask(v,"one::0","pass");
   assert.equal(r.chain,1);
   recordTask(v,"two::0","hint");
@@ -117,7 +116,7 @@ test("Bonus stars and scores survive backup import, with or without guided help"
   const key="learn26_0_9";
   for(const guided of [false,true]){
     const v=restoreVoyage({wins:{[key]:true},lessonXP:{[key]:10}});
-    const xp=guided?60:70;
+    const xp=70;
     assert.equal(workshopBonus(v,key,{guided,project:true,blank:true}),xp);
     assert.equal(earnBonus(v,key),true);
     const bytes=new TextEncoder().encode(JSON.stringify({format:"ByteQuest-1",progress:{idx:0,done:[],language:"Python",drafts:{},voyage:v}}));
@@ -129,8 +128,8 @@ test("Bonus stars and scores survive backup import, with or without guided help"
   assert.deepEqual(broken.rewards,restoreRewards());
   for(const guided of [false,true]){
     const v=restoreVoyage({wins:{abc:true},lessonXP:{abc:10}});
-    assert.equal(workshopBonus(v,"abc",{blank:true,guided}),guided?10:20);
-    assert.equal(voyageXP({voyage:restoreVoyage(v)}),guided?10:20);
+    assert.equal(workshopBonus(v,"abc",{blank:true,guided}),20);
+    assert.equal(voyageXP({voyage:restoreVoyage(v)}),20);
   }
 });
 

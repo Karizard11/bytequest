@@ -1,4 +1,5 @@
 """Regression checks for library search, editor preferences and the embedded ferry."""
+from journey import start_python
 from pathlib import Path
 import json
 import re
@@ -12,7 +13,7 @@ def check(p):
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.set_default_timeout(30000)
     p.goto(url, timeout=120000)
-    p.wait_for_selector('#predict')
+    start_python(p)
     assert p.inner_text('.first11 output') == 'Welcome'
     assert not p.is_visible('#walkthrough')
     p.click('#lessonExtras > summary')
@@ -60,7 +61,7 @@ def check(p):
     cards = p.locator('.course')
     assert cards.count() == 73
     assert p.locator('.courseGroup h3').all_text_contents()[:3] == ['Start here if you’re brand new', 'Programming languages', 'Data & markup']
-    assert '2 / 201' in p.inner_text('.welcome')
+    assert '2 / 201' in p.locator('[data-course="0"]').first.inner_text()
     assert not p.is_visible('#make15')
     p.click('.coursesHead summary')
     assert p.is_visible('#make15')
@@ -149,7 +150,7 @@ def check_projects(p):
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.set_default_timeout(15000)
     p.goto(url, timeout=120000)
-    p.wait_for_selector('#predict')
+    start_python(p)
     p.click('#outline')
     p.click('[data-pos26="9"]')
     p.click('#try26')
@@ -483,7 +484,7 @@ def check_sql(p):
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.set_default_timeout(15000)
     p.goto(url, timeout=120000)
-    p.wait_for_selector('#predict')
+    start_python(p)
     p.click('#courses')
     p.click('[data-course="8"]')
     p.click('[data-pos26="3"]')

@@ -1,4 +1,5 @@
 """Exercise the actual page runner with workshop, review and project code."""
+from journey import start_python
 from pathlib import Path
 import subprocess
 import sys
@@ -44,7 +45,7 @@ with sync_playwright() as pw:
         external=[]
         page.on("request",lambda req:external.append(req.url) if req.url.startswith(("http:","https:")) else None)
         page.goto(url,timeout=90000)
-        page.wait_for_selector("#predict")
+        start_python(page)
         page.add_script_tag(content=runner)
         errors=[]
         for case in cases:

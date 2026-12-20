@@ -1,4 +1,5 @@
 """Check earlier predictions and complete a mixed lesson in each of ten courses."""
+from journey import start_python
 import ast
 import json
 import os
@@ -258,7 +259,7 @@ with sync_playwright() as pw:
     try:
         check_examples(p)
         p.goto((root.parent/"outputs"/"ByteQuest.html").as_uri(),timeout=90000)
-        p.wait_for_selector("#predict")
+        start_python(p)
         play(p)
         assert not errors,errors
         print("All ten mixed lessons passed")

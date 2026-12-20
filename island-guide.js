@@ -2,11 +2,11 @@ import {sites,phase,tick,enabled,samples} from './bay-state'
 
 // These explanations follow the same inputs, in the same order, as each workshop.
 const links=[
- ['Load the first ferry','crates in front','crates at the back','Count the cargo in both holds. Each crate earns one coin.','Find a repeated crate ID so the crew only counts each crate once.','You checked the labels. Now add the two verified cargo counts.'],
+ ['Load the first ferry','crates in front','crates at the back','Count the cargo in both holds. Each crate adds one load of cargo.','Find a repeated crate ID so the crew only counts each crate once.','You checked the labels. Now add the two verified cargo counts.'],
  ['Make beams for homes','sheets','pieces per sheet','Multiply the number of sheets by the pieces each makes. The beams give the town timber.','Connect the belts so sheets reach the cutter.','The cutter is connected. Tell it how many beams it should make.'],
  ['Pack the delivery robot','parcels waiting','free slots','Send only the parcels that fit. Each delivery brings back timber.','Plan a path to the star without hitting a rock.','Your robot can reach the depot. Decide how many parcels it can carry.'],
  ['Connect the islands','east channels','west channels','Choose the larger capacity. More channels give the town more computing power.','Choose a fast route with room for all the packets.','Your path is ready. Choose the greater of the two available capacities.'],
- ['Calculate market sales','orders','returns','Subtract returns and stop at zero. Each sale brings two coins, or four on market day.','Try a ticket price and see how many people buy.','You set a price. Now count how many sales remain after returns.'],
+ ['Calculate market sales','orders','returns','Subtract returns and stop at zero. Each sale brings two loads of cargo, or four on market day.','Try a ticket price and see how many people buy.','You set a price. Now count how many sales remain after returns.'],
  ['Charge the batteries','solar panels','local demand','Each panel supplies two cells. Save any power left after local demand.','Share sunlight between homes and storage.','Turn the allocation into a rule that works with different panel counts.'],
  ['Forecast the weather','north reading','south reading','Average the readings and round down. Each whole unit funds research.','Adjust the prediction line until it matches the samples.','Build a simpler forecast from the average of two sensors.'],
  ['Scale the servers','live jobs','delayed jobs','Combine both queues. Each group of three jobs adds one unit of compute.','Share jobs between two servers so they finish quickly.','Count how many full batches the servers can process.'],

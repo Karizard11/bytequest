@@ -40,6 +40,10 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
   if(!wins[k]){
    wins[k]=true
    if(sideGame(k))crystals=gameReward(v.rewards)
+   else if(k.startsWith("sunrise_")){
+    v.rewards.sparks+=2
+    v.rewards.badges.island=true
+   }
    tone(720,.12);tone(990,.15,.12)
   }
   refresh()

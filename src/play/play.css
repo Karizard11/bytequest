@@ -1,0 +1,101 @@
+/* Adventure, editor toys and feedback share the game's existing palette. */
+.playRow,.pieces,.values,.ports,.dock{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.playRow{margin:16px 0}
+.playRow button,.pieces button,.book button{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:42px}
+.pier,.adventure{margin:clamp(20px,5vh,64px) auto;max-width:1080px}
+.pier{text-align:center;max-width:710px}
+.pier .overline,.pier .playRow,.chart .playRow,.ports{justify-content:center}
+.pier h1,.adventure h1{font-size:clamp(32px,4.3vw,60px);letter-spacing:-.05em;margin:10px 0 20px}
+.pier p{margin:20px auto;max-width:480px;font-size:18px;line-height:1.5}
+.pier input{background:#0b1327;color:var(--mint);font:500 18px Mono;padding:16px;border:1px solid #4a607b;border-radius:12px;width:min(100%,330px)}
+.pier #skip{display:block;margin:18px auto}
+.harbour,.chart{position:relative;isolation:isolate;border-radius:26px;border:2px solid #435a85;overflow:hidden;background:#132d4b;box-shadow:0 18px 50px #0109196b}
+.harbour{height:clamp(165px,29vh,295px);display:flex;justify-content:center;align-items:center}
+.harbour:before,.chart:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bay) center/cover;image-rendering:pixelated;filter:brightness(.45) saturate(.5);transition:filter .5s}
+.harbour.lit:before{filter:brightness(1.08)}
+.harbour output,.dock output{background:#101c2e;border:4px solid #896043;padding:12px;font:600 18px Mono;max-width:60%;overflow-wrap:anywhere;box-shadow:0 5px #543545}
+.lit output,.dock output{color:#ffdc6e;border-color:#ffd36e;box-shadow:0 0 26px #ffce5b8c}
+.harbour>span:last-child{position:absolute;right:7%;bottom:6%;font-size:50px;transition:transform .65s}
+.lit>span:last-child{transform:translateX(-60px)}
+.buddy{display:inline-grid;position:relative;place-items:center;flex:none;margin:15px 18px 10px 8px;width:54px;height:43px;background:var(--shell);border-radius:13px;box-shadow:0 6px #259bb0,0 9px #122445,inset 0 4px #ffffff70}
+.buddy b{display:block;background:#0d1b37;color:var(--shell);font:900 17px monospace;padding:4px;border-radius:8px;white-space:pre}
+.buddy i,.buddy em{position:absolute;top:-26px;font:normal 25px system-ui}
+.buddy em{top:18px;right:-23px}
+.buddy.puzzled{animation:bonk .45s;--shell:#ffad91}
+.buddy.cheering,.buddy.aha,.buddy.cheering em{animation:jump .55s}
+@keyframes bonk{35%{transform:translateX(15px) rotate(20deg)}70%{transform:translateX(-8px) rotate(-9deg)}}
+@keyframes jump{50%{transform:translateY(-13px) rotate(-9deg)}}
+.chart{padding:8px 24px;background:#142b47}
+.chart:before{filter:brightness(.4) saturate(1.15)}
+.chart .playRow{justify-content:space-between;text-shadow:0 2px #132338;font-weight:700}
+.chart strong{flex:1;text-align:center}
+.trail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:22px 0}
+.trail button{height:auto;white-space:normal;display:grid;justify-items:center;align-content:start;gap:10px;background:none;border:0;padding:0;box-shadow:none;position:relative}
+.trail button:nth-child(even){transform:translateY(-16px)}
+.trail button:nth-child(n+6){grid-row:2}
+.trail button:nth-child(6){grid-column:5}
+.trail button:nth-child(7){grid-column:4}
+.trail button:nth-child(8){grid-column:3}
+.trail button:nth-child(9){grid-column:2}
+.trail button:nth-child(10){grid-column:1}
+.trail button:not(:nth-child(5)):not(:last-child):before{content:"";position:absolute;width:100%;top:30px;left:50%;border-top:5px dotted #ffdc79;z-index:-1}
+.trail button:nth-child(n+6):not(:last-child):before{left:auto;right:50%}
+.trail button:nth-child(5):not(:last-child):after{content:"";position:absolute;right:4%;top:32px;border:5px dotted var(--gold);border-left:none;width:40%;height:100%;border-radius:0 32px 32px 0;z-index:-1}
+.trail button>b{display:grid;place-items:center;border:3px solid #d1e4ff;background:#25476c;width:64px;height:64px;border-radius:50%;box-shadow:0 6px #15243e;font-size:23px;transition:transform .18s}
+.trail button:hover>b{transform:translateY(-6px)}
+.trail button>span{color:#fff;background:#0e1a30df;border-radius:10px;padding:5px 8px;font-size:14px;overflow-wrap:anywhere}
+.trail .won>b,.trail .here>b{background:#12494f;box-shadow:0 0 28px #61ffd7;color:gold;border-color:var(--mint)}
+.trail .fog>b{border-style:dashed;opacity:.79}
+.trail .buddy{margin:0;transform:scale(.82)}
+.dock{flex-wrap:nowrap;padding:10px 14px;background:linear-gradient(100deg,#263d66,#16243f);border-radius:16px;margin-bottom:8px;font-size:15px;min-height:88px}
+.dock>span:nth-child(2){flex:1}
+.dock output{font-size:14px;max-width:34%;padding:6px;border-width:2px}
+#school .hud{display:none}
+.toys{padding:0 12px;font-size:13px}
+.toys button{padding:6px;min-height:34px}
+.values{font:var(--mono);overflow-wrap:anywhere;padding-bottom:6px}
+.values code,.values mark{padding:6px;border-radius:6px;background:#24524c;color:var(--mint)}
+.values mark{background:var(--gold);color:#14213c}
+#progress11{position:relative}
+#progress11:after{content:"";position:absolute;bottom:0;left:0;height:3px;background:var(--mint);width:var(--fill);transition:width .55s}
+#wallet{color:var(--gold)}
+.book,.medals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:9px;margin:15px 0;padding:0}
+.book button{display:grid;gap:4px}
+.book button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.medals li{list-style:none;border:1px solid var(--line);border-radius:14px;padding:10px;filter:grayscale(1);color:var(--muted)}
+.medals .earnedBadge{filter:none;border-color:var(--gold);color:var(--gold)}
+.sparkBurst,.prize,.discovery{position:fixed;pointer-events:none;z-index:5500;top:38%;left:50%;transform:translate(-50%,-50%);max-width:92vw}
+.prize,.discovery{color:#0b172e;background:var(--gold);border-radius:15px;padding:14px 20px;font-weight:800;box-shadow:0 6px 16px #0005;width:max-content;animation:fly 1.85s forwards}
+.discovery{top:auto;bottom:12px;background:#93ffdd;animation:none;font-weight:500;transform:translateX(-50%);max-width:min(90vw,520px)}
+@keyframes fly{0%{opacity:0}12%,65%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+#sky{height:210px;overflow:hidden;position:relative;background:#132344;border-radius:14px;margin:12px 0}
+#sky span{position:absolute;font-size:32px}
+@media(max-width:760px){
+  .trail{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .trail button:nth-child(n){grid-column:auto;grid-row:auto;transform:none}
+  .trail button:before,.trail button:after{display:none}
+  .chart{padding:0 12px}
+  .chart .playRow{font-size:14px}
+  .trail button>b{width:52px;height:52px}
+  .adventure,.pier{margin:18px auto}
+  .adventure h1{margin:0}
+  .pier .playRow button{padding:9px}
+  .dock{padding:6px;font-size:13px}
+  #wallet{display:none}
+}
+.still :is(.prize,.buddy,.buddy em,.playRow *,#play10 *,#sky *),.still #progress11:after{transition:none;animation:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.belts{display:grid;grid-template-columns:repeat(4,56px);gap:6px;align-items:center;text-align:center;font-size:28px}
+.belts button{height:52px}
+.belts button:nth-child(4){grid-column:3}
+.belts b,.board10 b:has(+b),.lamps i{display:inline-block;animation:jump .29s}
+.lamps{display:flex;gap:18px;width:100%;justify-content:center;text-align:center}
+.lamps i{display:block;width:42px;height:42px;border-radius:50%;background:#333c54;margin:12px auto;border:4px solid #7a899f}
+.lamps .glow i{background:#fff7b4;box-shadow:0 0 28px #ffe984;border-color:gold}
+.flight{width:100%;max-width:380px}
+#play10[data-game="10"]{align-items:end;gap:5px}
+#play10[data-game="10"] strong{background:hsl(var(--tint) 58% 38%);padding:5px;border-radius:6px;animation:jump .32s}
+#play10[data-game="10"] button{padding:5px;min-width:28px}
+.flow{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+.flow span{padding:5px;border-radius:5px;background:#364164;color:#bfc6dc}
+.flow .taken{background:#1d865f;color:white}

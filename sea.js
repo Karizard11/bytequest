@@ -1,3 +1,4 @@
+import {visibleFrames} from './src/feedback/frames'
 
 import {homes,lights,sails,points,stars,medals,phases,keyFor} from './tides'
 import {MW,MH,islands,docks,treasure,circuit,surface} from './sea-art'
@@ -54,7 +55,7 @@ export function sea(ctx){
  const level=stats.filter(s=>s.active).length
  const port=v.district
  const cursor=()=>v.notes.sail20||0
- let pos=[...docks[port]],route=[],face=1,elapsed=0,wake=[],targetPort=-1,burst=[],frame,last=-200,race=null
+ let pos=[...docks[port]],route=[],face=1,elapsed=0,wake=[],targetPort=-1,burst=[],last=-200,race=null
  const keys=new Set()
  const pin=(i)=>`<button class="port20 ${i===port?'selected':''}" data-port20="${i}" style="left:${islands[i][0]*100/MW}%;top:${(islands[i][1]+71)*100/MH}%;--beacon:${palette[i]}" aria-label="Sail to ${names[i]}, ${counts[i][0]} of ${counts[i][1]} lights"><i></i>${names[i]}<small>${counts[i][0]}/${counts[i][1]}</small></button>`
  enter(`<div class="cityHead seaHead"><div><div class="overline">${icon('compass')} Byte Islands · ${level} / 49 beacons lit</div><h1>Captain’s chart</h1></div>
@@ -194,14 +195,14 @@ export function sea(ctx){
     if(race.index===circuit.length){
      const time=Math.round(race.time*1000),best=!v.best.sprint20||time<v.best.sprint20
      if(best)v.best.sprint20=time
-     const crystal=award('sprint20');endRace();scores();message((best?'New record! ':'Finished! ')+(time/1000).toFixed(2)+'s'+(crystal?' · +1 crystal':''),4000);return
+     const crystal=award('sprint20');endRace();scores();message((best?'New record! ':'Finished! ')+(time/1000).toFixed(2)+'s'+(crystal?' · +1 Spark':''),4000);return
     }
    }
    $('race20').textContent=(30-race.time).toFixed(1)+' s · '+race.index+' / 11'
   }else{
    treasure.forEach((p,i)=>{
     if(v.wins['cache20_'+i]||dist(pos,p)>32)return
-    const crystal=award('cache20_'+i);scores();splash();message('Treasure found · +1 shipyard point'+(crystal?' · +1 crystal':' · Daily crystal limit'))
+    const crystal=award('cache20_'+i);scores();splash();message('Treasure found · +1 shipyard point'+(crystal?' · +1 Spark':' · Daily Spark limit'))
    })
    if(!route.length){
     const i=docks.findIndex(p=>dist(pos,p)<32)
@@ -210,8 +211,7 @@ export function sea(ctx){
   }
  }
  function render(ms){
-  frame=requestAnimationFrame(render)
-  if(!host.isConnected||ms-last<(save.reduce&&!keys.size&&!route.length&&!race?160:24))return
+  if(!host.isConnected||(!save.reduce&&ms-last<24))return
   const dt=last?Math.min(.066,(ms-last)/1000):0;last=ms
   if($('modal').open||document.hidden){keys.clear();return}
   elapsed+=dt
@@ -237,7 +237,10 @@ export function sea(ctx){
   for(const b of burst){b.age+=dt;a.oval(b.p[0]+Math.cos(b.angle)*b.age*125,b.p[1]+Math.sin(b.angle)*b.age*125,3,3,'#fff08c')}
   burst=burst.filter(b=>b.age<.42)
  }
+ const frames=visibleFrames(canvas,render,()=>!save.reduce||keys.size||route.length||race||burst.length||wake.length)
+ const wakeMap=()=>frames.wake()
+ for(const type of ["keydown","click","pointerup"])window.addEventListener(type,wakeMap)
  scores();sidebar();render(0)
- return ()=>{cancelAnimationFrame(frame);clearTimeout(bannerTimer);window.removeEventListener('keydown',keyboard);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur)}
+ return ()=>{frames.stop();for(const type of ["keydown","click","pointerup"])window.removeEventListener(type,wakeMap);clearTimeout(bannerTimer);window.removeEventListener('keydown',keyboard);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur)}
 }
 

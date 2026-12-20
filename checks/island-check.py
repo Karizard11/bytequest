@@ -17,7 +17,7 @@ with sync_playwright() as pw:
   p.screenshot(path=engine+'24'+name+'.png',animations='disabled',timeout=60000)
  def saved():return p.evaluate("JSON.parse(localStorage.getItem('bytequest.save.v1'))")
  def checkstart():
-  if p.is_visible('#predict'):click('#town')
+  if p.is_visible('#ignite'):click('#town')
   p.wait_for_selector('#bay10')
   assert read('#xp')=='0 XP'
   assert 'unload(3, 2)' in read('.chain23')

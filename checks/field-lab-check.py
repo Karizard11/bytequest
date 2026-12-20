@@ -1,4 +1,5 @@
 """Check the installed browser workers and play a project in each lab at phone width."""
+from journey import start_python
 import json
 from pathlib import Path
 import subprocess
@@ -152,7 +153,7 @@ with sync_playwright() as pw:
     p.on("request",lambda req:errors.append(req.url) if req.url.startswith(("http:","https:")) else None)
     try:
         p.goto(url,timeout=90000)
-        p.wait_for_selector("#predict")
+        start_python(p)
         if "ui" not in sys.argv:
             workers(p)
         play(p)

@@ -68,7 +68,9 @@ self.onmessage=async({data:{source,args=[],l,lesson=false,target='sortCargo'}})=
     const line=a.$lineno
     if(line&&line<=lines&&a.$filename==='<stdin>.py'){
      const vars=[]
-     for(const [k,v] of Object.entries({...a.$loc,...a.$tmps})){
+     for(const [raw,v] of Object.entries({...a.$gbl,...a.$loc,...a.$tmps})){
+      // Skulpt escapes names shared with browser globals (such as name).
+      const k=raw.replace(/_\$rw\$$/,"")
       if(!/^[A-Za-z_]\w*$/.test(k)||k.startsWith('__')||v===undefined||v?.tp$call||vars.length>=20)continue
       try{vars.push([k,value(Sk.ffi.remapToJs(v),true)])}catch{}
      }

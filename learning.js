@@ -52,9 +52,9 @@ export function recordTask(v, id, event, now = Date.now()) {
     return row;
   }
   if (!["pass","prediction","wrong","error","example"].includes(event)) throw Error("Unknown lesson event");
-  // Reading the result without making a prediction earns partial credit.
+  // Review scheduling and optional first-try stars never change XP.
   const success = event === "pass";
-  row.first ??= success;
+  row.first ??= success && !row.pending;
   row.attempts = (row.attempts || 0) + 1;
   if (event === "example") {
     row.pending = Math.max(row.pending || 0, 1);
@@ -69,10 +69,8 @@ export function recordTask(v, id, event, now = Date.now()) {
     // and completes the stage in a single submission, even after a miss.
     if (event !== "prediction") return row;
   }
-  // A failed code run is normal debugging. It schedules practice without
-  // reducing credit. A missed prediction or a clue halves the task's weight.
   if (!row.credit) {
-    row.credit = row.pending === 2 ? 2 : row.pending ? 5 : 10;
+    row.credit = 10;
     if ((row.misses || row.pending) && !row.due && !row.level) row.due = now;
   }
   delete row.pending;
@@ -101,25 +99,17 @@ export function dueTasks(v, now = Date.now()) {
     .sort(([,a],[,b])=>a.due-b.due);
 }
 
-export function stageXP(v, key, marks) {
-  return [5,10,25].reduce((total, base, i)=>{
-    if (!(marks & (1 << i))) return total;
-    const weight = v?.learning?.[stageId(key,i)]?.credit ?? 10;
-    return total + Math.round(base * weight / 10);
-  },0);
+export function stageXP(_v, _key, marks) {
+  return [5,10,25].reduce((sum,xp,i)=>sum+((marks & (1<<i))?xp:0),0);
 }
 
-export function awardWorkshop(v, key, ids, base) {
-  if (v.wins[key]) return 0;
-  const points = ids.reduce((sum,id)=>sum+(v.learning[id]?.credit ?? 10),0);
-  const gain = Math.round(base * points / (ids.length * 10));
-  v.lessonXP[key] = gain;
-  v.wins[key] = true;
-  return gain;
+export function awardWorkshop(v,key,base) {
+  if(v.wins[key]) return 0;
+  v.lessonXP[key]=base;
+  v.wins[key]=true;
+  return base;
 }
 
 export function resultLabel(row) {
-  if (row.credit === 2) return "Guided · solution opened";
-  if (row.credit === 5) return row.hints ? "With a hint" : "After a retry";
-  return row.first ? "First try" : "Solved independently";
+  return row.first && !row.hints && !row.solutions ? "⭐ First try" : "You got it!";
 }

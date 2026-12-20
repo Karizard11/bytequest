@@ -116,6 +116,7 @@ const styles = [
   "study26.css",
   "projects11.css",
   "ai.css",
+  "src/play/play.css",
 ]
   .map(read)
   .join("\n");
@@ -163,7 +164,13 @@ for (const key of [
   files.compressed[key] = gzipSync(files[key], { level: 9 }).toString("base64");
   delete files[key];
 }
-const js = (JSON.stringify(files) + ";\n" + bundle("app.js")).replace(/<\/script/gi, "<\\/script");
+const app = bundle("app.js");
+const arrival = bundle("src/adventure/arrival.js");
+const payload = gzipSync(app,{level:6}).toString("base64");
+const sources = Object.entries(files.compressed).map(([name,content]) =>
+  `<script type="application/octet-stream" data-source="${name}">${content}</script>`).join("");
+delete files.compressed;
+const pack = "const PACK=" + JSON.stringify(files).replace(/<\/script/gi, "<\\/script") + ";\n";
 const shell = read("index.html").replace("/*STYLE*/", () => fonts + styles);
 function render(inline, native = false) {
   const html = inline
@@ -172,8 +179,11 @@ function render(inline, native = false) {
   const url = native ? "labs/" : "../UE/Content/UI/labs/";
   const prefix =
     (inline ? "" : "window.QUEST_LABS='" + url + "';") + (native ? "window.QUEST_NATIVE=true;" : "");
-  const script = prefix + "const PACK=" + js;
-  return html.replace("<script>/*APP*/", () => (inline ? embedded : "") + "<script>" + script);
+  // Unreal calls startQuest directly, so expose its bridge synchronously.
+  const script = sources + (native ? "" :
+    `<script type="application/octet-stream" id="quest-source">${payload}</script>`) +
+    "<script>" + prefix + pack + (native ? app : arrival).replace(/<\/script/gi, "<\\/script");
+  return html.replace("<script>/*APP*/", () => (inline ? embedded : "") + script);
 }
 const outDir=process.env.BYTEQUEST_OUTPUT || "../outputs";
 fs.mkdirSync(outDir, { recursive: true });

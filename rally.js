@@ -1,3 +1,4 @@
+import {visibleFrames} from './src/feedback/frames'
 
 import {autopilot} from './autopilot'
 import {chart,solve,step,initial,keyFor,homeOf,phases,bits,W,H,chars,moveNames,patrol,stars,lights} from './tides'
@@ -15,7 +16,7 @@ export function rally(ctx){
  const currentLesson=testAt(),l=course.lessons[currentLesson]
  const title=phases[tier]
  let hist=[initial(map)],path='',queued=/^[0-4]{0,64}$/.test(v.drafts[plan])?v.drafts[plan]:''
- let programming=!!queued,playing=false,miss=!!v.notes[key],frame,interval,tip=null,animation=null,won=false
+ let programming=!!queued,playing=false,miss=!!v.notes[key],frames,interval,tip=null,animation=null,won=false
  const current=()=>hist.at(-1)
  const stored=v.drafts[draft]
  if(typeof stored==='string'&&/^[0-4]{0,250}$/.test(stored))for(const d of stored){
@@ -76,6 +77,7 @@ export function rally(ctx){
  const explain=()=>tier===0?'Move with arrows or WASD. Tap a direction to sail.':tier===1?'Arrows push you. Avoid pink storm targets. Wait to change the timing.':'Violet rings teleport. Avoid the next storm positions marked in pink.'
  const say=(s,bad=false)=>{log.textContent=s;log.className=bad?'bad20':''}
  function update(){
+  frames?.wake()
   $('gems20').textContent=bits(current().mask)+' / 3'
   $('moves20').textContent=path.length+' / '+map.par
   $('moves20').title='Your moves / shortest route'
@@ -126,7 +128,7 @@ export function rally(ctx){
    const lit=lights(v,save,course).active
    const next=[1,2,3].map(n=>(tier+n)%3).find(k=>!v.wins[keyFor(i*3+k)])
    ;[523,659,784,1046].forEach((f,k)=>tone(f,.18,.09*k))
-   signal.innerHTML=`<div class="win20 card"><div class="overline">${esc(course.name)} · ${title} · ${first?(crystal?'+1 crystal':'Daily crystal limit'):'Replay'}</div>
+   signal.innerHTML=`<div class="win20 card"><div class="overline">${esc(course.name)} · ${title} · ${first?(crystal?'+1 Spark':'Daily Spark limit'):'Replay'}</div>
     <div class="winStars20">${[1,2,4].map(m=>`<span class="${earned&m?'lit20':''}">★</span>`).join('')}</div>
     <h2>${lit&&!before?'Beacon lit!':next==null?'All three routes cleared!':'Cargo delivered!'}</h2>
     <p>${path.length} moves · Par ${map.par} · ${bits(v.best[key])} of 3 stars banked</p>
@@ -207,8 +209,7 @@ export function rally(ctx){
  window.addEventListener('keydown',keydown)
  let last=-999
  function draw(ms){
-  frame=requestAnimationFrame(draw)
-  if(ms-last<(save.reduce?100:34)||document.hidden||!signal.hidden||$('modal').open)return
+  if((!save.reduce&&ms-last<34)||document.hidden||!signal.hidden||$('modal').open)return
   last=ms;scene.reset()
   const t=save.reduce?0:ms/1000,s=current()
   a.sparkle(900,630,t)
@@ -240,7 +241,7 @@ export function rally(ctx){
  }
  say('Par '+map.par+' moves · '+(tier?'Watch the storm tracks.':'No time limit. Undo any move.'))
  update();if(current().win)prompt()
- draw(0)
- return ()=>{stop();pilot.clean();cancelAnimationFrame(frame);window.removeEventListener('keydown',keydown)}
+ frames=visibleFrames(canvas,draw,()=>!save.reduce&&signal.hidden)
+ return ()=>{stop();pilot.clean();frames.stop();window.removeEventListener('keydown',keydown)}
 }
 

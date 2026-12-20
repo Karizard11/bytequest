@@ -1,6 +1,6 @@
 // Account separately for content, optional placements and project evidence.
 const assert=require('node:assert/strict'),fs=require('node:fs')
-const src="export * from './paths26';export {prepareGuide} from './teaching';export {migrate12} from './curriculum13'"
+const src="export * from './paths26';export {prepareGuide} from './teaching';export {migrateRoutes as migrate12} from './src/state/progress'"
 const bundle=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()},platform:'node',bundle:true,write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports','require',bundle)(m,m.exports,require)

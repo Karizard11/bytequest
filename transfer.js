@@ -1,6 +1,6 @@
 import {checkProfile,completedDrafts} from './profile'
 import {catalogue as library,earned} from './paths26'
-import {restoreVoyage} from './voyage'
+import {restoreVoyage} from './src/state/progress'
 import {courses} from './catalog'
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
 const valid=(ok)=>{if(!ok) throw Error('This file is not a supported ByteQuest save. Your progress has not changed.')}
@@ -48,7 +48,7 @@ export function readProgress(bytes,levelCount){
    drafts:dict(a.drafts,(k,v)=>lessons.has(k.slice(0,-2))&&/-[012]$/.test(k)&&string(v)),
    reviews:dict(a.reviews||{},(k,v)=>/^(sql|db|arch|qa)[0-2]$/.test(k)&&typeof v==='boolean'),
    recent:dict(a.recent,(k,v)=>courses.some(c=>c.id===k&&within(v,c.lessons.length))),
-   page:['home','lesson','arcade','world','study26','project11'].includes(a.page)?a.page:'home'
+   page:['adventure','home','lesson','arcade','world','study26','project11'].includes(a.page)?a.page:'home'
   }
   if(within(a.course,courses.length)){
    academy.course=a.course

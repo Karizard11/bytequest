@@ -1,4 +1,5 @@
 """Exercise every foundation lesson in the built, offline game."""
+from journey import start_python
 from pathlib import Path
 import json,sys,subprocess
 from playwright.sync_api import sync_playwright
@@ -18,7 +19,7 @@ def verify(page,width):
     page.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
     page.set_default_timeout(7000)
     page.goto(url,timeout=90000)
-    page.wait_for_selector("#predict")
+    start_python(page)
     click=page.click
     fill=page.fill
     text=page.inner_text
@@ -160,7 +161,7 @@ def verify(page,width):
                 click("#checkLab")
                 click("#revealLab")
                 assert answer in text("#labSolution")
-                assert "5 XP" in text("#labScore")
+                assert "10 XP" in text("#labScore")
             # The same DOM events without waiting for hundreds of scroll animations.
             result=page.evaluate("""answer=>{
               const el=id=>document.getElementById(id)
@@ -174,7 +175,7 @@ def verify(page,width):
             }""",answer)
             fail,ok,again=result
             assert fail[0] and fail[1] and int(fail[2].split()[0])==before,(ci,n,fail)
-            assert ok[0] and not ok[1] and xp()==before+(5 if guided else 10) and ok[2]==again[2],(ci,n,result)
+            assert ok[0] and not ok[1] and xp()==before+10 and ok[2]==again[2],(ci,n,result)
             fits()
             if n%10==9:
                 assert page.locator("#labChapter .rewardCard").count()==1
@@ -195,7 +196,7 @@ def verify(page,width):
 
 with sync_playwright() as pw:
     for engine in sys.argv[1:] or ["chromium","webkit"]:
-        browser=getattr(pw,engine).launch()
+        browser=pw.chromium.launch(channel="chrome") if engine=="chromium" else pw.webkit.launch()
         for width in [390,1280]:
             page=browser.new_page(viewport=dict(width=width,height=840),offline=engine=="chromium",reduced_motion="reduce")
             try:

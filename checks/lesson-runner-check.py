@@ -1,4 +1,5 @@
 """Check answers and unfinished drafts in the offline runners, e.g. python3 lesson-runner-check.py chromium studio1."""
+from journey import start_python
 import json
 import subprocess
 import sys
@@ -38,7 +39,7 @@ def browser(engine):
         external=[]
         page.on("request",lambda req:external.append(req.url) if req.url.startswith(("http:","https:")) else None)
         page.goto((root.parent/"outputs"/"ByteQuest.html").as_uri(),timeout=90000)
-        page.wait_for_selector("#predict")
+        start_python(page)
         page.add_script_tag(content=runner)
         for row in rows:
             result=page.evaluate("""async ({l,answer,start,spec})=>{

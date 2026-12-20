@@ -19,11 +19,11 @@ workshop(4, "Debug", "Put the messages in order", [1,3],
   "When a program runs but says the wrong thing, compare its output with the goal one line at a time.",
   'print("First")\nprint("Next")',
   "First appears at the top. Moving the second instruction above the first would reverse the messages.",
-  "The dock sign is backwards. Display Welcome on the first line and Aboard on the second.",
+  "Pip hung the dock sign backwards! Display Welcome on the first line and Aboard on the second.",
   'print("Aboard")\nprint("Welcome")', 'print("Welcome")\nprint("Aboard")',
   {output:"Welcome\nAboard"},
   "Read the top line of the target. Which instruction should run first?",
-  "You fixed a logic error by changing the order of two valid instructions.");
+  "Pip can read it! You fixed a logic error by swapping two working lines.");
 
 workshop(7, "Debug", "Follow a changing value", [3,5,6],
   "Assigning another value to a name changes what the next instruction reads. Earlier output stays on the screen.",

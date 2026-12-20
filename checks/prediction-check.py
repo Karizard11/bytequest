@@ -1,4 +1,5 @@
 """Exercise the changed predictions through the built offline UI at phone width."""
+from journey import start_python
 import json
 import subprocess
 import sys
@@ -120,7 +121,7 @@ with sync_playwright() as pw:
         if "first" not in sys.argv:
             accessibility(p)
         p.goto(url,timeout=90000)
-        p.wait_for_selector("#predict")
+        start_python(p)
         play(p)
         assert not errors,errors
         print(len(tasks),"prediction sequences passed")

@@ -1,7 +1,7 @@
 // Replays run in disposable workers. A trace failure never changes a grade.
 const urls=[]
 const el=id=>document.getElementById(id)
-function capture(source,lang,target,args){
+export function capture(source,lang,target,args){
  const l=lang==='JavaScript'?1:0
  urls[l]??=URL.createObjectURL(new Blob([l?'':PACK.sk,'\n;',PACK.stepper],{type:'text/javascript'}))
  return new Promise(resolve=>{
@@ -13,7 +13,7 @@ function capture(source,lang,target,args){
   w.postMessage({source,args,l,lesson:true,target})
  })
 }
-const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+import {esc} from './src/play/text.js'
 export function offerReplay(button,open,l,source,spec,res){
  const recorded=res.trace?.length
  const language=['Python','JavaScript'].includes(l.lang)&&!l.science&&!l.model&&!l.poly&&!l.view&&!l.toolbox

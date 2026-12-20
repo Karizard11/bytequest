@@ -1,3 +1,4 @@
+import {restoreCollection} from './src/state/collection'
 import {projectKeys} from "./paths26"
 
 // Use local calendar days, including days that are 23 or 25 hours long.
@@ -7,6 +8,11 @@ export function dayNumber(now = Date.now()) {
 }
 const monday = day => day - (day + 3) % 7;
 export const badges = {
+  start:"First landing",tinker:"Tinkerer · 3 cards",treasure:"Treasure finder · 5 cards",
+  ten:"Ten tricks",quarter:"25 discoveries",fifty:"50 discoveries",hundred:"100 discoveries",
+  boss:"Bug Boss Slayer",builder:"Light three beacons",explorer:"Explorer · remix an example",
+  style:"Dress up Byte",arcade:"Arcade ace",combo:"Combo master · 3 in a row",
+  island:"Island engineer",survivor:"Infinite loop survivor",rescue:"Rescue the ferry",
   blank: "Write a program from an empty editor",
   debug: "Fix your first bug",
   chain: "Solve 10 new tasks in a row on the first try",
@@ -26,11 +32,12 @@ export const themes = [
 ];
 
 export function restoreRewards(raw) {
-  const r = {badges:{},stars:{},owned:{}};
+  const r = {badges:{},stars:{},owned:{},collection:restoreCollection(raw?.collection)};
   const read = (k,max) => Number.isInteger(raw?.[k]) && raw[k]>=0 && raw[k]<=max ? raw[k] : 0;
   for (const field of ["today","lastGoal","frozenWeek","reviewDay","week","playDay",
-    "reviewDays","lessons","best","streak","crystals"]) r[field]=read(field,1000000);
+    "reviewDays","lessons","best","streak"]) r[field]=read(field,1000000);
   for (const field of ["bugs","goal","playCount"]) r[field]=read(field,3);
+  r.sparks=read(raw?.sparks===undefined?"crystals":"sparks",10000000);
   r.project=raw?.project===true;
   r.chain=read("chain",10);
   r.theme=read("theme",themes.length-1);
@@ -63,8 +70,8 @@ export function selectTheme(r,xp,i) {
   const option=themes[i];
   if(!option || option.level>level(xp)) return;
   if(option.cost && !r.owned[i]){
-    if(r.crystals<option.cost) return;
-    r.crystals-=option.cost;
+    if(r.sparks<option.cost) return;
+    r.sparks-=option.cost;
     r.owned[i]=true;
   }
   r.theme=i;
@@ -94,8 +101,8 @@ export function setGoal(r,goal,day=dayNumber()) {
   r.lastGoal=day;
   return "Daily goal reached"+(bridge?" · Weekly freeze used":"");
 }
-export function reviewReward(r,independent,day=dayNumber()) {
-  if(!independent || day<=r.reviewDay) return 0;
+export function reviewReward(r,day=dayNumber()) {
+  if(day<=r.reviewDay) return 0;
   r.reviewDay=day;
   r.reviewDays++;
   return 15;
@@ -106,7 +113,7 @@ export function gameReward(r,day=dayNumber()) {
   if(day!==r.playDay){ r.playDay=day; r.playCount=0; }
   if(r.playCount===3) return 0;
   r.playCount++;
-  r.crystals++;
+  r.sparks++;
   return 1;
 }
 
@@ -114,7 +121,7 @@ export function gameReward(r,day=dayNumber()) {
 export function completeLesson(r,{blank,debug,project,guided,chapter},day=dayNumber()) {
   const notes=[];
   if(!guided && blank) notes.push(unlock(r,"blank"));
-  if(!guided && debug) notes.push(unlock(r,"debug"));
+  if(debug) notes.push(unlock(r,"debug"));
   if(chapter) notes.push(unlock(r,"chapter"));
   if(day<r.today) return notes.filter(Boolean);
   if(r.today!==day){
@@ -130,23 +137,23 @@ export function completeLesson(r,{blank,debug,project,guided,chapter},day=dayNum
     r.project=false;
   }
   if(!guided && debug && r.bugs<3 && ++r.bugs===3){
-    r.crystals+=3;
-    notes.push("Three bugs fixed · +3 crystals");
+    r.sparks+=3;
+    notes.push("Three bugs fixed · +3 Sparks");
   }
   if(!guided && project && !r.project){
     r.project=true;
-    r.crystals+=3;
-    notes.push("Independent project · +3 crystals");
+    r.sparks+=3;
+    notes.push("Independent project · +3 Sparks");
   }
   return notes.filter(Boolean);
 }
 export const starCount = mask => 1+Number(!!(mask&2))+Number(!!(mask&4));
-export const starXP = mask => 50+10*starCount(mask);
+export const starXP = mask => 70+10*Number(!!(mask&4));
 export function workshopBonus(v,key,{project,guided,blank,debug}) {
   if(project){
     v.rewards.stars[key]=guided?1:3;
     v.lessonXP[key]=starXP(v.rewards.stars[key]);
-  } else if(!guided && (blank || debug)) v.lessonXP[key]+=10;
+  } else if(blank || debug) v.lessonXP[key]+=10;
   return v.lessonXP[key];
 }
 export function earnBonus(v,key) {

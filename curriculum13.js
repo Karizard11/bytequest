@@ -244,15 +244,5 @@ export function organise(library,plan){
  }
 }
 
-export function migrate12(v,library){
- if(v.notes.curriculum13)return
- const move=(ci,p)=>library[ci]?.positions12?.[p]??p
- for(const c of library){
-  const key='recent26_'+c.ci
-  if(v.notes[key])v.notes[key]=1+move(c.ci,v.notes[key]-1)
- }
- v.links=v.links.map(s=>s.replace(/^study26\/(\d+)\/(\d+)$/,(_,id,p)=>'study26/'+id+'/'+move(+id,+p)))
- v.notes.curriculum13=1
-}
 export const label13=(c,p)=>p>=c.mainCount?'Practice '+(p-c.mainCount+1)+' / '+(c.lessons.length-c.mainCount):'Lesson '+(p+1)+' / '+c.mainCount
 

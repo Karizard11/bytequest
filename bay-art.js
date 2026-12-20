@@ -167,6 +167,12 @@ export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,ni
    }
   }
   cottage(0,0,.03,coats[s.roof])
+  const lit=Math.min(10,save.voyage.rewards.collection.chapters.length)
+  for(let i=0;i<lit;i++){
+   const x=(i%5-2)*.39,y=i<5?-1.12:1.12
+   box(x,y,0,.08,.08,.42,dark)
+   box(x,y,.42,.22,.22,.2,i%2?"#ffdb55":"#4dffcc")
+  }
   for(let [x,y,t] of s.plots){
    if(t===4){tree(x,y,.02,1.3,'#fb8676');continue}
    box(x,y,.023,.9,.88,.66,white);box(x,y,.68,1,.97,.21,colors[t])
@@ -186,13 +192,15 @@ export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,ni
  }
  const modal=document.getElementById('modal')
  const locations=[...sites.map(site=>site.pos),[0,0]]
- let stopped=false
+ let stopped=false,visible=false
+ const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()})
+ visibility.observe(canvas)
  function schedule(){
-  if(!stopped&&frame==null&&!document.hidden&&!modal.open)frame=requestAnimationFrame(loop)
+  if(visible&&!stopped&&frame==null&&!document.hidden&&!modal.open)frame=requestAnimationFrame(loop)
  }
  function invalidate(){dirty=true;schedule()}
  function wake(){
-  if(document.hidden||modal.open){
+  if(!visible||document.hidden||modal.open){
    if(keys.size){keys.clear();changed()}
    drag=null
    cancelAnimationFrame(frame);frame=null
@@ -331,6 +339,6 @@ export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,ni
  on(window,'keyup',e=>{if(keys.delete(code(e)))changed()})
  on(window,'blur',()=>keys.clear())
  schedule()
- return {update:invalidate,stop(){stopped=true;cancelAnimationFrame(frame);observer.disconnect();dialogObserver.disconnect();events.forEach(f=>f())}}
+ return {update:invalidate,stop(){stopped=true;visibility.disconnect();cancelAnimationFrame(frame);observer.disconnect();dialogObserver.disconnect();events.forEach(f=>f())}}
 }
 

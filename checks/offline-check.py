@@ -13,7 +13,7 @@ with sync_playwright() as pw:
  p.on('console',lambda m:print('error',m.text[:260],flush=True) if m.type=='error' else None)
  p.on('request',lambda r:failures.append('remote '+r.url[:100]) if r.url.startswith(('http:','https:')) else None)
  p.goto(page.as_uri(),wait_until='domcontentloaded')
- p.wait_for_selector('#predict')
+ p.click('#skip');p.wait_for_selector('#library')
  p.click('#findAll')
  p.fill('#query11','Sandbox')
  p.click('[data-go11="sandbox"]')

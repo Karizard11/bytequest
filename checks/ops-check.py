@@ -1,4 +1,5 @@
 """Run all six operations lab formats and four project rooms in the standalone app."""
+from journey import start_python
 from pathlib import Path
 import json
 import sys
@@ -14,7 +15,7 @@ def check(p):
     p.set_default_timeout(16000)
     p.goto(url,timeout=90000)
     click,wait,read=p.click,p.wait_for_selector,p.inner_text
-    wait('#predict')
+    start_python(p)
     def enter(ci,lesson):
         click('#courses')
         click('[data-course="'+str(ci)+'"]')

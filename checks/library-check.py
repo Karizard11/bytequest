@@ -11,11 +11,11 @@ def verify(page):
     page.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
     page.set_default_timeout(8000)
     page.goto(url,timeout=90000)
-    page.wait_for_selector("#predict")
+    page.click("#skip")
     click=page.click
     def fits():
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
-    click("#brand11")
+    click("#courses")
     page.wait_for_selector(".starterShelf")
     assert page.get_attribute("#courses","aria-current")=="page"
     assert page.locator(".coreStop").count()==9
@@ -59,13 +59,13 @@ def verify(page):
         click("#arcade"+game)
         page.wait_for_selector("#v8")
         assert page.get_attribute("#map","aria-current")=="page"
-        click("#brand11")
+        click("#courses")
         page.wait_for_selector(".starterShelf")
     assert not errors,errors
 
 with sync_playwright() as pw:
     for engine in sys.argv[1:] or ["chromium","webkit"]:
-        browser=getattr(pw,engine).launch()
+        browser=pw.chromium.launch(channel="chrome") if engine=="chromium" else pw.webkit.launch()
         for width in [390,1280,320]:
             page=browser.new_page(viewport={"width":width,"height":844},offline=engine=="chromium",reduced_motion="reduce")
             try:

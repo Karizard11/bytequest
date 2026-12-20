@@ -1,3 +1,7 @@
+import {collect,rank,shop,purchase,equipment} from './src/state/collection'
+import {portrait} from './src/adventure/byte'
+import {concept} from './src/adventure/map'
+import {sandbox} from './src/play/sandbox'
 import {fieldExtension} from './field-course'
 import {extensions} from './ops-course'
 import {badges,level,levelNotice,outfits,outfitLevels,canEquip,selectTheme,setGoal,starCount,status,themes,completeLesson,earnBonus} from "./rewards"
@@ -20,35 +24,39 @@ function dashboard(v,xp,full) {
   const count=Object.values(r.stars).reduce((sum,mask)=>sum+starCount(mask),0)
   const goal = r.goal ? (s.met?"Goal met today":s.lessons+" / "+r.goal+" lessons today") : "Set a daily goal"
   const stats=`<div class="rewardRow">
-    <div class="levelMark">${lv}</div><div class="rewardLevel"><b>Level ${lv}</b>
+    <div class="levelMark">${lv}</div><div class="rewardLevel"><b>${rank(xp)} · Level ${lv}</b>
     <progress max="100" value="${xp%100}" aria-label="Level progress"></progress><small>${100-xp%100} XP to level ${lv+1}</small></div>
     <div><b>${goal}</b><small>${r.goal?s.streak+" day streak · Best "+r.best:s.lessons+" new lessons today"}</small></div>
-    <div><b class="rewardStars">★ ${count} project stars</b><small>◆ ${r.crystals} crystals</small></div>
+    <div><b class="rewardStars">★ ${count} project stars</b><small>◆ ${r.sparks} Sparks</small></div>
     ${full?"":'<button class="subtle" data-reward="open">Goals &amp; rewards</button>'}
   </div>`
   if(!full) return stats
-  return stats+`<details class="review rewardGuide" ${xp<100?"open":""}><summary>What each reward does</summary><dl>
+  return stats+`<h3>Workshop Shop</h3>
+    <div class="dock">${portrait("proud",equipment(r))}<span>Tap a prize to wear it. Tap again to take it off.</span></div>
+    <div class="book">${shop.map(({slot,name,value,cost},i)=>{
+      const owned=r.collection.owned.includes(i)
+      return `<button data-reward="buy${i}" aria-pressed="${r.collection.equipped[slot]===i}" ${owned||r.sparks>=cost?"":"disabled"}>${slot==="paint"?"🎨":value} ${name} · ${owned?"Owned":cost+" ✦"}</button>`
+    }).join("")}</div>
+    <button data-reward="music" aria-pressed="${r.collection.music}">♫ Cozy music · ${r.collection.music?"On":"Off"}</button>
+    <details class="review rewardGuide" ><summary>What each reward does</summary><dl>
       <dt>XP and levels</dt><dd>You earn XP for finishing lessons. Every 100 XP adds a level. Levels unlock editor colours and gear for Byte.</dd>
-      <dt>Lesson progress · 0 / 3</dt><dd>The counter above a lesson shows its three stages: Learn, Practice and Mission. It only tracks progress and is never spent.</dd>
-      <dt>★ Project stars</dt><dd>Each chapter project can earn up to three: pass the checks, finish without opening a solution, and predict a new case.</dd>
-      <dt>◆ Crystals</dt><dd>Earned from weekly quests and Arcade games. Spend them on editor colours. No course or lesson ever costs crystals.</dd>
-      <dt>Island resources</dt><dd>Coins, timber, power and the other town resources only exist on the Island, where your code earns them to build Sunrise Bay.</dd>
+      <dt>Sparks</dt><dd>Earn two per lesson and Arcade level. Hunt for more on the Island. Stars and medals are keepsakes.</dd>
     </dl></details>
     <h3>Daily goal</h3>
     <div class="rewardOptions">${["Off","1 lesson","2 lessons","3 lessons"].map((label,i)=>`<button class="subtle" data-reward="goal${i}" aria-pressed="${r.goal===i}">${label}</button>`).join("")}</div>
     <p>Finish new lessons in any course. ${s.freeze?"One automatic freeze covers a missed day this week.":"This week’s freeze has been used."} Your best streak and XP stay with you.</p>
-    <h3>This week · 3 crystals each</h3>
+    <h3>This week · 3 Sparks each</h3>
     <div class="questList"><span>Repair three bugs without solutions</span><b>${s.bugs} / 3</b>
     <span>Finish a chapter project without a solution</span><b>${s.project?"✓ Done":"0 / 1"}</b></div>
-    <details class="review"><summary>How XP works</summary><p>Debugging code and using a free nudge keep full credit. A missed prediction, a missed choice or a step hint earns half credit for that task. Opening a solution earns one fifth. Workshops average task scores and round to whole XP. Replays give you practice without awarding the same XP again.</p></details>
-    <p>Quests reset on Monday. Your first independent Repair Dock answer each day earns 15 XP.</p>
+    <details class="review"><summary>How XP works</summary><p>Every clear earns full XP, even after hints and retries. Remix a working example for 5 Explorer XP once per lesson.</p></details>
+    <p>Quests reset on Monday. Your first Repair Dock rescue each day earns 15 XP.</p>
     <h3>Editor colours</h3>
     <div class="rewardOptions">${themes.map((t,i)=>{
       const price=t.cost && !r.owned[i]?t.cost:0
       const locked=level(xp)<t.level
-      return `<button class="subtle" data-reward="theme${i}" data-swatch="${i}" aria-pressed="${r.theme===i}" ${price>r.crystals||locked?"disabled":""}>${t.name}${price?" · Buy for "+price+" ◆":locked?" · Level "+t.level:""}</button>`
+      return `<button class="subtle" data-reward="theme${i}" data-swatch="${i}" aria-pressed="${r.theme===i}" ${price>r.sparks||locked?"disabled":""}>${t.name}${price?" · Buy for "+price+" ◆":locked?" · Level "+t.level:""}</button>`
     }).join("")}</div>
-    <p>Earn crystals from quests and first wins in Reef Rally, treasure hunts, the sprint and Bay games (${s.playCount} / 3 game crystals today). Colours never affect course access.</p>
+    <p>Earn Sparks from quests and first wins in Reef Rally, treasure hunts, the sprint and Bay games (${s.playCount} / 3 game Sparks today). Colours never affect course access.</p>
     <h3>Byte’s equipment</h3>
     <div class="rewardOptions">${outfits.map((name,i)=>{
       const available=canEquip(v,xp,i)
@@ -56,7 +64,7 @@ function dashboard(v,xp,full) {
     }).join("")}</div>
     <p>${lv>=5?"Festival flags are flying on the district map.":"Reach level 5 to fly festival flags on the district map."} You can also unlock equipment by restoring districts.</p>
     <h3>Learning badges · ${Object.keys(r.badges).length} / ${Object.keys(badges).length}</h3>
-    <ul>${Object.entries(badges).map(([key,text])=>`<li class="${r.badges[key]?"earnedBadge":""}">${r.badges[key]?"✓":"○"} ${text}${key==="chain"&&!r.badges.chain?" · "+r.chain+" / 10":""}</li>`).join("")}</ul>`
+    <ul class="medals">${Object.entries(badges).map(([key,text],i)=>`<li class="${r.badges[key]?"earnedBadge":""}">${Array.from("⚓🔧🎁🌟🌙🎇🏆👾🏡🧭🎨🕹🔥🏝🌀⛵📝🐛🔗🎯📚🦉")[i]} ${text}${key==="chain"&&!r.badges.chain?" · "+r.chain+" / 10":""}</li>`).join("")}</ul>`
 }
 
 export function mountRewards(root,v,xp,refresh) {
@@ -66,7 +74,9 @@ export function mountRewards(root,v,xp,refresh) {
       const action=e.target.closest("button")?.dataset.reward
       if(!action) return
       if(action==="open") return document.getElementById("progress11").click()
-      const i=Number(action.slice(-1))
+      const i=Number(action.match(/\d+$/)?.[0])
+      if(action.startsWith("buy"))purchase(v.rewards,i)
+      if(action==="music")v.rewards.collection.music=!v.rewards.collection.music
       if(action.startsWith("goal")) setGoal(v.rewards,i)
       if(action.startsWith("gear") && canEquip(v,xp(),i)) v.gear=i
       if(action.startsWith("theme")) selectTheme(v.rewards,xp(),i)
@@ -86,7 +96,10 @@ export function finishLesson(c,r,state,v,info) {
   if(info.guided) v.notes["solution_"+r.key]=true
   const unaided=chapter && rows.every(item=>!v.notes["solution_"+item.key] && !v.notes["guided_"+item.key])
   const notes=completeLesson(v.rewards,{...info,chapter:unaided})
-  return {notes,rows:chapter?rows:null}
+  const chest=collect(v.rewards,r.creditKey||r.key,chapter?c.ci+'_'+r.j:null)
+  notes.push("💡 Field Notebook · "+concept(r,c))
+  if(chest)notes.push("Milestone Chest! "+chest)
+  return {notes,rows:chapter?rows:null,chest,card:concept(r,c)}
 }
 
 export function chapterCard(host,c,rows,v,send,open,esc) {
@@ -99,8 +112,10 @@ export function chapterCard(host,c,rows,v,send,open,esc) {
   section.innerHTML=`<div class="overline">Chapter complete · 10 / 10</div>
     <h3>${esc(title)}</h3><b>Skills practised</b><ul>${skills.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>
     ${project?"<p>Project · "+esc(project.title)+"</p>":""}
+    <button class="primary" id="breakTime">🎆 Fireworks playground</button>
     <button class="subtle">${source?"Export chapter portfolio":"Export chapter record"}</button>`
-  section.querySelector("button").onclick=()=>{
+  section.querySelector("#breakTime").onclick=()=>sandbox(open)
+  section.querySelector(".subtle").onclick=()=>{
     const files={"Chapter.txt":[title,"",...skills,"",...rows.map(item=>item.title)].join("\n")}
     if(source) files["Project."+(project.foundation.task?.spec?.ext||fieldExtension(project.foundation.task?.spec?.fieldLab)||extensions[project.foundation.task?.spec?.ops?.mode]||(c.id==="gitops101"?"txt":c.id==="linux"?"sh":c.id))]=source
     archive(files,send,(a,b)=>open("<h2>"+esc(a)+"</h2><p>"+esc(b)+"</p>"))
