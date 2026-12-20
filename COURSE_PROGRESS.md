@@ -20,9 +20,9 @@ Lesson seven brings back previous chapters in 110 paths. Across 50 paths, 442 ex
 
 ## Prediction variety
 
-The 7,412 typed predictions include 540 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
+The 7,452 typed predictions include 540 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
 
-**No chapter reached the repetition threshold out of 745 eligible chapters.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.
+**No chapter reached the repetition threshold out of 750 eligible chapters.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.
 
 For each of the first ten chapters, count main-path Prediction.txt tasks excluding explicit recalls. Include chapters with at least six such tasks. Flag a chapter when one exact answer, after trimming, occurs at least two thirds of the time. Each flagged entry gives the chapter number and the most frequent answer’s count over the chapter total.
 

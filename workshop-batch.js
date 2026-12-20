@@ -1,3 +1,5 @@
+import {browserFiles} from "./browser-lab"
+import {browserCheck,browserEdges,installBrowser} from "./browser-course"
 import {seed} from "./sqlcourse"
 import {exerciseIds,predict} from "./workshop-common"
 import {languageExercise,languages} from "./workshop-languages"
@@ -23,6 +25,7 @@ import {netFiles} from "./studio-dotnet"
 export function workshopFiles(t,source=t.answer){
  const {spec,l}=t
  const files={"Exercise.txt":t.topic,...portFiles(t)}
+ if(spec.browserLab)Object.assign(files,browserFiles(t,source))
  if(spec.studioFrame||spec.webTest?.kind==="express")Object.assign(files,webFiles(t,source))
  if(spec.dotnet)Object.assign(files,netFiles(t,source))
  if(spec.pySuite)Object.assign(files,pytestFiles(spec.pySuite))
@@ -34,14 +37,10 @@ export function workshopFiles(t,source=t.answer){
  return files
 }
 export const workshopEdges=Object.fromEntries(exerciseIds.map(id=>[id,Array.from({length:10},(_,j)=>{
- if(id==="js"&&j<5)return null
+ if(id==="js")return j<5?null:browserEdges[j-5]
  const edge=build(id,j,6).edge
- if(id==="js")edge.push([{name:"Kit",score:0},{name:"Kit",score:4}])
  return edge
 })]))
-// The roster-history chapter uses names. The score audit uses numbers.
-workshopEdges.js[5][5]=[5,3,-1,5]
-workshopEdges.js[7][5]=["Jo","Jo","Ada"]
 function create(c,j,k){
  const draft=build(c.id,j,k)
  const {answer,start,topic,idea,sample,trace,l,debug,prediction}=draft
@@ -54,7 +53,8 @@ function create(c,j,k){
 }
 export function installBatch(c){
  if(!exerciseIds.includes(c.id))return
- for(let j=c.id==="js"?5:0;j<10;j++){
+ if(c.id==="js"){installBrowser(c);installReviews(c);return}
+ for(let j=0;j<10;j++){
   const tasks=c.lessons.slice(j*10,j*10+10).filter(r=>r.kind!=="Existing")
   tasks.forEach((r,k)=>{
    // Keep the authored Beacon sequence and the introductory Rust repairs.
@@ -62,7 +62,7 @@ export function installBatch(c){
    const work=create(c,j,k)
    // Stage eight combines earlier requirements in a new way. Leave
    // foundation JavaScript and the Beacon sequence with their own reviews.
-   const first=c.id==="js"?5:c.id==="cs"?3:0
+   const first=c.id==="cs"?3:0
    if(k===3&&j>first){
     const previous=create(c,j-1,8)
     const caption="Revisit chapter "+j+" · "+previous.guide.title
@@ -80,6 +80,6 @@ export function installBatch(c){
 }
 export function batchCapstone(c,j){
  if(!exerciseIds.includes(c.id)||c.id==="js"&&j<5)return []
- const {task}=create(c,j,7)
- return [{...task,type:"code",title:task.caption,caption:task.topic,file:"Check."+task.spec.ext,files:()=>workshopFiles(task)}]
+ const task=c.id==="js"?browserCheck(j):create(c,j,7).task
+ return [{...task,type:"code",title:task.caption,caption:task.topic,file:"Check."+task.spec.ext,files:source=>workshopFiles(task,source)}]
 }

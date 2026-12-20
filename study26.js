@@ -487,6 +487,21 @@ export function workshop({
     <div id="editor26"></div><p class="note26">${hint}</p>
     <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="nudge26" aria-controls="hintText26">Nudge · Free</button><button class="subtle" id="hint26" aria-controls="hintText26">Hint · ½ XP</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
     <div id="hintText26" aria-live="polite"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
+      if(t.spec?.browserLab){
+        const panel=document.createElement("details")
+        panel.className="review"
+        panel.open=true
+        const lab=t.spec.browserLab
+        panel.innerHTML="<summary>Starting page</summary><pre>"+esc(t.l.fixture)+"</pre>"+
+          (lab.module?"<b>tools.js</b><pre>"+esc(lab.module)+"</pre>":"")
+        host.querySelector(".bar26").before(panel)
+        const tryPage=document.createElement("button")
+        tryPage.className="subtle"
+        tryPage.textContent="Try page"
+        tryPage.onclick=()=>run(true)
+        $("check26").before(tryPage)
+        $("check26").textContent="Check page"
+      }
       if(t.reproduce){
         const note=document.createElement("p");
         note.className="note26";
@@ -635,9 +650,10 @@ export function workshop({
       src = ed.state.doc.toString();
     if(t.file==="Prediction.txt"&&!src.trim())return feedback("Enter your guess before checking it.");
     const trialButton = $("trial26");
-    const preview = trial === true && !!trialButton;
+    const preview = trial === true && (!!trialButton || !!t.spec?.browserLab);
     let spec=t.spec, program=src;
-    if(preview){
+    if(preview&&t.spec.browserLab)spec={...spec,preview:true};
+    else if(preview){
       const lines=$("replies26").value.split("\n");
       if(spec.stdin)spec={previewInput:lines};
       else {
@@ -737,9 +753,9 @@ export function workshop({
         return feedback("Your code changed during the run. Check the new version.");
     }
     if (preview) {
-      const badge=!relay && !error && unlock(v.rewards,"input");
+      const badge=!relay && !t.spec.browserLab && !error && unlock(v.rewards,"input");
       if(badge) refresh();
-      feedback(error || (badge?badge+"\n":"")+($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases.");
+      feedback(error || (t.spec.browserLab?"Try the page below. Choose Check page when you are ready.":(badge?badge+"\n":"")+($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases."));
       if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
       return;
     }

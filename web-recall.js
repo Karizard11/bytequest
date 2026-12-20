@@ -1,11 +1,6 @@
 // The first question asks for a short trace. The post-project question
 // changes the input or the assumption that made the original case work.
 const checks={
- js:`[4,-2,0].filter(n=>n>=0).length|2|Two entries pass because zero is valid.|How many duplicates beyond first occurrences are in [0,0,4,4,4]?|3|2|5
-[2,12,5].sort((a,b)=>b-a)[0]|12|Descending numeric order puts the highest value first.|Two scores tie. Which player appears first under a stable sort?|Earlier input player|Later input player|Alphabetically last player
-["Jo","Kai","Jo"].slice(1).length|2|Slicing from index 1 skips exactly one entry.|How many names does new Set(["Ada","Ada","ada"]) contain?|2|1|3
-Object.keys({name:"Jo",score:0}).length|2|A field with value zero is still present.|Which value is text after JSON.stringify on an array?|The entire result|Only the first name|Only numeric scores
-[0,5,2].reduce((n,v)=>n+v,0)|7|The initial value contributes zero and each entry adds to the total.|Jo scores 0 then 4. Kai scores 3. What is Jo’s summed score?|4|0|7`,
  ts:`Math.max(0,-4)*3|0|Clamp the negative score to zero before multiplying.|What should a nonnegative score transform do with −1?|Return 0|Return −1|Remove the player
 [{name:"Jo",score:0}].map(p=>p.name).length|1|Mapping preserves the number of items.|Which method returns a fresh array without changing a readonly input?|map|push|splice
 typeof "120"|string|A quoted payment has text type even if every character is a digit.|What does a paid amount of zero represent here?|Payment with zero cents|An error string|No payment record
@@ -38,6 +33,6 @@ d3.pairs([4,5,9]).length|2|Every adjacent pair measures one change.|How many suc
 ["Day 1","Day 2"].length|2|Visible day numbering starts at one.|What is a useful alternative to colour alone?|A day label and its value|A second shade|A taller blank rectangle`
 }
 export function webRecall(id,j){
- const [source,answer,reason,question,correct,other,third]=checks[id].split("\n")[j-(id==="js"?5:0)].split("|")
+ const [source,answer,reason,question,correct,other,third]=checks[id].split("\n")[j].split("|")
  return {prediction:[source+"\nType the result without surrounding quotes.",answer,reason],edge:[question,correct,other,third,reason]}
 }

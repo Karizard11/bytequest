@@ -8,28 +8,6 @@ function block(idea,inputs,items,type){
 }
 const scores=[[4,0,6,4],[1,7,3],[],[10,10,1,0]]
 const teams=[[{name:"Jo",score:3},{name:"Bo",score:0},{name:"Li",score:8}],[{name:"Jo",score:9},{name:"Jo",score:4}],[],[{name:"Q",score:5},{name:"Z",score:5}]]
-const js=[null,null,null,null,null,
- block("A score of zero belongs in the audit. Filter invalid negative scores before adding. Keep repeated values in their original order.",[[4,-1,0,4],[-5,-2],[0],[8,8,-3,9]],`valid scores|x.filter(n=>n>=0)
-positions of rejected scores|x.flatMap((n,i)=>n<0?[i]:[])
-sum of valid scores|x.reduce((s,n)=>s+Math.max(n,0),0)
-number of repeated valid scores beyond their first occurrence|x.filter((n,i)=>n>=0&&x.indexOf(n)!==i).length`),
- block("Sort a copy to protect the roster. A numeric comparator should put the highest score first and keep the original order of ties.",teams,`player names in initial order|x.map(p=>p.name)
-scores in descending order|x.map(p=>p.score).sort((a,b)=>b-a)
-name of the winner or null for an empty roster|[...x].sort((a,b)=>b.score-a.score)[0]?.name??null
-top three names in descending score order|[...x].sort((a,b)=>b.score-a.score).slice(0,3).map(p=>p.name)`),
- block("Use new arrays for edits so the old roster remains available for undo. Treat duplicates as separate signups unless the request says otherwise.",[["Ada","Bo","Ada"],["Kit"],[],["Li","Jo","Kit"]],`roster after adding Kai to the end|[...x,"Kai"]
-roster after removing the first entry|x.slice(1)
-roster with only the first occurrence of each name|[...new Set(x)]
-roster with every Ada changed to Adi|x.map(n=>n==="Ada"?"Adi":n)`),
- block("A public profile should expose only the requested properties. Use JSON.stringify to produce text and an explicit field order for export.",teams,`number of profiles|x.length
-JSON string of player names|JSON.stringify(x.map(p=>p.name))
-list of objects with just the name property|x.map(p=>({name:p.name}))
-JSON string of pairs of name then score|JSON.stringify(x.map(p=>[p.name,p.score]))`),
- block("An offline leaderboard can contain more than one entry per player. Preserve first appearance when grouping and handle an empty season.",teams,`distinct names in first appearance order|[...new Set(x.map(p=>p.name))]
-total of all scores|x.reduce((s,p)=>s+p.score,0)
-object mapping each name to its summed score|x.reduce((a,p)=>({...a,[p.name]:(a[p.name]??0)+p.score}),{})
-highest individual score or zero when empty|Math.max(0,...x.map(p=>p.score))`)
-]
 const person="ReadonlyArray<{name:string,score:number}>"
 const ts=[
  block("Annotate the parameter as a number. The compiler checks operations before the output tests run. Parentheses control the order of arithmetic.",[4,0,9,-2],`score plus five|x+5
@@ -174,9 +152,8 @@ const nodeSetup=[
  'const server=require("http").createServer((req,res)=>{\n  const ok=req.url==="/schedule";\n  res.statusCode=ok?200:404;\n  res.end(ok?process.argv[3]:"missing");\n});',
  'const fs=require("fs/promises");\nconst crew=await fs.readFile("crew.txt","utf8");\nconst region=await fs.readFile("note.txt","utf8");'
 ]
-const bank={js,ts,jslibs,node}
+const bank={ts,jslibs,node}
 const tips={
- js:"JavaScript. Preserve the supplied array. Return ordinary values from solve(x).",
  ts:"TypeScript. Write a strictly typed solve function without any or compiler overrides. The parameter type is ",
  jslibs:"JavaScript. Lodash is available as _ and d3-array as d3. Return plain values from solve(x) without changing x.",
  node:"Write async function solve(x). The offline Node.js adapter supplies process.argv, process.env.REGION and virtual files as shown. Use require for fs, fs/promises, path, http and events. The request(server,path) helper returns {status,body}."

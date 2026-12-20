@@ -1,6 +1,6 @@
 import {seriesChecks} from "./series-course"
 import {designCapstone} from "./design-course"
-import {batchCapstone} from './workshop-batch'
+import {batchCapstone,workshopFiles} from './workshop-batch'
 import {fieldCapstone} from './field-course'
 import {operationsCapstone} from './ops-course'
 import {gitCapstone} from './git-course'
@@ -139,6 +139,10 @@ export function projectChecks(c,n){
   if(c.ai){
    const t=plan(c.ci,which*10+8).tasks.at(-1)
    return {...t,title:c.units[which].title,type:t.lab?'file':'code'}
+  }
+  if(c.id==="js"&&which>=5){
+   const t=plan(c.ci,which*10+8).tasks.at(-1)
+   return {...t,title:t.caption,caption:t.topic,type:"code",files:source=>workshopFiles(t,source)}
   }
   const anchor=c.lessons.filter(r=>r.j===which&&r.kind==='Existing').at(-1)
   const l=c.base.lessons[anchor.old]

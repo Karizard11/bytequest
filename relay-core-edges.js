@@ -18,11 +18,11 @@ Two adults and one child attend. The child price is 3. What is due?~15~9~18~Each
 Jo has a recorded score of 0. What does the log show for Jo?~Jo Training~Jo Pending~Missing~Zero is present and below the threshold. Only null or an absent score means pending.
 What does transform([2, 6], 2, 1) return?~[6, 10]~[5, 10]~[6, 14]~Add one before doubling each element. Cap the second result at ten.
 The minimum is 5. Scores arrive as Jo 4, Ali 5, Jo 7, Ali 8. Which names are returned in order?~Ali, Jo~Jo, Ali~Ali, Jo, Ali~Jo first qualifies after Ali. The last entry repeats an already qualifying name.
-What does solve return for [4, -4, 4, 2]?~6~10~2~Removing negatives leaves two copies of four and a two. Sum each distinct value once.
-Bo and Di each have -1 and Jo has -2. Who appears in the result?~Bo and Di~Nobody~Only Bo~The best actual score is negative and both tied names are retained.
-The names are Ada, Adi, Ada. How many names survive?~1~2~3~Renaming produces three equal strings before duplicate removal.
-All scores are zero. What does typeof solve(team) return?~string~object~undefined~The filtered list is empty but encoding it as JSON still produces text.
-Scores arrive as A 2, B 9, A 7. What pair comes first?~["A", 7]~["B", 9]~["A", 2]~The first appearance fixes the position. A later score can improve the value without moving the pair.`)
+The card says Pier. Which new status appears?~Departing~Boarding~Closed~The port still labels the button. The status now says Departing.
+Submit a trimmed name of Pier. What does the updated form show?~Confirmed Pier~Booked Pier~Pier~The revised prefix precedes a single space and the trimmed name.
+Which key will restore your itinerary on a second visit?~journey~stops~trip~The same key must be used for both reading and writing.
+The service returns an empty array. What is the new message?~Check later~No trips~Loaded~A valid but empty list uses the revised message.
+No stop has been saved. What appears on opening?~Choose a trip~Ready~No trips~The opening message comes from the fallback when the key is missing.`)
 
 const engai=rows(`What does board(6, 6) return?~6~0~5~Boarding everyone would leave no crew seat, so the whole request is rejected.
 Can fits(7, 4, 2) accept the group?~Yes~No~Only three can board~Two held seats and one extra leave exactly four available.

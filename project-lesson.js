@@ -43,6 +43,7 @@ export function demonstration(c,r){
   const pair=unit.items[r.k]?.[3]||unit.items[0][3],last=unit.items[Math.max(0,r.k-1)]?.[3]||pair
   return [unit.title,'Try to explain the effect before you reveal it.',['Example',last[0],r.k?last[1]:'What does this tell you?'],['Effect',pair[0],pair[1]]]
  }
+ if(c.id==="js"&&j>=5)return demonstration(c,c.lessons[j*10+8])
  const available=c.lessons.filter(x=>x.kind==='Existing'&&x.p<=r.p&&x.j===j)
  const row=available.find(x=>x.p===r.p)||available[Math.max(0,r.k-3)%available.length]
  const l=c.base.lessons[row?.old]

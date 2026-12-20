@@ -49,3 +49,11 @@ Each lesson has three independent inputs. `debug-check.py` checked all 50 export
 The teaching audit still flags 1,556 possible prerequisite problems across 85 courses, 9,381 repeated explanations, 3,400 repeated hint introductions, 6,688 long goal lines and 4,222 possible repetitive exercises. Review those in context. The zero compact-object flags do not guarantee that every question reads naturally.
 
 Continue Phase B with the JavaScript DOM and asynchronous work in 51–100 and the six Python projects in 101–201. Align the optional Debugging projects with the script progression, then continue the AI mini-builds, core wording, navigation, mastery map and new computer science courses from the review.
+
+## Batch D · JavaScript 51–100
+
+Rebuilt 50 lessons around real browser elements, forms, keyboard events, lists, persistent state, asynchronous requests, closures and JavaScript modules. Learners can inspect the starting HTML and use Try page before submitting. A private storage adapter simulates reloading within a check. The feed is local and includes failed, empty, malformed and successful replies. A new run resets the lab. The five projects have new independent checks, review tasks, changed requirements and edge cases. Earlier links and progress keys are retained. The sequence scanner now reports zero JavaScript candidates for its supported operations. It cannot check every concept.
+
+The separate issue at Debugging 83 now has a worked example of zip. The current additional examples cover 162 lessons across 39 courses, after removing inserts for retired JavaScript tasks.
+
+`browser-check.py` passed 68 page, review and project exercises in each engine, including wrong answers, five additional project scenarios and two standalone exports. The built game passed `teacher-check.py` at 390 and 1280 pixels on Chromium and WebKit, including preview and submission in JavaScript 51. WebKit can suppress focus in a sandbox, so the check also recognises a focus request on the correct input. The full test suite passed.

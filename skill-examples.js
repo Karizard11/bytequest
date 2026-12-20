@@ -82,18 +82,18 @@ teach("css/104", ".badge { --accent: teal;\n  border: 2px solid var(--accent); }
 teach("css/106", ".label { padding-top: 6px; }",
   "The text starts six pixels below the inside of the top border. The label’s background also covers that space.")
 
-teach("js/55", '["in", "out", "in"].flatMap((word, i) =>\n  word === "in" ? [i] : [])',
-  "At positions 0, 1 and 2 the function produces [0], [] and [2]. flatMap joins those little arrays into [0, 2]. An empty array contributes nothing.")
-teach("js/56", "[2, 4].reduce((total, n) => total + n, 10)",
-  "Start at the last argument, 10. The first call makes 12. That becomes total for the next call, which makes 16. With no items the starting value comes straight back.")
-teach("js/59", "[3, -2, 1].reduce((s, n) => s + Math.abs(n), 0)",
-  "Trace the running total from 0 to 3, then 5, then 6. Here every distance counts. For your rule, decide which numbers should leave the total unchanged.")
-teach("js/60", "const xs = [2, 5];\n[xs.length, xs.reduce((a, b) => a + b, 0)]",
-  "Work out each result separately. There are two items and their sum is seven, so the outer array holds [2, 7] in that order.")
-teach("js/66 ts/18", 'const stops = [{city: "Lima"}];\nstops[1]?.city ?? "Unknown"',
+teach("ts/18", 'const stops = [{city: "Lima"}];\nstops[1]?.city ?? "Unknown"',
   "There is no second stop. The ?. stops the lookup safely and produces undefined. The ?? supplies Unknown when the result is undefined or null. Try index 0 in your head and you get Lima.")
-teach("js/68", '["a", "b", "c", "d"].slice(1, 3)',
-  "Start at index 1 and stop just before 3. You get a new array containing b and c. The original four entries stay in place.")
+teach("js/51", '<p id="note">Closed</p>',
+  "This is the starting HTML for the example above. The p means paragraph. Its id names it note, so #note points to this one paragraph.")
+teach("js/67", 'document.querySelector("input").addEventListener("keydown", e => {\n  console.log(e.key);\n});',
+  "When a key is pressed the browser supplies an event. Pressing the left arrow logs ArrowLeft. Try naming a different key to decide which shortcut to handle.")
+teach("js/73", 'const names = ["Jo", "Lin"];\nnames.forEach(name => console.log(name));',
+  "With two names the callback runs twice. Replace the log with the steps for making a row and each name can have its own place on the page.")
+teach("js/80", 'function redraw() {\n  document.querySelector("ul").replaceChildren();\n}\nredraw();',
+  "This small function clears the old rows each time you call it. Add the steps that draw the current stops inside the same function so you can reuse it after an edit.")
+teach("js/191", 'const prices = new Map([["tea", 4], ["milk", 2]]);\n[...prices.keys()]',
+  "keys gives the names stored in the map. Collecting them with three dots gives tea then milk, in insertion order.")
 teach("js/116", '"  BAY ".trim().toLowerCase()',
   "Read from left to right. trim removes the outside spaces, leaving BAY. toLowerCase then gives bay. Now two spellings can be compared on equal terms.")
 teach("js/123", "const a = [1, 2, 3, 4];\na.slice(-2).reverse()",
@@ -138,7 +138,7 @@ teach("java/102", 'String label = null;\nboolean ready = "Ready".equals(label);'
 teach("rust/114", "enum Light { Red, Green }\nlet light = Light::Red;\nmatch light { Light::Red => 0, Light::Green => 1 }",
   "An enum names the possible forms of a value. Here light can be Red or Green. Each branch of match, called an arm, handles one possibility. Leaving Green out would leave a case uncovered.")
 
-teach("studio9/25 studio10/13", "a = [6, 4]\nb = [2, 1]\nsum(v - w for v, w in zip(a, b))",
+teach("studio1/83 studio9/25 studio10/13", "a = [6, 4]\nb = [2, 1]\nsum(v - w for v, w in zip(a, b))",
   "zip pairs the first entries, then the second entries. Stop when either list ends. Subtract within each pair to get 4 and 3. sum adds them to make 7.")
 teach("ds/76", "list(range(3))",
   "Read 3 as the stopping point. Counting starts at 0 and stops before 3, so the list holds [0, 1, 2]. These are exactly the positions in a three-item list.")

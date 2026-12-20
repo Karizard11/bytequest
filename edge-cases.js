@@ -157,6 +157,7 @@ export const cases = {
 export function projectSpec(spec,edge) {
   const row=edge?.[5];
   if(!row) return spec;
+  if(spec.browserLab)return {...spec,browserLab:{...spec.browserLab,tests:[...spec.browserLab.tests,row]}};
   if(spec.webTest)return {...spec,webTest:{...spec.webTest,inputs:[...spec.webTest.inputs,row]}};
   if(spec.loader) return {...spec,loader:{...spec.loader,cases:[...spec.loader.cases,row]}};
   if(spec.logCases) return {...spec,logCases:{...spec.logCases,rows:[...spec.logCases.rows,row]}};

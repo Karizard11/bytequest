@@ -60,7 +60,28 @@ def verify(page):
     click("#guidebook")
     assert "Branch" in read("#content")
     click("#close")
-    for ci, lesson, snippet in [(1,56,"reduce"),(14,102,"null"),(56,1,"pwd"),(57,3,"git switch")]:
+    click("#courses")
+    click('[data-course="1"]')
+    click('[data-pos26="50"]')
+    assert "DOM" in read("#teach26")
+    click("#try26")
+    click("#editor26 .cm-content")
+    page.keyboard.insert_text("Mon")
+    click("#check26")
+    click("#continue26")
+    if page.locator("#try26").is_visible():
+        click("#try26")
+    assert "Departures" in read("#challenge26")
+    click("#editor26 .cm-content")
+    page.keyboard.press("ControlOrMeta+a")
+    page.keyboard.insert_text('document.querySelector("#title").textContent = "Departures";')
+    page.get_by_role("button",name="Try page",exact=True).click()
+    page.wait_for_function("document.querySelector('#feedback26').innerText.includes('Try the page')")
+    assert page.frame_locator("#previewPane iframe").locator("h2").inner_text()=="Departures"
+    assert not page.locator("#continue26").is_visible()
+    click("#check26")
+    page.wait_for_selector("#continue26")
+    for ci, lesson, snippet in [(1,116,"trim"),(14,102,"null"),(56,1,"pwd"),(57,3,"git switch")]:
         if ci>=55:
             click("#studio")
             click(f'[data-act="track26:{ci-55}"]')

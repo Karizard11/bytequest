@@ -48,7 +48,7 @@ if(process.argv.includes("--mixed")){
    assert.equal(prior.start,"",label)
    assert.equal(prior.priorChapter,chapter,label)
    assert.equal(model.tasks[0],prior,label)
-   assert.equal(model.tasks.length,current.spec.webTest&&["js","ts","node","jslibs"].includes(id)?2:3,label)
+   assert.equal(model.tasks.length,current.spec.webTest&&["ts","node","jslibs"].includes(id)?2:3,label)
    assert.notEqual(prior.answer,prior.guide.sample,label)
    assert.ok(!previous.some(t=>t.answer===prior.answer),label)
    assert.ok(prior.topic&&prior.why&&prior.hint&&!prior.topic.includes("undefined"),label)
@@ -142,7 +142,7 @@ if(process.argv.includes("--mixed")){
  })
  for(const c of courses)test(c.id+" · forecast, debugging and independent projects",async()=>{
   const rows=exercises(c)
-  assert.equal(rows.length,c.id==="cs"?57:c.id==="js"?38:c.id==="rust"?71:75)
+  assert.equal(rows.length,c.id==="cs"?57:c.id==="js"?53:c.id==="rust"?71:75)
   assert.equal(c.lessons.filter(r=>r.foundation?.mode==="Mini-project").length,10)
   for(const r of c.lessons.slice(100,c.mainCount)){
    for(const t of plan(c.ci,r.p).tasks){

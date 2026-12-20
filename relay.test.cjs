@@ -297,6 +297,11 @@ if(process.argv.includes("--cases")){
    [players([["Lee",0]])],[players([["A",2],["B",9],["A",7]])]
   ]
   for(const {chapter:j,edge,model:{tasks:[t]}} of projects("js")){
+   if(j>=5){
+    assert.ok(t.l.view&&t.spec.browserLab.tests.length)
+    assert.ok(t.answer.includes(edge[1].split(" ")[0]))
+    continue // Real DOM, storage and network checks run in browser-check.py.
+   }
    const args=sample[j]
    let result
    if(j<3){

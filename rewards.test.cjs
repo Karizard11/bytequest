@@ -188,6 +188,11 @@ test("All 1100 chapter projects have a distinct prediction. JavaScript runs the 
     const spec=projectSpec(t.spec,edge);
     if(c.id!=="js") continue;
     assert.notEqual(t.spec,spec);
+    if(t.spec.browserLab){
+      assert.equal(spec.browserLab.tests.length,t.spec.browserLab.tests.length+1)
+      assert.deepEqual(spec.browserLab.tests.at(-1),edge[5])
+      continue // Run the extra scenario in browser-check.py with a real DOM.
+    }
     response=null;
     await worker.onmessage({data:{lang:t.l.lang,spec,code:t.answer}});
     assert.ok(response && !response.error,JSON.stringify(response));

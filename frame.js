@@ -1,3 +1,4 @@
+import {runBrowserLab} from "./browser-lab"
 import * as d3 from 'd3-array'
 import {inspectCss} from './css-checks'
 import {gem} from './html-asset'
@@ -79,6 +80,10 @@ async function render(chartIndex=0){
 }
 async function main(){
  try{
+  if(spec?.browserLab){
+   await runBrowserLab(code,fixture,spec.browserLab,!spec.preview)
+   return report(issue)
+  }
   if(spec?.studioFrame){
    if(/\b(while|for)\s*\(|\bdo\s*\{/.test(code))throw Error("Use map or forEach for this interactive preview.")
    await window.runStudio(code,spec.studioFrame)

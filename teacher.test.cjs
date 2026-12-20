@@ -50,9 +50,9 @@ test("A worked example precedes the reviewed operations, including prediction-on
   cpp:{128:"public",129:"map"},java:{102:"null"},rust:{114:"enum"},
   go:{56:"range"},ruby:{56:"do"},lua:{56:"ipairs"},
   css:{58:"text-decoration-style",95:"z-index",97:"margin-left",104:"--custom-property",106:"padding-top"},
-  js:{55:".flatMap",56:".reduce",59:".reduce",60:".reduce",66:"?.",68:".slice",116:".trim",123:".reverse"},
+  js:{51:".querySelector",67:".addEventListener",73:".querySelector",80:".getItem",116:".trim",123:".reverse"},
   ts:{16:".filter",18:"??",28:".trim",48:"new Set"},ds:{18:"enumerate",20:"enumerate",26:".join",58:".items"},
-  algo:{16:"max",36:"lambda",58:".fromkeys"},studio1:{53:"sum",55:"set"},
+  algo:{16:"max",36:"lambda",58:".fromkeys"},studio1:{53:"sum",55:"set",83:"zip"},
   studio2:{1:"pwd",21:"head"},studio6:{83:"JOIN"},studio27:{31:".setItem",41:".toUpperCase"},
   trainai:{33:"map"},llmai:{33:".items",93:".join"},agentai:{18:".strip"},evalai:{18:".intersection"}
  }

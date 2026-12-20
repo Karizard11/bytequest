@@ -241,14 +241,7 @@ if (player === undefined) {
   return out
  },['[{"name":"A","score":1},{"name":"B","score":4},{"name":"A","score":4},{"name":"B","score":7}]',[4]]]
 ]
-const web=[
- ["Return the sum of distinct nonnegative readings. Ignore repeats after the first occurrence.","[...new Set(x.filter(n=>n>=0))].reduce((s,n)=>s+n,0)",[3,3,-3,0],"Filter invalid values before deduplicating. An empty sum starts at zero."],
- ["Return all names tied for the highest score in original order. Return [] for an empty team.","x.filter(p=>p.score===Math.max(...x.map(v=>v.score))).map(p=>p.name)",[{name:"Q",score:0},{name:"R",score:0}],"Determine the best score, then keep every player at that score."],
- ["Rename every Ada to Adi, then remove duplicates in first-appearance order.","[...new Set(x.map(name=>name==='Ada'?'Adi':name))]",["Ada","Adi","Bo","Ada"],"Two different inputs can produce the same new name. Deduplicate after the rename."],
- ["Return JSON text for an array of names whose score is positive, in input order.","JSON.stringify(x.filter(p=>p.score>0).map(p=>p.name))",[{name:"E",score:0},{name:"Jo",score:1}],"Keep only the name after checking the score. Encode the complete array once."],
- ["Return one [name, highest score] pair per name, in order of first appearance.","[...new Set(x.map(p=>p.name))].map(name=>[name,Math.max(...x.filter(p=>p.name===name).map(p=>p.score))])",[{name:"K",score:0},{name:"S",score:8},{name:"K",score:4}],"Use the first occurrence to set the order and all occurrences to find the maximum."]
-]
-
+import {browserRevision} from "./browser-course"
 const eng=[
  ["board(seats, group)","Keep one seat free for crew. Accept only positive groups that fit. Return the remaining seats or the unchanged seats on rejection.","seats-group if 0 < group < seats else seats",(n,g)=>g>0&&g+1<=n?n-g:n,[3,2],"An exact passenger fit leaves no room for crew."],
  ["fits(seats, group, held)","Return whether a positive group fits after holding back held seats and one additional seat.","0 < group <= seats - held - 1",(n,g,h)=>g>0&&g+h<n,[4,2,1],"Subtract both reservations before comparing."],
@@ -269,9 +262,5 @@ export function revisedProgram(id,j,t){
  }
  if(id!=="js")return null
  if(j<5)return program(t,js[j])
- const [goal,expr,extra,hint]=web[j-5]
- const answer="function solve(x) {\n  return "+expr+";\n}"
- const w=t.spec.webTest
- return {topic:"Write JavaScript solve(x). Keep the supplied array unchanged. "+goal,answer,hint,
-  spec:{...t.spec,webTest:{...w,reference:answer,inputs:[...w.inputs,extra]}}}
+ return browserRevision(j,t)
 }

@@ -7,9 +7,8 @@ const errors={
  ],
  js:[
   ["2 * bonus","bonus"],["adults * 2","adults"],["score == null","score === null"],["(n + bonus) * factor","n * factor + bonus"],
-  ["score >= minimum","score > minimum"],["new Set(x.filter(n=>n>=0))","x.filter(n=>n>=0)"],
-  [".map(p=>p.name)",".slice(0,1).map(p=>p.name)"],["new Set(x.map(name=>name==='Ada'?'Adi':name))","[...new Set(x)].map(name=>name==='Ada'?'Adi':name)"],
-  ["score>0","score>=0"],["Math.max","Math.min"]
+  ["score >= minimum","score > minimum"],["Departing","Leaving"],
+  ["Confirmed ","Confirmed"],['"journey"','"route"'],["Check later","Later"],["Choose a trip","Choose"]
  ],
  engai:[
   ["group < seats","group <= seats"],["held - 1","held"],["0 < group","0 <= group"],

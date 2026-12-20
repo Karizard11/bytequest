@@ -19,7 +19,7 @@ if mixed:
         cases+=json.loads(subprocess.check_output(["node",script,"--mixed"]))
 if series:
     cases=[t for t in cases if (85<=t["ci"]<100 if portable else 70<=t["ci"]<85 if framework else not 70<=t["ci"]<100)]
-assert len(cases)==(442 if mixed else 1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
+assert len(cases)==(442 if mixed else 1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1231)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
