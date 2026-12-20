@@ -76,7 +76,7 @@ export function modelExercise(id,j,k){
  const sample=code(py,[box(-1,1,0,1,2,1,teal),ball(-1,2.5,0,.5)])
  const decision=k===1?[name+" · Which position changes only height?",py?"(0,0,1)":"(0,1,0)","(1,0,0)",py?"(0,1,0)":"(0,0,1)",py?"Blender measures elevation on Z.":"This Three.js viewer measures elevation on Y."]:
   k===2?[name+" · How should you place two pieces without changing their dimensions?","Set their positions separately","Apply the same scale to both","Increase both radii","A translation changes where a part sits while preserving its dimensions."]:
-  k===3?[name+" · You need twice the width with the same centre. Which property changes?","X scale","X position","Y rotation","Horizontal scale stretches the part around its own origin."]:null
+  k===3?[name+" · Double the width and keep the centre fixed. Which property changes?","X scale","X position","Y rotation","Horizontal scale stretches the part around its own origin."]:null
  const trace="For a box, its top is the centre height plus half of its scaled height. For a sphere, add the radius. Drag the preview to check the spacing."
  const height=2+j,centre=k+1
  const prediction=k>=6?null:[(py?"Z":"Y")+" is up. A unit cube is centred at height "+centre+" and scaled vertically by "+height+". What height is its "+(k%2?"bottom":"top")+" face?",centre+(k%2?-1:1)*height/2,trace]

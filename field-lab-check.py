@@ -34,6 +34,16 @@ def workers(page):
               if(!(await run(start||"def solve(x): return 'wrong'")).error)errors.push([id,"bad answer accepted"])
               const demo=await run(sample,{fieldLab:{...lab,practice:true,cases:lab.cases.slice(0,1)}})
               if(demo.error)errors.push([id,demo.error])
+              if(lab.reportKeys&&lab.blind&&id.endsWith("9")){
+                const key=lab.reportKeys[0]
+                const wrong=answer.replace('"'+key+'":','"extra_'+key+'":')
+                if(!(await run(wrong)).error?.includes("key names"))errors.push([id,"key diagnostic"])
+                const report=/return (\{\\n[\\s\\S]*\\n    \})$/
+                const reverse=answer.replace(report,"return dict(reversed(list($1.items())))")
+                if(reverse===answer||(await run(reverse)).error)errors.push([id,"reordered report"])
+                const changed=answer.replace(report,'return {**$1, "'+key+'": "wrong value"}')
+                if(!(await run(changed)).error?.includes("calculation for '"+key+"'"))errors.push([id,"value diagnostic"])
+              }
             }
           }
           return errors
@@ -42,6 +52,7 @@ def workers(page):
     print("All 1,105 solutions, 30 LED predictions and Python examples passed",flush=True)
     def challenge(name,src):
         task=next(t for t in cases if t["id"]==name)
+        src=src.replace("def solve(","def "+task["spec"]["fieldLab"].get("entry","solve")+"(")
         return page.evaluate("""async ([t,src])=>LabTest.executeLesson(document.createElement('div'),t.l,src,t.spec).result""",[task,src])
     assert challenge("data44","import pandas as pd\ndef solve(x):\n    return pd.read_csv(x)['value'].median()")["error"]==""
     assert "budget" in challenge("algo93","def solve(x):\n    for a in x:\n        for b in x:\n            total=a+b\n    return min(x)")["error"]
@@ -51,7 +62,10 @@ def workers(page):
 def play(p):
     def enter(ci,pos):
         p.click("#courses")
-        p.click(f'[data-course="{ci}"]')
+        card=p.locator(f'[data-course="{ci}"]')
+        if not card.is_visible():
+            p.locator(".courseFamily",has=card).locator("summary").first.click()
+        card.click()
         p.click(f'[data-pos26="{pos}"]')
         p.click("#try26")
     def write(text,editor="#editor26"):
@@ -74,9 +88,21 @@ def play(p):
             p.locator(".fieldLab input[type=range]").press("End")
             assert "[125,0,1023,0]" in p.inner_text(".fieldLab pre")
         if kind!="regex":
-            p.click(".fieldLab .opsControls button")
+            example=p.get_by_role("button",name="Run worked example")
+            draft=p.inner_text("#editor26 .cm-content")
+            example.click()
+            p.wait_for_selector('.opsPractice:has-text("Worked example ·")')
+            assert not p.locator(".opsPractice .opsWarn").count(),kind
+            assert not p.locator(".opsPractice .fieldResults").count(),kind
+            assert p.inner_text("#editor26 .cm-content")==draft
+            assert p.inner_text("#xp")==before
+            p.get_by_role("button",name="Try draft",exact=True).click()
         p.wait_for_selector('.opsPractice:has-text("Draft ·")')
         assert p.inner_text("#xp")==before
+        lab=t["spec"]["fieldLab"]
+        if lab.get("reportKeys"):
+            assert p.locator(".opsPractice .fieldResults dt").count()==len(lab["reportKeys"]),kind
+            assert "Missing key" not in p.inner_text(".opsPractice"),kind
         if kind in ("pi","arduino","stm32","ds","algo"):
             p.wait_for_selector(".fieldStep")
             p.locator(".fieldStep input").press("ArrowRight")

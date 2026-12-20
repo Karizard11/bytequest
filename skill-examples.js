@@ -329,3 +329,66 @@ teach("studio45/75",'echo strtolower("WEST");',
  "strtolower converts ASCII capitals to lowercase. This example outputs west.")
 teach("studio45/83",'$row = ["seat" => 0];\necho isset($row["seat"]) ? "present" : "missing";',
  "isset checks that the key exists and is not null. A zero seat count still gives present.")
+
+teach("fp/6",'const seats = [4, 8, 3];\nconst pair = seats.slice(0, 2);',
+ "Start at index 0 and stop before index 2. The new array is [4, 8]. The original still has all three seats.")
+teach("fp/25",'const names = ["Zoe", "Ada"];\nconst ordered = [...names].sort();',
+ "sort changes the array it receives. Spread makes a copy first, so ordered begins with Ada and names still begins with Zoe.")
+teach("fp/38",'const present = [true, false, true];\npresent.map(flag => Number(flag));',
+ "Number turns true into 1 and false into 0. Here the three flags become [1, 0, 1]. Adding those values would count two people.")
+teach("fp/46",'[6, 8, 1].every(n => n >= 2)',
+ "every tests each item until one fails. The last number is below 2, so the whole expression gives false.")
+teach("fp/48",'[8, 1, 4].findIndex(n => n < 3)',
+ "The first match is the number 1 at index 1. With [8, 7, 4] no value qualifies and findIndex gives −1.")
+teach("fp/68",'const stops = ["Bay", "Hill", "Bay"];\n[...new Set(stops)]',
+ "A Set keeps one copy of each value, in order of first appearance. Spread puts Bay and Hill back into an array.")
+teach("data/1 ml/4",'values = [0, None, 8]\nlen(values)',
+ "len counts all three positions. A missing value still occupies a position. A table with three rows likewise has length 3.")
+teach("data/4",'sites = ["B", "C", "A", "B"]\nsorted(set(sites))',
+ "The set removes the duplicate B. sorted returns a list in order, so the result is A, B, C.")
+teach("data/8",'missing = [False, True, True]\nint(sum(missing))',
+ "Each True adds one. int returns the resulting count as a Python integer, here 2.")
+teach("data/36",'import pandas as pd\na = pd.Series([5, None, 0])\na.count()',
+ "count skips missing entries. Both 5 and 0 are recorded, so the answer is 2. len(a) would count all three positions.")
+teach("ml/16 rs485/4",'error = 4 - 7\nabs(error)',
+ "The signed difference is −3. abs measures its size, so the distance is 3. Reversing the subtraction changes the sign and keeps the size.")
+teach("ml/48",'label = "review" if 4 > 3 else "keep"',
+ "Check the comparison first. Four is greater than three, so Python chooses review. A tie would choose keep.")
+teach("ml/56 rs485/28 netplus/98",'counts = [2, 0, 3]\nsum(counts)',
+ "sum adds the three entries to give 5. len would give 3 because it counts the entries instead.")
+teach("ml/65 solar/36 rs485/26 modbus/59 i2c/76",'readings = [3, 7, 5]\nmax(readings)',
+ "max keeps the largest reading, 7. With two arguments, max(0, −3) would keep zero. This can set a lower limit.")
+teach("i2c/38",'values = [None, 0, 4]\n[v for v in values if v is not None]',
+ "Take one item at a time and keep it only when it is present. This leaves [0, 4]. A zero reading is still a response.")
+teach("i2c/48",'pairs = [(4, 2), (9, None)]\nsum(k for k, v in pairs if v is not None)',
+ "Read each pair as a key and a reading. Only the first pair has a reading. The sum uses its key 4, while its reading is 2.")
+teach("i2c/88",'values = [1, 8, 6]\n[i for i, v in enumerate(values) if v >= 5]',
+ "enumerate supplies an index and a value together. The values 8 and 6 qualify. The expression returns their positions [1, 2].")
+teach("rs485/8",'int(3 > 1) - int(3 < 1)',
+ "int converts True to 1 and False to 0. The subtraction is 1 minus 0, giving 1. Reversing the two comparisons would give −1.")
+teach("modbus/47",'bool([])\nbool([0])',
+ "An empty list gives False. A list holding one zero gives True because a reply arrived. Inspect its contents separately.")
+teach("netplus/4",'label = "Room " + str(7)',
+ "str converts a number or address to its text representation. Here joining the two strings produces Room 7.")
+teach("netplus/26",'groups = [[3, 4], [8, 9]]\nnext(g for g in groups if 8 in g)',
+ "Check each group in order. next returns the first match, [8, 9]. Without a match or a default it raises StopIteration.")
+teach("netplus/74",'int("42") + 1',
+ "int turns the decimal text into the whole number 42. Adding one gives 43. Address objects also expose a numeric value through int.")
+teach("front/28 react/28",'const name = "Bay";\nname.toUpperCase();',
+ "The call produces BAY. The original string stored in name is still Bay. Use the returned text when updating a label.")
+teach("front/29 react/29 back/48",'const typed = "  Bay ";\ntyped.trim().toLowerCase();',
+ "trim removes the surrounding spaces, then toLowerCase converts Bay to bay. Compare both strings in the same case.")
+teach("db/1","CREATE TABLE seats (id INTEGER PRIMARY KEY);\nINSERT INTO seats VALUES (7), (9);\nSELECT COUNT(*) FROM seats;",
+ "CREATE makes an empty table. INSERT adds two rows. SELECT asks a question about the table. COUNT(*) counts rows, giving 2.")
+teach("db/6","CREATE TABLE fares (amount INTEGER CHECK (amount > 0));\nINSERT OR IGNORE INTO fares VALUES (3), (-1), (5);\nSELECT SUM(amount) FROM fares;",
+ "The check excludes −1. OR IGNORE skips that row and keeps the other two. SUM adds 3 and 5 to give 8.")
+teach("db/7","PRAGMA foreign_keys = ON;\nCREATE TABLE docks (id INTEGER PRIMARY KEY);\nCREATE TABLE boats (dock INTEGER, FOREIGN KEY (dock) REFERENCES docks(id));\nINSERT INTO docks VALUES (4);\nINSERT INTO boats VALUES (4);",
+ "The boat points to an existing dock, so its row is accepted. Trying dock 5 would break the foreign key rule because that dock is missing.")
+teach("db/9","CREATE TABLE stock (id INTEGER, qty INTEGER);\nINSERT INTO stock VALUES (1, 7), (2, 9);\nUPDATE stock SET qty=4 WHERE id=2;\nSELECT qty FROM stock WHERE id=1;",
+ "UPDATE changes the second row only. Reading the first row still gives 7. Without WHERE the change would affect both rows.")
+teach("oop/16 objpy/16","available = 3\nrequest = 5\nleft = 0 if request > available else available - request",
+ "A conditional expression chooses one value. Here the request exceeds the supply, so left is 0. A request of 2 would leave 1.")
+teach("react/111 objjs/124 three/104","function admit(count) {\n  if (count > 5) return false;\n  return true;\n}\nadmit(6)",
+ "A function groups a decision under a name. The first return ends the call immediately. Six exceeds five, so the second return never runs.")
+teach("blender/104","def label(width):\n    if width > 4:\n        return 'wide'\n    return 'small'\n\nlabel(3)",
+ "The indented lines define a function. Three is at most four, so the first return is skipped. The last return sends small back to the caller.")

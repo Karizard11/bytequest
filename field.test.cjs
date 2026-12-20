@@ -20,7 +20,7 @@ const returns=courses.flatMap(c=>c.lessons.slice(0,100).filter(r=>r.foundation?.
 }))
 if(process.argv.includes("--mixed")){
  process.stdout.write(JSON.stringify(returns.map(({ci,id,p,prior,current,earlier})=>({
-  ci,id,p,l:prior.l,spec:prior.spec,answer:prior.answer,start:earlier[0].answer,topic:prior.topic,
+  ci,id,p,l:prior.l,spec:prior.spec,caption:prior.caption,answer:prior.answer,start:earlier[0].answer,topic:prior.topic,
   current:{topic:current.topic,start:current.start,answer:current.answer},steps:[],ext:fieldExtension(prior.spec.fieldLab)
  }))))
 }else if(process.argv.includes("--cases")){

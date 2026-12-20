@@ -1,3 +1,5 @@
+import {openings} from "./field-openings"
+import {fieldContract} from "./field-contracts"
 import {boards,ledPrediction} from "./field-board"
 import {buses} from "./field-bus"
 import {analysis} from "./field-data"
@@ -86,38 +88,43 @@ function lesson(c,j,k){
  const review=k===8,pattern=regex&&review?patternReviews[j]:null
  const ids=regex?[k]:stages[k],parts=pattern?[pattern]:ids.map(i=>u.parts[i]),multi=parts.length>1
  const header=(u.pre?u.pre+"\n":"")
- function program(expressions){
-   const expr=expressions.length>1?"["+expressions.join(", ")+"]":expressions[0]
+ const {entry,reportKeys}=fieldContract(kind,j,ids)
+ function program(expressions,keys){
    if(u.board||regex)return expressions.join("\n")
-   if(js)return "function solve(x) {\n  "+header.replaceAll("\n","\n  ")+"return "+expr+";\n}"
-   return "def solve(x):\n    "+(header+"return "+expr).replaceAll("\n","\n    ")
+   const indent=js?"  ":"    "
+   const expr=keys?"{\n"+expressions.map((v,i)=>indent+JSON.stringify(keys[i])+": "+v).join(",\n")+"\n}":expressions[0]
+   const body=(header+"return "+expr).replaceAll("\n","\n"+indent)
+   return js?"function "+entry+"(x) {\n  "+body+";\n}":"def "+entry+"(x):\n    "+body
  }
- const answer=program(parts.map(p=>p[1]))
+ const answer=program(parts.map(p=>p[1]),reportKeys)
  const intro=(u.intro||"")+(kind==="algo"&&j===6?" The midpoint is the length divided by two, rounded down.":"")
  const independent=(cap||project)&&["ds","algo","science"].includes(kind)
  const repair=k===1&&repairs[kind+"/"+j]
- const setup=u.pre&&!independent&&!repair?"\nSetup you can use in solve(x)\n"+u.pre:""
- const goal=parts.map(([label],index)=>(multi?(index+1)+". ":"")+label).join("\n")
- const action=u.board?"Set these outputs":regex?"Write a pattern to match":(js?"Write JavaScript":"Write Python")+" solve(x). Return "+(multi?"a list in this order":"the following")
+ const setup=u.pre&&!independent&&!repair?"\nSetup you can use in "+entry+"(x)\n"+u.pre:""
+ const goal=parts.map(([label],index)=>(reportKeys?JSON.stringify(reportKeys[index])+" — ":multi?(index+1)+". ":"")+label).join("\n")
+ const action=u.board?"Set these outputs":regex?"Write a pattern to match":(js?"Write JavaScript":"Write Python")+" "+entry+"(x). Return "+(multi?"a"+(js?"n object":" dictionary")+" with these exact keys, in any order":"the following value")
  const instructions=intro+setup+"\n"+action+"\n"+goal
  const debug=k===1||k===3
  const title=project?c.units[j].title:cap?"Independent check · "+c.units[j].title:
   (debug?"Repair · ":multi?"Combine · ":"")+parts[0][0]+(multi?" + "+parts[1][0]:"")
- const demo=u.demo||program([js?"Object.keys(x)":"x"])
+ const [expression,walkthrough]=openings[kind]?.[j]||[]
+ const demo=u.demo||program([expression])
  const prior=project?1:cap?3:Math.min(k-1,2)
  const sample=k===0?demo:program([u.parts[prior][1]])
  const opening=u.board?"Follow the raw input through each tick. The serial monitor should show 0, 511, 512 and 1023.":
   regex?"The two anchors meet only in an empty string. Try the third input set and find the zero-width highlight.":
-  js?"Object.keys lists the positions of array items or the names of object fields. Inspect the values at those keys before transforming them.":
-  kind==="data"?"Reading only the headers gives site, day, value and forecast. Use the value column when the question asks for an observation.":
-  "The example returns the input unchanged. In Try draft, follow the values through the setup and change the return expression to report the requested result."
+  walkthrough
  const trace=k===0?opening:"The example handles "+u.parts[prior][0]+". Check what must change for the new request."
  const guide={title:regex&&!project&&!cap?c.units[j].title+" · "+title:title,idea:u.idea,sample,trace}
- const start=repair?answer.replaceAll(repair[0],repair[1]):k===0?demo:debug?k===1?program([u.parts[0][1]]):regex?sample:u.board?program([parts[1][1]]):program([parts[1][1],parts[0][1]]):""
+ if(reportKeys){
+  const example=js?'function describe(items) {\n  return {count: items.length, first: items[0]};\n}\ndescribe([7, 2, 9])':'def describe(items):\n    return {"count": len(items), "first": items[0]}\n\ndescribe([7, 2, 9])'
+  guide.changes=[["Name each result",example,"The caller can look up count to get 3 or first to get 7. Each key names one value. You can write the two pairs in either order."]]
+ }
+ const start=repair?answer.replaceAll(repair[0],repair[1]):k===0?demo:debug?k===1?program([u.parts[0][1]]):regex?sample:u.board?program([parts[1][1]]):program([parts[1][1],parts[0][1]],reportKeys):""
  const blind=project||cap||review
  const cases=pattern?[pattern[2],u.cases[0],u.cases[2]]:review?[u.cases[2],u.cases[1],transfer(kind,j,u,false)]:
    blind?[...u.cases.slice(0,2),transfer(kind,j,u,cap)]:u.cases
- const fieldLab={kind,cases,answer,transaction:u.transaction,instructions,blind}
+ const fieldLab={kind,entry,reportKeys,resultLabels:reportKeys&&parts.map(([label])=>label),cases,answer,transaction:u.transaction,instructions,blind}
  if(kind==="algo"&&j===9){
    fieldLab.cases=[...u.cases.slice(0,2),Array.from({length:96},(_,i)=>(i*17+(cap?5:project?4:3))%47)]
    fieldLab.budget=1400
@@ -125,7 +132,7 @@ function lesson(c,j,k){
  }
  const l=cpp?{lang:"C++"}:js||regex?{lang:regex?"Regex":"JavaScript"}:{lang:"Python",science:({data:"science",science:"science",solar:"solar",ml:"ml"})[kind]||"core"}
  const topic=(repair?repair[2]+"\n":debug?"Repair the draft. ":"")+fieldLab.instructions
- const task={l,answer,start,caption:guide.title,topic,guide,spec:{fieldLab},hint:u.idea+"\n"+trace,why:u.idea,application:true}
+ const task={l,answer,start,workedRun:!regex,caption:guide.title,topic,guide,spec:{fieldLab},hint:u.idea+"\n"+trace,why:u.idea,application:true}
  return {task,guide,forecast:k===1&&u.board?ledPrediction(kind,j,guide):null,mode:project?"Mini-project":debug?"Debug":k===0?"Adapt the example":"Practice"}
 }
 export function installField(c){

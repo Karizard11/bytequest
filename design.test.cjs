@@ -23,7 +23,7 @@ const mixed=records.filter(item=>item.prior)
 if(process.argv.includes("--mixed")){
  process.stdout.write(JSON.stringify(mixed.map(({id,ci,p,task,prior,steps})=>{
   const previous=records.find(row=>row.id===id&&row.p===p-10).task
-  return {id,ci,p,answer:prior.answer,l:prior.l,spec:prior.spec,topic:prior.topic,start:previous.answer,
+  return {id,ci,p,answer:prior.answer,l:prior.l,spec:prior.spec,caption:prior.caption,topic:prior.topic,start:previous.answer,
    current:{topic:task.topic,answer:task.answer,start:task.start},
    steps:steps.map(t=>t.choices?{choice:t.choices.indexOf(t.answer)}:t.answer)}
  })))

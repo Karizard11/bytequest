@@ -279,6 +279,9 @@
 .fieldLab .fieldOn{color:#65eab2}
 .fieldLab details label{display:block;margin:8px 0}
 .fieldLab input[type=range],.fieldLab meter{width:100%;accent-color:var(--mint)}
+.fieldResults{overflow-wrap:anywhere}
+.fieldResults dt{margin-top:8px}
+.fieldResults dd{margin:2px 0 0;color:#87f4d2;font-family:monospace}
 .fieldMatch,.fieldChart>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #2b485d}
 .fieldMatch mark,.fieldToken{background:#193f4b;color:#87f4d2;border-radius:4px;padding:2px 4px}
 .fieldMatch mark{background:#9df7cd;color:#12212e}

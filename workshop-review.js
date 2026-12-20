@@ -1,3 +1,4 @@
+import {decisions} from "./decision-lessons"
 import {designReviews} from "./design-reviews"
 import {predict} from "./workshop-common"
 
@@ -135,10 +136,11 @@ export function improveReview(c,r,model,question){
  const original=model.tasks[0]
  if(!original?.choices||original.choices.length!==2||!banks[c.id])return model
  const [wrong,source,answer]=banks[c.id].split("\n")[r.reviewIndex].split("|")
- const item=question(original.prompt,original.answer,[original.choices.find(s=>s!==original.answer),wrong],original.why)
+ const feedback=decisions[model.focus]
+ const item=question(original.prompt,original.answer,[original.choices.find(s=>s!==original.answer),wrong],feedback?.[1]||original.why)
  item.guide=original.guide
  item.feedback={...original.feedback,[wrong]:"Trace the example with the changed input. Check when the value is read and what can still change it."}
- const write=predict(item.guide,[source,answer,item.guide.trace||item.guide.idea])
+ const write=predict(item.guide,[source,answer,feedback?.[0]||item.guide.trace||item.guide.idea])
  return {...model,revision:"reason2",tasks:[write,item,...model.tasks.slice(1)]}
 }
 export function installReviews(c){

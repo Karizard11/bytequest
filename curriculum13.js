@@ -1,3 +1,4 @@
+import {teachAcademy,missionGoal} from "./academy-teaching"
 import {missionExamples} from "./mission-examples"
 import {javascriptProjects} from "./javascript-projects"
 import {addBasicsRecall} from "./basics-recall"
@@ -128,6 +129,7 @@ export function organise(library,plan){
   installSeries(c)
   addBasicsRecall(c)
   if(c.id==="js")javascriptProjects(c)
+  teachAcademy(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){
@@ -195,7 +197,7 @@ export function organise(library,plan){
     // Build task-specific objectives on demand so opening the game stays fast.
     return tidy(r.foundation?.goal||r.foundation?.task.topic||
     (c.id==='py'&&r.p===1?'Repair an unquoted greeting and explain how quotes change its meaning.':
-     c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||l?.goal||r.studio?.goal||objective(c,r,u,plan))
+     c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||(r.kind==="Existing"&&missionGoal(c.id,r.p+1))||l?.goal||r.studio?.goal||objective(c,r,u,plan))
    }}
   }
   if(c.design){

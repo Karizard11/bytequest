@@ -40,5 +40,5 @@ export function revisedField(id,j,t){
   hint=tip
   cases=[lab.cases[0],...lab.cases.slice(1),extra]
  }
- return {topic,answer,hint,spec:{...t.spec,fieldLab:{...lab,cases,answer,instructions:topic}}}
+ return {topic,answer,hint,spec:{...t.spec,fieldLab:{...lab,entry:undefined,reportKeys:undefined,cases,answer,instructions:topic}}}
 }

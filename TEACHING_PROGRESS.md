@@ -1,6 +1,6 @@
 # Teaching improvements · 20 December 2026
 
-The implementation follows [Neon's review](TEACHER_REVIEW_AND_CODEX_PLAN.md). All 112 paths pass the eight structural checks. They cannot establish that a beginner has been taught everything a lesson asks them to use.
+The implementation follows [Neon's review](TEACHER_REVIEW_AND_CODEX_PLAN.md). All 117 paths pass the eight structural checks. They cannot establish that a beginner has been taught everything a lesson asks them to use.
 
 ## Batch A · shared workshop and first steps
 
@@ -223,15 +223,43 @@ Each activity gets a shorter objective, a first step, an optional way to reason 
 - `python3 studio-report-check.py` exercised all 1,100 Python lesson exports with valid and incorrect answers. The 660 multi-result exercises read dictionary keys. The 14 projects in `series-native.py` also passed positive and negative tests. These checks cover the NumPy exercises in the two model courses. Separate PyTorch and TensorFlow projects require their own environments.
 - `python3 port-native.py --mode all 37 38 39 43` compiled 40 C++ and Swift chapter downloads and rejected a wrong implementation in each. The other native SDKs were not verified in this pass.
 
+## Batches AH through AO · 32 more courses
+
+The strict teaching checks now pass on 91 of 117 paths, up from 59. The original eight checks still pass on all 117. The thresholds and the sequence scanner are unchanged. The wider scan fell from 411 possible teaching-order gaps across 48 paths to 173 across 26. Some flagged words were ordinary prose. Zero flags cannot establish that a complete beginner will understand a topic.
+
+| Batch | Paths | What changed |
+| --- | --- | --- |
+| AH | ds, algo | Each chapter starts its workshop with a small unscored question. Trace a stack, a queue or a search boundary before writing a function. |
+| AI | regex, fp, data | Practise patterns against short strings. Compare a transformation with its original input and distinguish a missing observation from an absent row. |
+| AJ | science, ml, solar | Follow columns, units and sample boundaries in runnable examples. Identify which rows can influence a fitted model. |
+| AK | pi, arduino, stm32 | Practise reading simulated device inputs and compare a worked program with a draft on the same tick sequence. |
+| AL | i2c, rs485, modbus, netplus | Inspect addresses, intervals, responses and subnet fields separately. Read named measurements in the results panel. |
+| AM | devops, containers, iac, sre | New starting questions and guidance on job dependencies, network access, resource changes and incident measurements. Numeric feedback shows the values for the three scenarios. |
+| AN | front, react, db, back, qa | Introduce operations in earlier missions, trace visible output and request data, and identify which faulty implementations a test caught. |
+| AO | oop, objpy, objjava, objjs, objcs, objcpp, three, blender | Use two instances to distinguish changing one object from changing both. Check scene positions against the correct vertical axis. |
+
+The shared teaching changes reach 2,356 main workshop lessons. They include 113 optional questions, 110 chapter opening examples across 11 paths and separate explanations for 51 pairs of prediction and design questions. Many prompts are shared by course or exercise type. Individual lessons still benefit from learner testing.
+
+750 main exercises now ask for a function named for its job. Of these, 310 return several named values. A learner can reorder results, inspect the label and value together, and find a missing key or incorrect calculation. The lab can run its worked example without replacing the draft or scoring an attempt. Regular expressions retain the live match view. Exercises whose function signatures changed open a separate draft.
+
+### Verification and limits
+
+- `npm test` includes the 91 strict paths and `academy-teaching.test.cjs`. It checks the card choices, question explanations, example signatures, answer separation, named results and JavaScript failure cases.
+- `python3 workshop-check.py chromium warmups academy` and the WebKit equivalent checked both responses on all 113 cards at phone width, including unchanged saved data.
+- `python3 field-lab-check.py chromium` and the WebKit equivalent ran 1,105 answers, the Python drafts and examples, 30 LED predictions, a project and a capstone in each of 15 courses. The 100 Python chapter reports accepted reordered keys and rejected wrong names and wrong values.
+- Chromium checked 442 mixed exercises, 1,231 workshop exercises and 1,130 design exercises against the browser workers. Mixed practice also ran through the interface in 50 courses, including the export files. The operations walkthrough covered all four project rooms. These checks use the offline simulators. They do not verify physical devices or external SDKs.
+
 ### Next teaching work
 
-Six work groups cover the 58 paths with remaining flags. Start with data structures and algorithms. Check actual first use, then teach the operation before a prediction or move the question. Keep the strict checks on the 59 cleared paths. The six groups describe scope and can be split into smaller batches.
+Eight proposed batches cover the 26 remaining paths. Start with the early Node.js uses of Number and string methods. For each flagged step, read the actual learner-facing example before the question, then teach the missing operation or move the question. Keep the strict list in place.
 
-| Work group | Paths |
+| Batch | Paths |
 | --- | --- |
-| Data structures and algorithms | ds, algo, regex, fp, data |
-| Languages and games | cs, cpp, java, rust, go, lua, ruby, php, game |
-| Objects and design | oop, objpy, objjava, objjs, objcs, objcpp, solid, patterns, arch, qa, systems |
-| Web, data and graphics | front, react, node, back, db, ts, jslibs, science, ml, solar, three, blender |
-| Devices, networks and operations | pi, arduino, stm32, i2c, rs485, modbus, netplus, devops, containers, iac, sre |
-| AI | workai, promptai, vibeai, engai, trainai, llmai, ragai, agentai, skillai, evalai |
+| AP | node, ts, jslibs |
+| AQ | cs, cpp, java |
+| AR | rust, go |
+| AS | lua, ruby, php, game |
+| AT | arch, solid, patterns, systems |
+| AU | workai, promptai, vibeai |
+| AV | engai, trainai, llmai |
+| AW | ragai, agentai, skillai, evalai |

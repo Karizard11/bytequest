@@ -48,8 +48,10 @@ function freeze(x){
   }
   return x
 }
-function functional(code,x){
-  const fn=new Function('"use strict";\n'+code+'\nreturn solve')()
+function functional(code,x,entry="solve"){
+  if(!/^[a-zA-Z_]\w*$/.test(entry))throw Error("Invalid function name.")
+  const fn=new Function('"use strict";\n'+code+'\nreturn typeof '+entry+'==="function" ? '+entry+' : null')()
+  if(!fn)throw Error("Define "+entry+"(x) so the lab can call it.")
   const a=fn(freeze(structuredClone(x))),b=fn(freeze(structuredClone(x)))
   if(JSON.stringify(a)!==JSON.stringify(b))throw Error("Identical inputs returned different results. Check shared state.")
   return a
@@ -66,7 +68,7 @@ const same=(x,y)=>JSON.stringify(normal(x))===JSON.stringify(normal(y))
 export function fieldRun(code,lab){
   let view=[],output=[]
   const {kind,cases,answer,practice}=lab
-  const run=(src,x)=>kind==="fp"?functional(src,x):kind==="regex"?pattern(src,x):board(src,kind,x)
+  const run=(src,x)=>kind==="fp"?functional(src,x,lab.entry):kind==="regex"?pattern(src,x):board(src,kind,x)
   for(const [i,x] of cases.entries()){
     const prefix="Run "+(i+1)+" · "
     try{
@@ -85,6 +87,13 @@ export function fieldRun(code,lab){
             const k=got.findIndex((v,j)=>!same(v,want[j]))
             const property=Object.keys({...got[k],...want[k]}).find(key=>!same(got[k][key],want[k][key]))
             throw Error("Tick "+(k+1)+" · "+property+" expected "+JSON.stringify(want[k][property])+", got "+JSON.stringify(got[k][property])+".")
+          }
+          if(lab.reportKeys){
+            if(!got||typeof got!=="object"||Array.isArray(got))throw Error("Return an object with the named results.")
+            const keys=Object.keys(got)
+            if(!same(keys.sort(),[...lab.reportKeys].sort()))throw Error("Check the keys. Include exactly "+lab.reportKeys.join(", ")+".")
+            const key=lab.reportKeys.find(k=>!same(want[k],got[k]))
+            throw Error("Check the calculation for "+key+". Expected "+JSON.stringify(want[key])+", received "+JSON.stringify(got[key])+".")
           }
           throw Error("Expected "+JSON.stringify(want).slice(0,180)+", got "+text.slice(0,180)+".")
         }

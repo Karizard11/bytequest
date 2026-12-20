@@ -6,7 +6,7 @@ const files=[
  "A,1,12,11\nA,2,,6\nB,3,5,4\nB,4,3,2\nA,5,4,6\nB,6,9,8"
 ].map(s=>"site,day,value,forecast\n"+s+"\n")
 const csv=(idea,rows,q,pre="")=>({...unit(idea,files,"import pandas as pd\nd=pd.read_csv(x)\nv=d.value.dropna()"+(pre?"\n"+pre:""),rows,q),
- intro:"x is a temporary CSV path. Inspect the file below. d includes every row. v keeps observed values in day order. Return plain numbers or lists." ,demo:"import pandas as pd\ndef solve(x):\n    return list(pd.read_csv(x).columns)"})
+ intro:"x is a temporary CSV path. Inspect the file below. d includes every row. v keeps observed values in day order. Return plain numbers or lists."})
 const data=[
  csv("Read the header before counting. A missing measurement still belongs to a real row and a real station.",`row count|len(d)
 number of recorded values|len(v)

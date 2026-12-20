@@ -9,9 +9,9 @@ const contracts=[
  ["Timer","ticks","time","advance","Advance by two ticks per beat.","A constructor runs for each timer. Use the receiving instance to advance the correct clock."],
  ["Wallet","credit","balance","spend","Deduct n only if there is enough credit. Otherwise leave the wallet unchanged.","Validate a whole purchase before changing the balance. A failed payment must preserve the earlier value."],
  ["Rack","slots","free","reserve","Take n free slots only if at least one slot will remain.","The last slot is reserved for repairs. A guard inside the object protects that rule wherever it is called."],
- ["Profile","level","read","restore","Replace the old level with n. The largest stored level is 10.","Restoring a setting replaces the old value. Reusing a profile should not add to the previous setting."],
+ ["Profile","level","read","restore","Set the new level to n. The largest stored level is 10.","Restoring a setting replaces the old value. Reusing a profile should not add to the previous setting."],
  ["Meter","peak","highest","record","Keep the largest reading seen, including the initial reading.","Reporting a high point needs one stored value. A lower reading cannot erase an earlier peak."],
- ["Fare","cents","total","charge","Add 3 cents per stop for up to four stops per trip. Charge 10 cents total for any longer trip.","A caller supplies the trip length. The fare object owns the rule for switching prices."],
+ ["Fare","cents","total","charge","A trip of up to four stops costs 3 cents per stop. A longer trip costs 10 cents total.","A caller supplies the trip length. The fare object owns the rule for switching prices."],
  ["Quota","left","available","consume","Charge n units and one service unit. If the full charge is unavailable, change nothing.","A read must report the same remaining quota to every caller. Budget for the fee before accepting a request."],
  ["Dock","bikes","stock","arrive","Accept up to n more bikes without exceeding 12 bikes.","A full dock can accept part of a delivery. Applying the capacity rule on every arrival prevents overflow."]
 ]
@@ -19,7 +19,7 @@ const intro=[["Cargo","load","weight","add"],["Bin","boxes","count","unload"],["
 const introRules=[
  "Add n kilograms.","Unload n boxes, stopping at zero.","Drive two miles per unit.","Store n units only if the whole load fits.",
  "Place n items only if at least one space will remain.","Set the rate to n, capped at 10.","Keep the largest party size seen.",
- "Add 3 per stop for up to four stops per ride, or 10 per longer ride.","Charge n plus 1 only when fully covered.","Add n items, capped at 12."
+ "A ride of up to four stops costs 3 per stop. A longer ride costs 10 total.","Charge n plus 1 only when fully covered.","Add n items, capped at 12."
 ]
 const lessons=[
  "Store the constructor argument on the instance. Every later read should retrieve the same load.",
@@ -107,7 +107,7 @@ export function objectExercise(id,j,k,pair=false){
  const title=["Build an instance","Repair a read","Offer a preview","Remember a change","Reset one instance","Separate preview and commit","Protect two instances","Delegate an update","Preview again after a reset"][k]
  const trace="Track each receiver separately. A preview calculates a possible next value. Only a committed change or a reset should replace the stored value."
  const prediction=k>=6?null:[rule+"\nA starts at "+x+", B at "+n+". "+[
-  "Read A twice. What is its second value?","Change A once with n = 1. What does B report?","Preview n = "+n+" on A. What does A still store?",
+  "Read A twice. What is its second value?","Change A once using n = 1. What does B report?","Preview n = "+n+" on A. What does A still store?",
   "Apply n = "+n+" to A. What does it store?","Reset A to "+j%3+". What does B report?","Apply n = "+n+" to A, then preview n = 1. What is stored?"
  ][k],[x,n,x,after,n,after][k],trace]
  const decision=[
@@ -118,8 +118,17 @@ export function objectExercise(id,j,k,pair=false){
   ["Which test catches a reset that accidentally changes every "+name+"?","Reset A while B holds 8, then read B","Reset only one instance and read it","Read both before the reset","Test isolation with another live instance whose value differs from the reset value."],
   null
  ][k]
+ // Two separate receivers make shared-state mistakes visible before
+ // the first scored prediction. Use values outside that prediction.
+ const updated=String(evaluate(j,5,3)),receiver=j%2?'A':'B'
+ const warmup=k===0?{
+  rule:"An instance is one object made from a class. A and B each keep their own "+field+". "+rule,
+  question:"A starts at 5, B at 6. Call "+update+"(3) on A. What does "+read+"() on "+receiver+" give?",
+  right:receiver==="A"?updated:"6",options:j%3?[updated,"6"]:["6",updated],
+  why:"Only A received the call. A now holds "+updated+" and B still holds 6."
+ }:undefined
  const edge=pair?pairPrediction(name,read,j,rule):numbers(lang+" · "+name+" starts at 6. Apply "+update+"(5) twice. What is stored?",evaluate(j,evaluate(j,6,5),5),rule+" "+trace)
- return {title,idea,decision,topic:promises.filter(Boolean).join(" "),start,answer,prediction,edge,sample,trace,debug:k===1||k===3,
+ return {title,idea,warmup,decision,topic:promises.filter(Boolean).join(" "),start,answer,prediction,edge,sample,trace,debug:k===1||k===3,
   l:{lang,...typed?{poly:{name,privateField:field}}:{}},spec:{probes,need}}
 }
 

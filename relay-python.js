@@ -50,7 +50,7 @@ export function reportTask(c,j,original){
  const [first,last]=names.split(" ").slice(2*j,2*j+2)
  const answer="def solve(x):\n    "+((u.pre?u.pre+"\n":"")+
   'return {"'+first+'": '+u.parts[index][1]+', "'+last+'": '+u.parts[3][1]+'}').replaceAll("\n","\n    ")
- const intro=field?lab.instructions.split("\nWrite Python solve(x).")[0]:u.intro
+ const intro=field?lab.instructions.split("\nWrite Python ")[0].replace(lab.entry+"(x)","solve(x)"):u.intro
  const topic=[intro||"Use the input shown in the lab.",u.idea,
   "A dashboard now reads named fields. Write Python solve(x). Return a dictionary with exactly these two keys.",
   '"'+first+'" → '+u.parts[index][0],'"'+last+'" → '+u.parts[3][0],

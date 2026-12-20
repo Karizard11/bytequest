@@ -80,6 +80,13 @@ function render(host,res,lab){
   }
  }
  add(host,"pre",kind==="portfolio"||kind==="script"?"Result → "+pythonLiteral(value):"Return → "+JSON.stringify(value))
+ if(lab.reportKeys&&lab.resultLabels&&value&&typeof value==="object"&&!Array.isArray(value)){
+  const list=add(host,"dl","","fieldResults")
+  lab.reportKeys.forEach((key,i)=>{
+   add(list,"dt",key+" · "+lab.resultLabels[i])
+   add(list,"dd",Object.hasOwn(value,key)?JSON.stringify(value[key]):"Missing key")
+  })
+ }
  const data=lab.reportKeys?lab.reportKeys.map(key=>value?.[key]):value
  if(lab.chart&&lab.labels.length>1&&Array.isArray(data)){
   for(const [i,series] of data.entries()){
@@ -129,6 +136,7 @@ export function fieldPanel(t,source,busy){
  menu.setAttribute("aria-label","Practice input")
  lab.cases.slice(0,lab.blind?1:count).forEach((_,i)=>add(menu,"option","Input "+(i+1)))
  const run=add(controls,"button","Try draft","subtle")
+ const example=t.workedRun?add(controls,"button","Run worked example","subtle"):null
  const input=add(box,"pre")
  const board=["arduino","pi","stm32"].includes(lab.kind)
  let custom,button,raw
@@ -143,13 +151,13 @@ export function fieldPanel(t,source,busy){
   raw.type="range"
   raw.min=0
   raw.max=1023
-  add(custom,"small","Only draft runs use these changes. Reset the draft to restore the original values.")
+  add(custom,"small","Practice runs use your changes. Submitting checks the original inputs.")
   button.onchange=raw.oninput=update
  }
  const results=add(box,"div","","opsPractice")
  results.setAttribute("role","status")
  let job,timer
- function cancel(){clearTimeout(timer);job?.cancel();job=null;run.disabled=false}
+ function cancel(){clearTimeout(timer);job?.cancel();job=null;run.disabled=false;if(example)example.disabled=false}
  function scenario(){
   const x=lab.cases[menu.selectedIndex]
   if(!board)return x
@@ -179,21 +187,28 @@ export function fieldPanel(t,source,busy){
   input.textContent=lab.kind==="script"?"x = "+pythonLiteral(x):typeof x==="string"?x:JSON.stringify(x)
  }
  menu.onchange=clear
- run.onclick=async()=>{
+ run.onclick=()=>preview(false)
+ if(example)example.onclick=()=>preview(true)
+ async function preview(worked){
   clearTimeout(timer)
   if(job||busy())return
-  const code=source()
+  const code=worked?t.guide.sample:source()
   if(!code.trim()){results.textContent="Write a draft in the editor first.";return}
   results.textContent="Running…"
   run.disabled=true
+  if(example)example.disabled=true
   const current=job=executeLesson(document.createElement("div"),t.l,code,{fieldLab:{...lab,practice:true,cases:[scenario()]}})
   const result=await current.result
   if(current!==job||result.canceled)return
   cancel()
   results.replaceChildren()
-  add(results,"b","Draft · input "+(menu.selectedIndex+1))
+  add(results,"b",(worked?"Worked example":"Draft")+" · input "+(menu.selectedIndex+1))
+  if(worked){
+   add(results,"pre",code)
+   add(results,"p","This run used the teaching example. Your draft is unchanged. Compare the result with the requirement before trying your code.")
+  }
   if(result.error)add(results,"p",result.error.replace(/^Run 1 · /,""),"opsWarn")
-  render(results,result,lab)
+  render(results,result,worked?{...lab,reportKeys:null}:lab)
  }
  clear()
  function changed(){

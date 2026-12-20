@@ -22,7 +22,7 @@ const extensions={JavaScript:"js",Python:"py","C++":"cpp","C#":"cs",Java:"java"}
 function prepare(c,j,k){
  const draft=designExercise(c.id,j,k)
  const {title,answer,start,idea,topic,sample,trace,debug,l,prediction,edge}=draft
- const guide={title,idea,sample,trace}
+ const guide={title,idea,sample,trace,warmup:draft.warmup}
  const spec={...draft.spec,workshopId:c.id,ext:extensions[l.lang],blind:k>=6}
  const task={answer,start,topic,caption:title,guide,spec,l,why:idea,hint:trace,application:true}
  return {guide,task,edge,decision:draft.decision,mode:k===6?"Mini-project":debug?"Debug":start?"Adapt the example":"Practice",forecast:prediction?predict(guide,prediction):null}

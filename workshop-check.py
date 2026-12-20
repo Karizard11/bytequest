@@ -457,10 +457,23 @@ def series_recall(p,enter,write):
         p.wait_for_selector("#continue26")
 
 def warmups(p):
-    for track in range(1,45):
-        p.click("#studio")
-        p.click(f'[data-act="track26:{track}"]')
-        p.click('[data-pos26="0"]')
+    academy="academy" in sys.argv
+    if academy:
+        tracks=json.loads(subprocess.check_output(["node","academy-teaching.test.cjs","--cards"]))
+        assert len(tracks)==113
+    else:
+        tracks=[(i,0) for i in range(1,45)]
+    for track,pos in tracks:
+        if academy:
+            p.click("#courses")
+            card=p.locator(f'[data-course="{track}"]')
+            if not card.is_visible():
+                p.locator(".courseFamily",has=card).locator("summary").first.click()
+            card.click()
+        else:
+            p.click("#studio")
+            p.click(f'[data-act="track26:{track}"]')
+        p.click(f'[data-pos26="{pos}"]')
         box=p.locator("[data-warmup]")
         box.wait_for()
         before=p.evaluate("localStorage.getItem('bytequest.save.v1')")
@@ -476,7 +489,7 @@ def warmups(p):
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),track
         p.click("#try26")
         p.wait_for_selector("#challenge26")
-    print("44 optional warm-ups checked on a phone layout")
+    print(len(tracks),"optional warm-ups checked on a phone layout")
 
 def play(p):
     def enter(t):
@@ -500,7 +513,7 @@ def play(p):
             t=next(t for t in cases if t["ci"]==ci)
             print("Earlier code",t["id"],flush=True)
             enter(t)
-            assert "Revisit chapter" in p.inner_text("#challenge26 h2")
+            assert p.inner_text("#challenge26 h2")==t["caption"],t["id"]
             assert not p.inner_text("#editor26 .cm-content").strip()
             write(t["start"])
             p.click("#check26")

@@ -19,3 +19,60 @@ export const missionExamples={
   22:["SELECT SUM(xp) AS points FROM pilots;","SUM adds the numbers in one column. The four pilots have 40, 20, 40 and 10 points, so this gives one row containing 110. COUNT(*) would give 4."]
  }
 }
+
+const keepPositive=['def keep(n):\n    if n > 0:\n        return n\n    return 0',
+ "An indented line belongs to the condition above it. keep(3) returns 3 immediately. With −2 the condition fails, so the last line returns 0."]
+const choose=['def next_value(valid, current, previous):\n    return current if valid else previous',
+ "Read the condition in the middle first. When valid is true, use current. Otherwise keep previous. A valid reading of zero still counts."]
+const floorAtZero=["remaining = max(0, 4 - 7)",
+ "Four minus seven gives −3. max chooses the larger of 0 and −3, so remaining is 0."]
+const limit=["delay = min(8, 12)",
+ "min chooses the smaller number. A requested delay of 12 is reduced to 8. A request of 5 would stay at 5."]
+const filterNames=['const names = ["Jo", "Ada", "Max"];\nconst short = names.filter(name => name.length < 3);',
+ "filter asks the same question about each item. Only Jo has fewer than three letters. The original list stays intact."]
+const contains=['const label = "Blue Bay";\nconst found = label.includes("Bay");',
+ "includes looks for an exact sequence of characters anywhere in the text. Bay matches. Lowercase bay would need a change of case first."]
+const browserMission={43:filterNames,52:contains}
+
+Object.assign(missionExamples,{
+ ds:{
+  1:["def first_two(values):\n    return values[:2]\n\nfirst_two([7, 3, 8])",
+   "def gives a block of instructions a name. The indented return sends a result back to the caller. The slice stops before position 2, so this call gives [7, 3]."],
+  3:['pending = ["tea", "juice"]\nwhile pending:\n    print(pending.pop())',
+   "while repeats as long as its condition holds. pop removes and returns the last item. Juice comes out first, then tea. An empty list ends the loop."],
+  13:['sizes = {}\nfor name in ["Bay", "West"]:\n    sizes[name] = len(name)',
+   "The loop takes one name at a time. Each assignment saves a count under that name. Looking up West now gives 4."],
+  63:["list(zip([1, 2, 3], [8, 9]))",
+   "zip takes one item from each input at a time. The pairs are (1, 8) and (2, 9). It stops when the shorter list runs out."]
+ },
+ algo:{
+  12:["a = [2, 5, 1]\nbest = sum(a[:2])\nfor i in range(2, len(a)):\n    best = max(best, a[i-1] + a[i])",
+   "The first pair totals 7. range starts at 2 and stops before 3, so there is one more pair to check. Its sum is 6. max keeps 7."],
+  23:['seen = {"A"}\nseen.add("B")\nseen.add("B")',
+   "A set keeps each distinct entry once. Adding B twice leaves two names, A and B. Marking a place as seen can prevent another visit."]
+ },
+ fp:{22:['const saved = 0;\nconst volume = saved ?? 4;',
+  "The fallback after ?? applies to null or undefined. Zero is a real setting, so volume stays at 0."]},
+ data:{32:['"  BAY  ".strip().lower()', "The first call trims spaces, producing BAY. The second converts that result to bay."]},
+ science:{33:["import pandas as pd\nreadings = pd.Series([3, 9, 1])\nreadings.max()","The max method looks across the values in this column. It returns 9, even though the last reading is 1."]},
+ pi:{23:floorAtZero,31:limit,43:["samples = [8, 1, 4]\nordered = sorted(samples)","sorted returns a new list [1, 4, 8]. The middle value is 4 and samples keeps the original order."],
+  63:["gap = abs(4 - 9)","abs turns a signed difference into a distance. Both abs(−5) and abs(5) give 5."],71:choose},
+ stm32:{2:["int active(int a, int b) {\n    if (a == 1 && b == 1) return 7;\n    return 0;\n}","The two comparisons must both be true. Calling active(1, 0) skips the first return and reaches 0."]},
+ i2c:{2:limit,31:choose},
+ modbus:{4:choose,94:["gap = abs(3 - 8)","The difference is −5. The distance between the values is 5 regardless of which reading came first."]},
+ netplus:{43:floorAtZero,92:limit},
+ front:browserMission,
+ react:{...browserMission,23:['const label = String(7);','String converts the number 7 to the text "7". The display can now join it to other text.']},
+ back:{
+  13:['const limit = request.limit ?? 10;',"A missing or null limit gets 10. A supplied 0 stays 0."],
+  21:['const item = {};\nconst ok = typeof item.name?.trim() === "string";',
+   "The optional chain stops if name is missing. Here trim never runs and typeof reports undefined, so ok is false. Check the type before calling trim on a value that might be a number."],
+  23:['const labels = [2, 4].map(n => "Seat " + n);',"map produces one result per input. Here the new array holds Seat 2 and Seat 4 in that order."],
+  71:['[2, 0, 3].every(n => n > 0)',"every requires each item to pass the test. Zero fails, so the result is false."]
+ },
+ db:{23:["CREATE TABLE seats(n INTEGER);\nBEGIN;\nINSERT INTO seats VALUES (4);\nCOMMIT;\nSELECT n FROM seats;",
+  "BEGIN starts a transaction. COMMIT keeps the inserted row. Replacing COMMIT with ROLLBACK would leave the table empty."]},
+ qa:{13:['JSON.stringify([4, 2]) === "[4,2]"',"stringify turns this array into text. Its order matters. Reversing the two numbers produces different text."],
+  22:['const error = new RangeError("too small");\nerror instanceof RangeError',"instanceof checks the type of object. This gives true. A plain string with the same message would give false."]},
+ oop:{12:keepPositive}
+})

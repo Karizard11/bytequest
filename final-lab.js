@@ -114,7 +114,7 @@ export function releaseGate(id,language){
   return {lab:true,field:true,columns:3,guide:{...guide,idea:test?'A regression suite protects behaviour that already works. Test each rule alone and in combination. Make sure accepting a value exactly at the limit stays legal.':idea},caption,source,start:test?'':fixed.map(([x,y])=>x+' '+y+' ___').join('\n'),answer:(test?[[A,B],[A-1,0],[A,B+1],[A-1,B+1]]:fixed).map(format).join('\n'),evaluate,file:'decision-table.txt',why}
  }
  return {title:'Final review · '+title,release:true,id:'signoff',make(ask){
-  const q=ask('Which reading must block the release even though the minimum for x is met?\n'+rule,(A+1)+' '+(B+1),[A+' '+B,(A-1)+' '+B],'A high y takes priority. '+why)
+  const q=ask('Which reading must block the release even though x meets its minimum?\n'+rule,(A+1)+' '+(B+1),[A+' '+B,(A-1)+' '+B],'A high y takes priority. '+why)
   const tasks=[{...q,guide}]
   if(build){
    const [lang,head,body='  if (y > B) return 2;\n  if (x < A) return 1;\n  return 0;\n}',blank='  return ___;\n}']=build

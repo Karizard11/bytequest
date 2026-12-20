@@ -29,7 +29,7 @@ const earlier=courses.flatMap(c=>c.lessons.slice(0,100).flatMap(r=>{
 }))
 if(process.argv.includes("--mixed")){
  process.stdout.write(JSON.stringify(earlier.map(({ci,id,p,prior,model,current,previous})=>({
-  ci,id,p,l:prior.l,spec:prior.spec,answer:prior.answer,start:previous[0].answer,
+  ci,id,p,l:prior.l,spec:prior.spec,caption:prior.caption,answer:prior.answer,start:previous[0].answer,
   topic:prior.topic,current:{topic:current.topic,start:current.start,answer:current.answer},
   steps:model.tasks.slice(1,-1).map(t=>t.answer)
  }))))

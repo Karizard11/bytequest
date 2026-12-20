@@ -1,0 +1,136 @@
+// [return expression, walkthrough]. Use the chapter's setup and inputs,
+// but ask for a different observation in the first graded exercise.
+export const openings={
+ ds:[
+ ["x[0]","Index 0 reads the oldest state, 4 on the first input. Counting from the other end starts at −1."],
+ ["x[-1]","Index −1 reads the newest arrival. At a ticket desk the person who arrived earliest stands at the opposite end, at index 0."],
+ ["stack[:1]","This slice shows at most the first folder. Entering a and b adds two names. Going up removes b. Entering c restores a depth of two. The list still holds the actual names."],
+ ["[x[0],x[1]]","Square brackets build a pair from the first two stops. To reach the end of a route of any length, count backwards from −1."],
+ ["x[:3]","An omitted start begins at the oldest event. This slice stops before index 3. Move the boundary to count back from the newest event."],
+ ["list(counts)","Listing a counter gives its keys. The first input has two copies of 4 but only one key for 4. Counting keys answers a different question."],
+ ["out[:1]","This slice shows just the first run. Each pair records a value and a run length. A later occurrence after a different number starts a separate pair. Count the pairs to count runs."],
+ ["sorted(x)","Sorting changes the order but keeps both copies of 4. A set keeps one copy of each value. Sort after removing duplicates."],
+ ["x['B']","A letter in quotes is a dictionary key. On the first map B has one outgoing edge to D. Change the starting vertex to inspect another set of direct edges."],
+ ["sorted(g['B'])","The setup adds each return edge before the lookup. Read B’s neighbours and check that you can also travel back to A."]
+ ],
+ algo:[
+ ["len(a)","The first search starts with four possible items. A midpoint value of 3 moves hi left because equal values belong after the insertion point. When lo meets hi that boundary is the answer."],
+ ["sum(x[-2:])","The final two values in the first input are 4 and 2. Their sum is 6. A slice with the missing boundary on the other side selects the opening pair."],
+ ["len(out)","The stack chooses which vertex comes next. Each new visit adds a name to out. Its length records how many were visited and the list preserves their order."],
+ ["out[:1]","This slice keeps the first open position. enumerate pairs each position with its flag. In [1, 0, 1, 0] two flags are zero. Inspect the positions saved in out to find which ones."],
+ ["out[0]","After one pass the first two values 4 and 1 have swapped. Read position 0 to see 1. More swaps may have happened farther along the list."],
+ ["out[-2:]","Inspect the last two entries. Comparing the two leading items chooses the smaller one each time. Two pairs give four output items because both copies of 3 survive."],
+ ["x[mid:]","The slice starting at mid includes the midpoint and goes right. A slice ending at mid excludes it. Try the two halves on an odd length."],
+ ["out[:1]","This slice shows only the earliest pair. A match consumes both endpoints. On the first input 1 pairs with 4 and 2 with 3, so the count is two. The list also remembers which pair came first."],
+ ["18%12","The percent sign gives the remainder. Dividing 18 by 12 leaves 6. The loop repeats this step until the second number is zero, leaving the common factor in the first."],
+ ["out[:2]","This slice keeps two steps. The running minimum for [1, 4, 2, 7] stays at 1 on every step. The list keeps the entire history. The variable lo keeps only the last minimum."]
+ ],
+ fp:[
+ ["[7,...x]","Spread copies the queue items into a new array. Here 7 arrives at the front. Moving it past the spread changes which end receives it."],
+ ["x.filter(n=>n%2===1)","filter keeps entries that pass the condition. A remainder of 1 selects positive odd numbers. Check the remainder of 4 before changing the condition."],
+ ["Object.keys(x[1])","Object.keys lists the names of the fields in the proposed changes. The two objects have different jobs. Index 1 holds the proposed changes. Index 0 holds the original settings."],
+ ["x.reduce((product,n)=>product*n,1)","Multiplication starts at 1, then visits 2, 3 and 4 to give 24. For addition, choose the starting value that leaves the first item unchanged."],
+ ["x.filter(n=>n<4)","This keeps the failing scores. A score of exactly 4 must belong to the passing group. Include the boundary when you reverse the comparison."],
+ ["Math.max(x[0].length,x[1].length)","The longer list has room for three entries. The third has no partner on the other side. Which length limits complete pairs?"],
+ ["[...x].sort()","Spread protects the original. Without a comparison, 10 sorts before 2 as text. Use (a,b)=>a-b to compare numbers instead."],
+ ["x[0]/10","Dividing 10 by 10 gives one group of ten. A percentage counts parts per hundred, so 10 percent is one tenth of a whole."],
+ ["x.name","A dot selects a property by name. The score is one level deeper. Select the stats object first, then a property inside it."],
+ ["x.reduce((sum,n)=>sum+Math.abs(n),0)","Taking the magnitude makes −5 contribute 5. To track a balance, keep the sign of each change until the sum is complete."]
+ ],
+ data:[
+ ["list(d.columns)","The header names four columns. Rows run across those columns. A row with a missing value still counts towards the table length."],
+ ["v.mean()","The mean shares the total equally. A large reading can pull it up. Compare this with the middle of the sorted readings, the median."],
+ ["v.min()","The minimum is the lower endpoint. The range is the distance from that endpoint to the maximum."],
+ ["len(g.size())","The length tells you how many groups exist. Each size counts a group. The index of that result contains the group names in the same order."],
+ ["d.value.isna().tolist()","A true flag marks an empty measurement. Use the flags to select entries from the day column."],
+ ["sorted(v,reverse=True)","The largest value comes first when reverse is true. The default order starts at the other end."],
+ ["v.tolist()","The recorded values are in day order. The first change uses the second reading minus the first. There is no earlier value for the first reading."],
+ ["v.rolling(2).sum().dropna().tolist()","The first complete window sums 4 and 6 to make 10. Its mean is 5. The next window reuses 6."],
+ ["e.abs().tolist()","Absolute values show error sizes. A signed error also tells you whether the forecast was above or below the reading."],
+ ["len(d)-len(v)","The first file has five rows and four readings. Subtract to find the missing count. Divide recorded rows by all rows to measure coverage."]
+ ],
+ science:[
+ ["v.shape","One column has one axis. Inspect the shape of the original matrix to see both its row and column counts."],
+ ["v+2","Adding 2 increases every reading by a fixed amount. Doubling scales each reading by its own size."],
+ ["np.diff(v)[:1]","The slice keeps only the first difference. Each difference is the next reading minus the previous one. Use the time column to measure elapsed time instead."],
+ ["s.tolist()","The values give the readings. The index beside them holds the time labels."],
+ ["v[(v<1)|(v>6)]","The vertical bar combines two conditions. The mask keeps extreme readings. Apply it to the matching timestamps to see when they occurred."],
+ ["v.sum()","The sum grows with the sample count. A mean spreads that total evenly across the readings."],
+ ["t","An observation can skip an hour. Compare the recorded hours with the complete sequence built by arange, whose stop is excluded."],
+ ["m*2+b","This estimates the height at time 2. The fitted line has the form m times time plus b. The intercept b is the starting height. The other coefficient is the change per hour."],
+ ["v[:-1]+v[1:]","The two slices line up neighbouring rates. Their sum counts both endpoints. Share it equally to get one rate per interval."],
+ ["np.diff(t)","Each interval has one duration. Pair it with the rate at its start. The last reading starts no complete interval."]
+ ],
+ ml:[
+ ["len(actual)+len(y)","This combines the two sample counts. The actual targets belong to the later check. Count the earlier targets to measure how many labelled examples were available to fit the model."],
+ ["y.sum()","Only training labels contribute to this total. Sharing it equally gives the baseline prediction for every later example."],
+ ["s.mean_","The fitted scaler stores a list of means, one per feature. Use position 0 to retrieve just the first number."],
+ ["model.coef_","This holds one coefficient per feature. The intercept is the predicted value at feature zero. The coefficient describes how much that prediction moves per extra unit."],
+ ["[a,b]","Read the two errors side by side. The baseline error measures the mean distance from a constant prediction. Compare it with the fitted line on exactly the same later rows."],
+ ["p<10","This marks quiet cases. A prediction of exactly 10 must trigger an alert, so check which side owns equality."],
+ ["p-actual","Subtracting a target gives a signed miss. A negative miss is still an error. Its size is the distance from zero."],
+ ["len(folds)","This counts splits. Each split has two lists of row positions. The second holds later evaluation rows. The first holds earlier rows available for fitting."],
+ ["e[-1]","Index −1 reaches the last miss. The earliest evaluation row appears at the other end of the error list."],
+ ["len(p)","The pipeline makes one prediction per later example. Counting them checks the length. Inspect the predictions themselves to check the values."]
+ ],
+ solar:[
+ ["[z,az]","The pair puts the angle from overhead first and the compass bearing second. Check which angle the question requests."],
+ ["ts.minute[0]","A timestamp has fields for each clock part. Position 0 reads the minutes of the first local timestamp. Try the matching hour field."],
+ ["[s.dni,s.dhi]","The pair gives direct normal then diffuse horizontal light. For total light on a horizontal surface, look for the global horizontal field, abbreviated ghi."],
+ ["tilt","Tilt describes how the panel is mounted. Incidence also accounts for where the sun is relative to the face of the panel."],
+ ["c","The cosine of the tilt equals one for a flat panel. Add one and halve the result to convert it into the visible fraction of sky."],
+ ["p['poa_global']/1000","The global key includes scattered light. Division by 1000 gives kilowatts per square metre. For the beam alone, look for the direct component under the same poa prefix."],
+ ["air","The air temperature is a starting point. The module can run hotter in sunlight and lose heat as wind speed rises."],
+ ["temp-air","This difference measures the rise above ambient. The temperature used by the power model includes the ambient part too."],
+ ["dc/1000","Division by a thousand expresses power in kilowatts. Check the requested unit before adding a conversion."],
+ ["dc*.96","Efficiency alone leaves 96 percent of the input. Compare that number with the inverter limit before reporting delivered power."]
+ ],
+ i2c:[
+ ["x[0]","Position 0 gives the seven-bit address, 72 on the first input. A write byte reserves the final bit as zero by doubling the address."],
+ ["bin(x[0])","bin writes the address in base two with a 0b prefix. The same number in base sixteen uses the hex conversion and a 0x prefix."],
+ ["[a,b]","The two reads have already happened. This pair puts the first result on the left. Pick just that value without adding another bus call."],
+ ["b is None","A missing response is None. This checks the second attempt. Keep the order of calls and check the earlier result."],
+ ["[a for a,v in pairs]","The first item in each pair is an address. To list only responding devices, keep the addresses whose second item is present. Zero is a valid reply."],
+ ["[h,l]","The pair keeps the high byte before the low byte. Choose a single byte without changing which registers are read."],
+ ["w%256","The remainder after division by 256 keeps the low byte. The combined word also includes the high byte multiplied by 256."],
+ ["a","The original address is unchanged. The exclusive OR operation with 4 flips the bit worth four and stores a second address."],
+ ["v[-2:]","This slice gives the last two scheduled reads. For the first scheduled read, start counting at 0."],
+ ["h","This is a raw count of half-percent steps. Two steps represent one percentage point. Convert the count before displaying humidity."]
+ ],
+ rs485:[
+ ["b-a","Swapping the two lines reverses the sign. On the first input 400 minus 600 gives −200. Check which line is the reference."],
+ ["len(x)","The count tells you how many devices are listed. The last device is at the far end of the list. The opposite end is at position 0."],
+ ["spans[:1]","The slice keeps only the first distance. Neighbouring distances on the first line are 5 and 14. The entire distance equals their sum, or the last position minus the first."],
+ ["x[0][0]","The first bracket chooses an interval. The next chooses its start. In [0, 3] the second entry is the release time."],
+ ["x[0][1]","This is when the first sender releases the line. A one-unit guard time delays the next trial beyond this instant."],
+ ["parity","The extra parity bit is optional. Count it alongside one start bit, eight data bits and one stop bit."],
+ ["x[0]","The first interval is [0, 3] on the first input. Subtract its starting time from its ending time to measure occupation."],
+ ["[a,b]","Each trial has its own success flag. The first position records the early attempt and the second records the retry."],
+ ["len(x)","This counts occupied intervals, regardless of their length. The final release time includes silent gaps since time zero. Add only the occupied durations to measure busy time."],
+ ["x[1][0]","The next start marks the end of the silence. The silence began when the previous sender released the line."]
+ ],
+ modbus:[
+ ["r[1]","Position 1 in the reply holds the function code, 3 for a register read. The byte just before it identifies the unit."],
+ ["len(p)","The request has six bytes before adding a checksum. Its length is a number. The receiver needs the actual bytes in order."],
+ ["w[0]","The first decoded register holds tenths of a volt. Ten counts make one volt. Use that scale to turn a reading into volts."],
+ ["r[:3]","A slice stopping at 3 keeps the unit, function and byte count. The full response also includes the payload and checksum."],
+ ["r[1]","The retry returns the function code in position 1. The first request had a bad checksum. Inspect the value saved before the retry."],
+ ["len(r)","The retry has a nonzero reply length. To detect a timeout on the first attempt, check whether its reply was empty."],
+ ["len(w)","Counting decoded words checks how many readings arrived. The first reading is at index 0."],
+ ["w[0]/100","Dividing a percentage by 100 gives a fraction. A display marked percent needs the original scale."],
+ ["w[0]>100","This comparison flags values above 100. A flag cannot tell you the actual measurement that triggered it."],
+ ["w[0]/10","A count of 2300 represents 230 volts. Convert current from tenths too before multiplying volts by amps."]
+ ],
+ netplus:[
+ ["str(net)","The network string describes the whole address block. The interface also stores a single host address in its ip field."],
+ ["net.prefixlen","The prefix length counts fixed bits. The address count includes every combination of the remaining bits, including both ends."],
+ ["str(parts[-1])","The split places the higher child last. Position 0 selects the child that begins at the parent’s network address."],
+ ["host.ip in net","The host belongs to its own network. Keep the same membership test and substitute the peer to test a different address."],
+ ["x[2]","The total includes failed attempts. Subtract the failures before counting connections that succeeded."],
+ ["net.num_addresses","The full block includes the network and broadcast addresses. The exercise reserves those two entries when counting usable addresses."],
+ ["x[4]","The last field is a measurement. Here zero signals a missing measurement. A comparison produces a yes or no result."],
+ ["str(peer)","The dotted form helps people read an address. Converting the same address to an integer gives its numeric representation."],
+ ["x[2]","The third field holds the total number of attempts. The next one counts the subset that failed."],
+ ["str(net)","A network combines an address with a prefix. Test membership against that object before using its text for display."]
+ ]
+}

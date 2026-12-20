@@ -1,0 +1,120 @@
+// The same measurement keeps its name across a chapter. A later client
+// can ask for a different combination without relying on column positions.
+const chapters={
+ ds:`inspect_history current after_undo remaining popped
+serve_queue next_id waiting rotated matches
+follow_path folders depth path parent
+edit_route endpoints without_second inserted reversed_middle
+track_buffer retained evicted oldest write_index
+count_ids distinct first_count zeros counts
+encode_runs runs values lengths encoded
+inspect_bins occupied free_count vacant first_free
+explore_routes neighbours visit_order unreachable edge_count
+inspect_links neighbours degrees edge_count isolated`,
+ algo:`locate_item insertion found first_match at_or_above
+scan_pairs first pair_sums largest first_max_index
+visit_airports order reached reaches_d unvisited
+find_opening indices open_count nearest distance
+bubble_once scores swaps last sorted
+merge_scores merged length first_pair unique
+find_peak left_peak right_peak peak first_index
+match_weights pairs pair_count unused matched_weight
+size_packs pack_size first_packs second_packs common_multiple
+track_price minimum best_gain running_minimum last_gain`,
+ fp:`editQueue appended prepended tail rotated
+selectNumbers evens aboveThree doubled doubledEvens
+mergeSettings base keys merged volume
+summariseNumbers sum product squareSum evenCount
+checkScores passing flags allPassed firstFailure
+pairItems count pairs sums unpaired
+rankValues ascending descending topTwo unique
+applyDiscount fraction subtotal prices total
+updateProfile score stats activeProfile updatedProfile
+replayEvents total positive score timeline`,
+ data:`inspect_rows rows recorded sites missing
+filter_readings median largest selected filtered_mean
+measure_spread span mean variance deviation
+group_sites sites rows observed means
+fill_missing days median filled total
+rank_observations sorted_values distinct ranks top_count
+track_changes changes largest_rise falls rising_days
+roll_readings pair_means sums last_mean last_deviation
+score_errors errors mae mse bias
+check_forecast coverage mae flagged_days decision`,
+ science:`inspect_matrix shape last_row readings means
+calibrate_sensor doubled calibrated mean negative_hours
+measure_rates gaps changes rates falling_hours
+find_peak hours first_value selected peak_hour
+limit_signal outside_hours clipped changed adjustment
+standardise_signal mean centred deviation standardised
+interpolate_signal grid values missing_hours at_hour_two
+fit_line slope intercept fitted residuals
+integrate_flow rates litres total cumulative
+compare_energy intervals held_kwh ramp_kwh difference_kwh`,
+ ml:`split_examples training_count later_count shape boundary_features
+predict_mean mean predictions mae rmse
+scale_inputs mean scale training later
+fit_forecast slope intercept predictions errors
+compare_models linear_mae baseline_mae improvement winner
+evaluate_alerts predicted actual false_positives missed
+inspect_errors errors worst flagged fraction
+validate_windows training_sizes validation_sizes starts training_means
+check_sensitivity first_error remaining_mae remaining_count change
+run_pipeline predictions forecasts raw_mae max_error`,
+ solar:`locate_sun zenith azimuth elevation zenith_cosine
+convert_clock local_hour utc_hour offset local_minutes
+measure_irradiance ghi dni dhi horizontal_direct
+project_light incidence projection positive horizontal_angle
+split_diffuse sky_fraction ground_fraction sky_diffuse reflected
+estimate_plane direct diffuse global_total global_error
+estimate_heat temperature rise still_air double_wind
+estimate_dc temperature reference_watts dc_watts difference
+limit_inverter dc_watts unlimited_watts delivered_watts clipped_watts
+calculate_yield watts interval_wh interval_kwh specific_yield`,
+ i2c:`address_device write_byte read_byte bits clocks
+encode_address hex_address address_bits upper_bits address_bytes
+read_word first second high_first little_endian
+retry_read missing recovered fallback present
+scan_devices responding missing readings address_sum
+scale_register high low word scaled_word
+decode_temperature unsigned negative signed celsius
+resolve_bus competing winner loser write_byte
+sample_register first last values high_indices
+check_sensors humidity humidity_invalid temperature temperature_delta`,
+ rs485:`compare_lines difference margin valid level
+locate_ends first_id last_id interior terminated
+measure_cable length spans longest long_count
+check_turnaround release gap enough_time available
+schedule_trial start end overlaps remaining
+time_packet character_bits bits character_ms duration_ms
+time_reply duration idle late late_ms
+recover_message first_success recovered successes success_start
+measure_use occupied duration idle busy_fraction
+poll_device gap poll_start finish success`,
+ modbus:`read_registers unit_id count words first_word
+decode_frame request checksum byte_count data_bytes
+scale_meter volts amps watts kilowatts
+verify_frame reply length checksum valid
+retry_request first received data_bytes first_word
+recover_current first_failed amps above_limit excess
+read_panel pv_watts charge pv_kw remaining_percent
+measure_storage charge stored_kwh available_kwh missing_kwh
+classify_charge percentage low high label
+balance_power load_watts net_watts covered words`,
+ netplus:`inspect_address host prefix network mask
+count_hosts addresses usable first_host last_host
+split_subnet first second selected addresses
+classify_peer inside broadcast outside usable
+measure_clients connected failure_fraction success_percent all_failed
+plan_addresses usable unallocated fraction fits
+check_service measured connected latency_ok passed
+decide_access number network_address broadcast decision
+classify_incident failed all_affected slow ticket
+review_connection inside no_failures latency_ok failed_checks`
+}
+export function fieldContract(kind,j,ids){
+ const row=chapters[kind]?.split("\n")[j]
+ if(!row)return {}
+ const [entry,...names]=row.split(" ")
+ return {entry,reportKeys:ids.length>1?ids.map(i=>names[i]):undefined}
+}
