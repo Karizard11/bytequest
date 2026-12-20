@@ -9,6 +9,7 @@ import {interfaceRevision} from "./relay-interfaces"
 import {coreRevision} from "./relay-core"
 import {languageTask} from "./relay-languages"
 import {decisionTask} from "./relay-decisions"
+import {reportReading} from "./relay-readings"
 import {reportTask} from "./relay-python"
 
 // A round is deliberately short. Always take the oldest two, then revisit
@@ -36,7 +37,8 @@ export function relayItem(c,r){
  const decision=decisionTask(c,r.j,original)||languageTask(c,r.j,original)
  const application=interfaceRevision(c,r.j,original)||toolsRevision(c,r.j,original)
  const revision=application?.task||webRevision(c,r.j,original)||coreRevision(c,r.j,original)
- const edge=application?.edge||pair?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
+ const reading=report&&reportReading(c.id,r.j,report.spec.fieldLab.labels)
+ const edge=application?.edge||pair?.edge||reading?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
  const task=pair?{...original,caption:"Two-step preview · "+c.units[r.j].title,
   topic:pair.topic,answer:pair.answer,spec:pair.spec,
   hint:"Write down two proposed values. Start the second calculation from the first proposal. A read after either preview should still find the original value.",
@@ -139,7 +141,7 @@ export function relayPrediction(host,review,esc){
   panel.innerHTML='<h3 tabindex="-1">'+heading+'</h3><p>'+esc(prompt)+'</p>'+
    (first===answer?"":'<p>Your first choice was '+esc(first)+'. Try this project again later for independent credit.</p>')+
    '<p><b>'+esc(answer)+'</b> · '+esc(why)+'</p>'+
-   '<details><summary>Project feedback</summary><p>'+esc(review.model.tasks[0].why)+'</p></details>'+
+   (review.model.tasks[0].why===why?"":'<details><summary>Project feedback</summary><p>'+esc(review.model.tasks[0].why)+'</p></details>')+
    (review.last?summary(results,esc):"")+
    '<button type="button" class="primary" id="continue26">'+(review.last?"Back to course":"Next project")+'</button>'
   panel.querySelector("button").onclick=review.next

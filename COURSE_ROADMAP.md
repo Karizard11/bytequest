@@ -550,3 +550,15 @@ The last 160 rebuilds now have a different requirement. All 1,100 chapter projec
 ### Next teaching check
 
 Some early relay projects still close with the original chapter question. Start with the 17 series dashboards in `relay-python.js`. Ask learners to predict a specific field on a different input. Verify answers against the offline interpreter and keep the user’s lesson results separate. Then check the ten other dashboard courses, decision projects and web exercises. No automated score establishes that beginners can transfer these skills on their own.
+
+## Thirty-fourth delivery · Read the dashboard you just built
+
+The five AI systems courses and Studios 1, 4, 5, 8–11 and 15–19 now have 170 closing questions tied to a named dashboard field. These ask about an example outside the three submitted runs. Examples include a stale capacity check, a missing chart value, a UTC date change and the first gradient update. The example may have appeared in the lesson itself.
+
+- `relay-readings.js` identifies a field and sometimes an index, a key or a count. Each prompt includes the information needed to work through the example, two distractors and an explanation. The game avoids repeating the same explanation under Project feedback.
+- The worker test ran the reference answer on the extra example, compared both returned fields to the stored trace and checked the selected value against the actual choice. All 170 matched. The full 1,060 worker checks and `npm test` passed, with identical audit JSON.
+- `COURSE_PROGRESS.md` now compares each closing prompt with the original chapter question. 700 of 1,100 differ. Text comparison is a measure of coverage only.
+
+### Next teaching check
+
+Work on the 230 decision projects across 23 paths, then the 100 field dashboards and 70 revised web projects together. Prioritize tracing new data, explanations for common mistakes and checking the selected result against real execution. Preserve lesson credit and keep changed prompts separate from the eight audit targets.

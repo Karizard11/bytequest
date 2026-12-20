@@ -29,6 +29,7 @@ def workers(p):
     p.add_script_tag(content=source)
     failures=[]
     if relay:
+        assert sum(bool(t.get("dashboard")) for t in cases)==170
         for t in cases:
             t["relay"]=True
     if series:
@@ -96,6 +97,19 @@ def workers(p):
                 const change=t.answer.match(/(?:self\.|this\.|this->)#?\w+\s*=\s*initial/)[0]
                 const broken=t.answer.replace(/(previewPair\([^)]*\)\s*(?:\{|:)\s*)return /,"$1"+change.replace("initial","1")+(t.l.lang==="Python"?"\n        ":";\n    ")+"return ")
                 if(broken===t.answer||!(await run(broken)).error)errors.push([label,"mutating preview passed"])
+              }
+              if(t.dashboard){
+                const {field,path,input,expected}=t.dashboard
+                const lab={...t.spec.fieldLab,cases:[input],expected:[expected]}
+                const replay=await run(t.answer,{...t.spec,fieldLab:lab})
+                if(replay.error)errors.push([label,"dashboard replay",replay.error])
+                else{
+                  let value=replay.view.value[field]
+                  for(const k of path)value=k==="size"?Object.keys(value).length:value[k]
+                  const text=typeof value==="number"?String(Math.round(value*100)/100):
+                    typeof value==="boolean"?(value?"True":"False"):value
+                  if(t.edge[1]!==text)errors.push([label,"dashboard prediction",text,t.edge[1]])
+                }
               }
               if(t.old && t.spec.fieldLab?.report){
                 const key=t.spec.fieldLab.labels[0]
@@ -174,6 +188,7 @@ def relay_cards(p):
        check(host.querySelector("p b").textContent===String(right),"answer shown")
        check(host.textContent.includes("Round complete · 0 / 1"),"first score kept")
        check(host.textContent.includes(why),"debrief")
+       check(!!host.querySelector("details")===(data.model.tasks[0].why!==why),"avoid repeating feedback")
        width("done")
        host.querySelector("#continue26").click()
        check(saves===1&&advance===1,"one result")

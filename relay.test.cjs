@@ -5,7 +5,7 @@ const {nearMiss,revisionMiss}=require("./relay-errors.cjs")
 const assert=require("node:assert/strict")
 const {test}=require("node:test")
 const {buildSync}=require("esbuild")
-const contents=["project-relay","studio-router","web-exercises","paths26","voyage","transfer","edge-cases","git-engine","shell","ops-engine","field-runtime","port-maven","port-owners","port-junit"]
+const contents=["project-relay","studio-router","web-exercises","paths26","voyage","transfer","edge-cases","git-engine","shell","ops-engine","field-runtime","port-maven","port-owners","port-junit","relay-readings","series-python"]
  .map(name=>"export * from './"+name+"'").join("\n")
 const m={exports:{}}
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
@@ -15,7 +15,9 @@ const all=library.flatMap(c=>projects(c).map(r=>({c,r,item:relayItem(c,r),origin
 if(process.argv.includes("--cases")){
  process.stdout.write(JSON.stringify(all.map(({c,r,item,original})=>{
   const t=item.model.tasks[0]
-  return {near:t.spec.toolsRevision?toolMiss(c.id,r.j,t.answer):t.spec.interfaceRevision?interfaceMiss(c.id,r.j,t.answer):t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+  const reading=t.spec.fieldLab?.report&&m.exports.reportReading(c.id,r.j,t.spec.fieldLab.labels)
+  const dashboard=reading?{...reading,input:m.exports.pythonBanks[c.id][r.j].cases[0]}:undefined
+  return {dashboard,near:t.spec.toolsRevision?toolMiss(c.id,r.j,t.answer):t.spec.interfaceRevision?interfaceMiss(c.id,r.j,t.answer):t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
  })))
 }else{
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
@@ -155,6 +157,24 @@ if(process.argv.includes("--cases")){
   }
   assert.equal(revisions.size,7)
   assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,1100)
+ })
+ test("Each series dashboard asks about one named field from the unused run",()=>{
+  const prompts=new Set()
+  for(const {c,r,item} of all){
+   const lab=item.model.tasks[0].spec.fieldLab
+   if(!lab?.report||!lab.expected)continue
+   const {field,path,edge,expected}=m.exports.reportReading(c.id,r.j,lab.labels)
+   assert.ok(lab.labels.includes(field))
+   assert.deepEqual(item.edge,edge)
+   assert.match(edge[0],new RegExp("“"+field+"”"))
+   assert.notEqual(edge[0],m.exports.cases[c.id][r.j][0])
+   assert.ok(edge.every(x=>typeof x==="string"&&x.trim()),r.key)
+   assert.equal(edge.length,5)
+   assert.deepEqual(Object.keys(expected),lab.labels)
+   assert.ok(path.every(k=>/^(length|size|\d+|[a-zA-Z]+)$/.test(k)))
+   prompts.add(edge[0])
+  }
+  assert.equal(prompts.size,170)
  })
  test("Tools and operations reject both the old project and a plausible mistake",async()=>{
   const {checkGit,checkShell,checkOps,fieldRun,checkJUnit,checkPom,checkOwners}=m.exports

@@ -16,6 +16,12 @@ Lesson seven brings back previous chapters in 110 paths. Across 50 paths, 442 ex
 
 **1,100 of 1,100 practice projects have a new brief.** Every chapter has a changed requirement in 110 of 110 paths. These optional rounds do not affect the course audit or lesson credit.
 
+**700 of 1,100 closing questions differ from the original chapter question.** This comparison checks the prompt text only. It does not measure difficulty or confirm that a learner can solve the exercise independently.
+
+The 400 reused prompts are in 40 paths. Review these next.
+
+`arch`, `cs`, `cpp`, `java`, `ts`, `ds`, `algo`, `solid`, `patterns`, `systems`, `data`, `science`, `ml`, `solar`, `rust`, `go`, `lua`, `ruby`, `php`, `game`, `i2c`, `rs485`, `modbus`, `netplus`, `studio14`, `studio28`, `studio29`, `studio30`, `studio31`, `studio32`, `studio35`, `studio37`, `studio38`, `studio39`, `studio40`, `studio41`, `studio42`, `studio43`, `studio44`, `studio45`
+
 ## Prediction variety
 
 The 7,412 typed predictions include 540 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
