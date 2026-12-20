@@ -122,9 +122,9 @@ export function chapterCard(host,c,rows,v,send,open,esc) {
   section.innerHTML=`<div class="overline">Chapter complete · 10 / 10</div>
     <h3>${esc(title)}</h3><b>Skills practised</b><ul>${skills.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>
     ${project?"<p>Project · "+esc(project.title)+"</p>":""}
-    <button class="primary" id="breakTime">Fireworks playground</button>
+    <button class="primary" id="breakTime">Sandbox break</button>
     <button class="subtle">${source?"Export chapter portfolio":"Export chapter record"}</button>`
-  section.querySelector("#breakTime").onclick=()=>sandbox(open)
+  section.querySelector("#breakTime").onclick=()=>sandbox(open,c)
   section.querySelector(".subtle").onclick=()=>{
     const files={"Chapter.txt":[title,"",...skills,"",...rows.map(item=>item.title)].join("\n")}
     if(source) files["Project."+(project.foundation.task?.spec?.ext||fieldExtension(project.foundation.task?.spec?.fieldLab)||extensions[project.foundation.task?.spec?.ops?.mode]||(c.id==="gitops101"?"txt":c.id==="linux"?"sh":c.id))]=source

@@ -1,5 +1,6 @@
 import {projectKey,projectFor,gates} from '../../project-briefs'
 import {dayNumber} from '../state/rewards'
+import {trailPages,isBoss} from "./trail";
 import {glitch} from "./props";
 import {crew} from './crew'
 import {portrait} from "./byte";
@@ -8,24 +9,26 @@ import {cleared,resumeAt} from "../curriculum/catalogue";
 import {dockSummary} from "../lessons/review";
 
 export function adventure({state,v,games,library,mount,show,home,open,xp,reviews,review,esc,route,commit,capstone,build},course,chapter){
-  const r=v.rewards, current=resumeAt(state,v,course), rows=course.lessons.slice(0,course.mainCount);
-  const start=chapter??Math.floor(Math.min(current,rows.length-1)/10);
-  const trail=rows.slice(start*10,start*10+10);
+  const r=v.rewards,pages=trailPages(course),resume=resumeAt(state,v,course);
+  const current=resume<course.mainCount?resume:Math.max(0,course.lessons.findIndex(t=>!t.optional&&!cleared(state,v,t)));
+  const start=chapter??pages.findIndex(page=>page.some(t=>t.p===current));
+  const trail=pages[start];
   const gear=equipment(r,v.gear);
   const next=course.lessons[current],gate=capstone(course);
-  const nodes=trail.map((item,i)=>{
-    const won=cleared(state,v,item), here=item.p===current;
-    const symbol=here?portrait("curious",gear):won?"★":i===9?`<svg class="miniBoss" viewBox="130 8 66 57" aria-hidden="true">${glitch}</svg>`:item.p+1;
-    return `<button data-stop="${item.p}" class="${won?"won":""} ${here?"here":item.p>current?"fog":""}" title="${esc(item.title)}"><b>${symbol}</b><span>${i===9?"Bug Boss":esc(item.title)}</span></button>`;
+  const nodes=trail.map(item=>{
+    const won=cleared(state,v,item), here=item.p===current,boss=isBoss(course,item);
+    const symbol=here?portrait("curious",gear):won?"★":boss?`<svg class="miniBoss" viewBox="130 8 66 57" aria-hidden="true">${glitch}</svg>`:item.p+1;
+    return `<button data-stop="${item.p}" class="${won?"won":""} ${here?"here":item.p>current?"fog":""}" title="${esc(item.title)}"><b>${symbol}</b><span>${(boss?"Bug Boss · ":"")+esc(item.title)}</span></button>`;
   }).join("");
   mount(`<section class="adventure">
   <div class="playRow"><div class="overline">Sunrise Bay · ${rank(xp())} · ✦ <span id="mapSparks">${r.sparks}</span> Sparks</div><div class="stretch"></div><button id="crate"><svg viewBox="0 0 36 28" aria-hidden="true"><path fill="#fc9b51" d="M7 2h20v17H7z"/><path stroke="#864626" stroke-width="3" d="M7 2l20 17M27 2L7 19"/><path fill="#57eac8" d="M0 18h36l-6 8H6z"/><path fill="#fff" d="M13 8h8v6h-8z"/></svg><span>${r.supplyDay>=dayNumber()?"Supply calendar":"Daily Supply Crate"}</span></button>
   <button id="bounty">${r.bountyDay>=dayNumber()?"Bounty stamped":"Glitch Bounty · 60s"}</button><button id="libraryDoor">Library · All ${library.length} courses</button></div>
-  <div class="playRow"><h1>${esc(course.name)} trail</h1><button id="swapTrail">${course.id==="py"?"JavaScript":"Python"} ⇄</button>
+  <div class="playRow"><h1>${esc(course.name)} trail</h1><label class="switchTrail">Switch trail
+  <select id="swapTrail">${library.map(c=>`<option value="${c.id}" ${c===course?"selected":""}>${esc(c.name)}${c.kit?" · Workshop":""}</option>`).join("")}</select></label>
   <div class="stretch"></div><button class="primary" id="begin">${gate>=0?"Island emergency!":esc(next.title)} →</button></div>
   <div class="chart"><div class="playRow"><button id="west" aria-label="Previous chapter" ${start?"":"disabled"}>←</button>
-  <strong>${start+1} · ${esc(trail[0]?.group||course.name)}</strong>
-  <button id="east" aria-label="Next chapter" ${rows[(start+1)*10]?"":"disabled"}>→</button></div>
+  <strong>${trail[0].j+1} · ${esc(trail[0].group||course.units[trail[0].j]?.title||course.name)}</strong>
+  <button id="east" aria-label="Next chapter" ${pages[start+1]?"":"disabled"}>→</button></div>
   ${crew(start)}<div class="trail">${nodes}</div>
   <div class="playRow"><span>🏡 Cottage · ${r.collection.chapters.length} beacons lit</span><span>🎁 ${5-r.collection.cards.length%5} lessons to a chest</span></div></div>
   <div class="playRow ports"><button id="toIsland">⛵ Island</button><button id="toArcade">🕹 Arcade</button><button id="shop">✦ Workshop Shop</button>
@@ -43,7 +46,7 @@ export function adventure({state,v,games,library,mount,show,home,open,xp,reviews
   $("begin").onclick=()=>gate>=0?build(course.ci,gate):show(course.ci,current);
   $("west").onclick=()=>route(course,start-1);
   $("east").onclick=()=>route(course,start+1);
-  $("swapTrail").onclick=()=>route(library[course.id==="py"?1:0]);
+  $("swapTrail").onchange=e=>route(library.find(c=>c.id===e.target.value));
   $("toIsland").onclick=()=>$("town").click();
   $("toArcade").onclick=()=>$("map").click();
   $("shop").onclick=()=>$("progress11").click();

@@ -3,34 +3,114 @@ import {cargo,settle,supply} from "../state/harbour";
 import {esc} from "./text";
 import {portrait} from "../adventure/byte";
 import {equipment} from "../state/collection";
+import {courseLanguage} from "./language";
+import {starters} from "../adventure/starters";
 
-// The pier teaches quoted output. Expand the deck only from completed lessons.
-export function deck(cards,library){
+function prediction(c,row){
+  const l=row.kind==="Existing"&&c.base?.lessons[row.old];
+  if(l?.example?.length<=150&&l.options?.length===3&&new Set(l.options).size===3&&l.options.every(x=>typeof x==="string"&&x.length<=44))
+    return [c.name+" · Pick the result",l.example,...l.options];
+  const t=row.foundation?.forecast;
+  if(t?.source?.length<=150&&/^-?\d{1,5}$/.test(t.answer))
+    return [c.name+" · Predict the value",t.source,String(t.answer),String(+t.answer+1),String(+t.answer-1)];
+}
+
+export function deck(cards,library,active,completed){
   const seen=new Set(cards),types=["message","quotes","brackets"];
-  const courses=library.slice(0,2).map(c=>c.lessons.filter(r=>seen.has(r.creditKey||r.key)));
-  const js=courses[1].length>courses[0].length;
-  for(const row of courses[+js]){
-    const clue=row.title+" "+row.group;
-    if(/add|integer|math|calculat|number|price|arithmetic/i.test(clue))types.push("sum");
-    if(/compar|condition|at least|greater|branch/i.test(clue))types.push("gate");
-    if(/variable|assign|store a|name a value/i.test(clue))types.push("variable");
-  }
-  const examples=[];
-  for(const c of library){
-    if(!seen.size||!c.base)continue;
-    for(const r of c.lessons){
-      if(r.kind!=="Existing"||!seen.has(r.key))continue;
-      const l=c.base.lessons[r.old];
-      if(!l.view&&l.example?.length<=150&&l.options?.length===3&&new Set(l.options).size===3&&l.options.every(x=>typeof x==="string"&&x.length<=44))
-        examples.push([c.name+" · Pick the output",l.example,...l.options]);
+  const learned=c=>c.lessons.filter(r=>seen.has(r.creditKey||r.key)||completed?.(r));
+  const course=active||library.find(c=>learned(c).length)||library[0];
+  const language=courseLanguage(course),js=language==="JavaScript"||(!course.id&&course===library[1]);
+  const examples=[],preferred=[];
+  if(seen.size||completed)for(const c of library){
+    for(const row of learned(c)){
+      const card=prediction(c,row);
+      if(card)(c===course?preferred:examples).push(card);
+      if(c!==course)continue;
+      const clue=row.title+" "+row.group;
+      if(/add|integer|math|calculat|number|price|arithmetic/i.test(clue))types.push("sum");
+      if(/compar|condition|at least|greater|branch/i.test(clue))types.push("gate");
+      if(/variable|assign|store a|name a value/i.test(clue))types.push("variable");
     }
   }
-  return {js,types:[...new Set(types)],examples};
+  return {js,language,id:course.id,types:[...new Set(types)],preferred,examples};
 }
-export function puzzleFor(seed,{js,types,examples=[]}){
+
+// Supply just enough context to solve each glitch without running an external tool.
+function micro(lang,name,n,type,id){
+  const colour=["gold","cyan","lime","pink"][n%4];
+  const line=starters.find(t=>t.name===lang)?.line.replace("Ahoy!",name);
+  const print={
+    TypeScript:`const crew: string = "${name}";\nconsole.log(crew);`,
+    React:`console.log("${name}");`,"Node.js":`console.log("${name}");`,
+    Ruby:`puts "${name}"`,PHP:`echo "${name}";`,Shell:`echo "${name}"`,Linux:`echo "${name}"`,
+    Kotlin:`println("${name}")`,Swift:`print("${name}")`,Dart:`print("${name}");`
+  };
+  if(lang==="Git")return [
+    ["Stage this file",name+".txt","git add "+name+".txt","git status","git diff"],
+    ["Show the working tree status","git ___","status","log","branch"],
+    ["Create a branch called "+name,"git ___ "+name,"branch","add","show"]
+  ][type];
+  if(lang==="CSS")return [
+    ["Which text colour?",line.replace("gold",colour),colour,"black","white"],
+    ["Repair the declaration",`h1 { color ___ ${colour}; }`,":","=","=>"],
+    ["Which element gets the style?",`h1 { color: ${colour}; }`,"h1","p","body"]
+  ][type];
+  if(lang==="HTML")return [
+    ["Read the heading",line,name,"h1","<h1>"],
+    ["Close the heading","<h1>"+name+"___","</h1>","<h1>","</p>"],
+    ["Pick the top-level heading",name,line,"<p>"+name+"</p>","<h2>"+name+"</h2>"]
+  ][type];
+  if(lang==="SQL")return [
+    ["Which value is returned?",line,name,"SELECT","'"+name+"'"],
+    ["Return this text",`___ '${name}';`,"SELECT","FROM","WHERE"],
+    ["Pick the result",`SELECT ${n} + 3;`,n+3,n-3,""+n+3]
+  ][type];
+  const code=line||print[lang];
+  if(!code)return conceptCard(id,name,n,type);
+  if(lang==="Shell"||lang==="Linux")return [
+    ["Pick the output",code,name,"echo",name+".txt"],
+    ["Print this message","___ "+name,"echo","cd","cat"],
+    ["Which is the argument?",code,name,"echo","$"+name]
+  ][type];
+  const token=code.match(/^[^\s(!]+[!]?/)[0];
+  return [
+    ["Pick the output",code,name,'"'+name+'"',token],
+    ["Restore the missing quote",code.replace('"',"___"),'"',")",";"],
+    ["Restore the first word",code.replace(token,"___"),token,token.toUpperCase(),"return"]
+  ][type];
+}
+// A short, labelled example for courses that do not teach console output.
+// Rotate the missing part so each prompt has one answer.
+function conceptCard(id,name,n,type){
+  const samples={
+    devops:["Name the job", "jobs:", "  "+name+":", "    run: echo "+n],
+    containers:["Pin the base image","FROM","base:"+n,"AS "+name],
+    iac:["Declare a service",'resource "service"', '"'+name+'"',"{ size = "+n+" }"],
+    sre:["Filter for successful requests","requests","|","good"],
+    studio33:["Match the XML tags","<name>",name,"</name>"],
+    cs0:["Double the place value each step","1","2","4"],
+    discrete:["Both inputs must be true","true","AND","false"],
+    webnet:["Find the scheme, host and path","https://","bay.example","/"+name],
+    security:["Keep user data out of SQL syntax","SELECT * FROM crew","WHERE name =","?"],
+    localdev:["List the directory contents","ls","-a","./"+name],
+    os:["Start two copies of one program","1 program","2 running copies","2 processes"],
+    langbuild:["Read the assignment tokens",name,"=",String(n)]
+  };
+  const [prompt,...parts]=samples[id==="studio13"?"devops":id]||["Keep the route, mark missing data unknown and return JSON","keep route","missing unknown","format json"];
+  const answer=parts[type];
+  const separator=["containers","iac","sre","localdev","langbuild","discrete"].includes(id)?" ":["webnet","studio33"].includes(id)?"":"\n";
+  return [prompt+" · Fill the gap",parts.map((x,i)=>i===type?"___":x).join(separator),answer,...parts.filter(x=>x!==answer)];
+}
+export function puzzleFor(seed,{js,types,language,id,preferred=[],examples=[]}){
   const name=["Pip","Noor","Mei","Sol","Zee","Kai","Luz","Ari","Ada","Indy"][seed%10];
   const call=js?"console.log":"print",line=call+'("'+name+'")',n=2+seed%17;
-  const [prompt,code,...choices]=examples.length&&seed%4===0?examples[Math.floor(seed/4)%examples.length]:{
+  const index=Math.floor(seed/4);
+  const pool=preferred.length&&(!examples.length||index%3!==2)?preferred:examples;
+  const slot=preferred.length&&examples.length?
+    (pool===preferred?index-Math.floor(index/3):Math.floor(index/3)):index;
+  const card=pool.length&&seed%4===0?pool[slot%pool.length]:null;
+  const glitch=!js&&language!=="Python"?micro(language,name,n,seed%3,id):null;
+  const [prompt,code,...choices]=card||glitch||{
     message:["Pick the output",line,name,'"'+name+'"',call],
     quotes:["Spot the broken line","Find the missing quote.",line.replace('"',""),line,call+"('"+name+"')"],
     brackets:["Fix one line",line.slice(0,-1),line,line+")",line.slice(0,-1)+"]"],
@@ -43,7 +123,7 @@ export function puzzleFor(seed,{js,types,examples=[]}){
   return {prompt,code,answer,choices};
 }
 const $=id=>document.getElementById(id);
-export function harbourGames(v,library,open,refresh,sound){
+export function harbourGames(v,library,open,refresh,sound,active,completed){
   const r=v.rewards;
   function sync(){
     refresh();
@@ -75,7 +155,7 @@ export function harbourGames(v,library,open,refresh,sound){
   function start(mode){
     const day=dayNumber(),daily=mode==="daily",timed=mode!=="relaxed",limit=daily?1:10;
     if(daily&&r.bountyDay>=day)return calendar("Already stamped! A new glitch sails in tomorrow.");
-    const pool=deck(r.collection.cards,library),seed=daily?day:Math.floor(Math.random()*10000);
+    const pool=deck(r.collection.cards,library,active(),completed),seed=daily?day:Math.floor(Math.random()*10000);
     const end=performance.now()+60000;
     let score=0,combo=0,hits=0,turn=0,timer,done=false;
     open('<section id="blitz"></section>');
@@ -100,7 +180,7 @@ export function harbourGames(v,library,open,refresh,sound){
     }
     function draw(note=""){
       const q=puzzleFor(seed+turn*31,pool);
-      host.innerHTML=`<div class="overline">${daily?"Daily Glitch Bounty":"Bug Blitz"} · ${turn+1}/${limit}　<b id="clock">∞</b></div>
+      host.innerHTML=`<div class="overline">${daily?"Daily Glitch Bounty":"Bug Blitz"} · ${esc(pool.language)} · ${turn+1}/${limit}　<b id="clock">∞</b></div>
         <div class="dock">${portrait(turn?combo?"cheering":"puzzled":"curious",equipment(r,v.gear))}<strong>${score} pts · ×${Math.min(5,combo+1)}　${esc(note)}</strong></div>
         <h2>${esc(q.prompt)}</h2><pre>${esc(q.code)}</pre>
         <div class="playRow">${q.choices.map((x,i)=>`<button class="subtle" data-zap="${i}">${esc(x)}</button>`).join("")}</div>`;

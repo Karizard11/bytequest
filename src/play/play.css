@@ -2,15 +2,17 @@
 .playRow,.pieces,.values,.ports,.dock{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .playRow{margin:16px 0}
 .playRow button,.pieces button,.book button{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:42px}
-.pier,.adventure{margin:clamp(20px,5vh,64px) auto;max-width:1080px}
-.pier{text-align:center;max-width:710px}
+.adventure{margin:clamp(20px,5vh,64px) auto;max-width:1080px}
+.pier{text-align:center;max-width:710px;margin:clamp(10px,2vh,22px) auto}
 .pier .overline,.pier .playRow,.chart .playRow,.ports{justify-content:center}
-.pier h1,.adventure h1{font-size:clamp(32px,4.3vw,60px);letter-spacing:-.05em;margin:10px 0 20px}
-.pier p{margin:20px auto;max-width:480px;font-size:18px;line-height:1.5}
-.pier input{background:#0b1327;color:var(--mint);font:500 18px Mono;padding:16px;border:1px solid #4a607b;border-radius:12px;width:min(100%,330px)}
-.pier #skip{display:block;margin:18px auto}
+.pier h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.05em;margin:4px 0 12px}
+.adventure h1{font-size:clamp(32px,4.3vw,60px);letter-spacing:-.05em;margin:10px 0 20px}
+.pier p,.pier .playRow,.pier #skip{margin:10px auto}
+.pier p{font-size:16px;line-height:1.5}
+.pier input{background:#0b1327;color:var(--mint);font:500 16px Mono;padding:12px;border:1px solid #4a607b;border-radius:12px;width:min(100%,368px)}
+.pier #skip{display:block}
 .harbour,.chart{position:relative;isolation:isolate;border-radius:26px;border:2px solid #435a85;overflow:hidden;background:#132d4b;box-shadow:0 18px 50px #0109196b}
-.harbour{height:clamp(165px,29vh,295px);display:flex;justify-content:center;align-items:center}
+.harbour{height:clamp(134px,23vh,245px);display:flex;justify-content:center;align-items:center}
 .harbour:before,.chart:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bay) center/cover;image-rendering:pixelated;filter:brightness(.45) saturate(.5);transition:filter .5s}
 .harbour.lit:before{filter:brightness(1.08)}
 .harbour output{background:#101c2e;border:4px solid #896043;padding:12px;font:600 18px Mono;max-width:60%;overflow-wrap:anywhere;box-shadow:0 5px #543545}
@@ -79,7 +81,7 @@
   .chart{padding:0 12px}
   .chart .playRow{font-size:14px}
   .trail button>b{width:52px;height:52px}
-  .adventure,.pier{margin:18px auto}
+  .adventure{margin:18px auto}
   .adventure h1{margin:0}
   .pier .playRow button{padding:9px}
   .dock{padding:6px;font-size:13px}
@@ -106,3 +108,23 @@
 .flow{display:flex;flex-wrap:wrap;gap:5px;width:100%}
 .flow span{padding:5px;border-radius:5px;background:#364164;color:#bfc6dc}
 .flow .taken{background:#1d865f;color:white}
+
+.starters{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;border:0;padding:8px 0 0;margin:14px auto 0;min-width:0;max-width:560px}
+.starters legend{font-weight:700;color:var(--gold);margin:auto}
+.starters button,.switchTrail select,.toyModes button{background:#1b3354;border:1px solid #506f99;border-radius:22px;color:var(--ink);padding:7px 13px;font:inherit;font-size:14px;font-weight:700;min-height:36px;height:auto}
+.starters button:is(:hover,[aria-pressed=true]),.toyModes button[aria-pressed=true]{color:#092543;background:var(--mint);border-color:var(--mint)}
+.switchTrail{display:grid;gap:4px;font-size:13px;color:var(--mint);max-width:100%}
+.switchTrail select{width:245px;max-width:100%;cursor:pointer}
+.adventure h1,.trail button,.pieces button,.rack{max-width:100%;min-width:0;overflow-wrap:anywhere}
+dialog:has(.supply){max-width:min(94vw,710px)}
+.supply{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@media(max-width:680px){
+  .supply{grid-template-columns:repeat(4,minmax(0,1fr))}
+  dialog:has(.supply) .dialog{padding:24px 14px}
+  .supply>div{overflow-wrap:anywhere}
+  .starters button{padding:7px 10px}
+  .pier input{flex:1;min-width:0;font-size:14px;padding:10px 5px}
+  .pier .playRow{gap:5px}
+}
+@media(max-width:350px){.supply{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#banner{width:100%;height:185px;border:2px solid #506f99;border-radius:14px}.toyModes{gap:5px;margin-right:24px}.toyModes button{padding:7px 9px}

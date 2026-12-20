@@ -1,5 +1,6 @@
 import {executeLesson} from "../../runner";
-const presets=[
+import {courseLanguage} from "./language";
+const python=[
   'count = 7\nfor i in range(count):\n    rocket("gold", "ring", i * 14 + 7)',
   'colors = ["cyan", "salmon", "violet"]\nfor i in range(12):\n    rocket(colors[i % 3], "star", 6 + i * 8)',
   'for i in range(5):\n    rocket("lime", "fan", 50 - i * 10)\n    rocket("pink", "fan", 50 + i * 10)'
@@ -40,19 +41,75 @@ function animate(canvas,show){
   }
   draw(start);
 }
-export function sandbox(open){
-  open(`<h2>Sky painter</h2><p>Write Python to launch up to 32 rockets. Pick a colour, a ring, star or fan, and a position from 0 to 100.</p>
+const javascript=[
+  'for (let i = 0; i < 7; i++) rocket("gold", "ring", i * 14 + 7);',
+  'const colors = ["cyan", "salmon", "violet"];\nfor (let i = 0; i < 12; i++) rocket(colors[i % 3], "star", 6 + i * 8);',
+  'for (let i = 0; i < 5; i++) {\n  rocket("lime", "fan", 50 - i * 10);\n  rocket("pink", "fan", 50 + i * 10);\n}'
+];
+const modes=["Python","JavaScript","HTML/CSS"];
+export function sandboxMode(course){
+  const lang=courseLanguage(course);
+  if(/^(HTML|CSS|Web|How the Internet)/i.test(lang))return modes[2];
+  if(/^(Java|TypeScript|Node|React|Game|C#|C\+\+|Rust|Go\b|PHP|Swift|Kotlin|Dart|Three\.js)/i.test(lang))return modes[1];
+  return modes[0];
+}
+export function sandbox(open,course){
+  open(`<div class="playRow toyModes" role="group" aria-label="Playground language">${modes.map(lang=>`<button data-mode="${lang}">${lang}</button>`).join("")}</div><section id="toyStudio"></section>`);
+  const host=document.getElementById("toyStudio"),drafts=new Map();
+  const buttons=document.querySelectorAll(".toyModes button");
+  let current,cancel;
+  function switchMode(lang){
+    if(current===lang)return;
+    if(current)drafts.set(current,host.querySelector("textarea").value);
+    cancel?.();
+    current=lang;
+    buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===lang));
+    cancel=lang===modes[2]?banner(host,drafts.get(lang)):fireworks(host,lang,drafts.get(lang));
+  }
+  document.getElementById("modal").addEventListener("close",()=>cancel?.(),{once:true});
+  buttons.forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+  switchMode(sandboxMode(course));
+}
+
+function banner(host,draft){
+  host.innerHTML=`<h2>Harbour Neon Banner Studio</h2><p>Edit the HTML message and CSS. Watch the sign change as you type.</p>
+    <textarea id="pattern" spellcheck="false" rows="7" aria-label="Banner HTML and CSS"></textarea>
+    <iframe id="banner" sandbox="" title="Live harbour sign"></iframe>`;
+  const editor=host.querySelector("textarea"),frame=host.querySelector("iframe");
+  editor.value=draft??`<h1>Ahoy!</h1>
+<style>
+h1 {
+  color: gold;
+  text-shadow: 0 0 18px currentColor;
+}
+</style>`;
+  editor.oninput=()=>{
+    // Keep navigation, scripts and remote resources out of this display-only frame.
+    const template=document.createElement("template");
+    template.innerHTML=editor.value;
+    for(const el of template.content.querySelectorAll("*")){
+      if(!/^(H[1-6]|DIV|P|SPAN|B|STRONG|EM|I|BR|SMALL|STYLE|MARK|U|SECTION|ARTICLE|HEADER|FOOTER|MAIN)$/.test(el.tagName))el.remove();
+      else for(const attr of [...el.attributes])if(!["class","id","style"].includes(attr.name))el.removeAttribute(attr.name);
+    }
+    frame.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{background:#0a1634;color:cyan;display:grid;place-items:center;min-height:90vh;margin:0;text-align:center;font:22px system-ui;overflow-wrap:anywhere}</style>`+template.innerHTML;
+  };
+  editor.oninput();
+}
+function fireworks(host,lang,draft){
+  const presets=lang==="JavaScript"?javascript:python;
+
+  host.innerHTML=`<h2>Sky painter</h2><p>Write ${lang} to launch up to 32 rockets. Pick a colour, a ring, star or fan, and a position from 0 to 100.</p>
     <div class="playRow remix">${["Gold rush","Star parade","Twin fans"].map((x,i)=>`<button data-mix="${i}">${x}</button>`).join("")}</div>
-    <textarea id="pattern" spellcheck="false" rows="6" aria-label="Fireworks Python"></textarea>
-    <button id="fire" class="primary">Run fireworks</button><p id="launchNote" role="status"></p><canvas id="sky" width="480" height="210"></canvas>`);
+    <textarea id="pattern" spellcheck="false" rows="6" aria-label="Fireworks ${lang}"></textarea>
+    <button id="fire" class="primary">Run fireworks</button><p id="launchNote" role="status"></p><canvas id="sky" width="480" height="210"></canvas>`;
   const $=id=>document.getElementById(id),editor=$("pattern"),note=$("launchNote");
   let job;
-  $("modal").addEventListener("close",()=>job?.cancel(),{once:true});
   async function launch(){
     job?.cancel();
     note.textContent="Lighting the fuse…";
-    const source="def rocket(color, shape, x):\n    print(color, shape, x)\n"+editor.value;
-    job=executeLesson(document.createElement("div"),{lang:"Python"},source,{});
+    const source=lang==="JavaScript"?'function rocket(color, shape, x) { console.log(color, shape, x); }\n'+editor.value:
+      "def rocket(color, shape, x):\n    print(color, shape, x)\n"+editor.value;
+    job=executeLesson(document.createElement("div"),{lang},source,{});
     const {output,error,canceled}=await job.result;
     if(canceled||!editor.isConnected)return;
     try{
@@ -67,5 +124,6 @@ export function sandbox(open){
   }
   $("fire").onclick=launch;
   document.querySelectorAll("[data-mix]").forEach(b=>b.onclick=()=>{editor.value=presets[b.dataset.mix];launch()});
-  editor.value=presets[0];launch();
+  editor.value=draft??presets[0];launch();
+  return ()=>job?.cancel();
 }

@@ -12,7 +12,7 @@ const props={
 };
 export function stageType(row,task,boss){
   if(!boss&&(task.lab||task.l?.view||task.l?.model||task.spec?.browserLab||["HTML","CSS","React","Three.js"].includes(task.l?.lang)))return "creation";
-  if(boss||task.repair||row.k===9||row.p%10===9||/debug|repair|bug hunt/i.test(row.kind+" "+row.title))return "boss";
+  if(boss||task.repair||(boss==null&&(row.k===9||/debug|repair|bug hunt/i.test(row.kind+" "+row.title))))return "boss";
   const src=task.answer||task.l?.example||"";
   if(/\b(if|else|elif)\b/.test(src))return "gate";
   if(/receipt|ticket|calculat|variable|number|math|price/i.test(row.title+" "+row.group)||/\w\s*=\s*[^=]|\d\s*[-+*/]/.test(src))return "ticket";
@@ -25,9 +25,16 @@ function checks(t){
 export function stage(host,v,row,tasks,index,boss,tone){
   host.querySelector(".reactive")?.remove();
   const task=tasks[index],kind=stageType(row,task,boss);
+  // Browsers recover malformed markup, and some runners allow missing punctuation.
+  // A deliberately broken draft still needs a repair before it earns credit.
+  let dare;
+  const fault=source=>source===dare?.code?dare?.clue:"";
   if(kind==="creation"){
     host.dataset.stage=kind;
-    return {edited(){},error(){},win(){},aha(){},dare(){}};
+    let note;
+    return {fault,edited(){},error(){if(dare)note.textContent=dare.clue},aha(text){if(note)note.textContent=text},
+      dare(d,host){dare=d;note=host;note.textContent=d.prompt},
+      win(){if(dare)note.textContent=dare.fixed;dare=null}};
   }
   delete host.dataset.stage;
   const dock=document.createElement("section"),battle=kind==="boss";
@@ -35,7 +42,7 @@ export function stage(host,v,row,tasks,index,boss,tone){
   dock.dataset.stage=kind;
   host.prepend(dock);
   const total=tasks.reduce((n,t)=>n+checks(t),0),before=tasks.slice(0,index).reduce((n,t)=>n+checks(t),0);
-  let editing=false,dare,hit=false;
+  let editing=false,hit=false;
   function say(mood,text){
     dock.querySelector(".buddy").outerHTML=portrait(mood,equipment(v.rewards,v.gear));
     dock.querySelector(".speech").textContent=text;
@@ -100,6 +107,7 @@ export function stage(host,v,row,tasks,index,boss,tone){
   render("curious",battle?"Aim for the glitch! Each rescue takes a hit point.":kind==="ticket"?"Let’s print a ticket for Pip.":kind==="gate"?"Which way will the ferry go?":"Run your code to light the sign.");
   return {
     edited(){if(!editing&&dock.isConnected){say("curious","Ready for another run?");editing=true}},
+    fault,
     dare(d){dare=d;hit=false;say("aha",d.prompt)},
     error(message,result,source){
       if(/time limit|timed out|too long/i.test(message))v.rewards.badges.survivor=true;
@@ -107,9 +115,6 @@ export function stage(host,v,row,tasks,index,boss,tone){
       render("puzzled",dare?.clue||"Bonk! Take a peek at the clue.",result,source);
     },
     win(output,result,source,preview=false){
-      if(dare&&source===dare.code){
-        hit=true;render("puzzled",dare.clue,result,source,true);return;
-      }
       render("cheering",hit?dare.fixed:battle?(preview?"Practice shot!":index===tasks.length-1?"Glitch squashed!":"Direct hit!"):"Look what you made!",result||{output},source,preview);
       dare=null;hit=false;
     },

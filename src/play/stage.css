@@ -60,7 +60,6 @@
   .wardrobe{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 #pattern,#sky{display:block;width:100%;margin:12px 0;font:14px/1.5 Mono}#sky{height:auto;image-rendering:pixelated}
-.supply{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
 .supply>div{display:grid;justify-items:center;align-content:start;padding:9px 4px;border:2px solid #344b71;border-radius:12px;font-size:13px}
 .supply svg{width:42px;height:42px}
 .supply .claimed{color:var(--mint)}

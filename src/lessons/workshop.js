@@ -18,6 +18,7 @@ import {gitFiles} from '../../git-course'
 import {shellFiles} from '../../linux-course'
 import {cases,projectSpec} from '../../edge-cases'
 import {levelNotice,reviewReward,workshopBonus,unlock} from '../state/rewards'
+import {isBoss} from "../adventure/trail";
 import {finishLesson,chapterCard,edgeCard} from '../adventure/rewards'
 import {gridHTML,sqlTables,sqlResult,sqlSeed} from '../../sql-grid'
 import {cssDocument} from '../../css-checks'
@@ -398,7 +399,7 @@ export function workshop({
     busy = false;
     const t = tasks[i];
     const encounter=edge?tasks.map((part,k)=>k===tasks.length-1?{...part,spec:projectSpec(part.spec,edge)}:part):tasks;
-    const boss=!!review||model.mode==="Debug"||!!edge&&!tasks.some(part=>part.l?.view||part.lab||part.spec?.browserLab);
+    const boss=!!review||model.mode==="Debug"||!!edge||isBoss(c,r);
     play=mountStage(document.querySelector(".grid26>div"),v,r,encounter,i,boss,tone);
     progress();
     $("steps26").innerHTML =
@@ -593,8 +594,9 @@ export function workshop({
         setup.innerHTML="<small>Given by the lab · "+t.spec.inputs.length+" test cases</small>"+esc(t.spec.inputs[0][0]);
         host.querySelector(".bar26").before(setup);
       }
+      const lang=t.l?.lang || (t.repair ? langFile(t.file) : "Text");
       ed = editor(
-        t.l?.lang || (t.repair ? langFile(t.file) : "Text"),
+        lang,
         work(i),
         (s) => {
           if (busy && !job) return;
@@ -635,7 +637,7 @@ export function workshop({
         );
       }
       selectGap();
-      toys({host:$("editor26"),ed,lang:t.l?.lang,answer:t.answer,replace:resetCode,play,early:p<30&&!review,reduce,spec:t.spec})
+      toys({host:$("editor26"),ed,lang,answer:t.answer,replace:resetCode,play,early:p<30&&!review,reduce,spec:t.spec})
       $("hint26").title=relay ? "Using help marks this relay attempt as supported." : review ? "Using help schedules another review tomorrow." : "Help yourself! You keep all your XP.";
       $("check26").onclick = () => run();
       $("reset26").onclick = () => {
@@ -792,6 +794,7 @@ export function workshop({
       if (src !== ed.state.doc.toString())
         return feedback("Your code changed during the run. Check the new version.");
     }
+    error ||= play.fault(src);
     if (preview) {
       if(error)play.error(error,result,src);
       else play.win($("result26").textContent,result,src,true);

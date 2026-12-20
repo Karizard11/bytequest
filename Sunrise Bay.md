@@ -4,7 +4,7 @@ Build a small town and learn to write the programs that run it. All gameplay wor
 
 ## Courses and projects
 
-Open **Library** for 117 paths including 45 Studio tracks. Search for a topic or choose a course to see its chapters. The Python and JavaScript trails are also on the Adventure map.
+Open **Library** for 117 paths including 45 Studio tracks. Search for a topic or choose a course to see its chapters. Use **Switch trail** on the Adventure map to jump to any of the 117 courses. Each explorer remembers their own course.
 
 ## First ten minutes
 

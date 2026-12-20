@@ -169,16 +169,18 @@ function packet(host){
 }
 const tools={...devTools,...osTools,interpreter,...safetyTools,...webTools,...mathTools,bits:switches,numbers:switches,media,gates,cpu,files,source,packet}
 
-export function visualOutline(c,v,open,esc,show,start){
+export function visualOutline(c,v,open,esc,show,start,trail){
  const count=c.lessons.filter(r=>v.wins[r.key]).length
  open(`<div class="overline">Interactive labs · ${count} / ${c.mainCount} complete</div>
   <h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p>
   <button class="primary" id="startVisual">${count?"Continue":"Start"} · ${esc(c.lessons[start].title)}</button>
+  <button id="courseTrail" class="subtle">Adventure map</button>
   ${c.units.map((unit,j)=>{
    const rows=c.lessons.filter(r=>r.j===j)
    return `<details class="visualUnit" ${j===c.lessons[start].j?"open":""}><summary>${j+1}. ${esc(unit.title)} · ${rows.filter(r=>v.wins[r.key]).length} / ${rows.length}</summary>
    <div class="optionsReview">${rows.map(r=>`<button class="option" data-pos26="${r.p}"><span class="num">${r.p+1}</span>${esc(r.title)} ${v.wins[r.key]?"✓":""}</button>`).join("")}</div></details>`
   }).join("")}`)
+ el("courseTrail").onclick=trail
  el("startVisual").onclick=()=>show(c.ci,start)
  document.querySelectorAll("[data-pos26]").forEach(b=>b.onclick=()=>show(c.ci,+b.dataset.pos26))
 }

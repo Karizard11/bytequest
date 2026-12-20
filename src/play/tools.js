@@ -17,8 +17,19 @@ export function shuffled(answer){
   if(order.length>2&&order.every((x,i)=>x===order.length-1-i))order.push(order.shift());
   return order;
 }
-export function sabotage(src){
+export function sabotage(src,lang){
   const make=(code,bug,clue,fixed)=>({code,prompt:bug+" Run it and catch me!",clue,fixed});
+  if(["HTML","XML","React"].includes(lang)&&/<\/[\w-]+>/.test(src))
+    return make(src.replace(/<\/(?=[\w-]+>)/,"<"),"Two opening tags!","Put the slash back in the closing tag.","The tags match!");
+  if(lang==="HTML"&&src.includes(">"))return make(src.replace(">",""),"I clipped a tag.","End the tag with >.","Tag closed!");
+  if(lang==="CSS"&&src.includes(":"))return make(src.replace(":",""),"I hid the colon.","Separate the property and its value with a colon.","Your style is back!");
+  const keyword=/\b(SELECT|FROM|UPDATE|INSERT|CREATE|WITH|DELETE)\b/i;
+  if(lang==="SQL"&&!src.includes("'")&&keyword.test(src))
+    return make(src.replace(keyword,word=>word.slice(0,-1)),"I shortened a keyword.","Check the spelling of each SQL keyword.","Query restored!");
+  if(["Shell","Linux","Bash","Git"].includes(lang)){
+    if(/[ \t]+\S+$/m.test(src))return make(src.replace(/[ \t]+\S+$/m,""),"I dropped an argument.","Restore the missing part at the end of the command.","The command is whole again!");
+    return make(src.slice(0,-1),"I clipped a command.","Restore the last character.","Command restored!");
+  }
   if(/>=|<=/.test(src))return make(src.replace(/([<>])=/,"$1"),"I shut the gate on a tie.","Let equality back through the gate.","Even the tie made it aboard!");
   if(/^(?:if|for|while|def) .*:/m.test(src))return make(src.replace(/^(if|for|while|def)( .*?):/m,"$1$2"),"A colon fell overboard.","Put the colon before the indented block.","That block is back on deck!");
   const calls=/^([ \t]*(?:print|console\.log)\(.*\);?)\n([ \t]*(?:print|console\.log)\(.*\);?)/m;
@@ -26,6 +37,8 @@ export function sabotage(src){
   if(pair&&pair[1]!==pair[2])return make(src.replace(calls,"$2\n$1"),"I scrambled two messages.","Swap the two calls back.","Perfect order, captain!");
   if(/[\w)] [*+-] /.test(src))return make(src.replace(/([\w)] )([*+-]) /,(_,x,op)=>x+(op==="+"?"- ":"+ ")),"I changed the maths.","Check which operator belongs in the calculation.","The till balances again!");
   if(/["']/.test(src))return make(src.replace(/["']/,""),"I pinched a quote.","Find the lonely quote and give it a partner.","The quotes are a pair again!");
+  if(src.includes("}"))return make(src.replace("}",""),"A brace went missing.","Close the block with }.","The block is whole!");
+  if(src.includes(";"))return make(src.replace(";",""),"A semicolon vanished.","Put the semicolon back at the end of the statement.","Statement complete!");
   return make(src.includes(")")?src.replace(")",""):src+"(","One bracket went swimming.","Match every opening bracket to its partner.","Click! The brackets fit.");
 }
 export function spotlight(ed,answer,fill=false){
@@ -49,11 +62,12 @@ export function spotlight(ed,answer,fill=false){
 // Both editors use the same controls. Changes go through CodeMirror, including
 // undo, normal draft saving, and cancellation of a pending run.
 export function toys({ed,host,lang,answer,replace,play,early,reduce,spec}){
-  if(!early||!["Python","JavaScript"].includes(lang)||!answer)return;
+  if(!early||!lang||lang==="Text"||!answer)return;
+  const traced=["Python","JavaScript"].includes(lang);
   const tools=document.createElement("section");
   tools.className="toys";
   host.before(tools);
-  tools.innerHTML=`<div class="playRow"><button class="snap">Snap blocks</button><button class="xray">X-Ray Mode</button><button class="breakIt">Break it on purpose</button></div><div class="pieces"></div><div class="values"></div>`;
+  tools.innerHTML=`<div class="playRow"><button class="snap">Snap blocks</button>${traced?'<button class="xray">X-Ray Mode</button>':""}<button class="breakIt">Break it on purpose</button></div><div class="pieces"></div><div class="values" role="status"></div>`;
   const pieces=tools.querySelector(".pieces"),snap=tools.querySelector(".snap"),values=tools.querySelector(".values");
   let prior=null,run=0;
   snap.onclick=()=>{
@@ -105,9 +119,10 @@ export function toys({ed,host,lang,answer,replace,play,early,reduce,spec}){
   };
   tools.querySelector(".breakIt").onclick=()=>{
     if(prior!==null)snap.click();
-    const dare=sabotage(answer);
-    replace(dare.code);play.dare(dare);
+    const dare=sabotage(answer,lang);
+    replace(dare.code);play.dare(dare,values);
   };
+  if(!traced)return;
   tools.querySelector(".xray").onclick=async()=>{
     const token=++run,src=ed.state.doc.toString();
     values.textContent="Watching each line…";

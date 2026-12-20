@@ -17,10 +17,11 @@ async function expand(data){
   }
   return gunzipSync(data);
 }
-async function launch(destination) {
+async function launch(destination,starter) {
   if(loading)return;
   loading=true;
   window.questDestination=destination;
+  window.questStarter=starter;
   const payload=$("quest-source");
   const source=new Blob([await expand(decodeBytes(payload.textContent))],{type:"text/javascript"});
   payload.remove();

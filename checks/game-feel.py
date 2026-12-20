@@ -105,7 +105,7 @@ def walk(p):
     click('#execute')
     wait('#previewPane iframe')
     click('#brand11')
-    click('#swapTrail')
+    p.select_option('#swapTrail','py')
     while not p.is_disabled('#west'):
         click('#west')
     click('[data-stop="9"]')

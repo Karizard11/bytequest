@@ -1,6 +1,6 @@
 # ByteQuest 13.0
 
-ByteQuest is an offline coding game. At Sunrise Bay, run one line to light the harbour sign. Pick a Python or JavaScript trail, collect cards and take Byte to the Island or Arcade. Returning players resume their saved activity.
+ByteQuest is an offline coding game. Choose a starter course on the pier and run one line to light the harbour sign. Switch between all 117 trails at Sunrise Bay, collect cards and take Byte to the Island or Arcade. Returning players resume their saved activity.
 
 **Library** opens all 117 paths, including 72 Academy courses and 45 Studio project tracks. **Adventure** returns to the map via the ByteQuest logo. See the [player guide](Read%20me.md) for projects and runtime limits.
 
@@ -47,6 +47,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install playwright
 .venv/bin/python -m playwright install webkit
 .venv/bin/python checks/adventure-check.py
+.venv/bin/python checks/course-parity.py
 .venv/bin/python checks/library-check.py
 .venv/bin/python checks/nav-check.py
 .venv/bin/python checks/nav-check.py webkit

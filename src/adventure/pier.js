@@ -1,40 +1,64 @@
 import {ferry} from "./props";
 import {portrait} from "./byte";
 import {synth} from "../feedback/audio";
+import {starters,harbourSign} from "./starters";
 const $=id=>document.getElementById(id);
 
 export function landing(launch,enabled=true){
-  const pier=$("school");
-  const sound=synth(()=>enabled);
+  const pier=$("school"),sound=synth(()=>enabled);
+  let track;
   pier.innerHTML=`<section class="pier">
     <div class="overline">Sunrise Bay　 /　 First landing</div>
     <h1>Light the harbour!</h1>
     <div class="harbour">${portrait()}<output>…</output><span><svg viewBox="6 32 44 28" shape-rendering="crispEdges" aria-hidden="true">${ferry}</svg></span></div>
-    <p role="status">Psst! I’m Byte. Our ferry can’t see the dock. Run this line to put a message on the sign.</p>
-    <div class="playRow"><input id="line" aria-label="Harbour code" maxlength="48" value='print("Ahoy!")' spellcheck="false"><button class="primary" id="ignite">▶ Run</button></div>
+    <fieldset class="starters"><legend>Choose your first course</legend>
+    ${starters.map(t=>`<button data-starter="${t.id}">${t.name}</button>`).join("")}</fieldset>
+    <p role="status"></p>
+    <div class="playRow"><input id="line" aria-label="Harbour code" maxlength="64" spellcheck="false" autocapitalize="off" autocomplete="off"><button class="primary" id="ignite">▶ Run</button></div>
     <div class="playRow"><button data-word="🌞">Sunrise</button><button data-word="🦀">Crab rave</button><button data-word="★">Stars</button></div>
     <button class="primary" hidden id="depart">Explore Sunrise Bay →</button>
     <button class="link" id="skip">Skip to Library · All 117 courses</button></section>`;
-  // The first toy accepts exactly one print call with a quoted literal.
-  const run=()=>{
-    const match=/^print\(\s*(["'])([^"'\\]{1,25})\1\s*\)$/.exec($("line").value.trim());
-    const lit=!!match && !!match[2].trim();
-    pier.querySelector(".harbour").classList.toggle("lit",lit);
-    pier.querySelector("output").textContent=lit?match[2]:"?!?";
-    pier.querySelector(".buddy").outerHTML=portrait(lit?"cheering":"puzzled");
-    pier.querySelector("p").textContent=lit?"We’re glowing! print shows the words inside the quotes. Try a different message or hop ashore.":'I lost the message! Try print("Ahoy!") with both quotes and brackets.';
-    $("depart").hidden=!lit;
-    sound.effect(lit?"win":"bonk");
+  const sign=pier.querySelector("output"),note=pier.querySelector("p"),line=$("line");
+  const quick=pier.querySelectorAll("[data-word]");
+  function paint(result,reset=false){
+    pier.querySelector(".harbour").classList.toggle("lit",!!result);
+    sign.textContent=result?.message||(reset?"…":"?!?");
+    sign.style.color=result?.colour||"";
+    pier.querySelector(".buddy").outerHTML=portrait(reset?"curious":result?"cheering":"puzzled");
+    $("depart").hidden=!result;
+  }
+  function run(){
+    const result=harbourSign(track,line.value);
+    paint(result);
+    note.textContent=result?(result.colour?"You styled the sign! Try another colour or hop ashore.":"We’re glowing! Try another message or hop ashore."):
+      `I lost the signal! Try ${track.line}`;
+    sound.effect(result?"win":"bonk");
+  }
+  function choose(next){
+    track=next;
+    for(const b of pier.querySelectorAll("[data-starter]"))b.setAttribute("aria-pressed",b.dataset.starter===track.id);
+    line.value=track.line;
+    line.oninput();
+  }
+  line.oninput=()=>{
+    note.textContent=`I’m Byte! Run this ${track.name} line to ${track.id==="css"?"colour":"light"} the ferry sign.`;
+    paint(null,true);
+    quick.forEach(b=>b.setAttribute("aria-pressed",false));
   };
-  $("line").oninput=()=>pier.querySelectorAll("[data-word]").forEach(x=>x.setAttribute("aria-pressed",false));
   $("ignite").onclick=run;
-  $("line").onkeydown=e=>{if(e.key==="Enter")run()};
-  pier.querySelectorAll("[data-word]").forEach(b=>b.onclick=()=>{pier.querySelectorAll("[data-word]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("line").value='print("'+b.dataset.word.repeat(3)+'")';run()});
+  line.onkeydown=e=>{if(e.key==="Enter")run()};
+  quick.forEach((b,i)=>b.onclick=()=>{
+    quick.forEach(x=>x.setAttribute("aria-pressed",x===b));
+    line.value=track.line.replace("Ahoy!",b.dataset.word.repeat(3)).replace("gold",["orange","salmon","cyan"][i]);
+    run();
+  });
+  pier.querySelectorAll("[data-starter]").forEach((b,i)=>b.onclick=()=>choose(starters[i]));
+  choose(starters[0]);
   function leave(id){
     $("global11").removeEventListener("click",header,true);
-    pier.querySelector("p").textContent="Dropping anchor…";
+    note.textContent="Dropping anchor…";
     sound.dispose();
-    launch(id);
+    launch(id,track.id);
   }
   function header(e){const b=e.target.closest("button");if(b){e.stopPropagation();leave(b.id)}}
   $("global11").addEventListener("click",header,true);

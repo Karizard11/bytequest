@@ -1,7 +1,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const mod={exports:{}};
-const contents=["state/profiles","state/progress","state/harbour","state/collection","play/blitz","play/stage","play/tools","play/sandbox","adventure/byte","island/games"]
+const contents=["adventure/starters","adventure/trail","curriculum/catalogue","state/profiles","state/progress","state/harbour","state/collection","play/blitz","play/stage","play/tools","play/sandbox","adventure/byte","island/games"]
   .map(path=>"export * from './src/"+path+"'").join("\n");
 new Function("module","exports","require",require("esbuild").buildSync({
   stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false
@@ -118,4 +118,80 @@ test("Direct manipulation of Island panels solves each round",()=>{
       assert.match(result.html,/class="console10"/);
     }
   }
+});
+
+const {starters,harbourSign,catalogue,activeCourse,trailPages,isBoss,fragments,sandboxMode}=mod.exports;
+test("Pier starters validate a single language-specific sign and point to real trails",()=>{
+  assert.deepEqual(starters.map(t=>t.name),["Python","JavaScript","HTML","CSS","SQL","C#","Java","C++","Rust","Go","Lua"]);
+  for(const t of starters){
+    assert.equal(catalogue.find(c=>c.id===t.id).name,t.name);
+    assert.equal(harbourSign(t,t.line,()=>true).message,"Ahoy!");
+    assert.equal(harbourSign(t,t.line+"oops"),undefined);
+    assert.equal(harbourSign(t,t.line.replace(/["'<>:]/,"")),undefined);
+    if(t.id==="css"){
+      assert.equal(harbourSign(t,"h1 { color: blue; }",x=>x==="blue").colour,"blue");
+      assert.equal(harbourSign(t,"h1 { color: banana; }",()=>false),undefined);
+    }else assert.equal(harbourSign(t,t.line.replace("Ahoy!","Welcome")).message,"Welcome");
+  }
+});
+test("Every saved course resumes its own complete trail, including workshops and visual labs",()=>{
+  const v=restoreVoyage();
+  assert.equal(catalogue.length,117);
+  for(const course of catalogue){
+    assert.equal(activeCourse(v,catalogue,course.id),course);
+    assert.equal(activeCourse(restoreVoyage(JSON.parse(JSON.stringify(v))),catalogue),course);
+    const pages=trailPages(course);
+    assert.deepEqual(pages.flat().map(t=>t.p),Array.from({length:course.mainCount},(_,i)=>i));
+    for(const page of pages){
+      assert.ok(page.length<=10&&page.every(t=>t.j===page[0].j));
+      if(page.length<10)assert.ok(isBoss(course,page.at(-1)));
+    }
+    assert.ok(isBoss(course,pages.at(-1).at(-1)));
+  }
+});
+test("Snap pieces reconstruct the answer and sabotage damages the intended language feature",()=>{
+  for(const [lang,line,broken] of [
+    ["HTML","<h1>Hello</h1>","<h1>Hello<h1>"],["CSS","h1 { color: red; }","h1 { color red; }"],
+    ["SQL","SELECT name FROM pilots;","SELEC name FROM pilots;"],["SQL","SELECT 'Ahoy';","SELECT Ahoy';"],
+    ["Rust",'println!("Hi");','println!(Hi");'],["C#","int n = 2;","int n = 2"],
+    ["Python","if n:\n    print(n)","if n\n    print(n)"],["JavaScript","let a = 1;","let a = 1"],
+    ["Shell","ls -a","ls"],["Git","git add route.txt","git add"]
+  ]){
+    assert.equal(fragments(line).join(""),line);
+    assert.equal(sabotage(line,lang).code,broken);
+  }
+});
+test("Sandbox breaks follow the actual course including specialised workshops",()=>{
+  for(const [mode,ids] of [["Python","py sql lua ruby data trainai"],["JavaScript","js ts node game react cs rust studio23"],["HTML/CSS","html css studio7"]]){
+    for(const id of ids.split(" "))assert.equal(sandboxMode(catalogue.find(c=>c.id===id)),mode,id);
+  }
+});
+test("Blitz and daily puzzles use the selected language with distinct, deterministic options",()=>{
+  for(const [id,sample] of Object.entries({py:"print(",js:"console.log(",ts:": string",html:"<h1>",css:"color:",sql:"SELECT",cs:"WriteLine",cpp:"std::cout",java:"System.out",rust:"println!",go:"fmt.Println",lua:"print(",ruby:"puts",php:"echo",linux:"echo",gitops101:"git add"})){
+    const pool=deck([],catalogue,catalogue.find(c=>c.id===id));
+    const q=puzzleFor(0,pool);
+    assert.ok([q.code,...q.choices].join(" ").includes(sample),id);
+    for(let n=0;n<30;n++){
+      const puzzle=puzzleFor(n,pool);
+      assert.equal(new Set(puzzle.choices.map(String)).size,3,id);
+      assert.ok(puzzle.choices.includes(puzzle.answer));
+      assert.deepEqual(puzzle,puzzleFor(n,pool));
+    }
+  }
+  const pool=deck(["html0","py0"],catalogue,catalogue[2]);
+  assert.equal(puzzleFor(0,pool).code,"<h1>Welcome</h1>");
+  assert.equal(puzzleFor(8,pool).code,'print("Hello")');
+});
+
+test("All 117 fresh decks offer distinct answers, and pre-notebook saves retain predictions",()=>{
+  for(const course of catalogue){
+    const pool=deck([],catalogue,course);
+    for(let i=0;i<10;i++){
+      const q=puzzleFor(i,pool);
+      assert.equal(new Set(q.choices.map(String)).size,3,course.id);
+      assert.ok(q.choices.includes(q.answer));
+    }
+  }
+  const legacy=deck([],catalogue,catalogue[3],r=>r.key==="css0");
+  assert.equal(puzzleFor(0,legacy).code,".box { color: blue; }");
 });
