@@ -23,9 +23,9 @@ const typed=[
 ]
 export function typedRevision(j,w){
  const [goal,expr,extra,hint]=typed[j]
- const program=annotation=>"function solve(x"+annotation+") {\n  return "+expr+";\n}"
+ const program=annotation=>"function "+w.entry+"(x"+annotation+") {\n  return "+expr+";\n}"
  return {answer:program(": "+w.type),reference:program(""),inputs:[...w.inputs,extra],hint,
-  topic:"Write a strict TypeScript function solve(x). Give x the type "+w.type+". Preserve the input. "+goal}
+  topic:"Write a strict TypeScript function "+w.entry+"(x). Give x the type "+w.type+". Preserve the input. "+goal}
 }
 
 const dispatch=`const clocks=Array(x.limit).fill(0)

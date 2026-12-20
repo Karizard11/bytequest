@@ -3,6 +3,8 @@ import {academyWarmup} from "./academy-warmups"
 // Use the brief for the full specification and a short, separately worded
 // objective in the course outline. Existing missions keep their original text.
 const legacyGoals={
+ game:{93:"Decide whether the player wins, retries or keeps playing. Check the exit and crystals before checking the move limit. Test the rule on a full run in Level Studio."},
+ php:{93:"Validate a name and a seat count from 1 to 4. Return an error for invalid requests. Otherwise return the trimmed name and the total at five per seat."},
  db:{93:"Create an empty reservations table. Enforce valid seat numbers, existing flight and pilot IDs and one reservation per seat on each flight."},
  back:{31:"Handle requests to /quests. List names, validate new entries and distinguish unknown routes from unsupported methods."},
  three:{93:"Use a loop to centre four evenly spaced supports. Give each support a tilted panel and the specified material."},

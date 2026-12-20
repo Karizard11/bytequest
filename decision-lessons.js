@@ -53,3 +53,42 @@ export const decisions={
  "Separate size from capacity":["reserve makes room without constructing elements. The vector still contains zero elements.","Append or resize before indexing. Capacity says how much space is available, while size counts existing elements."],
  "Express a compile-time constant":["The product of 2 and 6 fixes the array length at 12 before the program runs.","Use a constant expression when the array extent must be known during compilation."]
 }
+
+// Check an observable result before asking about the design principle.
+Object.assign(decisions,{
+ "Narrow unknown data":["The typeof result for text is the lowercase word string. Text supports trim().","An assertion disappears at runtime. A check still protects you if the caller sends the wrong value."],
+ "Model a discriminated union":["Only the ready variant includes data. The loading variant has no data to read.","Testing the shared kind field narrows the choice to the shape that carries a result."],
+ "Check optional fields":["undefined triggers the fallback, which supplies Guest.","An absent name needs a display value. Nullish coalescing keeps an intentionally empty string."],
+ "Preserve type relationships":["Position 0 of [12, 19] holds 12. The first item keeps its original type.","A generic helper preserves the element type. An empty date list may still have no first item."],
+ "Know what readonly protects":["The two positions remain readable. Marking the pair as constant does not remove either entry.","A read-only parameter prevents edits through this reference. Other owners may still have a writable reference."],
+ "Limit public fields":["Only id is copied. The other two keys stay on the source record.","A narrower type alone can still refer to the entire record. Build a fresh object so serialising it cannot include internal fields."],
+ "Borrow instead of moving":["Each of the four ASCII letters takes one byte. Borrowing leaves the text in place.","A shared slice lets the function inspect the text while the caller keeps ownership."],
+ "Read a borrow conflict":["An exclusive borrow needs sole access. A second active writer would violate that guarantee.","Finish the first change before borrowing again. The important point is when the first reference is last used."],
+ "Choose Option or Result":["Ok wraps the parsed number. Err carries information about a failed conversion.","When the caller needs a reason, a missing value alone leaves it guessing. An error variant can explain what to fix."],
+ "Propagate a failure":["On the error path the question mark exits the current function immediately. Later statements never run.","Sending the failure back lets the caller ask for a different file or recover in another way."],
+ "Iterate by reference":["iter() visits four shared references. It takes no elements out of the collection.","Borrow each element to inspect it now and reuse the same collection afterwards."],
+ "Use an exhaustive match":["Each of the three variants gets its own arm, so there are three cases to check.","Naming each variant lets the compiler point out missing behaviour when another variant is introduced."],
+ "Choose a trait boundary":["Display defines how a value fills ordinary formatting braces.","Require the behaviour the function actually calls. Several unrelated types can supply the same formatting behaviour."],
+ "Avoid a dangling reference":["String owns its UTF-8 storage. The caller can keep using it after the function exits.","A view into a local buffer would lose its backing storage. Transfer the owned value to extend its lifetime."],
+ "Distinguish absence in a map":["The key exists, so ok is true even though the stored number is zero.","A missing lookup also yields the numeric zero value. Inspect the second result to tell those cases apart."],
+ "Check errors at the boundary":["The failed read supplied no usable rows. Treating them as complete would hide a failure.","Check the error before using the data. A caller can then distinguish missing records from a failed request."],
+ "Understand slice sharing":["Copying the elements gives the second slice its own storage. Its first value remains 4.","Assigning a slice copies a description of the data. To edit independently, allocate another backing array and copy the elements."],
+ "Release resources on return":["The helper returns once per file and runs its deferred close each time. No files remain open.","A defer belongs to a function call. Moving it into a short helper releases one resource before the next iteration."],
+ "Coordinate completion":["Each Done subtracts one from the wait count. Three minus two leaves one.","Starting a goroutine does not guarantee completion. Wait on an explicit signal before consuming the final result."],
+ "Bound a worker pool":["Three workers can handle at most three jobs at once. The remaining five wait.","The number of workers bounds the simultaneous jobs even if many requests arrive together."],
+ "Preserve array order":["The empty second slot still has a position. A complete pass visits all six slots.","A gap can stop sequential iteration early. Store the intended size separately and inspect every numbered slot."],
+ "Keep false as a saved preference":["The stored false flag is present. Only nil would signal a missing preference.","A default based on truthiness would turn a deliberately disabled feature back on."],
+ "Use the method receiver":["Colon syntax passes the object as the first argument, conventionally called self.","Read and update fields on the receiving object so a second instance keeps its own state."],
+ "Protect local state":["The first closure updates its own counter. The second still holds zero.","A fresh local variable for each factory call gives each returned function a separate piece of memory."],
+ "Handle several return values":["The missing result occupies the first position. The error message occupies the second.","Capture both outputs at the call site so you can report a useful cause when the first value is nil."],
+ "Separate map from each":["The second item is 3. Doubling it gives the final entry 6.","Use map when the transformed values are the result. Use each when the block performs an action for each item."],
+ "Choose a lazy fallback":["The key exists, so fetch skips its block entirely. The value false is preserved.","A fallback block runs only for an absent key, avoiding unnecessary work when a value is already stored."],
+ "Group records with a block":["Lengths 2 and 3 are the only distinct keys. Both two-letter names share one group.","group_by collects all records under each computed key. Assigning a single value per key would overwrite earlier records."],
+ "Keep false distinct from nil":["false is a Boolean value. Asking whether it is nil gives false.","Check specifically for nil when false means the person deliberately disabled a setting."],
+ "Know when to use a bang method":["sort creates a separate sorted array. Discarding that result leaves the original first item at 3.","When the caller needs the source order later, use sort and keep the returned array separately."],
+ "Distinguish a missing key from null":["The key is present even though its value is null. The existence check succeeds.","A deliberate null may clear a setting. An omitted key can leave the setting alone. Check key presence before interpreting the value."],
+ "Preserve a valid zero":["The left side is the integer zero. It is present, so the fallback of 3 is skipped.","A truthiness check could turn a sold-out event into one that appears to have seats. Test for absence instead."],
+ "Compare without coercion":["Quotation marks make the digit a string. It stays text until explicitly converted.","Strict comparison checks type as well as value. Decide whether the input is text or a number before comparing."],
+ "Use exceptions for malformed JSON":["null is valid JSON and decodes successfully. There is no exception.","An exception distinguishes malformed data from an intentional null value. Handle it at the point where a decision can be made."],
+ "End a loop reference":["After the last iteration the loop variable still refers to the final element.","Unset the loop variable after iterating by reference so the next assignment cannot overwrite the last entry."]
+})

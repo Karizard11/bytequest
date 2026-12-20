@@ -45,7 +45,11 @@ export function capacityExercise(j,k){
  const answer=program(targets)
  const start=k===0?answer.replace("x.requests-x.hits","0"):k===1?answer.replace("x.workers+x.queue","x.queue"):k===4?answer.replace(" = "+expr+";"," = "+broken+";"):""
  const sample=program(k<=1?[3]:[0,1])
- const trace="Subtract cache hits first. Workers start the first wave immediately. Only the remaining jobs need a queue slot."
+ const demo={requests:6,workers:2,queue:1,hits:1,ms:20}
+ const trace="Try 6 requests, 1 cache hit, 2 workers and 1 waiting slot. Of 5 misses, 2 run now, 1 waits and 2 are refused. "+(
+  k===3?"The workers cost 8 credits, the waiting slot costs 1 and the hit costs 2. That makes 11.":
+  k===4?"At 20 ms per job the successful responses take 1, 20, 20 and 40 ms. For this example, "+name+" = "+calculate({...demo,...burst(demo)})+". "+idea:
+  "Check the totals by adding the cache hit, the 3 accepted jobs and the 2 refusals.")
  const input=records[(k+j)%records.length],result={...input,...burst(input)}
  const prediction=k>=6?null:[rules+"\n"+JSON.stringify(input)+"\nPredict "+statements[k===5?2:k][2]+".",k===4?calculate(result):result[statements[k===5?2:k][0]],k===4?idea:trace]
  const decision=k===1?[name+" · Which quantity is the admission limit for misses?","Workers plus queue slots","Workers alone","Cache hits plus workers",trace]:

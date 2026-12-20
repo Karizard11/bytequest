@@ -68,7 +68,7 @@ export function beginnerPlan(ci,p,question) {
   let tasks;
   if(key==="rust/5"){
     tasks=[
-      ask("A rover can carry at most 10 cells. The number loaded comes from a sensor while the rover is running. Which value belongs in a const?",
+      ask("A rover can carry at most 10 cells. The number loaded comes from a sensor after the rover starts. Which value belongs in a const?",
         "The fixed capacity of 10",["The sensor reading","The number of empty slots"],
         "The capacity is known before the program runs. The sensor reading and the free space are only known when it runs.",
         {"The sensor reading":"The sensor reports after the rover starts. A local let can store that reading.",
@@ -83,7 +83,7 @@ export function beginnerPlan(ci,p,question) {
     tasks=[ask('What will the console show?\nlet code = "B";\nprintln!("Gate {}", code);',"Gate B",["Gate code","Gate {}"],"Rust fills the gap with the value B stored under code."),
       {application:true,l:{lang:"Rust"},caption:"Label a seat count",topic:"Use the supplied name seats in the message. Display Seats 4.",start:'let seats = 4;\nprintln!("Seats {}" , ___);',answer:'let seats = 4;\nprintln!("Seats {}", seats);',spec:{output:"Seats 4",swaps:[["let seats = 4","let seats = 7","Seats 7"]]},why:"Put the value to display after the comma. The braces mark its position."}];
   } else if(key==="rust/4"){
-    tasks=[ask("A sensor can send 300. Which declaration has room for it?","let reading = 300u32;",["let reading = 300u8;","let reading: u8 = 300;"],"Both ways of specifying u8 share the same limit of 255. The wider u32 has room for 300."),
+    tasks=[ask("A sensor can send 300. Which declaration can store this value?","let reading = 300u32;",["let reading = 300u8;","let reading: u8 = 300;"],"Both ways of specifying u8 share the same limit of 255. The wider u32 has room for 300."),
       {application:true,l:{lang:"Rust"},caption:"Give the counter room",topic:"Keep the name count and the value 300. Change its type to u32 so the display can show it.",start:'let count: u8 = 300;\nprintln!("{}", count);',answer:'let count: u32 = 300;\nprintln!("{}", count);',spec:{output:"300",need:"\\blet\\s+count\\s*(?::\\s*u32\\s*=|=\\s*300u32\\b)"},why:"The type can follow the name after a colon or follow the number as a suffix."}];
   } else if(key==="rust/8"){
     tasks=[ask("Where does Rust suggest looking first?\nsrc/main.rs:3:7","Line 3, column 7",["Line 7, column 3","Line 3, column 1"],"Read the line first, then the column."),

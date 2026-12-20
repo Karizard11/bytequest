@@ -35,12 +35,12 @@ lesson(7,'Record a delivery','A line that prints a value reads it at that point 
 'int boats = 2;\nConsole.WriteLine(boats);\nboats = boats + 1;\nConsole.WriteLine(boats);','The first line of output records 2. Only the later one includes the arrival.',
 ['Two departures','int boats = 3;\nConsole.WriteLine(boats);\nboats = boats - 2;\nConsole.WriteLine(boats);','Start at 3. After two departures there is one boat.'],
 'There are initially 4 crates. We print the count, deliver 3 more and print again. Which two numbers appear?','4 then 7',{'7 then 7':'The first print happened before the delivery.','4 then 3':'The delivery increases the total. It does not replace the old count.'},'Printing before and after the change records both states.',
-'Print n, then print the total after five deliveries on the next line.',nums([1,'1\n6'],[0,'0\n5'],[8,'8\n13']),show('n')+'\n'+show('n + 5'))
+'Five deliveries arrive. Show both counts on one line. For n = 2 print Before 2, after 7. Put the addition in parentheses so it runs before joining the text.',nums([1,'Before 1, after 6'],[0,'Before 0, after 5'],[8,'Before 8, after 13']),show('"Before " + n + ", after " + (n + 5)'))
 lesson(8,'Build a dock receipt','When one price is fixed, store it once. Multiply the number of items by the price. Put a separate message above the result so a person knows what the number means.',
 'const int price = 3;\nint items = 2;\nConsole.WriteLine("Cost");\nConsole.WriteLine(items * price);','The first output is text. The second is a number. Two items at 3 each cost 6.',
 ['One more item','const int price = 3;\nint items = 3;\nConsole.WriteLine("Cost");\nConsole.WriteLine(items * price);','The label stays the same. Three items now cost 9.'],
 'A charge is 4 per boat. Three boats arrive. What should follow the label?','12',{'7':'Addition counts two separate amounts. Each boat needs the full charge.','4':'Four is the price of one boat.'},'Three groups of four make twelve.',
-'Print the word Fee. On a second line print the cost of n tickets at 2 each.',nums([4,'Fee\n8'],[0,'Fee\n0'],[7,'Fee\n14']),show('"Fee"')+'\n'+show('n * 2'))
+'Print a receipt on one line. Each ticket costs 2. For 3 tickets print Fee 6, including one space after Fee.',nums([4,'Fee 8'],[0,'Fee 0'],[7,'Fee 14']),show('"Fee " + (n * 2)'))
 lesson(9,'When a number gets too big','An int can hold whole numbers up to 2,147,483,647. A long has more room. L after a number tells C# to treat it as a long before calculation.',
 'long count = 2100000000L;\nConsole.WriteLine(count + 200000000);','The result is 2,300,000,000. It fits in a long. The practice lab only uses numbers small enough for exact arithmetic here.',
 ['Use a smaller count','long count = 20L;\nConsole.WriteLine(count + 5);','Small numbers also fit. A long is useful when a total may grow beyond the int range.'],
@@ -60,7 +60,7 @@ lesson(15,'Turn text into a number','A console or sensor often sends text. Parsi
 'string raw = "2";\n'+parse+'\n'+show('valid')+'\n'+show('mode'),'The text "2" can become an int. The call returns true and writes 2 into mode. Each WriteLine displays one value.',
 ['Try "west"','string raw = "west";\n'+parse+'\n'+show('valid')+'\n'+show('mode'),'Letters cannot become a whole number. valid is false and mode receives 0. Never use that zero as proof of success.'],
 'What do valid and mode hold after this call?\nstring raw = "0";\n'+parse,'true and 0',{'false and 0':'Zero is a real number. It can be read successfully.','true and 1':'The bool says it worked. The number comes directly from the text.'},'The characters represent zero. Use valid to tell this apart from input like "west".',
-'The lab supplies raw as text. Call int.TryParse, then print the success flag followed by the number on a new line.',text(['14','True\n14'],['west','False\n0'],['0','True\n0'],['-3','True\n-3']),parse+'\n'+show('valid')+'\n'+show('mode'),'TryParse')
+'The lab supplies raw as text. Call int.TryParse, then label the outcome on one line. For "6" print Valid True, mode 6. For invalid text the flag is False and the mode is 0.',text(['14','Valid True, mode 14'],['west','Valid False, mode 0'],['0','Valid True, mode 0'],['-3','Valid True, mode -3']),parse+'\n'+show('"Valid " + valid + ", mode " + mode'),'TryParse')
 lesson(16,'Turn a code into a label','A switch expression chooses a value. Read each arm as “when the input matches the left side, use the value after =>”. The underscore catches all remaining cases.',
 'int mode = 1;\nstring label = mode switch {\n  1 => "On",\n  _ => "Off"\n};\n'+show('label'),'1 matches the first arm. The resulting text is stored in label and printed.',
 ['Another mode','int mode = 7;\nstring label = mode switch {\n  1 => "On",\n  _ => "Off"\n};\n'+show('label'),'7 has no named match, so the fallback arm supplies Off.'],
@@ -101,7 +101,7 @@ lesson(26,'Collect readings as they arrive','An array has a fixed length. A List
 list+'\n'+show('readings.Count')+'\nreadings.Add(8);\n'+show('readings.Count'),'The empty list has Count 0. Adding the value 8 makes Count 1. This lab supplies the System.Collections.Generic import.',
 ['Add another 8',list+'\nreadings.Add(8);\nreadings.Add(8);\n'+show('readings.Count'),'Repeated values occupy separate places. Count becomes 2. The array property Length does a similar job for arrays.'],
 'What does the last line print?\n'+list+'\nreadings.Add(0);\n'+show('readings.Count'),'1',{'0':'Zero is the value added. There is one item.','An error':'The list accepts any int, including 0.'},'Count describes how many items you added, regardless of their values.',
-'Create a List<int>. Add n, print the first item using [0], then print the list count on its own line.',nums([7,'7\n1'],[0,'0\n1'],[11,'11\n1']),list+'\nreadings.Add(n);\n'+show('readings[0]')+'\n'+show('readings.Count'),'\\. Add \\(.*\\. Count')
+'Create a List<int>. Add n, then report the first item and list size. For n = 8 print First 8, count 1. Read both values from the list.',nums([7,'First 7, count 1'],[0,'First 0, count 1'],[11,'First 11, count 1']),list+'\nreadings.Add(n);\n'+show('"First " + readings[0] + ", count " + readings.Count'),'\\. Add \\(.*\\. Count')
 lesson(27,'Report a buffer size','A buffer is a place to hold incoming readings. Put the array length into a message so the operator knows how much data has arrived. Place the property inside the braces.',
 array([7,2])+'\n'+show('$"Samples: {data.Length}"'),'The two readings become a count of 2. Interpolation inserts this number after the space.',
 ['No readings',array([])+'\n'+show('$"Samples: {data.Length}"'),'Even an empty array has a length. Asking how many is safe when there are no entries.'],
@@ -131,7 +131,7 @@ export function beaconPlan(n, question) {
   const prediction={...question(prompt,answer,Object.keys(mistakes),why),feedback:mistakes,guide}
   const task={l:{lang:'C#'},caption:mission,topic:'The game supplies the first line. Write the instructions below it.',start:starter,answer:solution,
     spec:{inputs,need},target:inputs[0][1],application:true,guide,why:trace}
-  return {lead:idea,example:sample,meaning:trace,focus:title,mode:'Beacon workshop',tasks:[prediction,task],revision:'beacon'}
+  return {lead:idea,example:sample,meaning:trace,focus:title,mode:'Beacon workshop',tasks:[prediction,task],revision:[7,8,15,26].includes(n)?'receipt':'beacon'}
 }
 export const beaconTitle=n=>units.get(n)?.title
 

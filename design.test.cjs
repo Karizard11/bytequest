@@ -28,7 +28,7 @@ if(process.argv.includes("--mixed")){
    steps:steps.map(t=>t.choices?{choice:t.choices.indexOf(t.answer)}:t.answer)}
  })))
 }else if(process.argv.includes("--cases")){
- process.stdout.write(JSON.stringify(records.map(({task,steps,...row})=>({...row,l:task.l,answer:task.answer,start:task.start,spec:task.spec,lab:task.lab,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer)}))}))))
+ process.stdout.write(JSON.stringify(records.map(({task,steps,...row})=>({...row,l:task.l,sample:task.workedRun?task.guide.sample:undefined,answer:task.answer,start:task.start,spec:task.spec,lab:task.lab,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer)}))}))))
 }else{
  const worker={}
  let reply
@@ -82,7 +82,7 @@ if(process.argv.includes("--mixed")){
    assert.ok(t.topic&&!t.topic.includes("undefined")&&t.hint&&t.why,label)
    assert.ok(!records.some(r=>r.id===id&&r.task.answer===t.answer),label)
    if(library[ci].ai){
-    const solve=new Function(t.answer+";return solve")()
+    const solve=new Function(t.answer+";return "+t.spec.webTest.entry)()
     const inputs=t.spec.webTest.inputs
     assert.equal(inputs.length,12)
     assert.deepEqual(inputs.map(solve),inputs.map((_,i)=>i<2),label)
@@ -123,19 +123,19 @@ if(process.argv.includes("--mixed")){
     if(p%10===9){
      const edge=cases[id][Math.floor(p/10)]
      const input=w.inputs.find(x=>edge[0].includes(JSON.stringify(x)))
-     assert.equal(JSON.stringify(new Function("x",t.answer+";return solve(x)")(input)),edge[1],label)
+     assert.equal(JSON.stringify(new Function("x",t.answer+";return "+w.entry+"(x)")(input)),edge[1],label)
     }else{
      const change=steps.find(s=>s.choices)
      if(change){
       const entry=w.inputs.find(x=>change.prompt.includes(JSON.stringify(x)))
-      assert.equal(JSON.stringify(new Function("x",t.answer+";return solve(x)")(entry)),change.answer,label)
+      assert.equal(JSON.stringify(new Function("x",t.answer+";return "+w.entry+"(x)")(entry)),change.answer,label)
      }
      const f=steps.find(s=>s.lab)
-     const call=f.source.match(/What does solve\((.*)\) return\?/)
+     const call=f.source.match(/What does \w+\((.*)\) return\?/)
      assert.ok(call,label+" missing prediction input")
      const row=JSON.parse(call[1])
      assert.ok(w.inputs.some(x=>JSON.stringify(x)===JSON.stringify(row)),label+" unknown prediction input")
-     assert.equal(JSON.stringify(new Function("x",t.guide.sample+";return solve(x)")(row)),f.answer,label)
+     assert.equal(JSON.stringify(new Function("x",t.guide.sample+";return "+w.entry+"(x)")(row)),f.answer,label)
     }
    }
   }

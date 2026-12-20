@@ -37,7 +37,7 @@ export function benchUnits(c) {
    const correct=pairText(second,third)
    const weak=pairText(first,second)
    const mistaken=pairText(second,[third[0],second[1]])
-   const test=question('Choose a pair of tests. Both expectations must be correct and together they must catch a version stuck at '+first[1]+'.\n'+l.goal,correct,[weak,mistaken],third.join(' → ')+'. The stuck version gives '+first[1]+', which exposes the bug. '+second.join(' → ')+' checks a case that should still work.')
+   const test=question('Choose a pair of tests. Both expectations must be correct and together they must expose a version stuck at '+first[1]+'.\n'+l.goal,correct,[weak,mistaken],third.join(' → ')+'. The stuck version gives '+first[1]+', which exposes the bug. '+second.join(' → ')+' checks a case that should still work.')
    test.feedback={[weak]:'These two results are accurate, but the stuck version passes both. Look for a pair with different results.',[mistaken]:'Check '+third[0]+' against the rule again. A test with the wrong expectation can reject a correct implementation.'}
    test.guide=guide
    predict.guide=guide

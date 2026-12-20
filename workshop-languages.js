@@ -138,6 +138,35 @@ const ideas={
  trend:"The last item is at the final valid index. A one-element run has the same first and last item. Check whether equality should count.",
  form:"A submitted form contains strings. Read the two named fields and convert them to integers before calculating a cost."
 }
+const resultNames={
+ add:"combined difference doubled adjusted",rate:"base fixedFee extraUnit raisedRate",
+ offset:"balance restored twiceDeducted doubled",limit:"remaining withinLimit exact fitsExtra",
+ pack:"leftover grouped exact needed",scan:"first count total qualifying",trend:"last change qualifying aboveSum"
+}
+// Multi-value jobs expose named variables to the caller, which reads them
+// after the learner's code. They may be declared in any dependency-safe order.
+function report(id,type,ids,parts,source){
+ const [,decl,out]=dialects[id]
+ const fields=ids.map(i=>resultNames[type].split(" ")[i])
+ function program(values){
+  return values.map((part,i)=>{
+   const key=fields[i],expr=part.expr
+   if(expr.startsWith("?")){
+    const init=decl.replace("@",key).replace("#","0").replace(/^let /,"let mut ")
+    const cond=id==="go"||id==="rust"?expr.slice(1):"("+expr.slice(1)+")"
+    return init+"\nif "+cond+" {\n  "+key+" = 1"+(id==="go"?"":";")+"\n}"
+   }
+   if(/^[+>!<~]/.test(expr)){
+    const code=source([part])
+    return code.slice(0,code.lastIndexOf("\n")).replaceAll("total0",key)
+   }
+   return decl.replace("@",key).replace("#",expr)
+  }).join("\n")
+ }
+ return {fields,answer:program(parts),swapped:program([...parts].reverse()),
+  readout:fields.map(name=>out.replace("@",name)).join("\n"),
+  example:decl.replace("@","stock").replace("#","3")+"\n"+decl.replace("@","afterSale").replace("#","stock - 1")}
+}
 export function languageExercise(id,j,stage){
  const [type,a,b,k]=tracks[id][j]
  const {lang,length,source,setup}=syntax(id)
@@ -159,13 +188,17 @@ export function languageExercise(id,j,stage){
  const exampleRow=type==="pack"&&stage<6?
   [[2*k+1,k],[2*k-1,k],[3*k,k],[k-1,k],[2*k,k],[k+1,k]][stage]:data[stage%3]
  const sample=source([demo])
- const trace="With "+setup(exampleRow,list,form)+" this shows "+demo.label+". "+idea
+ const workedRow=list?[k+2,1,k,0]:[k+7,k+1]
+ const trace="Start with "+setup(workedRow,list,form)+" The example calculates "+demo.label+" and displays "+demo.calc(workedRow)+". "+idea
  const debug=stage===1||stage===3
- const answer=source(chosen)
- const start=stage===0?sample:stage===1?source([parts[0]]):stage===3?source(chosen.slice().reverse()):""
+ const named=ids.length>1&&stage!==7&&["cs","cpp","java","rust","go"].includes(id)?report(id,type,ids,chosen,source):null
+ const answer=named?.answer||source(chosen)
+ const start=stage===0?sample:stage===1?source([parts[0]]):stage===3?named?.swapped||source(chosen.slice().reverse()):""
  const edgeRow=list?[k,1,k+2]:[k+1,k]
- return {l:{lang},spec:{replay},answer,start,debug,idea,sample,trace,
-  title:labels,topic:context+"\nByteQuest sets up the starting values for you. Print "+(ids.length>1?"these results in order, one per line":"this result")+".\n"+labels,
+ const spec=named?{rule:type,replay,readout:named.readout,fields:named.fields}: {rule:type,replay}
+ const reportBrief=named&&context+"\nStore each result in the named integer variable below. The lab reads them after your code, so omit print statements.\n"+chosen.map((part,i)=>named.fields[i]+" — "+part.label).join("\n")
+ return {l:{lang},spec,answer,start,debug,idea,sample,trace,reportExample:named?.example,
+  title:labels,topic:reportBrief||context+"\nByteQuest sets up the starting values for you. Print "+(ids.length>1?"these results in order, one per line":"this result")+".\n"+labels,
   prediction:project?null:[setup(exampleRow,list,form)+"\n"+sample,demo.calc(exampleRow),idea],
   edge:numbers(lang+" · "+a+" · "+setup(edgeRow,list,form)+" What is the "+parts[3].label+"?",parts[3].calc(edgeRow),idea)}
 }

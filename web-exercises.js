@@ -70,15 +70,16 @@ export async function checkWeb(code,task,nodeLab,tools){
  let replay
  try{
   if(task.bugs)return tests(code,task)
-  const {kind,inputs}=task
+  const {kind,inputs,entry="solve"}=task
+  if(!/^[A-Za-z_]\w*$/.test(entry))throw Error("Invalid function name.")
   if(kind==="change"){
    output.push(changeSize(task.baseline,code))
    const clean=code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,"")
-   if(!new RegExp("\\b"+task.fn+"\\s*\\(").test(clean))throw Error("Keep the separate "+task.fn+" policy and call it from solve.")
+   if(!new RegExp("\\b"+task.fn+"\\s*\\(").test(clean))throw Error("Keep the separate "+task.fn+" policy and call it from "+entry+".")
   }
   if(kind==="ts"){
    if(/\bany\b|@ts-(ignore|nocheck|expect-error)/.test(code.replace(/(["']).*?\1/g,"")))throw Error("Keep strict types. Remove any and diagnostic overrides.")
-   code=self.compileLesson(code+"\nconst verifySignature: (x: "+task.type+")=>unknown = solve;")
+   code=self.compileLesson(code+"\nconst verifySignature: (x: "+task.type+")=>unknown = "+entry+";")
   }
   for(const [i,input] of inputs.entries()){
    const run=async source=>{
@@ -86,7 +87,8 @@ export async function checkWeb(code,task,nodeLab,tools){
     if(kind==="express")return runRouter(evaluate(source,{},"create"),clone(input))
     if(kind==="back")return callHandler(evaluate(source,env,"handle"),input)
     const x=clone(input)
-    const fn=await new AsyncFunction(...Object.keys(env),'"use strict";\n'+source+'\n;return solve;')(...Object.values(env))
+    const fn=await new AsyncFunction(...Object.keys(env),'"use strict";\n'+source+'\n;return typeof '+entry+'==="function" ? '+entry+' : null')(...Object.values(env))
+    if(!fn)throw Error("Define "+entry+"(x). Check its spelling against the task.")
     if(kind==="game"){
      let state=x.state
      const frames=[state]
@@ -108,7 +110,7 @@ export async function checkWeb(code,task,nodeLab,tools){
      if(task.compare){
       const proposed=await policy(clone({...input,...input.proposal}))
       if(stringify([current,proposed])!==stringify(result))throw Error("Check both calls to "+task.fn+". Return [current, proposed] in that order and apply the proposed fields last.")
-     }else if(stringify(current)!==stringify(result))throw Error("Check the policy independently. "+task.fn+" and solve must produce the same result.")
+     }else if(stringify(current)!==stringify(result))throw Error("Check the policy independently. "+task.fn+" and "+entry+" must produce the same result.")
     }
     if(stringify(x)!==stringify(input))throw Error("The input changed. Work on a copy instead.")
     if(task.files)return {result,log:env.require("fs").readFileSync("audit.txt")}

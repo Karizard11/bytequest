@@ -126,7 +126,7 @@ lab('rust','Model absence with Option','Option<T> describes a value that might b
 lab('rust','Return a recoverable error','Result<T, E> represents either a successful value in Ok or a failure in Err. The question mark passes an error back to the caller and extracts the good value on success.',
 'fn read(s: &str) -> Result<i32, std::num::ParseIntError> {\n    let n = s.parse::<i32>()?;\n    Ok(n + 1)\n}','Reading "4" succeeds and produces Ok(5). Reading "fog" returns an error before the addition.',
 'let n = "fog".parse::<i32>().unwrap();','unwrap assumes success. On this input it panics, so the caller cannot handle an ordinary error as a Result.',
-'The caller must decide whether to ask again. What should the reader return for bad input?','Err carrying the parse failure.','Ok(0) to avoid an error.','Returning zero loses the distinction between a bad reading and a valid number.')
+'The caller must decide whether to ask again. How should the reader report bad input?','Err carrying the parse failure.','Ok(0) to avoid an error.','Returning zero loses the distinction between a bad reading and a valid number.')
 lab('cpp','Release a resource at scope exit','RAII means tying a resource to the lifetime of an object. A local file stream closes its file when it is destroyed at the end of the block, including an early return.',
 '#include <fstream>\nvoid log() {\n  std::ofstream out("log.txt");\n  if (!out) return;\n  out << "Ready";\n}','The stream owns the open file. Leaving the function destroys the local stream.',
 '{ std::ofstream out("log.txt"); }\n// the block has ended','A smaller block can give a resource a shorter lifetime.',

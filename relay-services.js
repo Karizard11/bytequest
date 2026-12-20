@@ -24,6 +24,7 @@ largest two distinct times, descending~_.take(_.sortedUniq(_.sortBy(x)).reverse(
 sum of the highest score recorded for each distinct name or zero for no players~_.sum(_.uniq(x.map(p=>p.name)).map(name=>Math.max(...x.filter(p=>p.name===name).map(p=>p.score))))~Jo scores 5 then 2 and Sam scores 3. What total survives?~8~5~10~Group by player before taking a maximum. The latest score need not be the best.`)
 
 const extras=[[[2,2],[2,3]],[[1,1,2],[1,3]],["B","A","B","C","A"],[7,10,10,2],[{name:"Jo",score:5},{name:"Jo",score:2},{name:"Sam",score:3}]]
+import {nameFunction} from "./applied-contracts"
 function utility(id,j){
  if(id==="jslibs"&&j>=5){
   const exercise=chartExercise(j,6,true)
@@ -34,6 +35,7 @@ function utility(id,j){
  const task=webExercise(id,j,6,[goal,expr]),w=task.spec.webTest
  const extra=id==="node"?{args:["Kai","03"],region:"north",files:{"crew.txt":"Jo,,Kai,Jo","note.txt":"north","audit.txt":"Kai\nKai\n"}}:extras[j]
  w.inputs=[...w.inputs,extra]
+ nameFunction(id,j,task)
  return {...task,hint:edge[4],edge}
 }
 

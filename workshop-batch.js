@@ -30,6 +30,7 @@ export function workshopFiles(t,source=t.answer){
  if(spec.dotnet)Object.assign(files,netFiles(t,source))
  if(spec.pySuite)Object.assign(files,pytestFiles(spec.pySuite))
  if(spec.frames)files["Frames.json"]=JSON.stringify(spec.frames,null,2)
+ if(spec.readout)files["Read results.txt"]=spec.readout
  if(spec.replay)files["Inputs.txt"]=spec.replay.map(([v])=>v).join("\n\n")
  if(spec.webTest?.inputs)files["Inputs.json"]=JSON.stringify(spec.webTest.inputs,null,2)
  if(spec.mode==="schema")files["Starting-data.sql"]="PRAGMA foreign_keys=ON;\n"+seed+"\n"+(spec.schemaSetup||"")
@@ -47,6 +48,7 @@ function create(c,j,k){
  const chapter=c.units[j].title
  const title=k===6?chapter:k===7?"Independent check · "+chapter:chapter+" · "+draft.title
  const guide={title,idea,sample,trace}
+ if(draft.reportExample)guide.changes=[["Store results",draft.reportExample,"The lab reads stock as 3 and afterSale as 2. Keep both variables available after your code ends. Use the names requested in your own task."]]
  const spec={...draft.spec,workshopId:c.id,ext:extensions[c.id],blind:k===6||k===7}
  const task={answer,start,l,spec,topic,caption:title,guide,why:idea,hint:trace,application:true}
  return {guide,task,mode:k===6?"Mini-project":debug?"Debug":start?"Adapt the example":"Practice",forecast:prediction?predict(guide,prediction):null}

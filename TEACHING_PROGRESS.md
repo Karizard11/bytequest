@@ -1,6 +1,6 @@
 # Teaching improvements · 20 December 2026
 
-The implementation follows [Neon's review](TEACHER_REVIEW_AND_CODEX_PLAN.md). All 117 paths pass the eight structural checks. They cannot establish that a beginner has been taught everything a lesson asks them to use.
+The implementation follows [Neon's review](TEACHER_REVIEW_AND_CODEX_PLAN.md). All 117 paths now pass both the eight structural checks and the nine teaching checks. The final eight batches are documented below. These results measure automated checks, not how well a new learner understands a lesson.
 
 ## Batch A · shared workshop and first steps
 
@@ -249,17 +249,30 @@ The shared teaching changes reach 2,356 main workshop lessons. They include 113 
 - `python3 field-lab-check.py chromium` and the WebKit equivalent ran 1,105 answers, the Python drafts and examples, 30 LED predictions, a project and a capstone in each of 15 courses. The 100 Python chapter reports accepted reordered keys and rejected wrong names and wrong values.
 - Chromium checked 442 mixed exercises, 1,231 workshop exercises and 1,130 design exercises against the browser workers. Mixed practice also ran through the interface in 50 courses, including the export files. The operations walkthrough covered all four project rooms. These checks use the offline simulators. They do not verify physical devices or external SDKs.
 
-### Next teaching work
+## Batches AP through AW · remaining 26 paths
 
-Eight proposed batches cover the 26 remaining paths. Start with the early Node.js uses of Number and string methods. For each flagged step, read the actual learner-facing example before the question, then teach the missing operation or move the question. Keep the strict list in place.
+All 117 paths now run under the strict teaching checks in `npm test`, up from 91. No audit rule or threshold changed. The sequence scan went from 173 possible gaps in 21 courses to zero. Earlier code examples now cover operations such as converting a Node.js argument to a number, narrowing a TypeScript value and returning a result from a Python function. Other flags came from words such as “try” in prose. The wording now makes the intended action clearer. The scanner can recognise an operation but cannot tell whether the explanation is enough.
 
-| Batch | Paths |
-| --- | --- |
-| AP | node, ts, jslibs |
-| AQ | cs, cpp, java |
-| AR | rust, go |
-| AS | lua, ruby, php, game |
-| AT | arch, solid, patterns, systems |
-| AU | workai, promptai, vibeai |
-| AV | engai, trainai, llmai |
-| AW | ragai, agentai, skillai, evalai |
+| Batch | Courses | What learners can do |
+| --- | --- | --- |
+| AP | node, ts, jslibs | Run a worked example on the selected input, compare a draft and use a function named for the task. Practise conversions, collection operations, type checks and events. |
+| AQ | cs, cpp, java | Store several results in named variables. Trace a smaller example before predicting an output. Compare empty and populated inputs in advanced implementation feedback. C# Boolean values now keep their capitalisation when joined to text. |
+| AR | rust, go | Practise ownership, errors, shared storage and concurrency decisions. Check a calculation using different starting values before submitting it. |
+| AS | lua, ruby, php, game | Distinguish a saved false value from a missing one, trace collections and compare player movement, blocked inputs and energy changes. |
+| AT | arch, solid, patterns, systems | Check a policy and its caller separately. Explore order, overlapping conditions, repeat calls and a small numerical example of a worker queue. |
+| AU | workai, promptai, vibeai | Diagnose a wrong field, private information, an incomplete record or an incorrect response format in the local instruction simulator. |
+| AV | engai, trainai, llmai | Check acceptance conditions, keep evaluation rows separate and name model measurements. Compare worked calls before repairing and rebuilding a function. |
+| AW | ragai, agentai, skillai, evalai | Follow source IDs, permissions, repeated actions, skill activation and evaluation results using examples and named reports. |
+
+### Scope and verification
+
+The teaching layer reaches 2,098 main workshop lessons. This combines original examples and shared teaching logic. There are 98 optional warm-ups, 1,193 runnable demonstrations, 655 named JavaScript or TypeScript tasks plus 117 earlier-chapter checks, and 143 multi-value exercises in five compiled languages. Of the 315 AI exercises using named Python functions, 180 return dictionaries. These counts overlap.
+
+- `node sequence-audit.cjs --strict` and `npm test` passed. The new tests check both choices, distinct hints and success text, entry points, return fields and 200 assistant tasks. Each simulator exercise rejects private data, a bad missing-value rule, duplicate instructions, an invalid format and a missing format.
+- `python3 workshop-check.py chromium warmups applied` and its WebKit equivalent checked 98 optional cards on a phone layout, including both responses and unchanged saved data. Both engines also ran workshop and design project walkthroughs.
+- Chromium workers checked 1,231 workshop exercises, 1,130 design exercises, 2,050 series exercises, 1,060 relay exercises and 442 mixed reviews. They checked supplied incorrect drafts, runnable examples and missing result names. The design and workshop counts include unchanged neighbours.
+- `python3 studio-report-check.py` tested 1,415 downloadable Python checks locally, including 315 AI exercises. Each accepted its reference answer and rejected a wrong answer. Other language checks used the offline classroom runners. This pass did not compile each course in an external SDK.
+
+### Next review
+
+No batches remain in this course audit. The next useful evidence is an observed first attempt. Ask a new learner to explain what will change before running the example, predict the result on another input and solve a similar task after closing the guide. Start at Python lesson 17, Node.js lesson 2, the first C# multi-value activity and the first AI lesson that switches from instructions to code. Record unfamiliar terms and the first point where the learner needs to guess.

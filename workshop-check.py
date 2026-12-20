@@ -54,6 +54,19 @@ def workers(p):
             if(r.error)errors.push([label,r.error])
             if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
             if(t.scaffold && !(await run(t.scaffold)).error)errors.push([label,"partial example passed"])
+            if(t.sample && (t.spec.webTest?.entry || t.spec.rule)){
+              const w=t.spec.webTest
+              const sample=w?{webTest:{...w,practice:true,inputs:w.inputs.slice(0,1)}}:
+                {replay:t.spec.replay.slice(0,1),practice:true}
+              const demo=await run(t.sample,sample)
+              if(demo.error)errors.push([label,"worked example",demo.error])
+            }
+            if(t.spec.fields){
+              const key=t.spec.fields[0]
+              const altered=t.answer.replaceAll(key,"missingField")
+              if(!(await run(altered)).error)errors.push([label,"missing field passed"])
+              if(!r.output.includes(key+" → "))errors.push([label,"missing label"])
+            }
             if(t.spec.controlTrace){
               const {start,limit,clicks,code}=t.spec.controlTrace
               const frame={...t.spec.studioFrame,ids:[1,2],childDisplay:false,inputs:[[start,limit]]}
@@ -457,10 +470,11 @@ def series_recall(p,enter,write):
         p.wait_for_selector("#continue26")
 
 def warmups(p):
-    academy="academy" in sys.argv
+    applied="applied" in sys.argv
+    academy="academy" in sys.argv or applied
     if academy:
-        tracks=json.loads(subprocess.check_output(["node","academy-teaching.test.cjs","--cards"]))
-        assert len(tracks)==113
+        tracks=json.loads(subprocess.check_output(["node","applied-teaching.test.cjs" if applied else "academy-teaching.test.cjs","--cards"]))
+        assert len(tracks)==(98 if applied else 113)
     else:
         tracks=[(i,0) for i in range(1,45)]
     for track,pos in tracks:
@@ -570,7 +584,15 @@ def play(p):
         write(t["answer"])
         if t["spec"].get("replay") or t["spec"].get("webTest",{}).get("inputs"):
             before=p.inner_text("#xp")
-            p.click(".inputLab .opsControls button")
+            example=p.get_by_role("button",name="Run worked example",exact=True)
+            if t["spec"].get("webTest",{}).get("entry") or t["spec"].get("rule"):
+                draft=p.inner_text("#editor26 .cm-content")
+                example.click()
+                p.wait_for_selector('.opsPractice:has-text("Worked example ·")')
+                assert not p.locator(".opsPractice .opsWarn").count(),t["id"]
+                assert p.inner_text("#editor26 .cm-content")==draft
+                assert p.inner_text("#xp")==before
+            p.get_by_role("button",name="Try draft",exact=True).click()
             p.wait_for_selector('.opsPractice:has-text("Draft ·")')
             assert p.inner_text("#xp")==before
             if t["id"]=="studio36":

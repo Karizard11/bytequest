@@ -1,3 +1,4 @@
+import {teachApplied} from "./applied-teaching"
 import {teachAcademy,missionGoal} from "./academy-teaching"
 import {missionExamples} from "./mission-examples"
 import {javascriptProjects} from "./javascript-projects"
@@ -130,6 +131,7 @@ export function organise(library,plan){
   addBasicsRecall(c)
   if(c.id==="js")javascriptProjects(c)
   teachAcademy(c)
+  teachApplied(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

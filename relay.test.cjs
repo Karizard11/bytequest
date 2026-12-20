@@ -182,7 +182,7 @@ if(process.argv.includes("--cases")){
    const [index,...path]=query.path
    const code=w.kind==="ts"?require("esbuild").transformSync(t.answer,{loader:"ts"}).code:t.answer
    // Built-in reference programs only, never learner submissions.
-   const solve=new Function(code+"\nreturn solve")()
+   const solve=new Function(code+"\nreturn "+(w.entry||"solve"))()
    const input=structuredClone(w.inputs[index])
    let value
    if(w.kind==="game"){

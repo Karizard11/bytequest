@@ -25,6 +25,7 @@ export function inputPanel(t,read,busy){
  list.setAttribute("aria-label","Practice input")
  samples.slice(0,blind?1:3).forEach((_,i)=>add(list,"option","Input "+(i+1)))
  const run=add(bar,"button","Try draft","subtle")
+ const demo=t.workedRun?add(bar,"button","Run worked example","subtle"):null
  const data=add(body,"pre","")
  const output=add(body,"div","","opsPractice")
  output.setAttribute("role","status")
@@ -33,6 +34,7 @@ export function inputPanel(t,read,busy){
   current?.cancel()
   current=null
   run.disabled=false
+  if(demo)demo.disabled=false
  }
  function clear(){
   cancel()
@@ -40,20 +42,27 @@ export function inputPanel(t,read,busy){
   output.replaceChildren()
  }
  list.onchange=clear
- run.onclick=async()=>{
+ run.onclick=()=>preview(false)
+ if(demo)demo.onclick=()=>preview(true)
+ async function preview(worked){
   if(busy()||current)return
-  const source=read()
+  const source=worked?t.guide.sample:read()
   if(!source.trim()){output.textContent="Write a draft before running it.";return}
   const i=list.selectedIndex
-  const spec=replay?{dotnet:t.spec.dotnet,port:t.spec.port,owner:t.spec.owner,practice:true,replay:[replay[i]]}:{webTest:{...webTest,practice:true,inputs:[samples[i]]}}
+  const spec=replay?{readout:worked?undefined:t.spec.readout,fields:worked?undefined:t.spec.fields,dotnet:t.spec.dotnet,port:t.spec.port,owner:t.spec.owner,practice:true,replay:[replay[i]]}:{webTest:{...webTest,practice:true,inputs:[samples[i]]}}
   run.disabled=true
-  output.textContent="Running draft…"
+  if(demo)demo.disabled=true
+  output.textContent=worked?"Running example…":"Running draft…"
   const job=current=executeLesson(document.createElement("div"),t.l,source,spec)
   const result=await job.result
   if(job!==current||result.canceled)return
   cancel()
   output.replaceChildren()
-  add(output,"b","Draft · input "+(i+1))
+  add(output,"b",(worked?"Worked example":"Draft")+" · input "+(i+1))
+  if(worked){
+   add(output,"pre",source)
+   add(output,"p","This run used the example. Your draft is unchanged. Try the same input on your draft and compare the two results.")
+  }
   if(result.lifetime)ownershipPanel(output,result.lifetime)
   if(result.replay)replayPanel(output,result.replay,samples[i].moves)
   add(output,"pre",result.error||result.output||"No output",result.error?"opsWarn":"")

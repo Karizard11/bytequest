@@ -7,10 +7,13 @@ function expect(value,type){
  if(!ok)fail('Expected '+type+', found '+JSON.stringify(value)+'. Check the declared type and the expression.')
  return value
 }
-function binary(x,op,y){
+function binary(x,op,y,cs){
  if(op==='&&'||op==='||'){expect(x,'bool');expect(y,'bool');return op==='&&'?x&&y:x||y}
  if(op==='=='||op==='!='){if(typeof x!==typeof y)fail('Compare values of matching types.');return op==='=='?x===y:x!==y}
- if(op==='+'&&(typeof x==='string'||typeof y==='string'))return String(x)+String(y)
+ if(op==='+'&&(typeof x==='string'||typeof y==='string')){
+  const text=v=>cs&&typeof v==='boolean'?(v?'True':'False'):String(v)
+  return text(x)+text(y)
+ }
  expect(x,'int');expect(y,'int')
  if(!y&&['/','%'].includes(op))fail('Division by zero. Check the divisor first.')
  return {'+':x+y,'-':x-y,'*':x*y,'/':Math.trunc(x/y),'%':x%y,'>':x>y,'<':x<y,'>=':x>=y,'<=':x<=y}[op]
@@ -149,7 +152,7 @@ export function runC(source,lang,spec,device){
   }
   while(Object.hasOwn(prec,peak())&&prec[peak()]>=min){
    const op=take(),next=expr(prec[op]+1),prev=get
-   get=()=>{const v=prev();if(op==='&&'&&v===false||op==='||'&&v===true)return v;return binary(v,op,next())}
+   get=()=>{const v=prev();if(op==='&&'&&v===false||op==='||'&&v===true)return v;return binary(v,op,next(),cs)}
   }
   if(min===1&&eat('?')){const yes=expr();need(':');const no=expr();const prev=get;get=()=>expect(prev(),'bool')?yes():no()}
   return get
@@ -184,7 +187,7 @@ export function runC(source,lang,spec,device){
   const line=at(),key=ident(),op=take()
   if(!['++','--','=','+=','-=','*='].includes(op))fail('Expected an assignment to '+key+'.')
   const rhs=op==='++'||op==='--'?()=>1:expr()
-  return ()=>{const v=read(key);if(v.fixed)fail(key+' is a constant.');v.value=expect(op==='='?rhs():binary(v.value,op[0],rhs()),v.type);record(line,key,v.value)}
+  return ()=>{const v=read(key);if(v.fixed)fail(key+' is a constant.');v.value=expect(op==='='?rhs():binary(v.value,op[0],rhs(),cs),v.type);record(line,key,v.value)}
  }
  function statement(){
   const line=at()

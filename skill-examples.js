@@ -392,3 +392,43 @@ teach("react/111 objjs/124 three/104","function admit(count) {\n  if (count > 5)
  "A function groups a decision under a name. The first return ends the call immediately. Six exceeds five, so the second return never runs.")
 teach("blender/104","def label(width):\n    if width > 4:\n        return 'wide'\n    return 'small'\n\nlabel(3)",
  "The indented lines define a function. Three is at most four, so the first return is skipped. The last return sends small back to the caller.")
+
+teach("node/76 arch/54 patterns/44 jslibs/66",'[2, 5, 1].filter(n => n >= 2)',
+ "filter keeps each item whose test succeeds. Here it keeps 2 and 5, in that order. It leaves the original list unchanged.")
+teach("node/116",'function accepts(n) {\n  return n >= 2;\n}\naccepts(3)',
+ "The name before the parentheses selects the function. It receives 3 and returns true. Test 1 to see the other branch.")
+teach("arch/46",'"Bay".toUpperCase()', "The result is BAY. Changing case can make labels comparable even if their original spelling differs.")
+teach("arch/55 solid/46",'const ports = new Set(["A", "B", "A"]);\n[...ports]',
+ "A set keeps each value once. Spreading it back into an array preserves the first appearance of A, then B.")
+teach("arch/56",'const fees = [10, 2];\n[...fees].sort((a,b) => a-b);',
+ "Copy the list before sorting. Subtraction compares numbers, producing 2 then 10. Without that comparison they sort as text.")
+teach("arch/64",'[2, 5].map(n => n * 2)',
+ "map builds a new list by calling the same rule once per item. The result is [4, 10].")
+teach("arch/66",'"Bay 5".startsWith("Bay")',
+ "This checks the start only. Bay 5 passes and East Bay fails.")
+teach("arch/68 solid/45",'"Port".toLowerCase()',
+ "The result is port. Apply the same conversion to both sides of a case-insensitive comparison.")
+teach("arch/78",'const copy = Object.freeze({seats: 4});',
+ "Freezing protects this object’s own fields from reassignment. Nested objects need separate protection.")
+teach("arch/95 solid/64 patterns/46",'["east", "west"].includes("east")',
+ "includes tests membership. It returns true here. The uppercase spelling EAST would fail.")
+teach("solid/14",'"  Blue Bay ".trim()', "This removes the outer spaces and keeps the space between the words.")
+teach("patterns/8",'"A-A".replace("A", "B")', "A plain search string replaces just its first match. This returns B-A.")
+teach("patterns/58",'const stops = ["A", "B"];\n[...stops].reverse();',
+ "reverse changes the array it acts on. Reversing a copy gives B then A while stops keeps its original order.")
+teach("patterns/88",'[Boolean(0), Boolean(3), Boolean("0")]',
+ "Zero becomes false. A nonzero number and a nonempty string both become true, even when the string contains a zero.")
+teach("jslibs/88",'[[1, 2], [3]].flatMap(group => group.map(n => n * 2))',
+ "Double each item inside its group. flatMap joins the resulting groups by one level, giving [2, 4, 6].")
+teach("jslibs/90",'button.addEventListener("click", () => {\n  output.textContent = "Ready";\n});',
+ "The browser saves the function now and calls it after a click. Setting textContent replaces the visible text.")
+teach("rust/46",'let values = [3, 7];\nfor v in values {\n    println!("{}", v);\n}',
+ "The loop binds v to 3 on its first visit and 7 on the second. Each visit executes the code between the braces.")
+teach("php/102",'$saved = null;\necho $saved ?? "unknown";',
+ "null represents an absent value. The fallback prints unknown. If the saved value were zero the fallback would be skipped.")
+teach("engai/8",'def price(count):\n    return count * 3\n\nprice(4)',
+ "def defines a function. When the caller supplies 4, count holds 4 and the indented return sends 12 back. A return value can feed another calculation.")
+teach("engai/10",'def label(n):\n    return "open" if n > 0 else "full"',
+ "Read the test in the middle first. With 2 seats the result is open. When there are zero seats the else value is full.")
+teach("engai/40",'def left(capacity, used):\n    return max(0, capacity - used)',
+ "max keeps the larger value. When 5 places are used but only 3 exist, this returns 0 instead of −2.")

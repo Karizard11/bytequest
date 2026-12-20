@@ -78,7 +78,7 @@ Call reserve again|An empty vector reserves 10 slots. What is its size immediate
 A number read from a file at runtime|The compile-time extent is 3 * 4. How many elements fit?|12`,
  java:`Make the balance field publicly writable|A wallet has 4 credits. A request to spend 5 is rejected. What is the unchanged balance?|4
 Compare the object references alone|What does "GO".equals(null) return? Type true or false.|false
-Replace all readings with their indexes|Filter [3,5,7] for at least 5, then double. What is the sum?|24
+Replace all readings with their indexes|Keep the numbers in [3,5,7] that are at least 5 and multiply each by 2. What is the sum?|24
 A direct reference to the backing list|A snapshot holds 3 stops. The source later adds 2. How many stops does the snapshot show?|3
 Compare object allocation times|Two Strings have separate storage and the same characters. What does equals return? Use lowercase.|true
 A combination of mutable status and price|The ticket status changes twice while the ID stays fixed. How many keys represent this ticket when keyed only by ID?|1
@@ -118,15 +118,15 @@ A single global player variable|In a colon method, type the name of the implicit
 One shared global counter|Two separately created counters start at zero. One increments once. What is the other value?|0
 Discard both values on failure|A load returns nil and an error message. How many return values are provided?|2`,
  ruby:`each without an output accumulator|[2,4,8].map halves each entry. How many output entries are there?|3
-nil|What does an empty hash return for fetch(:seats, 8)?|8
+nil|What does fetch(:seats, 8) return on an empty hash?|8
 A loop that discards every converted result|[2,3].map doubles each item. What is the final item?|6
 For every entry, including present keys|A key exists with value false. How many times does fetch run its fallback block?|0
 One value overwriting each previous entry|Three names have lengths 2, 3 and 2. How many groups result when grouped by length?|2
-Always replace falsy values|A preference is false. What does nil? return for that value? Use lowercase.|false
+Always replace falsy values|A preference is false. What does false.nil? return? Use lowercase.|false
 sort! on the original array|[3,1,2] is sorted with sort and its returned array discarded. What is the first original entry?|3`,
  php:`Compare the first character only|What does the strict comparison "0" === 0 return? Use lowercase.|false
 A replacement string for any falsy input|A form contains "0". What is its string length after a null-coalescing fallback?|1
-Convert every missing field to an empty string|An array contains a key with value null. What does array_key_exists report for it? Use lowercase.|true
+Convert every missing field to an empty string|An array contains a key with value null. Does array_key_exists say the key exists? Use lowercase.|true
 Remove the field|There are zero remaining seats. What should the integer 0 ?? 3 yield?|0
 An array containing a single zero|Which type does the quoted value "0" have? Use the lowercase type name.|string
 Assume all null results indicate invalid syntax|Valid JSON null is decoded with JSON_THROW_ON_ERROR. How many exceptions are raised?|0

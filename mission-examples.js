@@ -76,3 +76,36 @@ Object.assign(missionExamples,{
   22:['const error = new RangeError("too small");\nerror instanceof RangeError',"instanceof checks the type of object. This gives true. A plain string with the same message would give false."]},
  oop:{12:keepPositive}
 })
+
+const upperLabel=['const port = "bay";\nconsole.log(port.toUpperCase());',"The method returns BAY. The original port variable still holds bay."]
+const enqueueSample=['const queue = ["A"];\nqueue.push("B");',"push adds one item at the end of this array. A still comes first."]
+Object.assign(missionExamples,{
+ node:{
+  2:['const tickets = Number("3");\nconsole.log(tickets + 1);',"Command line arguments arrive as text. Number converts the text to 3 so adding 1 produces 4. Text plus 1 would produce 31."],
+  13:upperLabel,
+  41:['const names = ["Ada", "Jo", "Lee"];\nnames.slice(-2);',"Count back two positions from the end. The slice contains Jo and Lee and leaves the original list alone."],
+  53:['const words = "bay.north".split(".");\nconst tail = words.pop();',"split creates two pieces. pop removes and returns north, leaving bay in the array."]
+ },
+ ts:{43:['const costs: readonly number[] = [2, 5];\ncosts.reduce((total, fee) => total + fee, 0);',"Start at 0. The callback receives the running total and one fee. After 2 and then 5 the total is 7. The initial value also covers an empty list."]},
+ jslibs:{1:['function pairs(items) {\n  return _.chunk(items, 2);\n}\npairs([1, 2, 3]);',"The function receives a list. The underscore names the supplied Lodash library. chunk makes groups of two and return sends back [[1, 2], [3]]."]},
+ cs:{22:["int[] seats = {4, 7};\nConsole.WriteLine(seats.Length);","Length counts both entries. The count is 2 and their positions are 0 and 1."]},
+ cpp:{22:["std::vector<int> seats = {4, 7};\nstd::cout << seats.size();","The size() call counts two entries. The last index is one less than that count."]},
+ java:{22:["int[] seats = {4, 7};\nSystem.out.println(seats.length);","An array has a length field. Its value here is 2 even though the last index is 1."],31:["ArrayList<Integer> seats = new ArrayList<Integer>();\nseats.add(8);\nSystem.out.println(seats.size());","An ArrayList can grow. Call size() to ask how many items it has now. After one addition the answer is 1."]},
+ ruby:{52:['ports = ["Bay", "Pier"]\nputs ports.length',"length counts the entries, so the output is 2. Appending another port would increase it to 3."]},
+ php:{72:['echo strtolower("Bay");',"strtolower makes the ASCII letters lowercase. It produces bay and leaves surrounding spaces alone."]},
+ arch:{22:['const area = " West ".trim();',"trim returns West. It removes spaces at either end and keeps any spaces between words."]},
+ solid:{1:['function bill(count, price) {\n  return price(count);\n}\nbill(3, n => n * 2);',"A function can receive another function. Here price is a rule that doubles its input. Calling price on 3 sends 6 back to the caller."],11:upperLabel},
+ patterns:{
+  22:enqueueSample,
+  33:['const saved = 0;\nconst score = saved ?? 5;',"The fallback on the right runs only when the left side is null or undefined. Zero is a real score, so the result stays 0."],
+  41:['const names = [" BAY ", "Bay"];\nnew Set(names.map(n => n.trim().toLowerCase()));',"Both names become bay before the set checks for duplicates. One name remains."],
+  53:['const cache = new Map();\ncache.set("fee", 0);\ncache.has("fee");',"has checks whether a key exists. It returns true even if the saved amount is zero."]
+ },
+ systems:{
+  1:['function vans(people) {\n  return Math.ceil(people / 4);\n}\nvans(9);',"The function groups people four per van. Math.ceil rounds 2.25 up to 3. The return line sends that number to the caller."],
+  3:['const seen = new Map();\nconst old = seen.get("A") ?? 0;',"A missing key gives undefined. The fallback supplies 0, so the first visit can start counting."],
+  13:enqueueSample,
+  21:['const waits = [];\nfor (let i = 0; i < 2; i++) waits.push(i + 1);',"let creates a counter that can change. The loop runs at 0 and 1 and appends 1 and 2 in order."],
+  23:['const seen = new Set();\nseen.add(7);\nseen.add(7);',"A set remembers a value once. Two additions of 7 leave just one ID."]
+ }
+})

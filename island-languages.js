@@ -96,7 +96,7 @@ function make(add,lang){
   'Check the starting value before entering the loop. If the test is already false, the body runs zero times.',
   'Each pass adds one. The condition is checked again before the next pass.',
   repeat(1,'@4@6@'),4,6,'The counter visits two, three and four. Four is no longer below four.',
-  'Use a loop to increase steps by one until it reaches five. Leave higher inputs alone.',decl('steps',2,true)+'\n«'+loop('steps < 5',change('steps','+',1))+'»\n¤steps¤',5,rust?'while':go?'for':'while',[['0',5],['8',8]])
+  'As long as steps is below five, keep increasing it by one. Leave higher inputs alone.',decl('steps',2,true)+'\n«'+loop('steps < 5',change('steps','+',1))+'»\n¤steps¤',5,rust?'while':go?'for':'while',[['0',5],['8',8]])
  const sum=(v,gap)=>decl('left',v,true)+'\n'+decl('total',0,true)+'\n'+loop('left > 0',(gap?'«':'')+change('total','+','left')+(gap?'»':'')+'\n  '+change('left','-',1))+'\n¤total¤'
  lesson('Remember a running total','An accumulator holds a result as it grows. Keep it outside the loop so it survives every pass.',
   'Start total at zero, the value for an empty sum. The variable left counts down.','Add the current count before subtracting one. Reversing those lines would miss the largest number.',

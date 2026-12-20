@@ -65,15 +65,15 @@ function write(add,php){
  formula('Ask a yes or no question','A comparison produces a Boolean value, either true or false. Test whether the group reaches a minimum.',
  'Read ~>=~ as greater than or equal to. A count exactly on the boundary qualifies.',php?'The question mark selects the first string when the condition is true. The colon introduces the alternative.':'The comparison itself produces the answer. Pass that value straight to puts.',
  ['@4@3@',truth('¤n >= 4')],'true','false','Four meets the minimum of four.',
- 'Display the word true for at least seven and false otherwise.',8,truth('¤n >= 7'),'true','[<>]',[['7','true'],['6','false']])
+ 'Display the word true when the count is at least seven and false otherwise.',8,truth('¤n >= 7'),'true','[<>]',[['7','true'],['6','false']])
  formula('Combine two conditions','Check both ends of an allowed interval. A group can be too small or too large.',
  'First check that the count is positive.','The operator ~&&~ means both conditions must hold. Check one boundary at a time.',
  ['@3@0@',truth('¤n > 0 && ¤n <= 4')],'true','false','Three is positive and fits the limit of four.',
- 'Use && to test for a count between two and six inclusive. Display true or false.',6,truth('¤n >= 2 && ¤n <= 6'),'true','&&',[['1','false'],['2','true'],['7','false']])
+ 'Use && to check that the count is between two and six inclusive. Display true or false.',6,truth('¤n >= 2 && ¤n <= 6'),'true','&&',[['1','false'],['2','true'],['7','false']])
  L('Choose one action','An if statement selects the instructions that fit the current situation.',
  'Start with a count. A comparison asks whether it is zero.',php?'The three equals signs compare both type and value. Braces group the instructions for each outcome.':'Two equals signs compare values. The else branch runs when the comparison is false. Use end to close the choice.',
  assign('count','@0@2@')+'\n'+branch(php?'¤count === 0':'¤count == 0','"Empty"','"Ready"'),'Empty','Ready','Zero matches the condition, so only the first message is displayed.',
- 'Use if and else to display Full for counts of ten or more and Open otherwise.',assign('count',9)+'\n«'+branch('¤count >= 10','"Full"','"Open"')+'»','Open','\\bif\\b',[['10','Full'],['12','Full']])
+ 'Use if and else to display Full when the count reaches ten or more and Open otherwise.',assign('count',9)+'\n«'+branch('¤count >= 10','"Full"','"Open"')+'»','Open','\\bif\\b',[['10','Full'],['12','Full']])
  const end=php?';':''
  L('Change a stored value','State is information your program keeps between instructions. Update it when later steps should see the new value.',
  'Start score at five.','The operator += adds to the current score and saves the result under the same name.',
@@ -137,7 +137,7 @@ function team(L){
  L('Reject invalid scores early','A guard clause handles a special input before the ordinary calculation. This keeps the main rule short.',
  'Return exits the method immediately.','The trailing if applies the return only to negative inputs. Other values reach the last expression.',
  'def safe(n)\n  return 0 if n < 0\n  n\nend\nputs safe(@-2@4@)',0,4,'A negative value takes the early exit.',
- 'Write capped(n). Return ten for larger scores and leave other scores unchanged.','score = 11\n«def capped(n)\n  return 10 if n > 10\n  n\nend»\nputs capped(score)',10,'def\\s+capped',[['10',10],['5',5]])
+ 'Write capped(n). Return ten when the score exceeds ten and leave other scores unchanged.','score = 11\n«def capped(n)\n  return 10 if n > 10\n  n\nend»\nputs capped(score)',10,'def\\s+capped',[['10',10],['5',5]])
  L('Create a player class','A class describes how to create objects with their own data. Each player gets a separate name.',
  'Calling new creates an instance and runs initialize. A name beginning with an at sign belongs to that instance.','The name method reads the saved value from this player.',
  'class Player\n  def initialize(name)\n    ＠name = name\n  end\n  def name\n    ＠name\n  end\nend\nputs Player.new("@Lee@Ash@").name','Lee','Ash','The new player remembers Lee and its method returns that name.',
@@ -207,7 +207,7 @@ function desk(L){
  L('Return early on invalid input','A guard clause ends a function early for an input it cannot accept. Keep rejected orders away from the pricing calculation.',
  'An integer enters the function.','The first return handles invalid counts. Only valid counts reach the multiplication.',
  'function total(int $n): int {\n  if ($n < 1) { return 0; }\n  return $n * 2;\n}\necho total(@0@4@);',0,8,'Zero takes the early exit.',
- 'Define total. Return zero for counts below one or above four. Charge three per seat otherwise.','$seats = 2;\n«function total(int $n): int {\n  if ($n < 1 || $n > 4) { return 0; }\n  return $n * 3;\n}»\necho total($seats);',6,'function\\s+total',[['0',0],['4',12],['5',0]])
+ 'Define total. Return zero when the count falls below one or exceeds four. Charge three per seat otherwise.','$seats = 2;\n«function total(int $n): int {\n  if ($n < 1 || $n > 4) { return 0; }\n  return $n * 3;\n}»\necho total($seats);',6,'function\\s+total',[['0',0],['4',12],['5',0]])
  L('Count accepted forms','A list of submissions is an array of arrays. Check each record separately before counting it.',
  'Each entry supplies one record. Some records may lack a field.','Use the current record inside the loop. Increment only when its status matches.',
  '$forms = [["ok" => true], ["ok" => @false@true@]];\n$count = 0;\nforeach ($forms as $form) {\n  if ($form["ok"] ?? false) { $count++; }\n}\necho $count;',1,2,'Only the first record is approved.',

@@ -20,7 +20,7 @@ const bundle=require('esbuild').buildSync({stdin:{contents:
 new Function('module','exports','require',bundle.outputFiles[0].text)(m,m.exports,require)
 const {library,plan,fieldFiles}=m.exports
 const cases=[]
-for(const course of library.filter(c=>c.kit)){
+for(const course of library.filter(c=>c.kit||c.ai)){
  for(let i=0;i<100;i++){
   const t=plan(course.ci,i).tasks.at(-1)
   const lab=t.spec.fieldLab
@@ -34,7 +34,8 @@ process.stdout.write(JSON.stringify(cases))
 """
 if len(sys.argv) == 1:
     cases = json.loads(subprocess.check_output(["node", "-e", script], cwd=root))
-    assert len(cases) == 1100
+    assert len(cases) == 1415
+    assert sum(row[0].endswith('ai') for row in cases) == 315
     # Django configures settings once per interpreter. Each chapter
     # shares one checker across ten exercises.
     django = [row for row in cases if row[0] == "studio15"]
@@ -72,4 +73,4 @@ with TemporaryDirectory() as directory:
         else:
             raise AssertionError((course, position, "broken solution passed"))
         if position == 100:
-            print(course, "100 exports passed and rejected incorrect answers", flush=True)
+            print(course, "exports passed and rejected incorrect answers", flush=True)

@@ -88,5 +88,5 @@ export function languageTask(c,j,original){
  const topic=context+"\nUse the supplied declarations. Print two results on separate lines without labels. Your code runs on seven inputs.\n1. "+one+"\n2. "+two
  const labels=[one,two],answer=source([{expr:x},{expr:y}])
  const why=hint+"\nFirst input\n"+labels.map((label,i)=>label+" → "+replay[0][1].split("\n")[i]).join("\n")
- return {...original,caption:"Revised rule · "+c.units[j].title,topic,answer,hint,why,spec:{...original.spec,replay,decision:labels}}
+ return {...original,caption:"Revised rule · "+c.units[j].title,topic,answer,hint,why,spec:{...original.spec,readout:undefined,fields:undefined,replay,decision:labels}}
 }

@@ -46,7 +46,7 @@ function comparePolicies(id,j,t,w){
  const inputs=w.inputs.flatMap(input=>changes.map(proposal=>({...input,proposal})))
  inputs.push({...w.inputs[0],proposal:{}})
  const answer=t.answer.replace("return "+w.fn+"(x);","return ["+w.fn+"(x), "+w.fn+"({...x, ...x.proposal})];")
- const topic=t.topic+"\nA client wants to preview an edit. Keep "+w.fn+"(x) as the single-record policy. Change solve(x) to return [current, proposed]. Call the policy once on the original and again on a copy with the fields in x.proposal replaced. A supplied list replaces the whole list. Missing fields stay unchanged. Do not mutate either input."
+ const topic=t.topic+"\nA client wants to preview an edit. Keep "+w.fn+"(x) as the single-record policy. Change "+w.entry+"(x) to return [current, proposed]. Call the policy once on the original and again on a copy with the fields in x.proposal replaced. A supplied list replaces the whole list. Missing fields stay unchanged. Do not mutate either input."
  const hint="Run the same policy twice. Start the preview with a copy of x and apply the proposed fields last. A proposed false, zero or empty list still overrides the original."
  return {answer,topic,hint,inputs,compare:true}
 }
@@ -56,8 +56,8 @@ function capacity(j,t,w){
  const key=worker?"workers":"queue",amount=worker?1:2
  const edit=key+": x."+key+" + "+amount
  const topic=t.topic+"\nCompare two configurations for this same burst. Return {current, expanded}, each a complete report with the keys above. For expanded, add "+(worker?"one worker":"two waiting slots")+" and keep every other input fixed. Do not modify x."
- const answer=t.answer.replace("function solve(","function measure(")+
-  "\nfunction solve(x) {\n  return {current: measure(x), expanded: measure({...x, "+edit+"})};\n}"
+ const answer=t.answer.replace("function "+w.entry+"(","function measure(")+
+  "\nfunction "+w.entry+"(x) {\n  return {current: measure(x), expanded: measure({...x, "+edit+"})};\n}"
  const hint="Reuse a function for one burst. Recalculate both the cost and the outcome with the new capacity. Even an idle resource adds to the bill."
  return {answer,topic,hint,inputs:[...w.inputs,{workers:1,requests:3,queue:0,hits:1,ms:12}]}
 }

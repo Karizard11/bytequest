@@ -27,7 +27,7 @@ export function gaugeFor(id){
     sample,trace:'For 112 the upper limit wins, so the display reads 100. For 62 neither limit changes the number. For −3 the lower limit gives 0.',
     changes:[['Check the boundary','Input    −1   0   1    99  100  101\nShown     0   0   1    99  100  100','Testing exactly on each end and just beyond it helps catch a misplaced comparison.']]}
   const why='First enforce the floor of 0. Then limit the result to the new ceiling, 80. A value in the middle should pass through.'
-  const predict=ask('The new battery uses a scale from 0 to 80. A technician sends −2, 46 and 93. Which readings should appear?','0, 46, 80',['−2, 46, 80','0, 46, 93'],why)
+  const predict=ask('The replacement battery uses a scale from 0 to 80. A technician sends −2, 46 and 93. Which readings should appear?','0, 46, 80',['−2, 46, 80','0, 46, 93'],why)
   const task={caption:'Build the 0 to 80 display',topic:'Keep the supplied '+(expr?'function name and return the result.':'first line. Print the result. The lab changes the starting number.')+' Limit values below 0 to 0 and above 80 to 80. Keep values in between.',l:{lang},guide,why,application:true}
   if(expr){
     task.start=expr[2]

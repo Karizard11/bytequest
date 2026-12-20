@@ -94,13 +94,19 @@ export function simulate(input,source){
  for(const line of source.trim().split(/\n/)){
   const [key,...args]=line.trim().toLowerCase().split(/\s+/)
   if(!key)continue
-  if(!["task","keep","missing","format"].includes(key)||key in rules)return {error:"Use one line for each supported instruction."}
+  if(!["task","keep","missing","format"].includes(key))return {error:"Start each line with task, keep, missing or format."}
+  if(Object.hasOwn(rules,key))return {error:"Two lines start with "+key+". Combine them into one instruction."}
+  if(!args.length)return {error:"Add a value after "+key+" on the same line."}
   rules[key]=args
  }
- const fields=rules.keep||Object.keys(input)
+ for(const key of ["task","keep","missing","format"])if(!rules[key])return {error:"Add a "+key+" line. The simulator needs all four instructions."}
+ if(rules.format.length!==1||!["json","line"].includes(rules.format[0]))return {error:"Choose json for named fields or line for a single line of values."}
+ if(rules.missing.length!==1)return {error:"Use a single word on the missing line."}
+ const fields=rules.keep
+ if(new Set(fields).size!==fields.length)return {error:"A field appears twice on the keep line. List each field once."}
  const output=fields.map(key=>Object.hasOwn(input,key)?input[key]:rules.missing?.[0]??"guess")
  const body=rules.format?.join(" ")==="json"?JSON.stringify(Object.fromEntries(fields.map((key,i)=>[key,output[i]]))):output.join(" · ")
- return {text:(rules.task?.join(" ")||"draft")+" → "+body}
+ return {text:rules.task.join(" ")+" → "+body,rules}
 }
 function assistantTask(id,j,k){
  const {action,fields,record}=fixtures(id,j)
@@ -112,12 +118,27 @@ function assistantTask(id,j,k){
  const inputs=[{...record,internal:"private note"},{...record,internal:"review only"}]
  delete inputs[1][keys.at(-1)]
  return {lab:true,file:"instructions.txt",caption:"Direct the simulated assistant",source,topic:source,start:k<2?starting:"",answer,
-  why:"Compare the two replies. Apply a clear missing-data rule and limit the fields shared with the audience.",
+  hint:"Look at the second record. What should appear when "+keys.at(-1)+" is absent? Check the keep line for fields the audience must not see.",
+  why:"Both records kept "+keys.join(", ")+". The incomplete one marked "+keys.at(-1)+" as unknown. The internal note stayed private in both.",
   evaluate(value){
    const outputs=inputs.map(input=>simulate(input,value))
    const bars=outputs.map((out,i)=>[i?"Incomplete":"Complete",Number(out.text===simulate(inputs[i],answer).text),out.error?"Parse error":out.text===simulate(inputs[i],answer).text?"Match":"Check"])
-   const ok=bars.every(([,v])=>v===1)
-   return {ok,bars,preview:outputs.map(row=>row.error||row.text).join("\n"),error:ok?"":"Compare the selected fields, missing value and format on both records."}
+   const {rules,error}=outputs[0]
+   function diagnose(){
+    if(error)return error
+    if(rules.keep.includes("internal"))return "The keep line shares the internal note. Remove private fields before checking the format."
+    if(rules.task.join(" ")!==action)return "Check the action after task. It labels both replies."
+    const missing=keys.find(key=>!rules.keep.includes(key))
+    if(missing)return "The keep line leaves out "+missing+". Compare the requested fields to the first record."
+    if(rules.keep.length>keys.length)return "Your keep line includes an extra field. Check which fields this audience needs."
+    if(rules.keep.some((key,i)=>key!==keys[i]))return "The fields are present but in a different order. Read the keep line from left to right."
+    if(rules.missing[0]!=="unknown")return "The second record has no "+keys.at(-1)+". Check the missing line so a reader knows that value is unavailable."
+    if(rules.format[0]!==format)return "Check the format line. Named fields and a plain line of values look different."
+    return ""
+   }
+   const message=diagnose()
+   if(message&&bars.every(([,v])=>v===1))bars.push(["Instructions",0,"Check"])
+   return {ok:!message&&bars.every(([,v])=>v===1),bars,preview:outputs.map(row=>row.error||row.text).join("\n"),error:message}
   }}
 }
 // A public record must survive reordering, but fail on a missing,
@@ -213,7 +234,7 @@ export function workflowExercise(c,j,k){
  const forecast=k===1||k===2?predict(guide,[
   k===1?"A reply includes "+(j+2)+" approved fields and two internal fields. How many fields should the public copy keep?":"There are "+(j+3)+" complete records and two missing records. If missing inputs require review, how many can proceed without review?",
   k===1?j+2:j+3,"Count only the approved or complete entries."]):null
- const item={...task,topic,hint:task.why,spec,guide,application:true}
+ const item={...task,topic,hint:task.hint||task.why,spec,guide,application:true}
  return {guide,task:item,mode,forecast,decision,requires:[],edge:[ask,correct,other,third,u.why+" "+meaning]}
 }
 

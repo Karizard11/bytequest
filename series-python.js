@@ -1,3 +1,4 @@
+import {aiContract} from "./applied-contracts"
 import {studioContract} from "./studio-reports"
 import {callGuide} from "./ai-calls"
 import {serverBanks} from "./studio-servers"
@@ -162,7 +163,7 @@ export function pythonSeries(c,j,k){
   guide.sample=modelExample
   guide.trace="Django maps name and party to database columns. Create and apply a migration in a real app before using Trip.objects.create(name='Jo', party=3). The export checks the model against temporary SQLite. Here, validate the form values first."
  }
- const contract=c.kit&&k<10?studioContract(id,j):null
+ const contract=k>=10?null:c.kit?studioContract(id,j):aiContract(id,j)
  const entry=contract?.entry||"solve"
  const keys=contract&&ids.length>1?ids.map(i=>contract.keys[i]):null
  const answer=functionFor(u,ids,entry,keys)
