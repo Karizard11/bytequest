@@ -4,9 +4,9 @@ import {rows} from "./series-lab"
 // Predict the first serial field on an additional tick. Keep these results
 // independent of the generated board program and verify them on each runtime.
 const answers={
- pi:[0,1,1,28,75,3,1793,7,257,24],
- arduino:[0,1,1,75,254,96,1793,3,7,24],
- stm32:[32,0,8750,96,770,75,7,1,3,24]
+ pi:[1,1,2,29,74,0,1793,1,256,24],
+ arduino:[1,1,2,78,256,32,1793,2,1,24],
+ stm32:[0,0,10000,99,768,25,7,0,3,24]
 }
 function telemetry(id,j,t){
  const u=boards[id][j]
@@ -14,8 +14,11 @@ function telemetry(id,j,t){
  const topic=u.intro+"\nSet the LED and PWM on every tick. Send two separate reports per tick, in the order below, using integer arithmetic.\n"+u.parts.map(([label],i)=>(i+1)+". "+label).join("\n")
  const cases=[...t.spec.fieldLab.cases,[[0,0,255,0],[124,1,256,0],[125,1,767,1],[249,0,768,1],[250,0,799,0],[875,1,769,0],[1000,0,800,1]]]
  const n=answers[id][j],hint="Both reports use the same tick. First calculate "+u.parts[1][0].slice(7)+", then write the other reading. Preserve the report order."
- const edge=["At 875 ms the button has just risen from 0 to 1 and raw is 769. What number comes first in the two reports for this tick?",String(n),String(n+1),String(n>0?n-1:2),u.idea+" The first report asks for "+u.parts[1][0].slice(7)+"."]
- return {answer,topic,hint,edge,spec:{fieldLab:{...t.spec.fieldLab,answer,cases,instructions:topic}}}
+ const tick=[3,5,6,4,2,1,5,2,3,5][j]
+ const [ms,button,raw,previous]=cases.at(-1)[tick]
+ const prompt="At "+ms+" ms the button is "+button+", previous is "+previous+" and raw is "+raw+". What integer does this first report send?\n"+u.parts[1][1]
+ const edge=[prompt,String(n),String(n+1),String(n>0?n-1:2),u.idea+" The first report asks for "+u.parts[1][0].slice(7)+"."]
+ return {answer,topic,hint,edge,spec:{predictionTick:tick,fieldLab:{...t.spec.fieldLab,answer,cases,instructions:topic}}}
 }
 
 // An annotation must follow the data, including a tied peak and a short run.

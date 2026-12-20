@@ -24,10 +24,12 @@ function portable(c,j){
   const {task}=ownerLab(c,j,9,true)
   const index=[2,3,3,0,3,0,3,2,6,3][j]
   const key=["a","b","c","observed","shared","held","watch.expired()"][index]
-  const n=task.spec.replay[0][1].split("\n").at(-1).split(" ")[index]
+  const sample=[0,1,2,1,0,2,1,2,0,0][j]
+  const [setup,output]=task.spec.replay[sample]
+  const n=output.split("\n").at(-1).split(" ")[index]
   const hint="Draw one row per operation. Moving empties the source. A value already read into observed survives a later release."
-  const other=["0","2","5","1"].filter(x=>x!==n)
-  return {...task,hint,edge:["With n = 5 and m = 2, what is "+key+" after all six operations? Use 0 for empty and 1 for expired.",n,...other.slice(0,2),j===8?"The observer expires when both shared owners have released their allocations.":hint]}
+  const other=[...new Set(["0",...setup.split("\n")[0].match(/\d+/g),"1","2"])].filter(x=>x!==n)
+  return {...task,hint,edge:["What is "+key+" after all six operations? Use 0 for empty and 1 for expired.\n"+setup.trim()+"\n"+task.answer,n,...other.slice(0,2),j===8?"The observer expires when both shared owners have released their allocations.":hint]}
  }
 }
 

@@ -30,6 +30,7 @@ def workers(p):
     failures=[]
     if relay:
         assert sum(bool(t.get("dashboard")) for t in cases)==170
+        assert sum(bool(t.get("observation")) and "fieldLab" in t["spec"] for t in cases)==100
         for t in cases:
             t["relay"]=True
     if series:
@@ -97,6 +98,13 @@ def workers(p):
                 const change=t.answer.match(/(?:self\.|this\.|this->)#?\w+\s*=\s*initial/)[0]
                 const broken=t.answer.replace(/(previewPair\([^)]*\)\s*(?:\{|:)\s*)return /,"$1"+change.replace("initial","1")+(t.l.lang==="Python"?"\n        ":";\n    ")+"return ")
                 if(broken===t.answer||!(await run(broken)).error)errors.push([label,"mutating preview passed"])
+              }
+              if(t.observation&&t.spec.fieldLab&&!r.error){
+                let value=r.view.value
+                for(const key of t.observation)value=value[key]
+                const text=typeof value==="number"?String(Math.round(value*100)/100):
+                  typeof value==="boolean"?(value?"True":"False"):value
+                if(t.edge[1]!==text)errors.push([label,"field observation",text,t.edge[1]])
               }
               if(t.dashboard){
                 const {field,path,input,expected}=t.dashboard

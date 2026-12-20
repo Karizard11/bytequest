@@ -5,7 +5,7 @@ const {nearMiss,revisionMiss}=require("./relay-errors.cjs")
 const assert=require("node:assert/strict")
 const {test}=require("node:test")
 const {buildSync}=require("esbuild")
-const contents=["project-relay","studio-router","web-exercises","paths26","voyage","transfer","edge-cases","git-engine","shell","ops-engine","field-runtime","port-maven","port-owners","port-junit","relay-readings","series-python"]
+const contents=["project-relay","studio-router","web-exercises","paths26","voyage","transfer","edge-cases","git-engine","shell","ops-engine","field-runtime","port-maven","port-owners","port-junit","relay-readings","series-python","relay-observations"]
  .map(name=>"export * from './"+name+"'").join("\n")
 const m={exports:{}}
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
@@ -18,7 +18,7 @@ if(process.argv.includes("--cases")){
   const reading=t.spec.fieldLab?.report&&m.exports.reportReading(c.id,r.j,t.spec.fieldLab.labels)
   const dashboard=reading?{...reading,input:m.exports.pythonBanks[c.id][r.j].cases[0]}:undefined
   const retry=item.trace?relayItem(c,r,{trace:item.trace.index}).edge[1]:undefined
-  return {dashboard,retry,near:t.spec.toolsRevision?toolMiss(c.id,r.j,t.answer):t.spec.interfaceRevision?interfaceMiss(c.id,r.j,t.answer):t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
+  return {dashboard,retry,observation:m.exports.observation(c.id,r.j)?.path,near:t.spec.toolsRevision?toolMiss(c.id,r.j,t.answer):t.spec.interfaceRevision?interfaceMiss(c.id,r.j,t.answer):t.spec.coreRevision?coreMiss(c.id,r.j,t.answer):t.spec.decision?nearMiss(c.id,r.j,t.answer):t.spec.webTest?.revision?revisionMiss(c.id,r.j,t.answer):undefined,ci:c.ci,p:r.p,key:r.key,id:c.id,l:t.l,spec:t.spec,answer:t.answer,start:t.start,lab:t.lab,edge:item.edge.slice(0,4),old:original.answer!==t.answer?original.answer:undefined}
  })))
 }else{
  test("Every course can rehearse ten projects with an empty editor and one prediction",()=>{
@@ -28,6 +28,7 @@ if(process.argv.includes("--cases")){
   for(const {c,r,item,original} of all){
    const [t]=item.model.tasks
    assert.equal(item.key,r.key)
+   assert.notEqual(item.edge[0],m.exports.cases[c.id][r.j][0],r.key)
    assert.equal(item.model.tasks.length,1)
    assert.equal(t.start,"")
    assert.ok(t.answer&&t.hint&&t.why,r.key)
@@ -146,6 +147,10 @@ if(process.argv.includes("--cases")){
     assert.equal(t.evaluate("incomplete").ok,false,r.key)
    }
   }
+  for(const c of library){
+   const prompts=all.filter(x=>x.c.id===c.id).map(({item})=>item.edge[0])
+   assert.equal(new Set(prompts).size,10,c.id+" duplicate closing question")
+  }
   assert.equal(reports.size,27)
   assert.equal(pairs.size,6)
   assert.equal(decisions.size,23)
@@ -158,6 +163,43 @@ if(process.argv.includes("--cases")){
   }
   assert.equal(revisions.size,7)
   assert.equal(all.filter(({item})=>item.model.mode==="New brief").length,1100)
+ })
+ test("Field and web follow-ups select actual report values and game frames",async()=>{
+  let fields=0,web=0
+  for(const {c,r,item} of all){
+   const t=item.model.tasks[0],lab=t.spec.fieldLab,w=t.spec.webTest
+   const query=m.exports.observation(c.id,r.j)
+   if(!query)continue
+   assert.deepEqual(item.edge,query.edge)
+   assert.equal(query.edge.length,5)
+   assert.ok(query.edge.every(part=>part.trim()))
+   if(lab?.report){
+    assert.ok(lab.labels.includes(query.path[0]))
+    fields++
+    continue
+   }
+   assert.ok(w.revision)
+   const [index,...path]=query.path
+   const code=w.kind==="ts"?require("esbuild").transformSync(t.answer,{loader:"ts"}).code:t.answer
+   // Built-in reference programs only, never learner submissions.
+   const solve=new Function(code+"\nreturn solve")()
+   const input=structuredClone(w.inputs[index])
+   let value
+   if(w.kind==="game"){
+    let state=input.state
+    value=[]
+    for(const move of input.moves){
+     state=solve({...state,move})
+     value.push(state)
+    }
+   }else value=await solve(input)
+   for(const part of path)value=value[part]
+   const shown=typeof value==="boolean"?(value?"True":"False"):String(value)
+   assert.equal(item.edge[1],shown,c.id+" "+r.j)
+   web++
+  }
+  assert.equal(fields,100)
+  assert.equal(web,70)
  })
  test("Decision projects visit six different non-demo inputs and restore the next one after a reload",()=>{
   let projects=0
@@ -223,8 +265,18 @@ if(process.argv.includes("--cases")){
     assert.match((await run(t.answer.replace("test -s app","test -f app"))).error,/empty app/)
     assert.ok(!(await run(t.answer.replace("test -s app","[ -s app ]"))).error)
    }
+   if(s.owner){
+    const [prompt,answer]=item.edge
+    const replay=s.replay.find(([setup])=>prompt.includes(setup.trim()))
+    assert.ok(replay&&prompt.endsWith(t.answer))
+    const field=prompt.match(/^What is (\S+) after/)[1]
+    const column=["a","b","c","observed","shared","held","watch.expired()"].indexOf(field)
+    assert.notEqual(column,-1)
+    const {lifetime}=checkOwners(t.answer,{...s,replay:[replay]})
+    assert.equal(lifetime.at(-1).split(" ")[column],answer)
+   }
    if(s.fieldLab){
-    const tick=fieldRun(t.answer,{...s.fieldLab,cases:s.fieldLab.cases.slice(-1)}).view.find(row=>row.ms===875)
+    const tick=fieldRun(t.answer,{...s.fieldLab,cases:s.fieldLab.cases.slice(-1)}).view[s.predictionTick]
     assert.equal(tick.serial.length,2,r.key)
     assert.equal(String(tick.serial[0]),item.edge[1],r.key)
    }

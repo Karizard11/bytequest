@@ -10,6 +10,7 @@ import {interfaceRevision} from "./relay-interfaces"
 import {coreRevision} from "./relay-core"
 import {languageTask} from "./relay-languages"
 import {decisionTask} from "./relay-decisions"
+import {observation} from "./relay-observations"
 import {reportReading} from "./relay-readings"
 import {reportTask} from "./relay-python"
 
@@ -40,7 +41,7 @@ export function relayItem(c,r,previous){
  const revision=application?.task||webRevision(c,r.j,original)||coreRevision(c,r.j,original)
  const reading=report&&reportReading(c.id,r.j,report.spec.fieldLab.labels)
  const trace=decision&&decisionTrace(decision,previous)
- const edge=trace?.edge||application?.edge||pair?.edge||reading?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
+ const edge=trace?.edge||application?.edge||pair?.edge||reading?.edge||observation(c.id,r.j)?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
  const task=pair?{...original,caption:"Two-step preview · "+c.units[r.j].title,
   topic:pair.topic,answer:pair.answer,spec:pair.spec,
   hint:"Write down two proposed values. Start the second calculation from the first proposal. A read after either preview should still find the original value.",

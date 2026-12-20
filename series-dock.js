@@ -52,7 +52,7 @@ export function dockRevision(j){
   pieces.map(([name,dx,y,z,w,h,d,color],i)=>name+" · X "+(i===3?"fixed at 3":"boat plus "+dx)+", Y "+y+", Z "+z+" · scale "+[w,h,d].join(", ")+" · color "+hex(color)).join("\n")
  const local=Number(compute(samples.at(-1)).toFixed(4))
  return {topic,answer,hint,spec:{model:models[0],models,frames:samples},
-  edge:["For x = "+JSON.stringify(samples.at(-1))+", what is the hull centre X in world space?",String(local+shift),String(local),String(local-shift),"The local motion gives "+local+". Add the berth offset of "+shift+" after computing motion."]}
+  edge:["Local boat X is "+rule+". Apply a world offset of "+shift+". For x = "+JSON.stringify(samples.at(-1))+", what is the hull centre X in world space?",String(local+shift),String(local),String(local-shift),"The local motion gives "+local+". Add the berth offset of "+shift+" after computing motion."]}
 }
 export function dockSeries(c,j,k){
  const [idea,expr,compute,rule,...edge]=chapters[j],ids=groups[k]

@@ -27,7 +27,7 @@ for task in cases:
             assert "annotation" in error, (task["key"], version, error)
     if course == "pi":
         frames, _, _ = worker["_field_call"](lab, task["answer"], lab["cases"][-1])
-        tick = next(row for row in frames if row["ms"] == 875)
+        tick = frames[task["spec"]["predictionTick"]]
         assert len(tick["serial"]) == 2
         assert str(tick["serial"][0]) == task["edge"][1], (task["key"], tick)
     totals[course] += 1

@@ -16,11 +16,7 @@ Lesson seven brings back previous chapters in 110 paths. Across 50 paths, 442 ex
 
 **1,100 of 1,100 practice projects have a new brief.** Every chapter has a changed requirement in 110 of 110 paths. These optional rounds do not affect the course audit or lesson credit.
 
-**930 of 1,100 closing questions differ from the original chapter question.** This comparison checks the prompt text only. It does not measure difficulty or confirm that a learner can solve the exercise independently.
-
-The 170 reused prompts are in 17 paths. Review these next.
-
-`arch`, `ts`, `ds`, `algo`, `solid`, `patterns`, `systems`, `data`, `science`, `ml`, `solar`, `game`, `i2c`, `rs485`, `modbus`, `netplus`, `studio14`
+**1,100 of 1,100 closing questions differ from the original chapter question.** All closing prompts within a course are distinct in 110 of 110 paths. This comparison checks the prompt text only. It does not measure difficulty or confirm that a learner can solve the exercise independently.
 
 ## Prediction variety
 

@@ -570,3 +570,20 @@ The eight introductory language courses and Studios 28–32, 35 and 37–45 now 
 - There are 230 projects with six cases each after the opening example. Cases come from each program’s seven tested runs. The next input changes on the first committed prediction, including a missed prediction. Retrying or leaving a draft alone does not move it again. The input index is the only extra stored field. Restoring older saves starts at the first input.
 - All 1,380 input selections and their output pairs passed the Node tests. Chromium ran all 1,060 worker projects. Chromium and WebKit completed a mixed round and 109 individual courses, checked that the second run uses the next input, and exercised 1,100 narrow prediction panels including the expanded code. The full suite passed.
 - 930 closing questions now differ from the original chapter prompt. The 17 paths listed in the tracker still reuse the original question. Verify the next group against the actual returned fields and web function results.
+
+## Thirty-sixth delivery · Check the value the program produced
+
+The final 170 closing prompts now refer to the changed practice projects. All 110 paths have ten distinct prompts each, and every prompt differs from its original chapter question. Some paths teach the same material in different languages. The course tracker compares text within a course, so these figures measure the coverage of practice questions.
+
+- Data structures, algorithms, data analysis, science, ML, solar, I2C, RS485, Modbus and Network+ ask learners to trace an individual field or nested value. The questions specify the relevant observations. Some use a subset of the first run to keep the arithmetic manageable. The worker check follows the named field in the returned report, including list positions and rounded measurements.
+- Architecture, SOLID and Patterns compare a proposed change with the original policy. Systems tests expanded service capacity. TypeScript, game development and Studio 14 trace boundary values, movement and completion order. The Node tests execute all 70 revised functions, including TypeScript compilation and state changes across several moves.
+- Comparing only with the original lesson missed repeated prompts within five paths. Pi, Arduino and STM32 now specify the input and first report expression. Studio 12 specifies the local motion and offset. Studio 36 includes the setup and six operations and rotates through different ownership examples across chapters. Check every exercise with `node --test relay.test.cjs`, and run `python3 relay-instruments.py` with Matplotlib for the Pi and figure examples.
+- The full suite passed. All eight original audit results match the previous delivery. The new tests check prompts and example outcomes independently of those targets. A passing test can still miss an unclear explanation, a misleading distractor or a correct approach rejected by a limited simulator.
+
+### Next checkpoint
+
+Read local time before making changes. The planned Project Relay coverage work is complete. Keep progress generation, strict tests, both phone-width checks and a clean install of the source archive in the release checks.
+
+1. Inspect feedback after realistic failures across the 17 paths in `relay-observations.js`. Look for hints that give the answer directly, messages that mention an internal name instead of an observable problem and alternative valid solutions that fail the grader. Check the same behavior in the chapter project and practice.
+2. Revisit mixed practice. The 60 paths using written predictions in lesson seven may benefit from a short coding task where a suitable runtime exists. Choose at least 15 related paths and retain each earlier chapter’s actual skill.
+3. For the five-beginner playtest proposed in the review, start from a fresh profile. Observe a first lesson, a recovery from a mistake and an unaided change to the task. Ask learners what they expected before each run and what changed after feedback. Record the step where assistance became necessary. Repeat with another input after a break. These sessions have not been conducted.

@@ -186,6 +186,8 @@ The 17 dashboard paths using `series-python.js` reserve a fourth example for the
 
 In the eight language courses and Studios 28–32, 35 and 37–45, practice asks for a pair of output lines. Use **Trace your submitted code** after the code passes. Each committed prediction moves to another input when you next practise that project. Leaving before you choose an answer keeps the same input for your next attempt. The six inputs are part of the exercise checks.
 
+The field and web questions in `relay-observations.js` refer to a particular returned value. `node --test relay.test.cjs` checks all 70 web answers against JavaScript or compiled TypeScript and follows game state across moves. The 100 field answers are checked against the first Python run by `python3 workshop-check.py relay workers chromium`. Each path must have ten distinct closing prompts and each prompt must differ from the original question for its chapter. These checks do not change the eight course targets.
+
 ### Prediction checks
 
 Use `python3 prediction-check.py` after building. Append `webkit` for a second browser. Both runs cover 30 paths at phone width plus native focus and submit behavior. For the portable exercises run `python3 port-native.py --mode forecasts` with the SDKs above and `python3 prediction-java.py` with a JDK and Maven. The latter checks Java results and Maven profile selection in temporary projects. Maven may need to download the resources plugin on the first run.
