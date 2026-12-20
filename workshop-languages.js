@@ -165,7 +165,7 @@ export function languageExercise(id,j,stage){
  const start=stage===0?sample:stage===1?source([parts[0]]):stage===3?source(chosen.slice().reverse()):""
  const edgeRow=list?[k,1,k+2]:[k+1,k]
  return {l:{lang},spec:{replay},answer,start,debug,idea,sample,trace,
-  title:labels,topic:context+"\nThe lab adds the supplied declaration before each run. Write only the statements that display "+(ids.length>1?"these results in order, one per line":"this result")+".\n"+labels,
+  title:labels,topic:context+"\nByteQuest sets up the starting values for you. Print "+(ids.length>1?"these results in order, one per line":"this result")+".\n"+labels,
   prediction:project?null:[setup(exampleRow,list,form)+"\n"+sample,demo.calc(exampleRow),idea],
   edge:numbers(lang+" · "+a+" · "+setup(edgeRow,list,form)+" What is the "+parts[3].label+"?",parts[3].calc(edgeRow),idea)}
 }

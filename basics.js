@@ -93,7 +93,7 @@ a('Your first message','JavaScript gives a page behavior. A program is a sequenc
 a('Remember a value','A variable gives a value a name. Use const when the name should keep pointing to that value.',
 '~const~ declares the name. ~=~ assigns the value on the right.|Use the unquoted name to retrieve the stored text. A quoted name is ordinary text.',
 'const player = "@Mia@Sam@";\nconsole.log(player);',['Mia','player','const'],'JavaScript reads the value stored under player. Quoting the variable name would display the letters player.','Sam',
-'Store ~Forest~ in a constant called ~zone~. Display its value.','const zone = "";\n','const zone = "Forest";\nconsole.log(zone);',out('Forest','const\\s+zone[\\s\\S]*log\\(zone','Use the name zone in the log call.'))
+'Store ~Forest~ in a constant called ~zone~. Display its value.','const zone = "";\n','const zone = "Forest";\nconsole.log(zone);',out('Forest','\\bconst\\s+zone\\s*=[\\s\\S]*?\\blog\\s*\\(\\s*zone\\b','Use the name zone in the log call.'))
 a('Change a score','Some values change during play. Use let when a variable will receive a replacement value.',
 'Numbers have no quotes. ~score += 2~ adds 2 and stores the result back in score.|The update ~score -= 1~ takes away one point. Write ~let~ only when declaring the name. Later updates reuse it.',
 'let score = 5;\nscore += @2@4@;\nconsole.log(score);',['7','52','2'],'Both operands are numbers, so the plus sign adds them.',9,
@@ -101,11 +101,11 @@ a('Change a score','Some values change during play. Use let when a variable will
 a('Text and numbers','A form often provides text, even when someone types digits. JavaScript can join text or add numbers using the same plus sign.',
 '~"2" + 3~ joins characters to give 23. Convert numeric text before adding.|~Number(text)~ returns a number when the text describes one. The inner call runs first.',
 'const text = "@2@7@";\nconsole.log(Number(text) + 3);',['5','23','2'],'Number converts the text to 2 before addition.',10,
-'Convert ~price~ to a number and add a delivery fee of 5. Log the total.','const price = "10";\n','const price = "10";\nconsole.log(Number(price) + 5);',out(15,'Number\\(price','Convert the variable, then add 5 outside the Number call.'))
+'Convert ~price~ to a number and add a delivery fee of 5. Log the total.','const price = "10";\n','const price = "10";\nconsole.log(Number(price) + 5);',out(15,'\\bNumber\\s*\\(\\s*price\\s*\\)','Convert the variable, then add 5 outside the Number call.'))
 a('Build a sentence','A template literal builds text from ordinary words and values. Use it to keep the message readable.',
 'Backticks surround the whole template. A dollar sign followed by braces marks a calculation or variable.|JavaScript replaces each placeholder with its value. Normal quotation marks do not perform this substitution.',
 'const n = @3@6@;\nconsole.log(`Keys: ${n}`);',['Keys: 3','Keys: n','3'],'The label stays unchanged. The placeholder is replaced by the current count.','Keys: 6',
-'Use a template literal to display ~Hello, Kai!~ using the player name.','const player = "Kai";\n','const player = "Kai";\nconsole.log(`Hello, ${player}!`);',out('Hello, Kai!','\\$\\{player\\}','Place the variable inside a template placeholder.'))
+'Use a template literal to display ~Hello, Kai!~ using the player name.','const player = "Kai";\n','const player = "Kai";\nconsole.log(`Hello, ${player}!`);',out('Hello, Kai!','\\$\\{\\s*player\\s*\\}','Place the variable inside a template placeholder.'))
 a('Compare without surprises','A boolean is either true or false. Strict equality checks both the value and its type.',
 '~===~ compares two values. A single ~=~ assigns a value instead.|The number 3 and the string "3" have different types. Strict equality keeps them distinct.',
 'console.log(@"3"@3@ === 3);',['false','true','3'],'One side is text and the other is a number, even though both look like 3.','true',
@@ -113,11 +113,11 @@ a('Compare without surprises','A boolean is either true or false. Strict equalit
 a('Choose what happens','An if statement runs a block only when its condition is true. Use else for the alternative.',
 'Parentheses surround the condition. Braces enclose each block.|~>=~ includes equality. ~>~ means strictly above the threshold.',
 'const fuel = @2@3@;\nif (fuel >= 3) {\n  console.log("Fly");\n} else {\n  console.log("Wait");\n}',['Wait','Fly','Both'],'Two is below three, so execution enters the else block.','Fly',
-'Use if and else to log ~Pass~ for scores of 5 or higher and ~Retry~ for lower scores.','const score = 5;\n','const score = 5;\nif (score >= 5) {\n  console.log("Pass");\n} else {\n  console.log("Retry");\n}',out('Pass','if\\s*\\(score\\s*>=\\s*5[\\s\\S]*else','Test the exact boundary and keep both outcomes in separate blocks.'))
+'Use if and else to log ~Pass~ for scores of 5 or higher and ~Retry~ for lower scores.','const score = 5;\n','const score = 5;\nif (score >= 5) {\n  console.log("Pass");\n} else {\n  console.log("Retry");\n}',out('Pass','\\bif\\s*\\(\\s*(?:score\\s*>=\\s*5|5\\s*<=\\s*score|score\\s*<\\s*5|5\\s*>\\s*score)\\s*\\)[\\s\\S]*?\\belse\\b','Test the exact boundary and keep both outcomes in separate blocks.'))
 a('Arrays','An array stores several values in order. You can find an item by its index or count all items with length.',
 'Brackets create an array. Index 0 refers to its first element.|~push~ appends an item. A const array can change its contents while the name keeps referring to that same array.',
 'const pack = ["map"];\npack.push("key");\nconsole.log(pack[@0@1@]);',['map','key','2'],'Appending key leaves map at index 0. The new item has index 1.','key',
-'Push ~gem~ onto the array. Log the new length.','const bag = ["rope", "torch"];\n','const bag = ["rope", "torch"];\nbag.push("gem");\nconsole.log(bag.length);',out(3,'bag\\.push\\([\'"]gem[\\s\\S]*bag\\.length','Use .push to add an item and .length to read the size.'))
+'Push ~gem~ onto the array. Log the new length.','const bag = ["rope", "torch"];\n','const bag = ["rope", "torch"];\nbag.push("gem");\nconsole.log(bag.length);',out(3,'\\bbag\\s*\\.\\s*push\\s*\\(\\s*([\\x27"\\x60])gem\\1\\s*\\)[\\s\\S]*?\\bbag\\s*\\.\\s*length\\b','Use .push to add an item and .length to read the size.'))
 a('Objects and properties','Use an object to keep related information together. Each property has a name and a value.',
 'Inside braces, a colon pairs a property name with its value. Commas separate properties.|A dot reads a named property. An unknown property gives undefined.',
 'const bot = {name: "Pip", fuel: 8};\nconsole.log(bot.@name@fuel@);',['Pip','name','8'],'The property name is the lookup key and Pip is its stored value.',8,
@@ -125,7 +125,7 @@ a('Objects and properties','Use an object to keep related information together. 
 a('Repeat with for…of','A loop lets the same instructions handle each item in an array. Keep any running total outside the loop.',
 'Each pass assigns the next item to ~n~. The braces define what repeats.|The final log is outside the braces. It runs once after all the values have been added.',
 'let total = 0;\nfor (const n of [2, @4@7@]) {\n  total += n;\n}\nconsole.log(total);',['6','4','2 then 6'],'The running total becomes 2 and then 6. Only 6 is logged.',9,
-'Add every price using for…of. Log the combined cost once.','const prices = [8, 3, 1];\nlet sum = 0;\n','const prices = [8, 3, 1];\nlet sum = 0;\nfor (const price of prices) {\n  sum += price;\n}\nconsole.log(sum);',out(12,'of prices','Put the addition inside the loop and log after the closing brace.'))
+'Add every price using for…of. Log the combined cost once.','const prices = [8, 3, 1];\nlet sum = 0;\n','const prices = [8, 3, 1];\nlet sum = 0;\nfor (const price of prices) {\n  sum += price;\n}\nconsole.log(sum);',out(12,'\\bof\\s+prices\\b','Put the addition inside the loop and log after the closing brace.'))
 a('Functions and return','A function is a named block you can call with different inputs. The parameter is a local name for the input.',
 '~function~ defines the operation. The body runs when you call it using parentheses.|~return~ hands a result back to the caller. Logging a value displays it but does not return it.',
 'function triple(n) {\n  return n * 3;\n}\nconsole.log(triple(@2@4@));',['6','2','undefined'],'The call supplies 2. The function sends 6 to the outer log.',12,

@@ -1,0 +1,78 @@
+"""Run against the rebuilt offline page with bundled Playwright browsers."""
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
+
+def verify(page):
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
+    page.set_default_timeout(9000)
+    page.goto(url,timeout=90000)
+    page.wait_for_selector("#predict")
+    click=page.click
+    read=page.inner_text
+    def run(code):
+        click("#editor26 .cm-content")
+        page.keyboard.press("ControlOrMeta+a")
+        page.keyboard.insert_text(code)
+        click("#check26")
+        page.wait_for_selector("#check26:enabled")
+        page.wait_for_selector("#feedback26 .tip13")
+    def record():
+        return page.evaluate("JSON.parse(localStorage.getItem('bytequest.save.v1'))?.voyage?.learning")
+    click("#outline")
+    click('[data-pos26="3"]')
+    click("#guidebook")
+    assert "Variable" in read("#content")
+    click("#close")
+    click("#try26")
+    click('[data-choice26="2"]')
+    click("#continue26")
+    before=record()
+    assert "½ XP" in read("#hint26")
+    click("#nudge26")
+    assert read("#hintText26") and before==record()
+    run('print("welcome")\nprint("Aboard")')
+    assert "Yours" in read("#feedback26") and "Goal" in read("#feedback26")
+    run('name="Bay"\nprint(Name)')
+    assert "Capitalization" in read("#feedback26"), read("#feedback26")
+    assert page.locator("#editor26 .error13").count()
+    click("#fix13")
+    page.wait_for_function("document.querySelector('#editor26').contains(document.activeElement)")
+    run("print(Welcome)")
+    assert "quotes" in read("#feedback26")
+    assert page.locator("#feedback26 .engine13").count()
+    click("#hint26")
+    assert "Guided credit" in read("#hint26")
+    click("#hint26")
+    assert "Welcome" in read("#hintText26")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    click("#courses")
+    click("#paths")
+    click('[data-path="1"]')
+    click('[data-visit="50"]')
+    click('[data-pos26="0"]')
+    click('#teach26 .first11 button:nth-child(2)')
+    assert "route" in read("#teach26 .first11 output")
+    click("#guidebook")
+    assert "Branch" in read("#content")
+    click("#close")
+    assert not errors,errors
+
+with sync_playwright() as pw:
+    for engine in sys.argv[1:] or ["chromium","webkit"]:
+        browser=getattr(pw,engine).launch()
+        for width in [390,1280]:
+            page=browser.new_page(viewport={"width":width,"height":844},offline=engine=="chromium",reduced_motion="reduce")
+            try:
+                verify(page)
+                print(engine,width,"passed",flush=True)
+            except Exception:
+                print(page.inner_text("body")[-700:])
+                raise
+            finally:
+                page.context.close()
+        browser.close()

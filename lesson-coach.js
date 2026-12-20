@@ -110,7 +110,7 @@ export function lessonCoach({course,index,ed,fmt,icon,gridHTML}){
  },review(){go(1,'next13')},completed(){if(page===labels.length-1)el('next13').textContent='Run your version'}}
 }
 
-function difference(actual,expected){
+export function difference(actual,expected){
  const a=Array.from(String(actual)),b=Array.from(String(expected))
  let at=0
  while(at<a.length&&at<b.length&&a[at]===b[at])at++
@@ -119,8 +119,8 @@ function difference(actual,expected){
  const caseOnly=a[at]&&b[at]&&a[at].toLowerCase()===b[at].toLowerCase()
  return '<div class="diff13"><strong>'+(caseOnly?'Check the capital letter':'First difference at character '+(at+1))+'</strong>'+row(a,'Yours')+row(b,'Goal')+'</div>'
 }
-export function feedbackCoach({l,step,ed,res,code,spec,fallback}){
- const node=el('feedback'),error=String(res.error),expected=spec?.output
+export function feedbackCoach({l,step,ed,res,code,spec,fallback,target}){
+ const node=target||el('feedback'),error=String(res.error),expected=spec?.output
  const hello={Python:'print("Hello")',JavaScript:'console.log("Hello")',Ruby:'puts "Hello"',PHP:'echo "Hello";',Go:'fmt.Println("Hello")',Lua:'print("Hello")',Rust:'println!("Hello");'}
  let n=Number(error.match(/(?:\bline\s+|eval:|mission\.(?:php|lua):)(\d+)/i)?.[1])
  const name=error.match(/(?:name ['"\x60]|Unknown name |Undefined (?:constant|variable) ["$]?|undefined local variable or method \x60)(\w+)/i)?.[1]||error.match(/(?:ReferenceError:\s*)?(\w+) is not defined/)?.[1]
@@ -143,7 +143,10 @@ export function feedbackCoach({l,step,ed,res,code,spec,fallback}){
   const candidate=code.match(/\b[A-Za-z_]\w*/g)?.find(k=>k!==name&&k.toLowerCase()===name.toLowerCase())
   tip=candidate?'Compare '+name+' with '+candidate+'. Capitalization changes the name.':'Is '+name+' a message or a variable? Put text inside quotes. Give a variable a value before you read it.'
   if(!n)n=lines.findIndex(line=>line.includes(name))+1
- }else if(/unterminated|EOL while scanning|bad token|unexpected end|unexpected EOF|was never closed|incomplete input|invalid string/i.test(error)){
+ }else if((spec?.rows||spec?.fieldLab||spec?.webTest)&&/\b(?:print|console\.log)\s*\(/.test(code)&&!/\breturn\b/.test(code)&&['Python','JavaScript','TypeScript'].includes(l.lang)){
+  tip='Printing puts text on screen. This check calls your function and uses the value it sends back. Use return inside the function.'
+  n=lines.findIndex(line=>/\b(?:print|console\.log)\s*\(/.test(line))+1
+ }else if(/unterminated|EOL while scanning|bad token|unexpected end|unexpected EOF|unclosed|was never closed|incomplete input|invalid string/i.test(error)){
   tip='Check the end of the line. Close each quote, then each open bracket.'
   n=n||lines.length
  }else if(/moved/.test(error)&&l.lang==='Rust'){
@@ -157,8 +160,8 @@ export function feedbackCoach({l,step,ed,res,code,spec,fallback}){
   if(failed)detail='<div class="case13">Start with this failing call<pre>'+esc(failed.slice(2))+'</pre></div>'
  }else if(expected!=null&&res.output!=null&&res.output!==String(expected)&&/expected|got |display|output/i.test(error)){
   detail=difference(res.output,expected)
-  if(res.output.toLowerCase()===String(expected).toLowerCase())tip='The letters match. Change the highlighted letter to the same case as the goal.'
-  else if(res.output.replace(/\s/g,'')===String(expected).replace(/\s/g,''))tip='Check spaces and line breaks. The highlighted position is where the spacing first changes.'
+  if(String(res.output).toLowerCase()===String(expected).toLowerCase())tip='The letters match. Change the highlighted letter to the same case as the goal.'
+  else if(String(res.output).replace(/\s/g,'')===String(expected).replace(/\s/g,''))tip='Check spaces and line breaks. The highlighted position is where the spacing first changes.'
   else if(!res.output&&hello[l.lang])tip='The program finished without displaying anything. Use an output instruction such as '+hello[l.lang]+'.'
   else if(res.output===l.old&&step===1)tip='You are still displaying the original value. Look for '+l.old+' in the line that supplies the output.'
  }
@@ -175,6 +178,10 @@ export function feedbackCoach({l,step,ed,res,code,spec,fallback}){
  }
  const extra=document.createElement('details')
  extra.className='engine13';extra.innerHTML='<summary>Runner message</summary><pre>'+esc(error)+'</pre>'
+ if(target){
+  if(error!==tip)node.append(extra)
+  return
+ }
  if(error.startsWith('Encapsulation:')||error===tip)return
  if(!detail&&error.length<135&&!/bad input/i.test(error))node.insertAdjacentHTML('afterbegin','<strong>'+esc(error)+'</strong>')
  else node.append(extra)

@@ -182,6 +182,11 @@ export function workflowExercise(c,j,k){
   if(k===1)guide.trace+=" Keep only approved fields. For example, a public name and a private note leave one public field."
   if(k===2)guide.trace+=" A missing field marked unknown still needs review. Only complete records can proceed automatically."
  }
+ if(id==="workai"&&k===9){
+  guide.idea="A passenger needs the route, departure time, gate and current status. Keep the record ID so staff can check the source."
+  guide.sample="Bay · 10:30 · Gate 2 · Delayed · Record B17"
+  guide.trace="This notice fits on one line. A staff email or a customer name would add private information that passengers do not need."
+ }
  if(k===7&&!draft){
   const candidate=task.answer.split("\n")
   task.start=id==="workai"?task.answer+" · Dana@demo.invalid":id==="skillai"?task.answer.replace("Mark missing values as unknown. Never invent times.","Assume every route departs at noon."):candidate.slice(0,-1).join("\n")

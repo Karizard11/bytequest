@@ -41,10 +41,58 @@ const terms=`\\bprint\\(|print|Display a value on the screen. Python evaluates w
  return [new RegExp(pattern),term,def,sample]
 })
 import {languageTerms} from './language-terms'
-export function references(l){
+function matched(l){
  const glossary=languageTerms(l)
  if(glossary)return glossary
  if(l.lang==='CSS')return [['Selector','The part before the braces chooses which elements get this rule. A leading dot matches a class. Inspect the supplied page with View HTML.','.bar { display: flex; }'],['Declaration','A property names what changes. A value chooses its setting. Check spelling and units when a rule appears to do nothing.','padding: 8px;'],['Computed style','The browser combines your rules, inherited values and its defaults. The lab checks the resulting appearance through these computed values.','1em at 16px font size → 16px']]
  const source=l.example+'\n'+l.answer
  return terms.filter(([re,term])=>re.test(source)&&(term!=='Elements and attributes'||l.view)&&(term!=='Pattern'||l.lang==='JavaScript')&&(term!=='Type'||l.lang==='TypeScript')&&(term!=='Parameter'||!l.view||l.lang==='React'||l.lang==='JavaScript')).map(x=>x.slice(1)).reverse().slice(0,7)
+}
+
+const common=[
+ ["Input","A value your program receives. A name typed into a form is one example.","Enter Jo → the program receives Jo"],
+ ["Output","The result you can see or use after a step runs.","2 + 3 → 5"],
+ ["Syntax","The rules for writing an instruction so the computer can read it.","An opening parenthesis ( needs a closing )"]
+]
+const languages={
+ Python:[
+  ["Variable","A name for a value. When the value changes, the name still works.","seats = 4"],
+  ["String","Text inside quotes. Even digits can be stored as text.",'"12" is text. 12 is a number.'],
+  ["Argument","The value you give a function when you call it.","In print(7), the argument is 7."],
+  ["Tuple","Values kept together in a fixed order. You can read the items but cannot replace one in place.",'point = (2, 5)'],
+  ["Unpacking","Give several values names in one step. Names receive values in order.","x, y = (2, 5) gives x the value 2."],
+  ["Index","A position in a sequence. Python starts counting positions at zero.",'["A", "B"][0] → "A"']
+ ],
+ JavaScript:[
+  ["Boolean","A value with two possibilities, true or false.","3 > 1 → true"],
+  ["Variable","A name you can use to read a stored value.","let seats = 4"],
+  ["String","Text between matching quotes.",'const port = "Bay"'],
+  ["DOM","The browser keeps a tree of the elements on your page. JavaScript can read and change this tree.",'document.querySelector("h1")'],
+  ["Index","A position in an array. The first position is zero.","[7, 2][0] → 7"]
+ ],
+ HTML:[
+  ["Element","One part of a page, such as a heading.","<h1>Welcome</h1>"],
+  ["Attribute","Extra information in the opening tag, such as the destination of a link.",'<a href="map.html">Map</a>']
+ ],
+ SQL:[
+  ["Table","A collection of records. Each row is one record and each column holds one kind of fact.","SELECT name FROM pilots"],
+  ["Primary key","A value that identifies one row even if two people have the same name.","id INTEGER PRIMARY KEY"],
+  ["Filter","A condition that decides which rows to keep.","WHERE seats > 0"]
+ ],
+ Shell:[
+  ["Directory","A folder. Two dots mean the folder one level up.","cd .."],
+  ["Standard output (stdout)","The normal text a command produces. You can pass it on to another command.","echo Hello"],
+  ["Exit code","A number telling the shell how the last command finished. Zero usually means success.",'echo "$?"'],
+  ["Pipe","Send the output of one command to the next.","cat notes | wc -l"]
+ ],
+ Git:[
+  ["Commit","A saved snapshot of the changes you selected, with a message about the change.",'git commit -m "Correct the fare"'],
+  ["Branch","A name for a line of work. You can try a change separately from the main version.","git branch draft"],
+  ["Staging area","Your selection for the next commit. Adding a file takes a copy of its current contents.","git add notes.txt"],
+  ["Working tree","The files you can edit right now. Check how they differ from saved work.","git status"]
+ ]
+}
+export function references(l){
+ const rows=[...matched(l),...(languages[l.lang]||[]),...common]
+ return rows.filter(([name],i)=>rows.findIndex(([key])=>key===name)===i)
 }

@@ -254,7 +254,7 @@ add('sre',[
  ['confirmed and complete','Try a booking with a confirmation number but no departure time. Only one condition passes. The passenger still lacks information for the trip.']
 ])
 add('workai',[
- ['Add five ticket prices with a calculator.','Five tickets costing 2 each give 10 every time. A calculation lets you check that answer directly.'],
+ ['Bay · 10:30 · Gate 2 · Delayed · Record B17','Check the route, time, gate, status and record ID against the source before publishing. Leave out personal details.'],
  ['Suggest three friendly greetings.','“Welcome aboard” and “Good morning” could both work. A person can choose the tone. Returning exact change has only one correct amount.']
 ])
 add('promptai',[

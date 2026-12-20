@@ -1,3 +1,6 @@
+import {feedbackCoach,lessonFocus} from "./lesson-coach"
+import {firstStep,firstDemo} from "./first-steps"
+import {studyGuide,nudgeFor,stepHint} from "./workshop-coach"
 import {relayEvent,relayPrediction} from "./project-relay"
 import {hasInputs,inputPanel} from './workshop-view'
 import {fieldPanel,fieldResult} from './field-view'
@@ -211,7 +214,7 @@ export function workshop({
   mount(`<div class="lab26 ${c.ai || tasks.some(t=>t.lab) ? "ai27" : ""}" style="--accent:${c.color}">
   <div class="rail"><button id="outline" class="subtle">${icon(c.icon, c.color)} ${esc(c.name)} ${icon("chevron-down")}</button>
   <div class="pager11"><button id="prev11" aria-label="Previous lesson" ${p===begin ? "disabled" : ""}>${icon("chevron-left")}</button><span>${label13(c,p)}</span><button id="next11" aria-label="Next lesson" ${p === endPos-1 ? "disabled" : ""}>${icon("chevron-right")}</button></div>
-  <div class="stretch"></div><span id="progress26"></span></div>
+  <div class="stretch"></div><span id="progress26"></span><button type="button" id="guidebook" class="subtle">Guide</button></div>
   <div class="grid26"><div><div id="viewport"></div><section class="card brief26">
    <div class="overline">${icon("compass")} Module ${r.j + 1} · ${esc(u.title)}</div>
    <div id="overview26"><h1>${esc(r.title)}</h1><p>${esc(model.lead)}</p></div>
@@ -222,6 +225,7 @@ export function workshop({
   </section></div>
   <section class="card task26"><div id="steps26"></div><div id="challenge26"></div><div id="feedback26" role="status" aria-live="polite"></div><div id="actions26"></div></section>
   </div></div>`);
+  $("guidebook").onclick=()=>studyGuide(open,esc,c,tasks[i],prepareGuide(c,r,{...model,tasks},i))
   $("outline").onclick = review ? review.home : () => outline(c,!!r.optional);
   if(review){
     $("outline").textContent=relay?"‹ Back to course":"‹ Courses";
@@ -325,6 +329,8 @@ export function workshop({
       '<div class="variants26"></div>'+
       (edge?'<p class="projectStars"><b>Three project stars</b> · Pass the checks, finish without opening the solution and predict an edge case after submission. Hints are welcome.</p>':'')+
       '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':model.mode==='Mini-project'?'Start the project':model.mode==='Debug'?'Debug the program':'Try the activity')+icon("arrow-right")+'</button>';
+    const intro=p===0&&i===0&&["linux","gitops101"].includes(c.id)&&firstStep(c.id)
+    if(intro)firstDemo(root.querySelector(".demoBox26"),intro)
     orient(root,c,r,library,show)
     if(!r.depth)connectLesson(root,c,r)
     if(r.kind==='Shared'){
@@ -477,8 +483,8 @@ export function workshop({
       host.innerHTML = `<h2>${esc(clean(t.caption))}</h2><p class="${r.foundation?.series||t.spec?.workshopId||t.spec?.fieldLab||t.lab?'fieldInstructions':''}">${esc(clean(t.lab ? t.source : t.topic))}</p>${repairs}${expected != null ? "<pre>Target  ·  " + esc(expected) + "</pre>" : ""}
     <div id="tune27"></div><div class="bar26"><span>${esc(t.file || t.l?.lang || "Repair")}</span><span id="pos26"></span></div>
     <div id="editor26"></div><p class="note26">${hint}</p>
-    <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="hint26">Hint</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
-    <div id="hintText26"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
+    <div class="tools26"><button class="subtle" id="reset26">${icon("rotate-ccw")} Reset</button><button class="subtle" id="nudge26" aria-controls="hintText26">Nudge · Free</button><button class="subtle" id="hint26" aria-controls="hintText26">Hint · ½ XP</button><button id="check26" class="primary">${icon("play")} ${t.l ? "Run code" : "Check answer"}</button></div>
+    <div id="hintText26" aria-live="polite"></div><div id="previewPane"></div><pre hidden id="result26"></pre><button id="replay26" class="link" hidden></button>`;
       if(t.reproduce){
         const note=document.createElement("p");
         note.className="note26";
@@ -568,6 +574,7 @@ export function workshop({
         run,
         $("editor26"),
         $("pos26"),
+        lessonFocus,
       );
       if (t.lab) {
         placePreview();
@@ -588,8 +595,17 @@ export function workshop({
           feedback("Starting text restored.");
         }
       };
-      let hints = 0;
+      const hintLabel=relay?"Hint · Supported":review?"Hint · Review tomorrow":"Hint · ½ XP"
+      $("hint26").textContent=hintLabel
+      let hints = 0
+      $("nudge26").onclick=()=>{
+        if(busy)return
+        $("hintText26").textContent=nudgeFor(t)
+        if(hints===2)hints=0
+        $("hint26").textContent=hints?"Solution · Guided credit":hintLabel
+      }
       $("hint26").onclick = () => {
+        if(busy)return
         hints = (hints + 1) % 3;
         if (hints === 1) logAttempt("hint");
         if (hints === 2) assist();
@@ -597,12 +613,12 @@ export function workshop({
           hints === 2
             ? "<p>One possible solution</p><pre>" + esc((t.spec?.inputs?t.spec.inputs[0][0]+"\n":"")+t.answer) + "</pre>"
             : hints === 1
-              ? "<p>" + esc(clean(t.hint || (t.spec?.inputs?t.guide.idea:t.why))) + "</p>"
+              ? "<p>" + esc(clean(stepHint(t,model.lead))) + "</p>"
               : "";
         if(hints===1&&t.scaffold){
           $("hintText26").insertAdjacentHTML("beforeend","<p>Partial example · This draft still fails a check. Use it to plan the missing step.</p><pre>"+esc(t.scaffold)+"</pre>");
         }
-        $("hint26").textContent = ["Hint", "Show solution", "Hide"][hints];
+        $("hint26").textContent = [hintLabel, "Solution · Guided credit", "Hide solution"][hints];
       };
     }
   }
@@ -631,7 +647,7 @@ export function workshop({
     if(!preview && edge && i===tasks.length-1) spec=projectSpec(spec,edge);
     if (src.length > 16000)
       return feedback("Shorten the draft to 16,000 characters or fewer before checking it.");
-    let error = "", binding;
+    let error = "", binding, result;
     if (src.includes("___") && t.start.includes("___") && src === t.start) {
       feedback("The blank is a placeholder. Replace ___ with your idea, then try again.");
       return;
@@ -655,6 +671,7 @@ export function workshop({
         job = executeLesson($("previewPane"), t.l, program, spec);
         const res = await job.result;
         if (closed) return;
+        result=res
         error = res.error || "";
         if(t.spec.fieldLab)fieldResult($("previewPane"),res,t.spec.fieldLab);
         if(t.spec.ops)operationsResult($("previewPane"),res);
@@ -732,7 +749,14 @@ export function workshop({
       }
       const attempt=logAttempt(t.file==="Prediction.txt"?"wrong":"error");
       tone(230, 0.08);
-      feedback(error+(!review && attempt.misses>=2?"\nSaved for practice in Repair Dock.":""));
+      const dock=!review&&attempt.misses>=2?"\nSaved for practice in Repair Dock.":""
+      if(t.l&&result&&!t.lab){
+        feedback("")
+        const detail=error.split("\n")
+        const fallback=detail.length>1&&detail.at(-1).length>15?detail.at(-1):error
+        feedbackCoach({l:t.l,step:2,ed,res:result,code:src,spec,fallback,target:$("feedback26")})
+        if(dock)$("feedback26").append(dock)
+      }else feedback(error+dock)
       if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
       return;
     }
@@ -760,7 +784,7 @@ export function workshop({
         .querySelectorAll("button")
         .forEach((b) => (b.disabled = true));
       if(t.spec?.stdin)$("trial26").disabled=$("replies26").disabled=true;
-      $("hint26").disabled = true;
+      $("hint26").disabled = $("nudge26").disabled = true;
       ed.contentDOM.setAttribute("contenteditable", "false");
       $("check26").disabled = true;
       $("reset26").disabled = true;

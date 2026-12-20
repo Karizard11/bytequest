@@ -33,6 +33,7 @@ function dashboard(v,xp,full) {
     <h3>This week · 3 crystals each</h3>
     <div class="questList"><span>Repair three bugs without solutions</span><b>${s.bugs} / 3</b>
     <span>Finish a chapter project without a solution</span><b>${s.project?"✓ Done":"0 / 1"}</b></div>
+    <details class="review"><summary>How XP works</summary><p>Debugging code and using a free nudge keep full credit. A missed prediction, a missed choice or a step hint earns half credit for that task. Opening a solution earns one fifth. Workshops average task scores and round to whole XP. Replays give you practice without awarding the same XP again.</p></details>
     <p>Quests reset on Monday. Your first independent Repair Dock answer each day earns 15 XP.</p>
     <h3>Editor colours</h3>
     <div class="rewardOptions">${themes.map((t,i)=>{

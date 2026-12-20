@@ -37,7 +37,7 @@ function objective(c,r,u,plan){
  }
  if(r.kind==='Stress test')return 'You can check how '+unit+' behaves in this case — '+u.edge+'.'
  if(r.kind==='Recall' && !c.ai)return 'You can use a technique from “'+c.units[r.j<3?Math.max(0,r.j-1):r.j-3].title+'” to solve a new task in '+unit+'.'
- if(r.kind==='Trace')return 'You can predict the result of the example in '+unit+' and verify it after changing one value.'
+ if(r.kind==='Trace')return 'Predict the first line of output for '+unit+'. Change one starting number and check your prediction.'
  if(r.kind==='Build')return 'You can combine the chapter examples into a working solution for '+unit+' and check its result.'
  if(c.ai && u.facts && r.k<3)return 'You can recognise '+u.facts[r.k][0]+' in a new example and explain its role in '+unit+'.'
  if(r.info && r.info[0].length<85)return 'You can explain what “'+r.info[0]+'” does and when to use it in '+unit+'.'
@@ -51,9 +51,24 @@ function objective(c,r,u,plan){
  }
  const step=model.tasks[0]
  const sample=step.guide?.sample
+ const objectives={
+  "Read a file before it closes":"Decide which lines must run while the file is open and what you can still use after it closes.",
+  "Wrap a function with a decorator":"Trace the extra work a wrapper does before and after calling the original function.",
+  "Test design · Generator expressions":"Choose a test that checks when a generator produces its next value.",
+  "Test design · Project · Reading report":"Choose a test that would catch a wrong total in a report of readings.",
+  "Give a form a usable label":"Match a label to the input it names and check what happens when you click the label.",
+  "Let the browser submit a form":"Identify the names and values the browser sends when you submit the form.",
+  "Fit a card inside its column":"Calculate how padding and borders affect the space a card takes up.",
+  "Choose grid tracks that can shrink":"Choose a column rule that lets long content fit a narrow screen.",
+  "Count unmatched rows correctly":"Count matches while keeping rows that have no partner in the other table.",
+  "Find groups after aggregation":"Use HAVING to keep only groups that meet the required total.",
+  "Record a delivery":"Trace which values change when a delivery is recorded.",
+  "Trace the first version of Rover launch log":"Follow each calculation and check the order of the lines in the launch log."
+ }
+ if(Object.hasOwn(objectives,r.title))return objectives[r.title]
  const focus=sample && sample.length<=70 && !sample.includes('\n') ? '“'+sample+'”' : 'the example in “'+(step.guide?.title||r.title)+'”'
  if(r.kind==='Checkpoint'||r.kind==='Capstone')return 'You can justify a decision about '+focus+' and verify the result in '+unit+'.'
- return 'You can explain how '+focus+' contributes to '+unit+' and identify a change that would affect the result.'
+ return 'Change one input in '+focus+' and predict which part of the result will change.'
 }
 
 // Compile one index for search, saves, the phone chapter chooser and the audit.
@@ -112,6 +127,8 @@ export function organise(library,plan){
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){
   for(const r of c.lessons){
+   if(/^[a-z]/.test(r.title)&&!/^[\w.]+\(|^(?:git|npm|cd|ls|echo|grep|cat|pwd|mkdir|cp|rm|for|if|while|const|let|def)\b/.test(r.title))
+    r.title=r.title[0].toUpperCase()+r.title.slice(1)
    const refs=[]
    const link=(course,p,reason)=>{
     const prev=course.lessons[p]

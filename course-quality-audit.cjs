@@ -4,7 +4,7 @@
 // Targets are described in COURSE_REVIEW.md, section "Quality gates".
 const {buildSync} = require("esbuild");
 const bundle = buildSync({
-  stdin: {contents: "export * from './paths26';export * from './choice-feedback'", resolveDir: process.cwd()},
+  stdin: {contents: "export * from './paths26';export * from './choice-feedback';export * from './teaching'", resolveDir: process.cwd()},
   platform: "node", bundle: true, write: false,
 }).outputFiles[0].text;
 const target = {exports: {}};
@@ -14,6 +14,10 @@ const {library, plan, choiceHint, givesAnswer} = target.exports;
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, "").split("=")));
 const strict = new Set((args.strict || "").split(",").filter(Boolean));
 const only = args.course;
+if("pedagogy" in args||"strict-pedagogy" in args){
+  require("./pedagogy-audit.cjs").report(target.exports,args)
+  return
+}
 
 const MATCHING = /^(What does this example show|Which example (fits this requirement|illustrates)|Choose a change for|Choose the matching term|Which idea fits this description)/;
 const gates = {

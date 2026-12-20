@@ -250,6 +250,10 @@ function decision(course,n=0){
 }
 
  const paths=[
+ ['Zero to developer','Write your first program, save your work with Git, then build a page and connect it to data.',[0,49,50,2,3,1,8]],
+ ['DevOps & cloud','Use a terminal, track changes and practise shipping and monitoring a service.',[49,50,51,52,53,54]],
+ ['Data & AI','Use Python to clean data, explore a model and test how it behaves on new examples.',[0,22,25,26,104,109]],
+ ['Computer science foundations','Start with Python. Explore how programs store information, search for a match and organise work.',[0,17,18,21]],
  ['First program','Start with Python. Learn how objects, data structures and algorithms fit together.',[0,16,17,18]],
  ['Web apps','Build a page, make it interactive, then add type checking and components.',[2,3,1,4,15,5,30]],
  ['Backend & data','Start with the language and runtime. Practice queries, design storage and model a service.',[1,6,7,8,9,21]],
@@ -268,7 +272,7 @@ function decision(course,n=0){
   const [,desc,ids]=paths[i]
   open('<div class="overline">'+icon('route')+' Learning paths</div><h2>What do you want to build?</h2><div class="pathTabs">'+paths.map(([name],j)=>'<button data-path="'+j+'" class="'+(i===j?'selected':'')+'">'+name+'</button>').join('')+'</div><p>'+desc+'</p><div class="optionsReview">'+ids.map((ci,j)=>{const ch=library[ci];return '<button class="option" data-visit="'+ci+'"><span class="num">'+num(j)+'</span>'+icon(ch.icon,ch.color)+ch.name+'<div class="stretch"></div>'+done(ch)+' / '+ch.mainCount+'</button>'}).join('')+'</div>')
   document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>showPath(+b.dataset.path))
-  document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>outline(courses[+b.dataset.visit]))
+  document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>outline(library[+b.dataset.visit]))
  }
  function program(){
   const source=extension[l.lang]?programText(l.lang,ed.state.doc.toString()):wholeProgram(l.lang,ed.state.doc.toString(),step===2?l.test:null)
@@ -371,12 +375,11 @@ function decision(course,n=0){
   $('courseExtras').append(newer)
   nav.commit('home')
   $('begin').onclick=()=>capstone>=0?buildRoom(chosen.ci,capstone):show26(chosen.ci,i)
-  $('how').onclick=()=>open(`<div class="eyebrow">${icon('compass')} Getting started</div><h2>Guide Byte to the portal</h2>
-  <p>A program is a list of instructions for a computer. The editor is where you write them. The glowing line shows where you’ll type.</p>
-  <h3>1 · Learn</h3><p>Read the example and guess what it does. Select an answer to run it. You can change your mind and experiment as often as you want.</p>
-  <h3>2 · Practice</h3><p>Type over the selected part, then press Run. The panel below the editor shows what happened.</p>
-  <h3>3 · Mission</h3><p>Use the idea in your own code. Each successful stage earns one crystal. All three open the portal and earn up to 40 XP. A missed prediction, a missed choice or a hint earns half credit for that task, rounded to whole XP. Workshops average the scores across their tasks. Revealing a solution earns one fifth. Debugging your own code keeps full credit. Replays never award extra XP. Your work saves on this device.</p>
-  <h3>Follow a learning path</h3><p>Each module adds guided exercises, tests and a checkpoint. The first 100 lessons include a capstone every 20 lessons. Choose a specialisation for five portfolio stages. Optional practice has its own progress. Your projects build on each other. Open the course outline to revisit a build. Run code uses the lesson runner. The DevOps labs simulate work offline. Use Hint before Reference if you want to try solving a problem yourself.</p><h3>Where should I start?</h3><p>Use Guide to look up new words. In function missions, Compare test cases shows how inputs change the result. Choose Learning paths to see suggested sequences. Try Python for programming, or HTML then CSS to build pages. Learn JavaScript before Frontend, React or Node.js. Take Backend after Node.js. For data modeling, start with SQL and then Database Design. Architecture and Software Testing use JavaScript. Choose Design review in any of the four software design courses to practice decisions. C#, C++ and Java have individual practice labs. Learn JavaScript before TypeScript. Arcade has extra puzzles and object-oriented challenges.</p>`)
+  $('how').onclick=()=>open(`<div class="eyebrow">${icon('compass')} Getting started</div><h2>Start with one small change</h2>
+  <ol><li><p>Read the example. A program is a list of instructions. What do you think the computer will do first?</p></li>
+  <li><p>Try changing a word or a number in the editor. Run the code and see what changed. Fixing mistakes in your code costs no XP.</p></li>
+  <li><p>Open Guide to look up a word. In a workshop, try a free nudge before asking for more help.</p></li>
+  <li><p>Use what you learned in a mission. Your progress saves on this device. Visit Learning paths to choose what to build next.</p></li></ol>`)
   refresh()
  }
  function outline(course,optional=false){
