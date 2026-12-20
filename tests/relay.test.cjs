@@ -5,7 +5,7 @@ const {nearMiss,revisionMiss}=require("../relay-errors.cjs")
 const assert=require("node:assert/strict")
 const {test}=require("node:test")
 const {buildSync}=require("esbuild")
-const contents=["project-relay","studio-router","web-exercises","paths26","voyage","transfer","edge-cases","git-engine","shell","ops-engine","field-runtime","port-maven","port-owners","port-junit","relay-readings","series-python","relay-observations"]
+const contents=["project-relay","studio-router","web-exercises","paths26","src/state/progress","src/state/transfer","edge-cases","git-engine","shell","ops-engine","field-runtime","port-maven","port-owners","port-junit","relay-readings","series-python","relay-observations"]
  .map(name=>"export * from './"+name+"'").join("\n")
 const m={exports:{}}
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:process.cwd()},platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)

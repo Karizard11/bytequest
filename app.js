@@ -1,11 +1,14 @@
+import {landing} from "./src/adventure/pier";
+import {visibleFrames} from "./src/feedback/frames";
+import {schoolXP} from "./src/state/progress";
 import {synth} from './src/feedback/audio'
 import {installSources} from './lab-assets'
-import {saveQueue} from './save-queue'
-import {addTransfer,saveNotice} from './transfer'
+import {saveQueue} from './src/state/save-queue'
+import {addTransfer,saveNotice} from './src/state/transfer'
 import {startPlaytestLog,addPlaytestPanel} from './playtest-log'
 if (document.body) startPlaytestLog(); else addEventListener('DOMContentLoaded', startPlaytestLog, {once: true});
-import {checkProfile,loadProfile,profileVersion} from './profile'
-import {createAcademy,schoolXP} from "./academy";
+import {checkProfile,loadProfile,profileVersion,profileKey as key} from './src/state/profile'
+import {createAcademy} from "./src/lessons/academy";
 installSources(PACK);
 let academy;
 import { validate } from "./validation";
@@ -21,7 +24,7 @@ function send(cmd, data = {}) {
       .push(JSON.stringify({ cmd, ...data }))
       .catch((e) => console.error("Bridge " + e));
 }
-import { initArt, setScene, move, collect, burst, frame } from "./art";
+import { initArt, animating, setScene, move, collect, burst, frame } from "./art";
 import { editor } from "./editor";
 import { levels, worlds, reward, choose, examples } from "./levels";
 const $ = (id) => document.getElementById(id);
@@ -64,7 +67,6 @@ let save = {
   reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
   size: "",
 };
-const key = "bytequest.save.v1";
 const loaded = native ? {} : loadProfile(key, levels.length);
 if (loaded.progress) save = {...save, ...loaded.progress};
 if (loaded.message) saveNotice(save, loaded);
@@ -140,7 +142,7 @@ function runLabel(active) {
   $("step").disabled = active;
   $("step").classList.remove("waiting");
   running = active;
-  if (running) scheduleStage();
+  if (running) stageFrames?.wake();
   $("watch").textContent=active?"Stop":"Run code";
   $("run").classList.toggle("stop", active);
   $("run").innerHTML = active
@@ -460,12 +462,12 @@ function settings() {
   restart.onclick = () => {
     open(`<h2>Start from the beginning?</h2>
       <p>This clears this profile’s XP, lessons, medals, towns, projects and code drafts. Your sound, editor and motion preferences stay the same.</p>
-      <p>${native?"The game will close after saving. Open it again to start with Python Lesson 1.":"The game will reopen Python Lesson 1. To keep a backup, cancel and choose Export save first."}</p>
+      <p>${native?"The game will close after saving. Open it again to visit the pier.":"The game will reopen at the pier. To keep a backup, cancel and choose Export save first."}</p>
       <div class="row"><button id="keep23" class="primary">Cancel</button><button id="confirm23" class="subtle">${native?'Reset and exit':'Reset and restart'}</button></div><p id="resetNote23" role="status"></p>`);
     $("keep23").focus();
     $("keep23").onclick=settings;
     $("confirm23").onclick=()=>{
-      const state=JSON.stringify({version:profileVersion,idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,size:save.size});
+      const state=JSON.stringify({version:profileVersion,fresh:true,idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,size:save.size});
       writes.flush();
       resetPending=true;
       $("keep23").disabled=$("confirm23").disabled=true;
@@ -496,6 +498,8 @@ function settings() {
       persist();
       if (k === "size") applyEditorSize();
       if (k === "reduce") {
+          document.body.classList.toggle("still",save.reduce);
+          stageFrames?.wake();
           if(academy?.active)academy.redraw();else {stop();resetWorld();}
       }
     };
@@ -510,7 +514,6 @@ function success() {
     save.voyage.rewards.badges.arcade=true;
   }
   academy.refresh();
-  $("xp").textContent = xp() + " XP";
   $("reward").textContent = "✓ Complete";
   let all = save.done.length === levels.length,
     next =
@@ -857,23 +860,9 @@ document.addEventListener("keydown", (e) => {
 });
 // The full-screen island has its own renderer. Stop the lesson loop while
 // the canvas is offscreen, obscured by a dialog or intentionally still.
-let last = 0, stageVisible=false, animation=null;
-function scheduleStage(){
-  if(!native && animation===null && stageVisible && !document.hidden && !modal.open && (!save.reduce || running))
-    animation=requestAnimationFrame(draw)
-}
-function draw(now){
-  animation=null;
-  scheduleStage();
-  if(animation!==null && now-last>=1000/45){frame(now);last=now}
-}
+let stageFrames;
 function observeStage(){
-  new IntersectionObserver(([entry])=>{
-    stageVisible=entry.isIntersecting;
-    scheduleStage();
-  }).observe($("stage"));
-  modal.addEventListener("close",scheduleStage);
-  document.addEventListener("visibilitychange",scheduleStage)
+  stageFrames = visibleFrames($("stage"), frame, () => running || (!save.reduce && animating()));
 }
 let started = false,
   lastPanel = "";
@@ -917,7 +906,7 @@ window.startQuest = (data, test = false) => {
       console.error("Invalid save " + e);
     }
   }
-  initArt();
+  initArt(() => stageFrames?.wake());
   updateSound();
   applyEditorSize();
   if (native) {
@@ -954,6 +943,10 @@ window.startQuest = (data, test = false) => {
   academy=createAcademy({sound,levels,save,persist,saveDraft,send,panel,icon,fmt,files,xp,open,tone,
   leaveArcade(){stop();ed?.destroy();ed=null;if($("scene").classList.contains("big"))expand()},
   arcade(i){ $("map").onclick=map;go(i??idx()) }})
+  if (!test && ((native && !data) || save.fresh)) {
+    delete save.fresh;
+    return landing(academy.start,save.sound);
+  }
   academy.start(window.questDestination)
   if(test)academy.autoTest(validate)
 

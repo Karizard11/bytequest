@@ -1,12 +1,12 @@
-import {library,plan} from "./paths26"
-import {executeLesson} from "./runner"
-import {javascriptTrial} from "./javascript-foundations"
-import {pythonTrial} from "./python-values"
-import {fieldResult} from "./field-view"
-import {shellResult} from "./shell-view"
-import {gitResult} from "./git-view"
-import {sqlResult} from "./sql-grid"
-import {sites} from "./bay-state"
+import {library,plan} from "../../paths26"
+import {executeLesson} from "../../runner"
+import {javascriptTrial} from "../../javascript-foundations"
+import {pythonTrial} from "../../python-values"
+import {fieldResult} from "../../field-view"
+import {shellResult} from "../../shell-view"
+import {gitResult} from "../../git-view"
+import {sqlResult} from "../../sql-grid"
+import {sites} from "./simulation"
 
 // Each site has its own signal mast. Derive it from the saved programs so
 // replay, editing and switching coasts never spend resources or award XP.

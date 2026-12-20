@@ -1,5 +1,5 @@
-import {restoreCollection} from './src/state/collection'
-import {projectKeys} from "./paths26"
+import {restoreCollection} from './collection'
+import {projectKeys} from "../../paths26"
 
 // Use local calendar days, including days that are 23 or 25 hours long.
 export function dayNumber(now = Date.now()) {

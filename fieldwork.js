@@ -1,5 +1,5 @@
-import {sites,key,phase,samples} from './bay-state'
-import {guideFor} from './island-guide'
+import {sites,key,phase,samples} from './src/island/simulation'
+import {guideFor} from './src/island/guide'
 import {scene} from './lesson-scene'
 
 export const concepts=['Adding inputs','Repeated groups','Capacity limits','Choosing a maximum','Lower bounds','Combining rules','Whole averages','Batch sizes','Matching pairs','Repeating cycles']

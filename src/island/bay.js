@@ -1,12 +1,12 @@
-import {waterfront,mast,projectDesk} from "./bay-projects"
-import {request,deliver,sites,degrees,careers,shifts,skies,restore,storeBay,weather,enabled,phase,output,tick,eventNames,signature,key,correct,rowsFor} from './bay-state'
-import {scene as picture} from './lesson-scene'
-import {learn,hunt,concepts,inputs,explain,ruleTip,coaching} from './fieldwork'
-import {recordShift,impact,guideFor,islandLesson,shiftReceipt,courseTitle} from './island-guide'
-import {games,puzzle} from './bay-games'
-import {drawBay} from './bay-art'
-import {clients,clientPortfolio,delivered} from './client-files'
-import {lights} from './tides'
+import {waterfront,mast,projectDesk} from "./projects"
+import {request,deliver,sites,degrees,careers,shifts,skies,restore,storeBay,weather,enabled,phase,output,tick,eventNames,signature,key,correct,rowsFor} from './simulation'
+import {scene as picture} from '../../lesson-scene'
+import {learn,hunt,concepts,inputs,explain,ruleTip,coaching} from '../../fieldwork'
+import {recordShift,impact,guideFor,islandLesson,shiftReceipt,courseTitle} from './guide'
+import {games,puzzle} from './games'
+import {drawBay} from './renderer'
+import {clients,clientPortfolio,delivered} from '../../client-files'
+import {lights} from '../../tides'
 const $=id=>document.getElementById(id)
 const labels={credits:'Cargo',materials:'Timber',energy:'Power',compute:'Compute',research:'Research',people:'People',joy:'Mood',rep:'Renown'}
 const glyphs=['star','boxes','zap','server','flask-conical','store','sun','medal']
@@ -233,7 +233,7 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
    $('play10').dataset.game=id
    const slider=$('play10').querySelector('input')
    if(slider)slider.oninput=()=>{
-    a[0]=+slider.value
+    r.change(+slider.value)
     const preview=document.createElement('div')
     preview.innerHTML=puzzle(id,level,a).html
     $('play10').querySelector('.flight').replaceWith(preview.querySelector('.flight'))
@@ -247,12 +247,12 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
     if(action==='verify'){
      if(!r.ok){$('answer10').textContent=r.hint;tone(180);return}
      const first=level>=s.solved[id]
-     let crystal=0
-     if(first){s.solved[id]++;s.credits+=8;s.rep+=2;crystal=win('game'+id+'_'+level);saveNow()}
+     let sparkAward=0
+     if(first){s.solved[id]++;s.credits+=8;s.rep+=2;sparkAward=win('game'+id+'_'+level);saveNow()}
      update()
      $('answer10').textContent=(first?'Medal earned! ':'Solved. ')+(level<2?'Try the next round or write your rule.':'All three rounds complete.')+r.score
      if(id<10)$('answer10').textContent=(first?'Medal earned! ':'Solved. ')+guideFor(id).after+' Choose Code '+sites[id].name+' below.'
-     if(crystal)$('answer10').textContent+=' · +1 Spark'
+     if(sparkAward)$('answer10').textContent+=' · +1 Spark'
      tone(800)
     }else if(action==='reset'||action.startsWith('round:')){
      if(action!=='reset')level=+action.split(':')[1]

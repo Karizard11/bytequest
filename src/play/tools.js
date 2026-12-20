@@ -1,21 +1,24 @@
-import {capture} from "../../replay13";
+import {capture} from "../lessons/replay";
 import {equipment} from "../state/collection";
 import {portrait} from "../adventure/byte";
 
-export function stage(host,r,boss=false){
+export function stage(host,r,boss=false,position=0){
   const dock=document.createElement("div");
   dock.className="dock";
   host.prepend(dock);
+  const [prop,name]=[["⚓","sign"],["🎪","kiosk"],["🚦","signal"],["🎆","launch pad"]][Math.floor(position/10)%4];
+  let editing=false;
   function react(mood,text,output){
+    editing=false;
     const gear=equipment(r);
     dock.innerHTML=portrait(mood,gear)+"<span></span><output></output>";
     dock.querySelector(":scope > span:nth-child(2)").textContent=text;
     dock.querySelector("output").textContent=String(output||"").slice(0,45)||
-      (mood==="cheering"?gear.emote||"🎆":mood==="puzzled"?"?!?":boss?"👾":"⚓");
+      (mood==="cheering"?gear.emote||"🎆":mood==="puzzled"?"?!?":boss?"👾":prop);
   }
-  react("curious",boss?"Bug Boss ahead! Let’s clear the glitches.":"Give it a spin. I’ll watch the sign.");
+  react("curious",boss?"Bug Boss ahead! Let’s clear the glitches.":"Give it a spin. I’ll watch the "+name+".");
   return {
-    edited(){if(dock.isConnected)react("curious","Ooh, a remix!")},
+    edited(){if(!editing&&dock.isConnected){react("curious","Ooh, a remix!");editing=true}},
     error(message){
       if(/time limit|timed out|too long/i.test(message))r.badges.survivor=true;
       react("puzzled","Bonk! We found a clue.");
@@ -92,7 +95,7 @@ export function toys({ed,host,lang,answer,example,replace,play,early,reduce,spec
     values.textContent="Watching each line…";
     const target=spec?.rows?.length?spec.expr:"";
     const {frames=[],error,printed,answer}=await capture(src,lang,target,target?spec.rows[0][0]:[]);
-    if(!host.isConnected||token!==run)return;
+    if(!host.isConnected||token!==run||ed.state.doc.toString()!==src)return;
     const lines=src.split("\n");
     const visited=new Set();
     const flow=document.createElement("div");

@@ -81,7 +81,7 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
   practice?.cancel();practice=null
   token++;busy=false;job?.cancel();job=null;edit?.destroy();edit=null
  }
- mount('<div hidden><div id="viewport"></div></div><div class="build11" style="--accent:'+c.color+'">'+
+ mount('<div class="build11" style="--accent:'+c.color+'">'+
   '<div class="projectTop"><button class="subtle" id="outline">‹ '+esc(c.name)+'</button><span id="projectCount"></span></div>'+
   '<section class="card release11"><div class="overline">Island Emergency · Capstone '+(n+1)+' of 5 · After lesson '+(gates[n]+1)+'</div><h1>'+esc(p.title)+'</h1>'+
   '<div class="buildSteps">'+gates.map((g,i)=>'<button data-stage11="'+i+'" class="subtle" aria-label="'+stageNames[i]+'" '+(i===n?'aria-current="step"':'')+'><b>'+(v.wins[projectKey(c,i)]?'✓':i+1)+'</b><span>'+stageNames[i]+'</span></button>').join('')+'</div>'+

@@ -1,4 +1,5 @@
 // Versionless profiles predate the first schema stamp.
+export const profileKey = "bytequest.save.v1";
 export const profileVersion = 1;
 const record = value => value && typeof value === "object" && !Array.isArray(value);
 

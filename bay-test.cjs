@@ -4,8 +4,8 @@ const load=file=>{
  new Function('module',require('esbuild').buildSync({entryPoints:[file],bundle:true,format:'cjs',write:false}).outputFiles[0].text)(m)
  return m.exports
 }
-const {sites,degrees,samples,restore,storeBay,correct,output,rowsFor,signature,tick,request,deliver}=load('bay-state.js')
-const {games,puzzle}=load('bay-games.js')
+const {sites,degrees,samples,restore,storeBay,correct,output,rowsFor,signature,tick,request,deliver}=load('src/island/simulation.js')
+const {games,puzzle}=load('src/island/games.js')
 const v={deployed:{}},s=restore(v,false)
 assert.deepEqual(sites.flatMap(p=>p.classes).sort((a,b)=>a-b),Array.from({length:49},(_,i)=>i))
 const moves=[]
@@ -16,7 +16,7 @@ for(let i=0;i<12;i++){
   const sequence=[
    [[2],[3],[4]][j],Array.from({length:3},(_,k)=>repeat(k,([1,2,1][k]-k-j+4)%4)).flat(),
    [[2,2,1,1],[1,1,2,2],[1,1,2,2]][j],[j],repeat(1,j+3),[...repeat(1,3+j),...repeat(3,4+j)],
-   [...repeat(1,1+j),...repeat(3,3-j)],repeat(1,2+j),[2-j],repeat(1,4+j*2),
+   [...repeat(1,1+j),...repeat(3,3-j)],repeat(1,2+j),[2-j],[4+j*2],
    [[0,2,1],[0,1,2,0,1],[0,1,2,0,1,0]][j],[[0,1],[2],[0,1,2]][j]
   ][i]
   const a=[0,0,0,0,0]

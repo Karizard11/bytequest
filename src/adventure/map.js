@@ -2,7 +2,7 @@ import {projectKey,projectFor,gates} from '../../project-briefs'
 import {portrait} from "./byte";
 import {equipment,rank} from "../state/collection";
 import {cleared,resumeAt} from "../../paths26";
-import {dockSummary} from "../../repair-dock";
+import {dockSummary} from "../lessons/review";
 
 export function adventure({state,v,library,mount,show,home,open,xp,reviews,review,esc,route,commit,capstone,build},course,chapter){
   const r=v.rewards, current=resumeAt(state,v,course), rows=course.lessons.slice(0,course.mainCount);

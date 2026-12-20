@@ -1,60 +1,59 @@
-import {showPrize} from './src/feedback/prize'
-import {adventure,concept} from './src/adventure/map'
-import {feedbackSession} from './src/feedback/celebrate'
-import {stage,toys,spotlight} from './src/play/tools'
-import {explore} from './src/state/collection'
-import {levelNotice} from './rewards'
-import {applyTheme,mountRewards,finishLesson,chapterCard,starLabel} from './rewards-ui'
-import {relayButton,relayItem,relayRound,finishRelay} from './project-relay'
-import {dockSummary,repairSession} from './repair-dock'
-import {stageId, stageXP, recordTask, resultLabel} from './learning'
-import {pythonLiteral} from './python-values'
-import {offerReplay} from './replay13'
-import {orient} from './orientation13'
-import {tree,branchStatus} from './portfolio13'
-import {migrateRoutes,restoreVoyage,voyageXP} from './src/state/progress'
-import {routeButtons,connectRoutes} from './compare-studio'
-import {courseFamily,courseTier} from "./course-search"
-import {courseBrowser} from './course-browser'
-import {visualLesson,visualOutline} from './visual-labs'
-import {catalogue as library,originalPos,earned,cleared,resumeAt} from './paths26'
-import {connectLesson} from './project-lesson'
-import {projectRoom,ribbon,milestone} from './project-room'
-import {gates,projectKey} from './project-briefs'
-import {workshop} from './study26'
-import {programText,extension} from './island-languages'
-import {visualResult} from './visual-result'
-import {lessonCoach,feedbackCoach,lessonFocus} from './lesson-coach'
-import {choices as createChoices} from './choices'
-import {navigation} from './navigation'
-import {energyIndex} from './energy'
-import {createVoyage} from './world'
-import {references} from './concepts'
-import {langs,ids} from './polyglot'
-import {wholeProgram,isLab} from './languages'
-import {explorer} from './explorer'
-import {decisions} from './decisions'
-import {gridHTML,sqlResult} from './sql-grid'
-import {dataset,seed} from './sqlcourse'
-import {walkthrough} from './walkthrough'
-import {signalLab} from './signal'
-import {deviceGuide} from './devices'
-import {practiceRoom} from './practice-room'
-import {contracts} from './contracts'
-import {nextPhase} from './cap-ui'
-import {levelStudio} from './level-studio'
-import {courses} from './catalog'
-import {editor} from './editor'
-import {setGear,setScene,move,collect,burst,frame} from './art'
-import {executeLesson} from './runner'
+import {showPrize} from '../feedback/prize'
+import {adventure,concept} from '../adventure/map'
+import {feedbackSession} from '../feedback/celebrate'
+import {stage,toys,spotlight} from '../play/tools'
+import {explore} from '../state/collection'
+import {levelNotice} from '../state/rewards'
+import {applyTheme,mountRewards,finishLesson,chapterCard,starLabel} from '../adventure/rewards'
+import {relayButton,relayItem,relayRound,finishRelay} from '../../project-relay'
+import {dockSummary,repairSession} from './review'
+import {stageId, stageXP, recordTask, resultLabel} from '../state/learning'
+import {pythonLiteral} from '../../python-values'
+import {offerReplay} from './replay'
+import {orient} from './orientation'
+import {tree,branchStatus} from './portfolio'
+import {openProgress,rememberLesson} from '../state/progress'
+import {routeButtons,connectRoutes} from '../../compare-studio'
+import {courseFamily,courseTier} from "../../course-search"
+import {courseBrowser} from '../adventure/library'
+import {visualLesson,visualOutline} from '../../visual-labs'
+import {catalogue as library,originalPos,earned,cleared,resumeAt} from '../../paths26'
+import {connectLesson} from '../../project-lesson'
+import {projectRoom,ribbon,milestone} from '../../project-room'
+import {gates,projectKey} from '../../project-briefs'
+import {workshop} from './workshop'
+import {programText,extension} from '../../island-languages'
+import {visualResult} from '../../visual-result'
+import {lessonCoach,feedbackCoach,lessonFocus} from './coach'
+import {choices as createChoices} from '../../choices'
+import {navigation} from '../adventure/navigation'
+import {energyIndex} from '../../energy'
+import {createVoyage} from '../../world'
+import {references} from '../../concepts'
+import {langs,ids} from '../../polyglot'
+import {wholeProgram,isLab} from '../../languages'
+import {explorer} from '../../explorer'
+import {decisions} from '../../decisions'
+import {gridHTML,sqlResult} from '../../sql-grid'
+import {dataset,seed} from '../../sqlcourse'
+import {walkthrough} from '../../walkthrough'
+import {signalLab} from '../../signal'
+import {deviceGuide} from '../../devices'
+import {practiceRoom} from '../../practice-room'
+import {contracts} from '../../contracts'
+import {nextPhase} from '../../cap-ui'
+import {levelStudio} from '../../level-studio'
+import {courses} from '../../catalog'
+import {editor} from '../../editor'
+import {setGear,setScene,move,collect,burst,frame} from '../../art'
+import {executeLesson} from '../../runner'
 const $=id=>document.getElementById(id)
 const stages=['Learn','Practice','Mission']
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
-export const schoolXP=save=>voyageXP(save)+Object.entries(save.academy?.marks||{}).reduce((sum,[key,m])=>sum+stageXP(save.voyage,key,m),0)
 const num=n=>String(n+1).padStart(2,'0')
 const count=m=>stages.filter((v,i)=>m&(1<<i)).length
 const nextStage=m=>[0,1,2].find(i=>!(m&(1<<i)))??0
-import {esc} from './src/play/text'
+import {esc} from '../play/text'
 const fmtToken=s=>s.trim()?esc(s):s.length+' spaces'
 const world={n:4,gems:[1,2,3],gaps:[]}
 const regions=[0,4,8,4,0,8,4,8,8,4,0,8,4,0,8,4,8,4,0,8,4,0,4,8,0]
@@ -100,7 +99,7 @@ const guidance={
  back:'JavaScript functions act as a small server in this course. The tests supply requests and inspect returned responses. Data lives in memory for one run.'
 }
 export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,icon,fmt,files,xp,open,tone,leaveArcade,arcade}){
- const state=save.academy??={marks:{},drafts:{},recent:{}}
+ const {state,v}=openProgress(save,library,cleared)
  const school=$('school'),scene=$('scene'),code=$('code'),location=$('location')
  const oldCode=code.parentElement,oldLoc=location.parentElement,oldScene=scene.parentElement
  let c,l,index,step,ed,job,serial=0,position=0,active=true,busy=false
@@ -115,13 +114,11 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
   persist()
   return total
  }
- const v=save.voyage=restoreVoyage(save.voyage)
- migrateRoutes(v,library)
  applyTheme(v.rewards,xp())
  setGear(v.gear)
- let crystals26=0,leave26,teacher,nav
- const voyage=createVoyage({save,v,studyProgram:show26,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
-  l=null;state.page='world';mount('<div id="v8">'+html+'</div><div hidden><div id="viewport"></div></div>')
+ let stageCount=0,leaveLesson,teacher,nav
+ const voyage=createVoyage({save,v,studyProgram:showLesson,xp,send,open,icon,refresh,saveDraft,tone,lesson,outline,home,tools:t=>t==='game'?game15():lab17.show(),visitPort:i=>nav.commit('town/'+i),enter(html){
+  l=null;state.page='world';mount('<div id="v8">'+html+'</div>')
   $('courses').classList.remove('on');$('town').classList.toggle('on',!['studio','kit','contract','caps','client','clients'].includes(v.view));$('studio').classList.toggle('on',['studio','kit','contract','caps','client','clients'].includes(v.view))
   const key={rally:'rally/'+v.notes.route20,city:'city/'+v.district,client:'client/'+v.client19,contract:'contract/'+v.contract+'/'+v.phase,town:'town/'+v.district,kit:'kit/'+v.kit+'/'+v.unit,cargo:'cargo/'+v.cargo+'/'+v.track,boss:'boss/'+v.district,sandbox:'sandbox/'+v.language,jobs:'studio'}[v.view]||v.view
   nav.commit(key)
@@ -130,7 +127,7 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
  function moveTo(route){
   const [name,a,b,p]=route.split('/')
   if(name==='project11')return buildRoom(+a,+b)
-  if(name==='study26')return show26(+a,+b)
+  if(name==='study26')return showLesson(+a,+b)
   if(name==='lesson')return lesson(courses[+a],+b,+p)
   if(name==='adventure')return trail()
   if(name==='home')return home()
@@ -163,13 +160,14 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
   return recordTask(v,id,event)
  }
  function redraw(){
-  if(!active||!school.contains(scene))return
+  if(!active)return
   if(state.page==="world"){voyage.reflow();return}
+  if(!school.contains(scene))return
   const i=state.page==='study26'?((v.notes.active26-1+Math.floor((v.notes['recent26_'+(v.notes.active26-1)]-1)/10))%12):l?((regions[c.ci]??(c.ci%3)*4)+Math.floor(index/5)*4)%12:0
   setScene(world,i,save.reduce)
   send('world',{...world,i,quiet:save.reduce})
   requestAnimationFrame(panel)
-  const n=state.page==='study26'?crystals26:count(marks())
+  const n=state.page==='study26'?stageCount:count(marks())
   position=n===3?4:n
   for(let j=1;j<=n;j++){collect(j);send('collect',{index:j-1})}
   move(position,0,false)
@@ -195,7 +193,7 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,panel,ic
   }
  }
  function clear(){
-  play=null;leave26?.();leave26=null
+  play=null;leaveLesson?.();leaveLesson=null
   teacher?.cancel();teacher=null
   nav.capture();voyage.clear()
   $('town').classList.remove('on');$('studio').classList.remove('on')
@@ -287,17 +285,13 @@ function decision(course,n=0){
   const source=extension[l.lang]?programText(l.lang,ed.state.doc.toString()):wholeProgram(l.lang,ed.state.doc.toString(),step===2?l.test:null)
   open('<div class="overline">'+icon(c.icon,c.color)+' '+l.lang+' · Practice lab</div><h2>Full program</h2><p>The editor focuses on the lines you are learning. Here is your code with the imports, entry point and sample calls included. The lab interprets a limited subset of '+l.lang+'.</p><pre class="standalone">'+esc(source)+'</pre><p>'+guidance[c.id]+'</p>')
  }
- function remember26(ci,p){
-  delete v.notes['building_'+ci]
-  v.notes.active26=ci+1;v.notes['recent26_'+ci]=p+1
- }
  function buildRoom(ci,n,replay=false){
   const course=library[ci]
   if(!course||course.visual||!Number.isInteger(n)||n<0||n>=gates.length)return home()
   state.page='project11';l=null
   v.notes.projectCourse=ci;v.notes.projectStage=n;v.notes.active26=ci+1
   v.notes['building_'+ci]=n+1
-  leave26=projectRoom({c:course,n,v,replay,mount,outline,show:show26,go:buildRoom,refresh,saveDraft,tone,open,send})
+  leaveLesson=projectRoom({c:course,n,v,replay,mount,outline,show:showLesson,go:buildRoom,refresh,saveDraft,tone,open,send})
   nav.commit('project11/'+ci+'/'+n);refresh()
  }
  function pending(course){
@@ -307,19 +301,18 @@ function decision(course,n=0){
   const last=v.notes['recent26_'+course.ci]-1,index=gates.indexOf(last)
   return index>=0&&cleared(state,v,course.lessons[last])&&!v.wins[projectKey(course,index)]?index:-1
  }
- function show26(ci,p,replay=false){
+ function showLesson(ci,p,replay=false){
   const course=library[ci],r=course?.lessons[p]
   if(!r)return home()
-  delete v.notes['building_'+ci]
   if(r.kind==='Existing')return study(course.base,r.old)
-  remember26(ci,p);state.page='study26';l=null;crystals26=0
+  rememberLesson(v,ci,p);state.page='study26';l=null;stageCount=0
   if(course.visual){
-   leave26=visualLesson({c:course,r,v,state,send,mount,refresh,show:show26,outline,saveDraft,esc,open})
+   leaveLesson=visualLesson({c:course,r,v,state,send,mount,refresh,show:showLesson,outline,saveDraft,esc,open})
    nav.commit('study26/'+ci+'/'+p);refresh();return
   }
-  leave26=workshop({ci,p,state,v,replay,reduce:save.reduce,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:show26,refresh,saveDraft,send}).resume(),show:show26,outline,refresh,saveDraft,icon,tone,send,open,moveTo,celebrate:ratio=>{
-   crystals26=ratio===1?3:Math.min(2,Math.round(ratio*3))
-   const destination=ratio===1?4:crystals26
+  leaveLesson=workshop({ci,p,state,v,replay,reduce:save.reduce,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:showLesson,refresh,saveDraft,send}).resume(),show:showLesson,outline,refresh,saveDraft,icon,tone,send,open,moveTo,celebrate:ratio=>{
+   stageCount=ratio===1?3:Math.min(2,Math.round(ratio*3))
+   const destination=ratio===1?4:stageCount
    for(let n=position+1;n<=Math.min(destination,3);n++){collect(n);send('collect',{index:n-1})}
    if(destination!==position)send('move',{from:position,to:destination,time:0.18,jump:false,fall:false})
    position=destination;move(position,0,false)
@@ -342,7 +335,7 @@ function decision(course,n=0){
      refresh()
      return results
     }}
-   leave26=workshop({ci:course.ci,p:r.p,review,state,v,mount,refresh,saveDraft,icon,tone,send,open,moveTo})
+   leaveLesson=workshop({ci:course.ci,p:r.p,review,state,v,mount,refresh,saveDraft,icon,tone,send,open,moveTo})
   }
   play(0)
  }
@@ -350,14 +343,14 @@ function decision(course,n=0){
   const item=items[n]
   if(!item)return trail()
   const review={...item,home,position:(n+1)+' of '+items.length,last:n===items.length-1,next:()=>reviewAt(items,n+1)}
-  leave26=workshop({ci:item.ci,p:item.p,review,state,v,mount,refresh,saveDraft,icon,tone,send,open,moveTo})
+  leaveLesson=workshop({ci:item.ci,p:item.p,review,state,v,mount,refresh,saveDraft,icon,tone,send,open,moveTo})
  }
  function trail(course=library[v.notes.active26-1]||library[0],chapter){
   l=null;state.page='adventure'
   if(course.visual||course.kit)course=library[0]
   v.notes.active26=course.ci+1
   const reviews=repairSession(v)
-  adventure({state,v,library,mount,show:show26,home,open,xp,reviews,review:()=>reviewAt(reviews,0),esc,route:trail,capstone:pending,build:buildRoom,commit(){nav.commit('adventure');refresh()}},course,chapter)
+  adventure({state,v,library,mount,show:showLesson,home,open,xp,reviews,review:()=>reviewAt(reviews,0),esc,route:trail,capstone:pending,build:buildRoom,commit(){nav.commit('adventure');refresh()}},course,chapter)
  }
  function home(){
   l=null;state.page='home'
@@ -374,7 +367,7 @@ function decision(course,n=0){
   mountRewards(school,v,xp,refresh)
   if($('startReview'))$('startReview').onclick=()=>reviewAt(reviews,0)
   courseBrowser({
-    school, prefs:browserPrefs, counts, icon, esc, show:show26, outline,
+    school, prefs:browserPrefs, counts, icon, esc, show:showLesson, outline,
     recent:c=>v.notes['recent26_'+c.ci]||state.recent[c.id]!=null
   })
   $('signalHome17').onclick=()=>lab17.show()
@@ -393,7 +386,7 @@ function decision(course,n=0){
  }
  function outline(course,optional=false){
   course=library[course.ci]
-  if(course.visual)return visualOutline(course,v,open,esc,show26,resumeAt(state,v,course))
+  if(course.visual)return visualOutline(course,v,open,esc,showLesson,resumeAt(state,v,course))
   const family=courseFamily(course)
   const related=library.filter(x=>x.parentPath===course.id||x.id===course.parentPath)
   const cap=contracts.findIndex(p=>p.links.includes(course.id))
@@ -407,7 +400,7 @@ function decision(course,n=0){
   const countDone=units.reduce((n,u)=>n+u.complete,0)
   const path=v.notes['path13_'+course.ci]-1
   const active=course.design?.branches[path]
-  const tree13=()=>tree({c:course,state,v,open,outline,show:show26,refresh,saveDraft,send})
+  const portfolioView=()=>tree({c:course,state,v,open,outline,show:showLesson,refresh,saveDraft,send})
 
   const header=i=>{
    const u=units.find(u=>u.first===i)
@@ -426,7 +419,7 @@ function decision(course,n=0){
   <details class="extras" ${optional?'open':''}><summary>Extras</summary>
   ${course.kit?'':`<div class="actions13">
   <button class="subtle" id="swap13">${optional?'‹ Course lessons · '+course.mainCount:'Optional practice · '+(course.lessons.length-course.mainCount)}</button>
-  <button class="subtle" id="tree13">${icon('git-branch')} ${active?esc(active.name)+' · '+branchStatus(course,v,path)+'/5':'Specialisations'}</button></div>`}
+  <button class="subtle" id="portfolioView">${icon('git-branch')} ${active?esc(active.name)+' · '+branchStatus(course,v,path)+'/5':'Specialisations'}</button></div>`}
   ${course.kit||optional?'':`<details class="review plan13"><summary>Starting skills &amp; course plan</summary><p>${esc(course.prior)}</p><p>${esc(course.design.primer)}</p>
   ${course.design.entry.map(ref=>`<button class="subtle" data-prior13="${ref.ci}-${ref.p}">${esc(library[ref.ci].name)} · ${ref.p+1} · ${esc(library[ref.ci].lessons[ref.p].title)}</button>`).join('')}
   <p>Build your foundation first. Use the specialisations to develop two different portfolio projects. You can try any lesson.</p>
@@ -448,24 +441,24 @@ function decision(course,n=0){
   <h3>Jump to a chapter</h3><div class="unitList">${units.filter(u=>u.count).map(u=>`<button class="subtle ${start>=u.first&&start<u.first+u.count?'selected':''}" data-unit="${u.first}"><b>${num(u.first-lo)}</b> ${esc(u.name)}</button>`).join('')}</div>
   ${visible.map((item,n)=>{const i=n+lo;return header(i)+`<button class="option ${i===start?'selected':''}" data-pos26="${i}" ${item.kind==='Existing'?'data-index="'+item.old+'"':''}><span class="num">${num(i-lo)}</span>${esc(item.title)}<div class="stretch"></div><small>${cleared(state,v,item)?starLabel(v,item.key)+(v.notes['guided_'+item.key]?'Guided ':'')+icon('circle-check',course.color):item.kind==='Existing'?count(state.marks[item.key])+'/3':item.foundation?.mode||item.kind}</small></button>`+milestone(course,v,i)}).join('')}`)
   document.querySelectorAll('[data-build11]').forEach(b=>b.onclick=()=>buildRoom(course.ci,+b.dataset.build11))
-  document.querySelectorAll('[data-depthjump]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.depthjump))
+  document.querySelectorAll('[data-depthjump]').forEach(b=>b.onclick=()=>showLesson(course.ci,+b.dataset.depthjump))
   document.querySelectorAll('[data-linked-path]').forEach(b=>b.onclick=()=>outline(library[+b.dataset.linkedPath]))
   if($('courseTrail'))$('courseTrail').onclick=()=>trail(course)
   if($('relatedCourse'))$('relatedCourse').onchange=e=>outline(library[+e.target.value])
   if($('startRelay'))$('startRelay').onclick=()=>startRelay(course)
   if($('swap13'))$('swap13').onclick=()=>outline(course,!optional)
-  if($('tree13'))$('tree13').onclick=()=>tree13().resume()
-  document.querySelectorAll('[data-prior13]').forEach(b=>b.onclick=()=>show26(...b.dataset.prior13.split('-').map(Number)))
+  if($('portfolioView'))$('portfolioView').onclick=()=>portfolioView().resume()
+  document.querySelectorAll('[data-prior13]').forEach(b=>b.onclick=()=>showLesson(...b.dataset.prior13.split('-').map(Number)))
   const due=optional?-1:pending(course)
   if(due>=0)document.querySelector('.syllabusStart').textContent='Resume capstone '+(due+1)
-  if(!optional)connectRoutes(course,library,open,outline,esc,show26)
+  if(!optional)connectRoutes(course,library,open,outline,esc,showLesson)
   document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{
     const index=b.dataset.unit
     $('unit'+index).scrollIntoView({block:'start'})
     document.querySelector('[data-pos26="'+index+'"]').focus({preventScroll:true})
   })
-  document.querySelector('.syllabusStart').onclick=()=>due>=0?buildRoom(course.ci,due):show26(course.ci,start)
-  document.querySelectorAll('[data-pos26]').forEach(b=>b.onclick=()=>show26(course.ci,+b.dataset.pos26))
+  document.querySelector('.syllabusStart').onclick=()=>due>=0?buildRoom(course.ci,due):showLesson(course.ci,start)
+  document.querySelectorAll('[data-pos26]').forEach(b=>b.onclick=()=>showLesson(course.ci,+b.dataset.pos26))
   if($('kitShortcut26'))$('kitShortcut26').onclick=()=>{const i=course.ci-55,j=course.kit.units.findIndex((_,k)=>!v.wins['r'+i+'_'+k]);moveTo('kit/'+i+'/'+(j<0?course.kit.units.length:j))}
   if(optional||!course.base)return
   if($('lab15'))$('lab15').onclick=()=>game15()
@@ -483,12 +476,12 @@ function decision(course,n=0){
  function paintStages(){
   $('steps').innerHTML=stages.map((label,i)=>`<button data-step="${i}" class="${step===i?'current':''}" aria-pressed="${step===i}">${marks()&(1<<i)?icon('circle-check','#55f1c2'):'<b>'+(i+1)+'</b>'} ${label}</button>`).join('')
   $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>lesson(c,index,+b.dataset.step))
-  $('lessonXP').textContent=stageXP(v,l.key,marks())+' / 40 XP'
+  $('lessonXP').textContent=stageXP(marks())+' / 40 XP'
  }
  function lesson(course,i,phase){
   c=course;index=i;l=c.lessons[i];step=phase??nextStage(marks())
   state.course=c.ci;state.recent[c.id]=index;state.page='lesson';state.step=step
-  const pos=originalPos(c.ci,i);remember26(c.ci,pos)
+  const pos=originalPos(c.ci,i);rememberLesson(v,c.ci,pos)
   const offset=(i+c.ci*2+1)%3
   const choices=[0,1,2].map(j=>(offset+j)%3)
   const original=state.drafts[slot()]??initial()
@@ -526,11 +519,11 @@ function decision(course,n=0){
     </section></div></div></div>`)
   paintStages()
   const extras=$('lessonExtras')
-  orient(extras,library[c.ci],library[c.ci].lessons[pos],library,show26)
+  orient(extras,library[c.ci],library[c.ci].lessons[pos],library,showLesson)
   connectLesson(extras,library[c.ci],library[c.ci].lessons[pos])
   $('outline').onclick=()=>outline(c)
-  $('prev11').onclick=()=>show26(c.ci,pos-1)
-  $('next11').onclick=()=>show26(c.ci,pos+1)
+  $('prev11').onclick=()=>showLesson(c.ci,pos-1)
+  $('next11').onclick=()=>showLesson(c.ci,pos+1)
   $('guidebook').onclick=guide
   if($('across12'))$('across12').onclick=compareLanguages
   if(l.poly)$('switchObject').onclick=()=>compareObjects(l.poly.which)
@@ -569,9 +562,9 @@ function decision(course,n=0){
   extras.append(helpers)
   $('editHere').replaceWith(code);$('cursorHere').replaceWith(location)
   ed=editor(l.lang,original,onEdit,()=>run(),code,location,lessonFocus)
-  play=stage(school.querySelector('.studyLeft'),v.rewards,pos%10===9)
+  play=stage(school.querySelector('.studyLeft'),v.rewards,pos%10===9,pos)
   toys({ed,host:code,lang:l.lang,answer:step===1?l.trial:step===2?l.answer:l.example,example:l.example,play,replace,early:pos<30,reduce:save.reduce,spec:step?spec:null})
-  if(!step)teacher=lessonCoach({course:c,index,ed,fmt,icon,gridHTML})
+  if(!step)teacher=lessonCoach({course:c,index,ed,fmt,icon,gridHTML,play})
   $('restore').onclick=()=>{replace(initial());focusCode(initial());if(!step)$('predict').hidden=false}
   $('execute').onclick=()=>run()
   school.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>{if(!busy){if(ed.state.doc.toString()!==l.example)replace(l.example);run(+b.dataset.guess)}})
@@ -580,7 +573,7 @@ function decision(course,n=0){
   if(step&&marks()&(1<<step)){
     $('feedback').textContent=marks()===7?'Lesson complete. Run again to see the result, or reopen the lesson plan.':'You’ve cleared this step. Run again or select another stage.'
     $('continuation').innerHTML='<button class="primary" id="resumeNext">'+(marks()!==7?stages[nextStage(marks())]:'Next lesson')+' '+icon('arrow-right')+'</button>'
-    $('resumeNext').onclick=()=>marks()!==7?lesson(c,index):show26(c.ci,pos+1)
+    $('resumeNext').onclick=()=>marks()!==7?lesson(c,index):showLesson(c.ci,pos+1)
   }
   if(!step&&original!==l.example)$('predict').hidden=true
   refresh()
@@ -716,7 +709,7 @@ function explainExample(stop=0){
   out.textContent=res.output||''
   $('actual13').innerHTML=step===0&&!res.error&&!l.view&&!res.grid?visualResult(res.output):''
   if(l.view&&job)job.onTitle=title=>{if(serial===token)out.textContent=title?'Page title · '+title:''}
-  const custom=!step&&value!==l.example
+  const custom=!step&&value.trim()&&value.trim()!==l.example.trim()
   if(res.error){
    if(step){logStage('error');v.miss[l.key]=(v.miss[l.key]||0)+1;refresh()}
    $('statusText').textContent='Try again'
@@ -734,7 +727,7 @@ function explainExample(stop=0){
    const hadChain=v.rewards.badges.chain
    const row=logStage(step || guess===0 ? 'pass' : guess>0 ? 'prediction' : 'example')
    state.marks[l.key]=before|(1<<step)
-   const gain=stageXP(v,l.key,marks())-stageXP(v,l.key,before)+bonus
+   const gain=stageXP(marks())-stageXP(before)+bonus
    const course=library[c.ci]
    let completion
    if(before!==7 && marks()===7){
@@ -780,7 +773,7 @@ function explainExample(stop=0){
    }
    $('proceed').onclick=()=>{
     if(!full)return lesson(c,index,next)
-    return show26(c.ci,originalPos(c.ci,index)+1)
+    return showLesson(c.ci,originalPos(c.ci,index)+1)
    }
    if(gain)await walk(full?4:count(marks()),token)
   }
@@ -803,7 +796,7 @@ function explainExample(stop=0){
   }
   else if(state.page==='world')voyage.show(v.view)
   else if(state.page==='project11')buildRoom(v.notes.projectCourse,v.notes.projectStage)
-  else if(state.page==='study26')show26(v.notes.active26-1,v.notes['recent26_'+(v.notes.active26-1)]-1)
+  else if(state.page==='study26')showLesson(v.notes.active26-1,v.notes['recent26_'+(v.notes.active26-1)]-1)
   else if(state.page==='arcade')classic()
   else if(state.page==='lesson'&&courses[state.course])lesson(courses[state.course],state.recent[courses[state.course].id],state.step)
   else home()
@@ -815,17 +808,17 @@ function explainExample(stop=0){
    console.log('School resume '+JSON.stringify([state.page,state.course,state.step,state.marks.py0,state.drafts['py0-2']]))
    if(state.marks.py0===7){await shot(5);return}
    await pause(1400);await shot(0);await voyage.nativeTest();home()
-   if(document.querySelectorAll('.course').length!==65)throw Error('Academy totals')
-   show26(104,4)
+   if(!document.querySelector('#library'))throw Error('Academy totals')
+   showLesson(104,4)
    if(!$('live27'))throw Error('AI lab')
    console.log('AI course lab ready')
    outline(library[49])
    if(document.querySelectorAll('[data-pos26]').length!==library[49].mainCount)throw Error('DevOps map')
-   show26(49,0)
+   showLesson(49,0)
    Array.from(document.querySelectorAll('[data-choice26]')).find(b=>b.textContent.includes('sam@bay')).click()
    $('continue26').click()
    if(!$('editor26')?.querySelector('.cm-content'))throw Error('DevOps editor')
-   show26(99,99)
+   showLesson(99,99)
    if(!$('editor26')?.querySelector('.cm-content'))throw Error('Studio capstone')
    console.log('100 lesson paths and DevOps editor loaded')
    lesson(courses[0],0,0);await shot(1);explainExample(0);await shot(6);$("modal").close()

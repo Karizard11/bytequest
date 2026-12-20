@@ -1,19 +1,20 @@
 import {courseTier} from "./course-search"
 import {fieldExtension} from './field-course'
 import {extensions} from './ops-course'
-import {gameReward,sideGame,level,canEquip,outfits,outfitLevels} from './rewards'
+import {gameReward,sideGame,level,canEquip,outfits,outfitLevels} from './src/state/rewards'
 import {clientDesk} from './client-desk'
 import {clients,clientPortfolio,delivered} from './client-files'
 import {capDesk,portfolioCaps} from './cap-ui'
 import {contracts} from './contracts'
-import {bayView,bayFiles} from './bay'
+import {bayView,bayFiles} from './src/island/bay'
 import {sea} from './sea'
 import {rally} from './rally'
 import {homes,lights,chart,solve} from './tides'
 import {yard,cargoCount,cargoFiles} from './cargo'
 import {fleet,langName} from './cargo-lessons'
 import {mapView,palette} from './island'
-import {archive,tours,tiers,langFile,audit,damaged,restoreVoyage,kitFiles} from './voyage'
+import {archive,tours,tiers,langFile,audit,damaged,kitFiles} from './voyage'
+import {restoreVoyage} from './src/state/progress'
 import {names,symbols,tree,roles,bosses,impacts,checkCode,schema} from './missions'
 import {courses} from './catalog'
 import {editor} from './editor'
@@ -36,10 +37,10 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
   message=null
  }
  const award=k=>{
-  let crystals=0
+  let sparkAward=0
   if(!wins[k]){
    wins[k]=true
-   if(sideGame(k))crystals=gameReward(v.rewards)
+   if(sideGame(k))sparkAward=gameReward(v.rewards)
    else if(k.startsWith("sunrise_")){
     v.rewards.sparks+=2
     v.rewards.badges.island=true
@@ -47,7 +48,7 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
    tone(720,.12);tone(990,.15,.12)
   }
   refresh()
-  return crystals
+  return sparkAward
  }
  const fail=k=>{v.miss[k]=(v.miss[k]||0)+1;refresh()}
  const btn=(a,title,ic,css='subtle')=>`<button class="${css}" data-act="${a}">${ic?icon(ic):''}${title}</button>`

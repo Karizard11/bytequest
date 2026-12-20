@@ -1,25 +1,25 @@
-# ByteQuest 10.0.6 · Sunrise Bay
+# Sunrise Bay
 
 Build a small town and learn to write the programs that run it. All gameplay works offline. New players start in Sunrise Bay. Returning players can select **Island** from their saved activity.
 
 ## Courses and projects
 
-Open **Courses** for 65 courses with 100 lessons each. Choose **AI & agents** for ten AI courses. Try the model lab or start with Working with AI. The AI workshop guide explains simulated responses, live calculations and exported projects. The **DevOps** filter shows six operations tracks. **Projects** leads to 45 project tracks with 100 activities each. Choose a chapter to see its ten steps. A worked example is always available on the new activities. Read **Learn** first, then choose **Try the question** or **Try the activity**. Coding labs check results on sample inputs. Some project repairs check the supplied file structure. DevOps scenarios run as offline exercises.
+Open **Library** for 117 paths including 45 Studio tracks. Search for a topic or choose a course to see its chapters. The Python and JavaScript trails are also on the Adventure map.
 
 ## First ten minutes
 
-1. The highlighted step shows what to do next. The map pins are shortcuts. You can play without moving your character. Select **Build Harbor**. The first workshop costs 10 coins and 2 timber.
+1. The highlighted step shows what to do next. The map pins are shortcuts. You can play without moving your character. Select **Build Harbor**. Building and upgrades are free.
 2. Choose **Try it with Pip**. Yellow crates sit at the front of the ferry, the bow. Green crates sit at the back, the stern. Change either count with + or −. Watch the cargo, the two input names and the total change together. Try both predictions. A mistake gives an explanation and another try.
 3. Select **Write the code**. Choose Python or JavaScript. A function is a named job with inputs and a result. The first two inputs are 3 crates and 2 crates. Predict the total before you edit the code.
 4. Replace the 0 after return with `bow + stern`. Select **Run checks** or use Ctrl or Command + Enter. Look at the table of eight results. If one differs, select the row to see which numbers reached the function. Open **Walk me through it** for a worked example.
 5. Open **Write your own test**. Try 9 and 7 with a prediction of 16. Rerun all checks. The preview shows what your program would earn. **Send to Harbor** saves the current source and output table. The last deployed rule keeps working while you edit a new draft.
-6. Choose **See it on the island**, then **Next shift**. Pip shows how many coins your code added, how much came from other sources and the new inputs. Select **Next chapter** to meet Ada. If you want a slower introduction, choose **Start with the basics** inside the workshop.
+6. Choose **See it on the island**, then **Next shift**. Pip reports how the shift went. Select **Next chapter** to meet Ada. If you want a slower introduction, choose **Start with the basics** inside the workshop.
 
 ### How the parts fit together
 
 **Build → Try it → Code → Reward.** Building creates a place for your program. Each of the ten workshops has a working model of the rule you will write. Choose **Chapters** to see the skills and jump to a workshop. The workshop tests your function on eight examples. Send a working rule to the island, then advance time to use the result for that shift. You may jump ahead to the editor at any time.
 
-The Harbor is a good example. The ferry has 3 crates at the front and 2 at the back. Your function returns 5 and the level 1 Harbor adds 5 coins on a normal shift. With no extra side games or purchases, the first receipt shows 70 coins becoming 89. Your code added 5 and the town added 14. The next ferry brings 5 and 1. The same program earns 6 coins. The town also has other income. Select **Town stats** for a full forecast.
+If 3 crates ride in the bow and 2 ride in the stern, the Harbor program returns 5. Change the inputs and see whether your rule still works. Cargo, timber and power belong to the simulation. The optional forecast shows these details. Use Sparks in the Workshop Shop to buy things for Byte.
 
 **Learn the skills** opens optional courses. Use them to practice the concepts behind a workshop. **Workshop options** holds upgrades and replays. **Challenges** has 36 optional medal rounds. A workshop medal also counts for practice, including medals in existing saves.
 
@@ -30,16 +30,16 @@ To start over, choose **Settings → Reset progress** and confirm. This clears t
 ## Explore and build
 
 - Walk with WASD or arrows. Click or tap the ground for a straight walk. Obstacles can block you. Drag the scene to turn the camera, use + and − to zoom, and cycle Orbit, High and Follow. Press E or choose a pin to visit. The visits open a workshop panel.
-- **Home** lets you change careers for cheaper building, extra research or reduced wear. Every two challenge medals unlock another color palette up to six medals. Finish three rounds at a workshop to earn a flag.
+- **Home** lets you change careers for different workshop perks. Every two challenge medals unlock another color palette up to six medals. Finish three rounds at a workshop to earn a flag.
 - Each story chapter takes a building, practice, eight passing outputs sent to the island and a shift with the rule running. You may visit the sites in any order. The story advances in sequence. The twelve challenge types have three short rounds each.
-- A site is linked to a group of courses. **Sailing** opens Captain’s chart. Finish a route and one full lesson or client project in the same course to light a beacon. Each lit beacon earns one additional coin per shift before shortages. The 3D city button opens the original districts.
-- The **Community job** changes each shift. Two sites must have working programs and meet their quotas. Standard and double orders trade stored resources for coins, mood and renown. Pick one payout per shift. These jobs continue after the story.
+- A site is linked to a group of courses. **Sailing** opens Captain’s chart. Finish a route and one full lesson or client project in the same course to light a beacon. Each lit beacon earns one additional unit of cargo per shift before shortages. The 3D city button opens the original districts.
+- The **Community job** changes each shift. Two sites must have working programs and meet their quotas. Standard and double orders trade stored resources for cargo, mood and renown. Pick one payout per shift. These jobs continue after the story.
 - In **Creative** you have an independent town, free upgrades and up to 36 additional structures. Choose a building under the site panel and tap open ground. Choose Remove nearest to clear a plot or Walk to stop placing. The six structure types produce different resources. Creative town work does not earn story awards. Courses, client projects and other activities outside the town share the same player profile.
 - **Challenges** also opens Cargo Yard, Level Studio, Signal Lab and the language sandbox. Those are separate tools with their own rules. Use Find to jump straight to an activity or course.
 
 ## Running the town
 
-Time advances only when you select Next shift. Select the event name for a forecast. Each workshop level multiplies the current output and increases power costs. Power and compute shortages halve production of coins, timber and research from sites. Mood of at least 60% attracts new residents. Five wear pauses a site. Repair it for one timber, get a free repair at zero timber, or wait for the repair crew. The lighting button previews night or day until the next shift.
+Time advances only when you select Next shift. Select the event name for a forecast. Each workshop level multiplies the current output and increases power costs. Power and compute shortages halve production of cargo, timber and research from sites. Mood of at least 60% attracts new residents. Five wear pauses a site. Repair it for free or wait for the repair crew. The lighting button previews night or day until the next shift.
 
 | Chapter | Workshop | Programming idea | Output |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ The town models eight repeating sets of inputs. Code runs locally when tested. D
 
 ## Modbus microgrid
 
-Open **Courses → Modbus → Microgrid lab**. The original meter exercises are followed by eight read-only challenges using fictional energy devices. Modules 7–10 cover inverter power, battery storage, rack monitoring, site demand, sensor quality and a Python dashboard. See the Signal Lab guide for the register map.
+Open **Library → Modbus → Microgrid lab**. The original meter exercises are followed by eight read-only challenges using fictional energy devices. Modules 7–10 cover inverter power, battery storage, rack monitoring, site demand, sensor quality and a Python dashboard. See the Signal Lab guide for the register map.
 
 ## Graduation
 

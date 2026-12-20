@@ -1,19 +1,19 @@
-import {teachApplied} from "./applied-teaching"
-import {teachAcademy,missionGoal} from "./academy-teaching"
-import {missionExamples} from "./mission-examples"
-import {javascriptProjects} from "./javascript-projects"
-import {addBasicsRecall} from "./basics-recall"
-import {installSeries} from "./series-course"
-import {installDesign} from "./design-course"
-import {installPythonProjects} from "./python-projects"
-import {installBatch} from './workshop-batch'
-import {installField} from './field-course'
-import {installOperations} from './ops-course'
-import {installGit} from './git-course'
-import {installLinux} from './linux-course'
-import {plans} from './blueprints13'
-import {extensions} from './extension13'
-import {projectFor} from './project-briefs'
+import {teachApplied} from "../../applied-teaching"
+import {teachAcademy,missionGoal} from "../../academy-teaching"
+import {missionExamples} from "../../mission-examples"
+import {javascriptProjects} from "../../javascript-projects"
+import {addBasicsRecall} from "../../basics-recall"
+import {installSeries} from "../../series-course"
+import {installDesign} from "../../design-course"
+import {installPythonProjects} from "../../python-projects"
+import {installBatch} from '../../workshop-batch'
+import {installField} from '../../field-course'
+import {installOperations} from '../../ops-course'
+import {installGit} from '../../git-course'
+import {installLinux} from '../../linux-course'
+import {plans} from '../../blueprints13'
+import {extensions} from '../../extension13'
+import {projectFor} from '../../project-briefs'
 
 const tidy=x=>String(x||'').replace(/~([^~\n]+)~/g,'$1').replace(/\s+/g,' ').trim()
 const short=x=>tidy(x).split(/(?<=[.!?])\s(?=[A-Z])/)[0]

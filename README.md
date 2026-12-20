@@ -1,20 +1,20 @@
 # ByteQuest 13.0
 
-ByteQuest is an offline coding game for beginners. A new game opens Python Lesson 1. Predict what a program will display, change one part, then write your own solution. In Lesson 2 you'll read a Python error and repair a greeting.
+ByteQuest is an offline coding game. At Sunrise Bay, run one line to light the harbour sign. Pick a Python or JavaScript trail, collect cards and take Byte to the Island or Arcade. Returning players resume their saved activity.
 
-Choose **Learn** to continue a path, **Extras** to find practice and projects, or **Island** to visit Sunrise Bay. The Academy has 72 courses with 8,279 numbered lessons. The 45 Studio tracks and optional practice are counted separately. See the [player guide](Read%20me.md) for project steps and runtime limits.
+**Library** opens all 117 paths, including 72 Academy courses and 45 Studio project tracks. **Adventure** returns to the map via the ByteQuest logo. See the [player guide](Read%20me.md) for projects and runtime limits.
 
-For an optional introduction before Python, open **Learn → How Computers Work**. The 80 lessons include a byte machine with a bounded instruction set and a harbour signal project. After practising conditions, try the 60 lessons in **Logic & Math for Programmers**. The seven visual courses also cover web requests, defensive programming, project setup, operating systems and language interpretation. Run `python3 checks/visual-check.py` with Playwright installed to check every answer, failure and repeat submission in Chromium and WebKit.
+For an optional introduction before Python, open **Library → How Computers Work**. The 80 lessons include a byte machine with a bounded instruction set and a harbour signal project. After practising conditions, try the 60 lessons in **Logic & Math for Programmers**. The seven visual courses also cover web requests, defensive programming, project setup, operating systems and language interpretation. Run `python3 checks/visual-check.py` with Playwright installed to check every answer, failure and repeat submission in Chromium and WebKit.
 
 ## Goals and rewards
 
-Choose **Learn → Goals & rewards** or open the XP counter. Daily goals start off. A new lesson counts once, including when its last stage is completed out of order. Goals, weekly quests and cosmetic unlocks work offline. See [the player guide](Read%20me.md) for the scoring rules.
+Open the XP counter for the Workshop Shop, optional daily goals and your badge collection. Hints and retries keep full XP. Spend Sparks on Byte and companions. Daily goals start off. A new lesson counts once, including when its last stage is completed out of order. Goals, weekly quests and cosmetic unlocks work offline. See [the player guide](Read%20me.md) for the scoring rules.
 
-`rewards.js` handles local calendar days, awards and unlocks. `rewards-ui.js` connects them to the course list, progress dialog and chapter recap. `edge-cases.js` pairs each prediction with an explanation and, for Python and JavaScript, an additional worker input. Keep the correct option first in the data. The game shuffles the options. Run `node --test tests/rewards.test.cjs` after changing a rule.
+`src/state/rewards.js` handles local calendar days, awards and unlocks. `src/adventure/rewards.js` connects them to the course list, progress dialog and chapter recap. `edge-cases.js` pairs each prediction with an explanation and, for Python and JavaScript, an additional worker input. Keep the correct option first in the data. The game shuffles the options. Run `node --test tests/rewards.test.cjs` after changing a rule.
 
 ## Repository layout
 
-Source modules live in the root. Node tests are in `tests/`, Python browser checks in `checks/` and developer documents in `docs/`. See the [code map](docs/code-map.md) to find the module for a feature and the [playtest guide](docs/playtest-guide.md) to run a session with beginners. **Settings → Playtest log** records a session on the device for that guide.
+The game shell and domain content live at the root. Adventure, lessons, play tools, feedback, island systems and profile state live in `src/`. Node tests are in `tests/`, Python browser checks in `checks/` and developer documents in `docs/`. See the [code map](docs/code-map.md) to find the module for a feature and the [playtest guide](docs/playtest-guide.md) to run a session with beginners. **Settings → Playtest log** records a session on the device for that guide.
 
 ## Build and play
 
@@ -30,6 +30,8 @@ Open `../outputs/ByteQuest.html` in a desktop browser. It includes the offline r
 
 The build also writes `ports/ByteQuest.html` and `UE/Content/UI/index.html`. These templates load local files from `UE/Content/UI/labs/` on demand. Keep that directory in place. Run `npm run build:ferry` for the independent Last Ferry game.
 
+Run `python3 zip.py` to package tracked source and data. Stage new files first. The ZIP includes a manifest for rebuilding without Git. Generated pages, dependencies, caches and unrelated files from the output directory stay out. Extract, run `npm ci` and `npm run build` to regenerate all three pages.
+
 Progress stays on the device. Use **Settings → Export save** before changing devices. If storage is full, the warning lets you export your work or remove drafts from completed lessons.
 
 ## Test a change
@@ -43,6 +45,12 @@ After building, use Chrome with Python Playwright in an isolated environment to 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install playwright
+.venv/bin/python -m playwright install webkit
+.venv/bin/python checks/adventure-check.py
+.venv/bin/python checks/library-check.py
+.venv/bin/python checks/nav-check.py
+.venv/bin/python checks/nav-check.py webkit
+.venv/bin/python checks/boot-profile.py
 .venv/bin/python checks/maintenance-check.py
 .venv/bin/python checks/html-check.py
 .venv/bin/python checks/css-check.py

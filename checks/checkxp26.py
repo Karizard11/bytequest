@@ -46,6 +46,7 @@ def check(page):
     click('#hint26')
     click('#hintText26 summary'); wait('#hintText26 pre')
     page.reload(timeout=90000)
+    page.wait_for_selector('#try26:visible, #editor26 .cm-content:visible')
     if page.is_visible('#try26'):
         click('#try26')
     replace("print('Hi')")

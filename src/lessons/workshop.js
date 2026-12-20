@@ -1,47 +1,49 @@
-import {showWarmup} from "./studio-warmups"
-import {islandLink} from "./bay-projects"
-import {feedbackCoach,lessonFocus} from "./lesson-coach"
+import {lessonSlots} from "../state/lesson-slots"
+import {explore} from "../state/collection"
+import {showWarmup} from "../../studio-warmups"
+import {islandLink} from "../island/projects"
+import {feedbackCoach,lessonFocus} from "./coach"
 import {firstStep,firstDemo} from "./first-steps"
-import {studyGuide,nudgeFor,stepHint} from "./workshop-coach"
-import {relayEvent,relayPrediction} from "./project-relay"
-import {hasInputs,inputPanel} from './workshop-view'
-import {fieldPanel,fieldResult} from './field-view'
-import {operationsPanel,operationsResult} from './ops-view'
-import {gitTerminal,gitResult} from './git-view'
-import {terminal,shellResult} from './shell-view'
-import {workshopFiles} from './workshop-batch'
-import {fieldFiles,fieldExtension} from './field-course'
-import {operationsFiles} from './ops-course'
-import {gitFiles} from './git-course'
-import {shellFiles} from './linux-course'
-import {cases,projectSpec} from './edge-cases'
-import {levelNotice,reviewReward,workshopBonus,unlock} from './rewards'
-import {finishLesson,chapterCard,edgeCard} from './rewards-ui'
-import {gridHTML,sqlTables,sqlResult,sqlSeed} from './sql-grid'
-import {cssDocument} from './css-checks'
-import {gem} from './html-asset'
-import {taskId, recordTask, awardWorkshop, resultLabel, reviewAttempt, finishReview} from './learning'
-import {choiceHint} from './choice-feedback'
-import {controls} from './case-lab13'
-import {offerReplay} from './replay13'
-import {orient} from './orientation13'
-import {label13} from './curriculum13'
-import {connectLesson} from './project-lesson'
-import {gates} from './project-briefs'
-import { addStepper } from './stepper';
-import { prepareGuide } from './teaching';
-import { showLive, labControls } from "./ai-view";
-import { editor } from "./editor";
-import { executeLesson } from "./runner";
-import { assignment, pythonTrial, previewCases } from "./python-values";
-import { javascriptTrial } from "./javascript-foundations";
-import { crewArrival } from "./application";
-import { archive, audit, langFile } from "./voyage";
-import { library, cleared, earned, plan, studyTasks } from "./paths26";
+import {studyGuide,nudgeFor,stepHint} from "../../workshop-coach"
+import {relayEvent,relayPrediction} from "../../project-relay"
+import {hasInputs,inputPanel} from '../../workshop-view'
+import {fieldPanel,fieldResult} from '../../field-view'
+import {operationsPanel,operationsResult} from '../../ops-view'
+import {gitTerminal,gitResult} from '../../git-view'
+import {terminal,shellResult} from '../../shell-view'
+import {workshopFiles} from '../../workshop-batch'
+import {fieldFiles,fieldExtension} from '../../field-course'
+import {operationsFiles} from '../../ops-course'
+import {gitFiles} from '../../git-course'
+import {shellFiles} from '../../linux-course'
+import {cases,projectSpec} from '../../edge-cases'
+import {levelNotice,reviewReward,workshopBonus,unlock} from '../state/rewards'
+import {finishLesson,chapterCard,edgeCard} from '../adventure/rewards'
+import {gridHTML,sqlTables,sqlResult,sqlSeed} from '../../sql-grid'
+import {cssDocument} from '../../css-checks'
+import {gem} from '../../html-asset'
+import {taskId, recordTask, awardWorkshop, resultLabel, reviewAttempt, finishReview} from '../state/learning'
+import {choiceHint} from '../../choice-feedback'
+import {controls} from '../../case-lab13'
+import {offerReplay} from './replay'
+import {orient} from './orientation'
+import {label13} from './curriculum'
+import {connectLesson} from '../../project-lesson'
+import {gates} from '../../project-briefs'
+import { addStepper } from '../../stepper';
+import { prepareGuide } from '../../teaching';
+import { showLive, labControls } from "../../ai-view";
+import { editor } from "../../editor";
+import { executeLesson } from "../../runner";
+import { assignment, pythonTrial, previewCases } from "../../python-values";
+import { javascriptTrial } from "../../javascript-foundations";
+import { crewArrival } from "../../application";
+import { archive, audit, langFile } from "../../voyage";
+import { library, cleared, earned, plan, studyTasks } from "../../paths26";
 const $ = (id) => document.getElementById(id);
-import {stage as mountStage,toys,spotlight} from './src/play/tools'
-import {showPrize} from './src/feedback/prize'
-import {esc} from './src/play/text'
+import {stage as mountStage,toys,spotlight} from '../play/tools'
+import {showPrize} from '../feedback/prize'
+import {esc} from '../play/text'
 const clean = (s) => String(s || "").replace(/~([^~\n]+)~/g, "$1");
 // Escape the full prompt before marking short calls such as print("Bay").
 const promptHTML = text => esc(clean(text)).replace(/\b[\w.]+!?\([^()\n]*\)/g, "<code>$&</code>");
@@ -83,9 +85,8 @@ export function workshop({
     return row;
   }
   const gate=gates.indexOf(p),begin=r.optional?c.mainCount:0,endPos=r.optional?c.lessons.length:c.mainCount;
-  const key = r.key,
-    stage = "step26_" + key + (model.revision || ""),
-    help = "help26_" + key;
+  const key=r.key;
+  const {stage,help,draftKey,nameKey}=lessonSlots(c,r,model,tasks);
   let i = replay && edge ? tasks.length-1 : !review && tasks[v.notes[stage]] ? v.notes[stage] : 0,
     ed,
     job,
@@ -102,14 +103,7 @@ export function workshop({
     else $("more26").before(preview);
   }
   const won = () => cleared(state, v, r);
-  // Preserve previous fragment drafts separately so a new activity never opens
-  // with an unrelated snippet from an older installation.
-  const studioTask=r.foundation?.task?.spec
-  const newReport=studioTask?.fields || studioTask?.webTest?.entry || studioTask?.fieldLab?.reportKeys || c.id==="studio14" || (studioTask?.fieldLab?.entry && studioTask.fieldLab.entry!=="solve") || studioTask?.reportFields
-  const changedExercise = newReport || (ci===0 && [3,8,41,43].includes(p)) || (ci===1 && p>=13 && p<=31) || (ci===36 && p===3) || (c.id==="studio1" && p>=50) || (c.ai && r.foundation?.task?.spec?.fieldLab?.kind==="script");
-  const draftKey = (n) => key + (model.revision || "") + (changedExercise ? "_sequence" : "") + (tasks[n].application && c.id==="rust" ? "_rover" : tasks[n].application || tasks[n].linked || tasks[n].repair ? "_app" : "_s") + n;
   const saved = (n) => review ? undefined : v.drafts[draftKey(n)];
-  const nameKey = key + "_binding";
   if (tasks[2]?.spec?.crewInput && v.drafts[nameKey]) tasks[2] = crewArrival(v.drafts[nameKey]);
   const work = (n) => (replay&&edge&&n===tasks.length-1?v.deployed["chapter_"+key]:undefined) ?? saved(n) ?? tasks[n].start;
   function exportWork() {
@@ -227,7 +221,7 @@ export function workshop({
   </section></div>
   <section class="card task26"><div id="steps26"></div><div id="challenge26"></div><div id="feedback26" role="status" aria-live="polite"></div><div id="actions26"></div></section>
   </div></div>`);
-  const play=mountStage($("viewport")?.parentElement||document.querySelector(".grid26>div"),v.rewards,!!review||!!edge);
+  const play=mountStage($("viewport")?.parentElement||document.querySelector(".grid26>div"),v.rewards,!!review||!!edge,p);
   $("guidebook").onclick=()=>studyGuide(open,esc,c,tasks[i],prepareGuide(c,r,{...model,tasks},i))
   $("outline").onclick = review ? review.home : () => outline(c,!!r.optional);
   if(review){
@@ -338,7 +332,7 @@ export function workshop({
       '<button type="button" class="primary" id="try26">'+(t.choices?'Try the question':model.mode==='Mini-project'?'Start the project':model.mode==='Debug'?'Debug the program':'Try the activity')+icon("arrow-right")+'</button>';
     if(guide.warmup)showWarmup(root.querySelector("[data-warmup]"),guide.warmup)
     const intro=p===0&&i===0&&["linux","gitops101"].includes(c.id)&&firstStep(c.id)
-    if(intro)firstDemo(root.querySelector(".demoBox26"),intro)
+    if(intro)firstDemo(root.querySelector(".demoBox26"),intro,play)
     orient(root,c,r,library,show)
     if(!r.depth)connectLesson(root,c,r)
     if(r.kind==='Shared'){
@@ -796,14 +790,20 @@ export function workshop({
         return feedback("Your code changed during the run. Check the new version.");
     }
     if (preview) {
+      if(error)play.error(error);
+      else play.win($("result26").textContent);
+      const remix=!review&&!error&&t.start?.trim()&&src.trim()&&src.trim()!==t.start.trim()
+        && !edge && explore(v.rewards,r.creditKey||key);
+      const bonus=remix?"Explorer Bonus · +5 XP! ":"";
+      if(remix)refresh();
       if(draftButton){
-        feedback(error || "Practice only. Review the result below. Choose Check "+t.l.lang+" to submit your solution.")
+        feedback(error || bonus+"Practice only. Review the result below. Choose Check "+t.l.lang+" to submit your solution.")
         if(narrow.matches)$("feedback26").scrollIntoView({block:"nearest"})
         return
       }
       const badge=!relay && !t.spec.browserLab && !error && unlock(v.rewards,"input");
       if(badge) refresh();
-      feedback(error || (t.spec.browserLab?"Try the page below. Choose Check page when you are ready.":(badge?badge+"\n":"")+($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases."));
+      feedback(error || bonus+(t.spec.browserLab?"Try the page below. Choose Check page when you are ready.":(badge?badge+"\n":"")+($("result26").hidden ? "No output. " : "")+"Practice run only. Choose Run code to check all cases."));
       if (narrow.matches) $("feedback26").scrollIntoView({block:"nearest"});
       return;
     }

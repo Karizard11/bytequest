@@ -1,4 +1,3 @@
-export {restoreVoyage,voyageXP} from './src/state/progress'
 import {zipSync,strToU8} from 'fflate'
 import kits from './kits.json'
 import {extendKits} from "./studio-export"

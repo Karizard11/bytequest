@@ -1,5 +1,5 @@
-import {archive} from './voyage'
-import {cleared} from './paths26'
+import {archive} from '../../voyage'
+import {cleared} from '../../paths26'
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const el=id=>document.getElementById(id)
 const phases=[

@@ -4,7 +4,7 @@ const {features,scan,load}=require("../sequence-audit.cjs")
 const api=load()
 const helpers={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './workshop-coach';export * from './first-steps';export * from './javascript-foundations'",resolveDir:require("node:path").join(__dirname,"..")},
+ stdin:{contents:"export * from './workshop-coach';export * from './src/lessons/first-steps';export * from './javascript-foundations'",resolveDir:require("node:path").join(__dirname,"..")},
  platform:"node",bundle:true,write:false
 }).outputFiles[0].text)(helpers,helpers.exports,require)
 const {nudgeFor,stepHint,firstStep}=helpers.exports

@@ -103,6 +103,7 @@ def check(p):
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert p.inner_text('#editor26 .cm-content') == draft
     p.reload(timeout=120000)
+    p.wait_for_selector('#try26:visible, #editor26 .cm-content:visible')
     if p.is_visible('#try26'):
         p.click('#try26')
     p.wait_for_selector('#editor26 .cm-content')

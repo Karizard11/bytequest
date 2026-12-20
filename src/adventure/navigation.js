@@ -1,19 +1,19 @@
-import {mountRewards} from './rewards-ui'
-import {gates,stageNames,projectFor} from './project-briefs'
-import {phases as seas,lights} from './tides'
-import {catalogue as library,learnPaths as academyPaths,earned} from './paths26'
-import {courses} from './catalog'
-import {tours} from './voyage'
-import {fleet,langName} from './cargo-lessons'
-import {names,bosses} from './missions'
+import {mountRewards} from './rewards'
+import {gates,stageNames,projectFor} from '../../project-briefs'
+import {phases as seas,lights} from '../../tides'
+import {catalogue as library,learnPaths as academyPaths,earned} from '../../paths26'
+import {courses} from '../../catalog'
+import {tours} from '../../voyage'
+import {fleet,langName} from '../../cargo-lessons'
+import {names,bosses} from '../../missions'
 const $=id=>document.getElementById(id)
 const pad=n=>String(n+1).padStart(2,'0')
-import {esc} from './src/play/text'
+import {esc} from '../play/text'
 const labs=['Python','JavaScript','SQL','HTML','React','Three.js','Scientific Python','Machine learning','Solar · pvlib','Rust','Go','Lua','Ruby','PHP']
-import {clients} from './clients'
-import {contracts} from './contracts'
+import {clients} from '../../clients'
+import {contracts} from '../../contracts'
 const phases=['Learn','Practice','Mission']
-import {searchText as clean} from './course-search'
+import {searchText as clean} from '../../course-search'
 export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,lab17,icon,open,levels,move,outline,paths,study}){
  const modal=$('modal'),back=$('navBack'),bar=$('findAll')
  const catalog=[],byID=new Map(),stack=[]
@@ -242,9 +242,9 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   document.title=(id.startsWith('town/')?'Island':ref.title)+' · ByteQuest'
   homeBar();jumps(parts[0])
   $('announce11').textContent=ref.title+' · '+ref.where
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(old?.y)requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(number!==revision)return
-   if(old?.y)window.scrollTo({top:old.y,behavior:'instant'})
+   window.scrollTo({top:old.y,behavior:'instant'})
   }))
  }
  function prior(){

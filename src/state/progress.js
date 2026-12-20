@@ -1,10 +1,10 @@
-import {restoreRewards,sideGame,starXP} from '../../rewards'
-import {restoreLearning,restoreRelay} from '../../learning'
+import {restoreRewards,sideGame,starXP} from './rewards'
+import {restoreLearning,restoreRelay,stageXP} from './learning'
 const clean=(x,kind=false)=>{
  const out={}
  if(x&&typeof x==='object')for(const [k,v] of Object.entries(x)){
   if(!/^[A-Za-z0-9_-]{1,60}$/.test(k)||k in Object.prototype)continue
-  if(kind==='text'&&typeof v==='string'&&v.length<=16000)out[k]=v
+  if(kind==='text'&&typeof v==='string'&&v.length<=200000)out[k]=v
   if(!kind&&(v===true||Number.isInteger(v)&&v>=0&&v<100000))out[k]=v
  }
  return out
@@ -40,8 +40,62 @@ export function restoreVoyage(raw={}){
  return v
 }
 function n(x,max){return Number.isInteger(x)&&x>=0&&x<max?x:0}
-export function voyageXP(save){
- return Object.entries(save.voyage?.wins||{}).reduce((sum,[k,ok])=>sum+(!ok||sideGame(k)?0:save.voyage.lessonXP?.[k]??(/^project11_\d+_[0-4]$/.test(k)?[30,45,60,80,120][Number(k.slice(-1))]:k.startsWith('finished19_')?100:k.startsWith('delivery18_')?100:k.startsWith('bonus_')?10:k.startsWith('cargo')?25:k.startsWith('b')?100:k.startsWith('p')?60:k.startsWith('r')?15:k.startsWith('q')?5:10)),15*(save.voyage?.rewards?.reviewDays||0)+5*(save.voyage?.rewards?.collection?.explored?.length||0))
+// Older saves have win flags but no per-lesson XP ledger.
+function legacyXP(key){
+ const project=/^project11_\d+_([0-4])$/.exec(key)
+ if(project)return [30,45,60,80,120][project[1]]
+ for(const [prefix,xp] of [["finished19_",100],["delivery18_",100],["bonus_",10],["cargo",25],["b",100],["p",60],["r",15],["q",5]]){
+  if(key.startsWith(prefix))return xp
+ }
+ return 10
+}
+export function voyageXP({voyage:v}){
+ if(!v)return 0
+ let total=15*(v.rewards?.reviewDays||0)+5*(v.rewards?.collection?.explored?.length||0)
+ for(const key in v.wins){
+  if(v.wins[key]&&!sideGame(key))total+=v.lessonXP?.[key]??legacyXP(key)
+ }
+ return total
+}
+export function schoolXP(save){
+ let total=voyageXP(save)
+ for(const key in save.academy?.marks)total+=stageXP(save.academy.marks[key])
+ return total
+}
+
+export function rememberLesson(v,ci,p){
+ delete v.notes['building_'+ci]
+ v.notes.active26=ci+1
+ v.notes['recent26_'+ci]=p+1
+}
+
+// Rebuild the notebook and beacons once for existing players. Do not pay out
+// old wins again, or change the active step, submitted programs or drafts.
+export function openProgress(save,library,cleared){
+ const state=save.academy??={marks:{},drafts:{},recent:{}}
+ const v=save.voyage=restoreVoyage(save.voyage)
+ migrateRoutes(v,library)
+ if(!v.notes.notebook){
+  const cards=new Set(v.rewards.collection.cards)
+  const chapters=new Set(v.rewards.collection.chapters)
+  if(Object.keys(v.wins).length || Object.keys(state.marks).length){
+   for(const course of library){
+    const progress=new Map()
+    for(const item of course.lessons){
+     if(!cleared(state,v,item))continue
+     cards.add(item.creditKey||item.key)
+     if(item.p>=course.coreCount)continue
+     const count=(progress.get(item.j)||0)+1
+     progress.set(item.j,count)
+     if(count===10)chapters.add(course.ci+'_'+item.j)
+    }
+   }
+  }
+  v.rewards.collection.cards=[...cards]
+  v.rewards.collection.chapters=[...chapters]
+  v.notes.notebook=true
+ }
+ return {state,v}
 }
 
 export function migrateRoutes(v,library){

@@ -1,7 +1,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const mod={exports:{}};
-const contents=["src/state/progress","src/state/collection","src/play/tools","src/feedback/audio","rewards","learning","bay-games"]
+const contents=["src/state/progress","src/state/collection","src/play/tools","src/feedback/audio","src/state/rewards","src/state/learning","src/island/games"]
   .map(path=>"export * from './"+path+"'").join("\n");
 new Function("module","exports","require",require("esbuild").buildSync({
   stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false,
@@ -15,7 +15,7 @@ test("Migration preserves both wallets once, drafts, old credit, island layout a
   assert.equal(v.rewards.sparks,54);
   assert.equal(v.rewards.collection.music,true);
   assert.equal(v.drafts.code,"test");
-  assert.equal(stageXP(v,"py0",1),5);
+  assert.equal(stageXP(1),5);
   assert.deepEqual(restoreVoyage(JSON.parse(JSON.stringify(v))),v);
 });
 test("Three stages, every hint, errors and prediction still pay 40 plus one remix",()=>{
@@ -27,7 +27,7 @@ test("Three stages, every hint, errors and prediction still pay 40 plus one remi
     assert.equal(recordTask(v,id,"pass").credit,10);
     assert.equal(v.learning[id].first,false);
   }
-  assert.equal(stageXP(v,"py0",7),40);
+  assert.equal(stageXP(7),40);
   assert.equal(explore(v.rewards,"py0"),5);
   assert.equal(explore(v.rewards,"py0"),0);
   assert.equal(voyageXP({voyage:restoreVoyage(v)}),5);
@@ -65,7 +65,26 @@ test("Island toys reflect moves, collisions and target states",()=>{
   assert.equal(play(1,[0,1,2,2,2]).ok,true);
   assert.equal(play(2,[1]).ok,false);
   assert.equal(play(2,[2,2,1,1]).ok,true);
-  assert.equal(play(9,[1,1,1,1]).ok,true);
+  assert.equal(play(9,[4]).ok,true);
   assert.equal(play(10,[0,2,1]).ok,true);
   assert.equal(play(11,[0,1]).ok,true);
+});
+
+test("Restoring an existing chapter fills the notebook once without spending or repaying",()=>{
+  const {openProgress,schoolXP}=mod.exports;
+  const lessons=Array.from({length:10},(_,p)=>({p,key:"py"+p,j:0}));
+  const library=[{ci:0,lessons,coreCount:10}];
+  const save={academy:{marks:{py0:7},drafts:{"py0-2":"hello"},recent:{py:1}},
+    voyage:{wins:Object.fromEntries(lessons.slice(1).map(({key})=>[key,true])),
+    rewards:{crystals:8},deployed:{chapter_py9:"x".repeat(20000)}}};
+  const cleared=(s,v,r)=>s.marks[r.key]===7||v.wins[r.key];
+  const {v}=openProgress(save,library,cleared);
+  assert.deepEqual(v.rewards.collection.chapters,["0_0"]);
+  assert.equal(v.rewards.collection.cards.length,10);
+  assert.equal(v.rewards.sparks,8);
+  assert.equal(v.deployed.chapter_py9.length,20000);
+  const copy=JSON.parse(JSON.stringify(save));
+  openProgress(copy,library,cleared);
+  assert.deepEqual(copy,save);
+  assert.equal(schoolXP(copy),schoolXP(save));
 });

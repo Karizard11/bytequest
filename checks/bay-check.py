@@ -19,7 +19,7 @@ with sync_playwright() as pw:
  def pick(k):click('[data-pick="'+str(k)+'"]')
  def on(s):p.locator(s).first.wait_for()
  def program(text):
-  click('#workCode .cm-content');p.keyboard.press('Meta+a' if engine=='webkit' else 'Control+a');p.keyboard.insert_text(text)
+  click('#workCode .cm-content');p.keyboard.press('ControlOrMeta+a');p.keyboard.insert_text(text)
   click('#exec8')
   p.wait_for_function("!document.getElementById('exec8').disabled")
   print(read('#feedback8'),flush=True)
@@ -33,7 +33,10 @@ with sync_playwright() as pw:
    act('games');act('play:'+str(i))
    for j,seq in enumerate(data['moves'][i]):
     act('round:'+str(j))
-    for k in seq:pick(k)
+    if i==9:
+     p.locator('#play10 input').fill(str(seq[0]))
+    else:
+     for k in seq:pick(k)
     act('verify')
     assert 'Medal' in read('#answer10'),(i,j,read('#answer10'))
    print(i,'three medals',flush=True)

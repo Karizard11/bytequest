@@ -1,9 +1,9 @@
 import {firstStep,firstDemo} from './first-steps'
 import {StateEffect,StateField} from '@codemirror/state'
 import {EditorView,Decoration} from '@codemirror/view'
-import {visualResult,editableInput} from './visual-result'
-import {walkthrough} from './walkthrough'
-import {executeLesson} from './runner'
+import {visualResult,editableInput} from '../../visual-result'
+import {walkthrough} from '../../walkthrough'
+import {executeLesson} from '../../runner'
 
 const el=id=>document.getElementById(id)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -35,7 +35,7 @@ function snippet(src,from,text){
  const end=src.indexOf('\n',from+text.length)
  return marked(src.slice(start,end<0?src.length:end),from-start,text)
 }
-export function lessonCoach({course,index,ed,fmt,icon,gridHTML}){
+export function lessonCoach({course,index,ed,fmt,icon,gridHTML,play}){
  const l=course.lessons[index],root=el('coach13')
  const first=index===0?firstStep(course.id):null
  const basics=l.read.split(/(?<!\|)\|(?!\|)/)
@@ -58,7 +58,7 @@ export function lessonCoach({course,index,ed,fmt,icon,gridHTML}){
   <div class="guideNav13">${n?'<button id="back13" class="subtle" aria-label="Previous explanation">'+icon('chevron-left')+'</button>':''}
   <button class="primary" id="next13">${!n?'Explore the code':edit?'Make a prediction':n===labels.length-2?'See the change':'Next step'} ${icon('arrow-right')}</button>
   ${n<labels.length-2?'<button class="link" id="jump13">'+icon('play-circle')+' Try a change</button>':''}</div>`
-  if(!n&&first)firstDemo(el('page13'),first)
+  if(!n&&first)firstDemo(el('page13'),first,play)
   if(n)el('back13').onclick=()=>go(n-1,'back13')
   el('next13').onclick=()=>{
    if(!edit)return go(n+1,'next13')

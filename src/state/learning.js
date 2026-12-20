@@ -99,7 +99,7 @@ export function dueTasks(v, now = Date.now()) {
     .sort(([,a],[,b])=>a.due-b.due);
 }
 
-export function stageXP(_v, _key, marks) {
+export function stageXP(marks) {
   return [5,10,25].reduce((sum,xp,i)=>sum+((marks & (1<<i))?xp:0),0);
 }
 

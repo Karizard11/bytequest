@@ -1,12 +1,12 @@
-import {collect,rank,shop,purchase,equipment} from './src/state/collection'
-import {portrait} from './src/adventure/byte'
-import {concept} from './src/adventure/map'
-import {sandbox} from './src/play/sandbox'
-import {fieldExtension} from './field-course'
-import {extensions} from './ops-course'
-import {badges,level,levelNotice,outfits,outfitLevels,canEquip,selectTheme,setGoal,starCount,status,themes,completeLesson,earnBonus} from "./rewards"
-import {cleared} from "./paths26"
-import {archive} from "./voyage"
+import {collect,rank,shop,purchase,equipment} from '../state/collection'
+import {portrait} from './byte'
+import {concept} from './map'
+import {sandbox} from '../play/sandbox'
+import {fieldExtension} from '../../field-course'
+import {extensions} from '../../ops-course'
+import {badges,level,levelNotice,outfits,outfitLevels,canEquip,selectTheme,setGoal,starCount,status,themes,completeLesson,earnBonus} from "../state/rewards"
+import {cleared} from "../../paths26"
+import {archive} from "../../voyage"
 
 const stars = mask => "★".repeat(starCount(mask))+"☆".repeat(3-starCount(mask))
 export function starLabel(v,key) {

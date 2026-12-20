@@ -29,7 +29,7 @@ export function firstStep(id){
  const html=id==='html'
  return {intro:id==='py'?'Pick a greeting for the crew. Watch the code change with your sign!':html?'HTML describes a page. Change the words between the tags to change the heading.':'Pick a message. Can you make the crew say something new?',explain:entry[1],make:text=>entry[0].replace('§',text),html}
 }
-export function firstDemo(root,card){
+export function firstDemo(root,card,play){
  const demo=document.createElement('div')
  demo.className='first11'
  demo.innerHTML='<div><small>What you write</small><pre></pre><small>What appears</small><output aria-live="polite"></output></div><div class="variants26"></div>'
@@ -47,7 +47,7 @@ export function firstDemo(root,card){
   b.type='button'
   b.textContent=name
   b.className='subtle'
-  b.onclick=()=>pick(i)
+  b.onclick=()=>{pick(i);play?.win(demo.querySelector('output').textContent)}
   demo.lastElementChild.append(b)
  }
  root.append(demo)

@@ -7,7 +7,7 @@ url=(Path(__file__).resolve().parents[2]/"outputs"/"ByteQuest.html").as_uri()
 programs=json.loads(subprocess.check_output(["node","-e", """
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './bay-projects';export * from './paths26'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './src/island/projects';export * from './paths26'",resolveDir:process.cwd()},
  bundle:true,platform:"node",write:false
 }).outputFiles[0].text)(m,m.exports,require)
 const {plan,waterfront,mast}=m.exports
@@ -34,6 +34,9 @@ def check(b,width):
     page.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
     page.goto(url,timeout=90000)
     click=page.click
+    click("#ignite")
+    click("#depart")
+    click("#begin")
     click("#outline")
     click('[data-pos26="9"]')
     click("#try26")
@@ -61,6 +64,7 @@ def check(b,width):
           localStorage.setItem(k,JSON.stringify(s))
         }""",programs)
         page.reload(timeout=90000)
+        page.wait_for_selector("#try26")
         click("#town")
         click("[data-bay=programs]")
         assert page.locator(".mast3").count()==10
@@ -81,7 +85,7 @@ def check(b,width):
 
 with sync_playwright() as pw:
     for engine in sys.argv[1:] or ["chromium","webkit"]:
-        browser=getattr(pw,engine).launch()
+        browser=pw.chromium.launch(channel="chrome") if engine=="chromium" else pw.webkit.launch()
         for width in (390,1280):
             check(browser,width)
             print(engine,width,"passed",flush=True)

@@ -1,4 +1,5 @@
-import {samples,phase,sites,enabled,output,weather} from './bay-state'
+import {visibleFrames} from '../feedback/frames'
+import {samples,phase,sites,enabled,output,weather} from './simulation'
 // Orthographic triangle rasterizer. Static scenery and depth are cached between camera moves.
 const tau=Math.PI*2, colors=['#ff7754','#4b8df2','#f0a733','#20bdb3','#ed5582','#497bea','#9472ef','#23bcd3','#f7a544','#be66d7']
 const coats=['#ff5c34','#26c1fa','#fee055','#da64ff'],clay='#ba7250',white='#fff1cf',dark='#274061',wood='#9a5a3e',water='#30b8cb',grass='#8acb5c'
@@ -6,7 +7,7 @@ const shade=(c,k)=>Math.max(0,Math.min(255,c*k))|0
 export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,night,build,cam}){
  const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),pins=[...root.querySelectorAll('[data-pin]')]
  const keys=new Set(),events=[],on=(e,k,h)=>{e.addEventListener(k,h);events.push(()=>e.removeEventListener(k,h))}
- let W,H,image,pixels,zbuf,back,depth,scale,cx,cy,co,si,tilt,up,light,dirty=true,last=0,frame,target,drag,clock=0,walking=false,age=0
+ let W,H,image,pixels,zbuf,back,depth,scale,cx,cy,co,si,tilt,up,light,dirty=true,last=0,target,drag,clock=0,walking=false,age=0
  const paint=new Map()
  function rgb(c,k){
   let key=c+':'+k
@@ -190,28 +191,16 @@ export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,ni
   for(let d of [-1,1])box(x+d*.11*h,y+h*.24,.81*h,h*.062,h*.04,h*.091,dark)
   box(x,y,.98*h,.55*h,.51*h,.2*h,c);box(x,y+h*.18,.97*h,.55*h,.36*h,.07*h,c)
  }
- const modal=document.getElementById('modal')
  const locations=[...sites.map(site=>site.pos),[0,0]]
- let stopped=false,visible=false
- const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()})
- visibility.observe(canvas)
- function schedule(){
-  if(visible&&!stopped&&frame==null&&!document.hidden&&!modal.open)frame=requestAnimationFrame(loop)
- }
+ const running=()=>!save.reduce||dirty||keys.size||target||walking||(build>=0&&age<.85)
+ const {wake:schedule,stop:stopFrames}=visibleFrames(canvas,loop,running,()=>{
+  if(keys.size){keys.clear();changed()}
+  drag=null
+ })
  function invalidate(){dirty=true;schedule()}
- function wake(){
-  if(!visible||document.hidden||modal.open){
-   if(keys.size){keys.clear();changed()}
-   drag=null
-   cancelAnimationFrame(frame);frame=null
-  }else schedule()
- }
  function loop(t){
-  frame=null
-  if(stopped||document.hidden||modal.open)return
+  if(!running())return
   const reduced=save.reduce
-  if(reduced&&!dirty&&!keys.size&&!target&&!walking&&(build<0||age>=.85))return
-  schedule()
   if(t-last<32&&!dirty)return
   const dt=Math.min((t-last)/1000,.08);last=t
   if(!reduced)clock+=dt
@@ -314,9 +303,6 @@ export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,ni
   active(id)
  }
  const observer=new ResizeObserver(invalidate);observer.observe(root)
- const dialogObserver=new MutationObserver(wake)
- dialogObserver.observe(modal,{attributes:true,attributeFilter:['open']})
- on(document,'visibilitychange',wake)
  on(canvas,'pointerdown',e=>{drag=[e.clientX,e.clientY,cam.angle];canvas.setPointerCapture(e.pointerId)})
  on(canvas,'pointermove',e=>{if(drag&&Math.abs(e.clientX-drag[0])>5){cam.angle=drag[2]+(e.clientX-drag[0])*.009;invalidate()}})
  on(canvas,'pointercancel',()=>drag=null)
@@ -339,6 +325,6 @@ export function drawBay({root,s,masts=[],save,onSelect,onPlace,changed,active,ni
  on(window,'keyup',e=>{if(keys.delete(code(e)))changed()})
  on(window,'blur',()=>keys.clear())
  schedule()
- return {update:invalidate,stop(){stopped=true;visibility.disconnect();cancelAnimationFrame(frame);observer.disconnect();dialogObserver.disconnect();events.forEach(f=>f())}}
+ return {update:invalidate,stop(){stopFrames();observer.disconnect();events.forEach(f=>f())}}
 }
 

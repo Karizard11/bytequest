@@ -1,7 +1,7 @@
 import {checkProfile,completedDrafts} from './profile'
-import {catalogue as library,earned} from './paths26'
-import {restoreVoyage} from './src/state/progress'
-import {courses} from './catalog'
+import {catalogue as library,earned} from '../../paths26'
+import {restoreVoyage} from './progress'
+import {courses} from '../../catalog'
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
 const valid=(ok)=>{if(!ok) throw Error('This file is not a supported ByteQuest save. Your progress has not changed.')}
 const within=(i,n)=>Number.isInteger(i)&&i>=0&&i<n

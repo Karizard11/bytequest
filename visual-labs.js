@@ -1,5 +1,5 @@
 import {openGuide,reviewExamples} from "./visual-review"
-import {finishLesson,chapterCard} from "./rewards-ui"
+import {finishLesson,chapterCard} from "./src/adventure/rewards"
 import {safetyTools} from "./safety-labs"
 import {devTools} from "./dev-labs"
 import {osTools} from "./os-labs"
@@ -206,7 +206,7 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   <output id="labFeedback" role="status"></output>
   <pre id="labSolution" hidden></pre>
   <button class="primary" id="continueLab" hidden>${last?"Course outline":"Next lesson →"}</button>
-  <div id="labChapter"></div></section></div></div><div hidden><div id="viewport"></div></div>`)
+  <div id="labChapter"></div></section></div></div>`)
  const input=el("visualAnswer"),feedback=el("labFeedback")
  input.value=v.drafts[r.key]||""
  const score=()=>display("labScore",v.wins[r.key]?"✓ "+v.lessonXP[r.key]+" XP":(10)+" XP available")

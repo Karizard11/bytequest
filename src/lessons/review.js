@@ -1,6 +1,6 @@
-import {dueTasks} from "./learning";
-import {library, plan, question} from "./paths26";
-import {crewArrival} from "./application";
+import {dueTasks} from "../state/learning";
+import {library, plan, question} from "../../paths26";
+import {crewArrival} from "../../application";
 
 // Reconstruct a fresh exercise from the course. A review never loads a learner's
 // answer, modifies the lesson in progress or moves the course resume pointer.
@@ -47,7 +47,7 @@ export function resolveReview(id,v) {
   }
   const row = v.learning[id];
   const reason = !row.first && !row.misses && !row.hints && !row.solutions ? "You watched the example run" : row.solutions ? "You opened the solution" : row.hints ? "You used a hint" : "An earlier attempt missed a check";
-  const lead = (row.level ? "Time for another recall" : reason)+". Try again from the start. Your original score stays the same. Earn 15 XP for your first independent recall each day.";
+  const lead = (row.level ? "Time for another recall" : reason)+". Try again from the start. Your original score stays the same. Earn 15 XP for your first rescue each day.";
   return {id,ci:c.ci,p:r.p,course:c.name,title:r.title,model:{lead,mode:"Repair Dock",tasks:[task]}};
 }
 

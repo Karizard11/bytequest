@@ -1,4 +1,4 @@
-import {sites,phase,tick,enabled,samples} from './bay-state'
+import {sites,phase,tick,enabled,samples} from './simulation'
 
 // These explanations follow the same inputs, in the same order, as each workshop.
 const links=[

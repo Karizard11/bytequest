@@ -1,44 +1,54 @@
-from pathlib import Path
-from zipfile import ZipFile,ZIP_DEFLATED
+"""Package the tracked source tree, or reproduce a source release after extraction."""
+import json
 import os
+from pathlib import Path
 import subprocess
-# Release documents, Electron files, wheels and the Unreal project are added
-# below with their own rules. Every other tracked file goes into the archive.
-SEPARATE={'.gitignore','Read me.md','TypeScript-Notices.txt','Course coverage.csv','Lesson directory.csv',
- 'Curriculum review.csv','Specialisation projects.csv','Optional workshops.csv','Advanced projects.csv',
- 'Capstone directory.csv','AI workshop.md','Sunrise Bay.md','Sailing guide.md','Course capstones.md',
- 'Capstones.md','Signal Lab.md','Course-guide.md','Field guide.md'}
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parent
+MANIFEST = "source-manifest.json"
+
+
 def source_files():
- try:
-  names=subprocess.run(['git','ls-files','-z'],capture_output=True,check=True).stdout.decode('utf-8').split('\0')
- except (OSError,subprocess.CalledProcessError):
-  # An extracted archive has no Git history. Package what is on disk.
-  names=[f.as_posix() for f in Path('.').rglob('*') if f.is_file() and f.parts[0] not in ('node_modules','.git','.venv','__pycache__')]
- return sorted(n for n in names if n and n not in SEPARATE and not n.startswith(('science/','UE/','ports/','node_modules/')))
-p=Path(os.environ.get('BYTEQUEST_OUTPUT','../outputs'))/'ByteQuest-source.zip'
-with ZipFile(p,'w',compression=ZIP_DEFLATED,compresslevel=6) as archive:
- for f in source_files()+['UE/ByteQuest.uproject']:
-  archive.write(f, 'ByteQuest/'+f)
- for doc in ('Read me.md','Course coverage.csv','Lesson directory.csv','Curriculum review.csv','Specialisation projects.csv','Optional workshops.csv','Advanced projects.csv','Capstone directory.csv'):
-  archive.write(p.parent/doc if (p.parent/doc).is_file() else doc,'ByteQuest/'+doc)
- for f in Path('science').iterdir():
-  if f.suffix in ('.py','.js','.cjs','.txt','.json','.whl','.zip') and not f.name.startswith('demo'):
-   archive.write(f,'ByteQuest/'+str(f))
- for name in ['Start Here.txt','desktop.cjs','stage10.py','pack.py','icon.png','icon.icns','icon.cjs','package.json','package-lock.json','transfercheck.py','linux-check.cjs','verify_mac.py']:
-  archive.write('ports/'+name,'ByteQuest/ports/'+name)
- # Fresh checkouts have the guides under their archive names in the source tree.
- for suffix,doc in [('AI','AI workshop'),('10','Sunrise Bay'),('Sailing','Sailing guide'),
-                    ('Course-Capstones','Course capstones'),('Capstones','Capstones'),
-                    ('Signal-Lab','Signal Lab'),('course-guide','Course-guide'),('Field-Guide','Field guide')]:
-  generated=p.parent/('ByteQuest-'+suffix+'.md')
-  archive.write(generated if generated.is_file() else doc+'.md','ByteQuest/'+doc+'.md')
- archive.write('node_modules/typescript/ThirdPartyNoticeText.txt','ByteQuest/TypeScript-Notices.txt')
- for d in ('Source','Config','Content'):
-  for f in (Path('UE')/d).rglob('*'):
-   if f.is_file():archive.write(f, 'ByteQuest/'+str(f))
-with ZipFile(p) as z:
- assert z.testzip() is None
- print(len(z.filelist), 'files', p.stat().st_size)
+    if (ROOT / ".git").exists():
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+        names = tracked.decode("utf-8").rstrip("\0").split("\0")
+    else:
+        names = json.loads((ROOT / MANIFEST).read_text(encoding="utf-8"))
+    if not names or len(names) != len(set(names)) or MANIFEST in names:
+        raise ValueError("Invalid source manifest")
+    for name in names:
+        path = ROOT / name
+        if (Path(name).is_absolute() or ".." in Path(name).parts or "\\" in name
+                or path.resolve() != path or not path.is_file()):
+            raise ValueError(f"Missing or unsafe source path {name!r}")
+    return sorted(names)
 
 
+def write_entry(archive, name, data):
+    # A fixed timestamp and permissions keep repeated builds byte-identical.
+    info = ZipInfo("ByteQuest/" + name, date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    archive.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=6)
 
+
+def package():
+    names = source_files()
+    target = Path(os.environ.get("BYTEQUEST_OUTPUT", "../outputs")) / "ByteQuest-source.zip"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".zip.tmp")
+    with ZipFile(tmp, "w") as archive:
+        for name in names:
+            write_entry(archive, name, (ROOT / name).read_bytes())
+        write_entry(archive, MANIFEST, json.dumps(names, indent=2) + "\n")
+    with ZipFile(tmp) as archive:
+        broken = archive.testzip()
+        if broken is not None:
+            raise ValueError(f"CRC failed for {broken}")
+    tmp.replace(target)
+    print(len(names), "source files plus manifest,", target.stat().st_size, "bytes")
+
+
+if __name__ == "__main__":
+    package()

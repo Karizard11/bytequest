@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {buildSync} = require("esbuild");
 
-const contents = ["learning","repair-dock","paths26","voyage","transfer"]
+const contents = ["src/state/learning","src/lessons/review","paths26","src/state/progress","src/state/transfer"]
   .map(name=>"export * from './"+name+"'").join("\n");
 const bundle = buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text;
 const mod={exports:{}};
@@ -48,14 +48,14 @@ test("Debugging earns full credit. An unfinished task can be reviewed after two 
   assert.equal(row.credit,undefined);
   assert.equal(row.attempts,2);
   assert.equal(recordTask(v,id,"pass",15).credit,10);
-  assert.equal(stageXP(v,"py0",4),25);
+  assert.equal(stageXP(4),25);
   assert.equal(repairSession(v,16).length,0);
 });
 
 test("Predictions, hints and reveals preserve full credit. Old saves retain their XP",()=>{
   const v=restoreVoyage({wins:{learn26_0_1:true,project11_5_0:true}});
   assert.equal(voyageXP({voyage:v}),40);
-  assert.equal(stageXP(v,"py0",7),40);
+  assert.equal(stageXP(7),40);
   const row=recordTask(v,stageId("py0",0),"prediction",2);
   assert.equal(row.first,false);
   assert.equal(row.attempts,1);
@@ -63,7 +63,7 @@ test("Predictions, hints and reveals preserve full credit. Old saves retain thei
   recordTask(v,stageId("py0",1),"pass");
   recordTask(v,stageId("py0",2),"solution");
   recordTask(v,stageId("py0",2),"pass");
-  assert.equal(stageXP(resume(v),"py0",7),40);
+  assert.equal(stageXP(7),40);
   const bad=restoreVoyage({learning:{"py0:stage:0":{credit:500,level:88,first:"yes"},bad:42},lessonXP:{other:50}});
   assert.deepEqual(bad.learning,{"py0:stage:0":{}});
   assert.deepEqual(bad.lessonXP,{});

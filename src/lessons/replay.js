@@ -13,7 +13,7 @@ export function capture(source,lang,target,args){
   w.postMessage({source,args,l,lesson:true,target})
  })
 }
-import {esc} from './src/play/text.js'
+import {esc} from '../play/text.js'
 export function offerReplay(button,open,l,source,spec,res){
  const recorded=res.trace?.length
  const language=['Python','JavaScript'].includes(l.lang)&&!l.science&&!l.model&&!l.poly&&!l.view&&!l.toolbox

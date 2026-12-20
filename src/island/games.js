@@ -89,7 +89,7 @@ export function puzzle(i,j,a){
     <polyline points="${path}" fill="none" stroke="#ffda76" stroke-width="4" stroke-dasharray="5 5"/>
     <text x="285" y="121">🚩</text><text x="7" y="121">🤖</text></svg>
     <p>Wall at ${end/2} · flag at ${end}</p>`
-  change=k=>a[0]=Math.min(10,Math.max(0,a[0]+(k?1:-1)))
+  change=speed=>a[0]=Math.max(0,Math.min(10,speed))
   ok=f===end;hint='At the flag your height is '+(f*end-end*end)+'. Aim for zero.'
  }else if(i===10){
   let xs=[[3,1,4,2],[4,3,1,2],[4,3,2,1]][j]

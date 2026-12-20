@@ -1,4 +1,4 @@
-import {guideFor} from './island-guide'
+import {guideFor} from './src/island/guide'
 
 // Both groups use the live inputs. Keep the count visible even without color.
 const repeat=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')

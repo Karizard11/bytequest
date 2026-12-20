@@ -7,6 +7,7 @@ def play(page):
     page.goto((Path(__file__).resolve().parents[2] / "outputs" / "ByteQuest.html").as_uri())
     page.set_default_timeout(8000)
     page.click("#map")
+    page.wait_for_selector("#run")
     page.click("#settings")
     page.select_option("#speed", "2")
     page.click("#close")
@@ -37,7 +38,9 @@ def play(page):
     for index in [*range(8),*range(15,21)]:
         solve(index)
     page.reload()
+    page.wait_for_selector("#run")
     assert page.inner_text("#xp") == "370 XP"
+    assert page.evaluate("JSON.parse(localStorage.getItem('bytequest.save.v1')).voyage.rewards.sparks")==42
     assert page.inner_text("#lang") == "JavaScript"
 
 

@@ -1,8 +1,11 @@
 import {sprites,ink as D} from './sprites'
 const $ = (s) => document.getElementById(s),
   ctx = (id) => $(id).getContext("2d");
-let gear=0;
-export function setGear(value){gear=value;}
+let gear=0, invalidate;
+export function setGear(value){
+  if (gear!==value){gear=value;invalidate?.()}
+}
+export function animating(){return fx.length>0 || position?.walking}
 let c = ctx("stage"),
   Y = 158,
   t = 0,
@@ -192,7 +195,8 @@ let scene,
   position,
   fx = [],
   still = false;
-export function initArt() {
+export function initArt(wake) {
+  invalidate=wake;
   c = ctx("logo");
   head(0, 0);
   c = ctx("gem");
@@ -265,6 +269,7 @@ function count() {
   $("count").textContent = scene.got.length + " / " + scene.gems.length;
 }
 export function move(pos, h, walking) {
+  invalidate?.();
   position = { x: scene.at(pos), y: Y - h, walking, jump: h > 1 };
 }
 export function collect(pos) {
@@ -275,14 +280,16 @@ export function collect(pos) {
   return true;
 }
 export function burst(x = 350, y = Y - 26) {
-  if (!still)
-    for (let i = 0; i < 23; i++)
+  if (still) return;
+  invalidate?.();
+  const start = performance.now() / 1000;
+  for (let i = 0; i < 23; i++)
       fx.push({
         x,
         y,
         vx: (rnd() - 0.5) * 60,
         vy: -rnd() * 65,
-        start: t,
+        start,
         col: pick(["#61fff2", "#fff", "#ffc654", "#8fbbff"]),
       });
 }

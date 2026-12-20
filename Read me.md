@@ -1,16 +1,16 @@
-# ByteQuest 13.0 learning preview
+# ByteQuest · Sunrise Bay
 
 ## Choose your pace
 
-Open **Learn → Goals & rewards**, or select your XP. Leave the daily goal off or choose one, two or three new lessons. A three-stage lesson counts after you finish all three parts. A single missed day can be covered automatically once per week. Come back and finish the next day’s goal to use it. Longer breaks leave your best streak, XP and courses intact. The calendar uses your device’s local time, with weeks starting on Monday.
+Select the XP counter to visit the Workshop Shop and choose a daily goal. Leave the daily goal off or choose one, two or three new lessons. A three-stage lesson counts after you finish all three parts. A single missed day can be covered automatically once per week. Come back and finish the next day’s goal to use it. Longer breaks leave your best streak, XP and courses intact. The calendar uses your device’s local time, with weeks starting on Monday.
 
-Two weekly challenges earn three crystals each. Fix three bugs or finish a chapter project without opening a solution. First wins in Reef Rally, treasure hunts, the sprint and Bay games earn up to three more crystals per day in total. Spend crystals on editor colours. Every 100 XP adds a level. Levels unlock more colours, equipment for Byte and festival flags for the district map.
+Every 100 XP adds a level. Finish lessons and Arcade levels to earn Sparks. Spend them on hats, visors, paint, pets, emotes and editor colours in **Workshop Shop**. Each fifth new lesson opens a surprise chest. Two optional weekly challenges earn three Sparks each. First wins in Reef Rally, treasure hunts, the sprint and Bay games earn up to three more Sparks per day in total.
 
 ## Try a visual lab
 
-Open **Learn → How Computers Work**. Flip a switch and watch the total change. By the last chapter you can read a packet of bytes and program a tiny computer. After learning about conditions, try **Logic & Math for Programmers** to explore decisions, routes and recursion.
+Open **Library → How Computers Work**. Flip a switch and watch the total change. By the last chapter you can read a packet of bytes and program a tiny computer. After learning about conditions, try **Logic & Math for Programmers** to explore decisions, routes and recursion.
 
-Read the example, try the controls and enter your answer. Use **Free hint** at any time. The first correct answer earns 10 XP. Opening the solution after an attempt reduces that lesson to 5 XP. Each new completion counts toward your daily goal. Finish a chapter to export its record.
+Read the example, try the controls and enter your answer. Use **Free hint** at any time. The first correct answer earns 10 XP. Hints, retries and solutions keep the full reward. Each new completion counts toward your daily goal. Finish a chapter to export its record.
 
 Use **Guide** to search the course by topic. On later lessons you can also find a previous worked example beside your current draft. This costs no XP.
 
@@ -41,7 +41,7 @@ Complete all ten lessons in any order for a recap. **Export chapter portfolio** 
 
 ## Try the offline labs
 
-Use **Try draft** to experiment without earning XP. **Check all scenarios** runs the original inputs. A chapter project starts with an empty editor and shows one practice input. The other two inputs are checked when you submit. **Export work** includes your solution, instructions and input data.
+Use **Try draft** to experiment without submitting. **Check all scenarios** runs the original inputs. A chapter project starts with an empty editor and shows one practice input. The other two inputs are checked when you submit. **Export work** includes your solution, instructions and input data.
 
 - In Raspberry Pi, Arduino and STM32, open the switch and sensor controls. Change tick 2, run your draft and move the slider to see the LED and serial output at each tick. These boards are simulated.
 - In I²C, RS-485 and Modbus, follow bus events to find missing replies, collisions or incorrect bytes. Network+ uses offline address and service snapshots.
@@ -50,15 +50,15 @@ Use **Try draft** to experiment without earning XP. **Check all scenarios** runs
 
 ## Practice and Repair Dock
 
-On the Learn screen, Repair Dock offers up to three tasks at a time. You can review after two misses or after completing a task with a mistake or help. Each review starts fresh and keeps your original work and score. Your first independent recall of the day earns 15 XP. Independent recalls bring a task back in one, three and seven days. A fourth successful recall clears it. If you need help, try again tomorrow.
+On the Adventure map, Repair Dock offers up to three tasks at a time. You can review after two misses or after completing a task with a mistake or help. Each review starts fresh and keeps your original work and score. Your first review of the day earns 15 XP. Independent recalls bring a task back in one, three and seven days. A fourth successful recall clears it. If you need help, try again tomorrow.
 
-Choosing an incorrect answer, running the original example without guessing or asking for a hint earns half credit on that task. Opening the solution earns one fifth. Fixing a failed code run yourself still earns full credit. Workshop XP is based on the average across its tasks and rounded to whole points. Solving a blank or debugging workshop without opening the solution adds 10 XP. Chapter projects use a separate score of 50 XP plus 10 per star. Custom input runs are free practice.
+Hints, solutions, missed predictions and retries never lower completion XP. A first-try star celebrates independent work. Change an example and run a working remix for a one-time 5 XP Explorer Bonus. A lesson pays out only once.
 
 ## Your first session
 
-A new game opens Python lesson 1. Use Courses to switch paths or Island to visit Sunrise Bay. Read the example, predict the result, then change one thing and run it. If a term is new, open Extras and select Learning goal & earlier skills. The links take you back to a worked example. In a code mission, use the supplied function or field name when another piece of code calls it. Pick your own descriptive name when the exercise permits it.
+Run the line on the pier, then try your own message. Choose **Explore Sunrise Bay** to see your Adventure trail or **Skip to Library** to browse every course. Click the logo to return to Adventure. The **Field Notebook** keeps your concept cards. **My Creations** lets you open chapter builds and play your saved projects again. Finishing a chapter lights a beacon and opens a fireworks playground.
 
-In Python lesson 8, open **Try my input** to run your program with your own replies. Enter one reply per line without quotes. Choose **Run code** when you want the game to check several inputs and award credit. The first hint gives a clue. The next shows a solution and marks the attempt as guided.
+In Python lesson 8, open **Try my input** to run your program with your own replies. Enter one reply per line without quotes. Choose **Run code** when you want the game to check several inputs and award credit. Try **Byte’s Nudge** for a clue, **Spotlight** to find the line and **Co-op Fix** to fill most of the code. In early Python and JavaScript exercises, try **Snap blocks** to assemble a program or **X-Ray Mode** to watch values change.
 
 Build a crew welcome board in lesson 10, a supply receipt in 20, a boarding gate in 30, a cargo summary in 40 and a ferry manifest in 50. Each project starts with an empty editor. Use **Export work** after passing to keep your program. For programs that read replies, the archive includes sample input.
 
@@ -78,7 +78,7 @@ Try Python lesson 6 for naming a crew count, lesson 9 for a missing parenthesis 
 
 ## Try the Linux terminal
 
-Choose **Courses → Linux & shell scripting**. Start with lesson 1 or try the first project in lesson 10. In the practice terminal, enter `pwd` and press Enter to see the current folder. Try `ls`, then `cd logs`, then `cat 'last run'`. Open **Workspace** to read a file. A quoted name with a space stays together as one argument.
+Choose **Library → Linux & shell scripting**. Start with lesson 1 or try the first project in lesson 10. In the practice terminal, enter `pwd` and press Enter to see the current folder. Try `ls`, then `cd logs`, then `cat 'last run'`. Open **Workspace** to read a file. A quoted name with a space stays together as one argument.
 
 **Reset terminal** starts the practice session over. **Copy to script** replaces the script in your editor with the commands from practice. You can edit them before choosing **Check script**. Each check starts from the original workspace. The grader uses three scenarios, so make sure your script also handles changes in file contents, settings and names. If a check fails, compare the expected result with the folder and files shown after that run.
 
@@ -86,7 +86,7 @@ This is a teaching simulator. It cannot change your computer’s files or proces
 
 ## Try the Git lab
 
-Choose **Courses → Git & team workflows**. In lesson 1, try `ls` and `cat route.txt` in the practice repository. In lesson 10, change the route and run `git diff`. Watch the Working column change. Stage the file and watch Staged update. Commit it to move HEAD to a new dot in the graph.
+Choose **Library → Git & team workflows**. In lesson 1, try `ls` and `cat route.txt` in the practice repository. In lesson 10, change the route and run `git diff`. Watch the Working column change. Stage the file and watch Staged update. Commit it to move HEAD to a new dot in the graph.
 
 **Copy to editor** replaces your editor contents with the successful practice commands. **Check repository** runs that script from scratch on three different starting repositories. Use the exact commit subjects requested. Open **Checked repository** to inspect the submitted result. Practice alone earns no XP.
 

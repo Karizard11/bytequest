@@ -3,8 +3,8 @@
 import { createRequire } from "node:module";
 import { javascriptTrial } from "../javascript-foundations.js";
 import { python } from "../basics.js";
-import { offerReplay } from "../replay13.js";
-import { checkProfile, completedDrafts, loadProfile } from "../profile.js";
+import { offerReplay } from "../src/lessons/replay.js";
+import { checkProfile, completedDrafts, loadProfile } from "../src/state/profile.js";
 
 const require = createRequire(import.meta.url);
 function bundle(contents) {
@@ -35,26 +35,26 @@ import fs from "node:fs";
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
-test("Bug 1: academy.js does not misclassify Skulpt 'bad input' syntax errors as indentation errors", () => {
-  const src = read("academy.js");
+test("Bug 1: src/lessons/academy.js does not misclassify Skulpt 'bad input' syntax errors as indentation errors", () => {
+  const src = read("src/lessons/academy.js");
   assert.doesNotMatch(
     src,
     /Indentation\|indent\|bad input/i,
-    "Remove 'bad input' from the indentation regex in academy.js so syntax errors like unquoted print(Welcome Byte) do not show an indentation/colon hint.",
+    "Remove 'bad input' from the indentation regex in src/lessons/academy.js so syntax errors like unquoted print(Welcome Byte) do not show an indentation/colon hint.",
   );
 });
 
-test("Bug 2: academy.js prediction feedback does not wrap program output in curly quotes", () => {
-  const src = read("academy.js");
+test("Bug 2: src/lessons/academy.js prediction feedback does not wrap program output in curly quotes", () => {
+  const src = read("src/lessons/academy.js");
   assert.doesNotMatch(
     src,
     /The program gives “/,
-    "Do not wrap the expected output in quotation marks in academy.js (contradicts Python Lesson 1).",
+    "Do not wrap the expected output in quotation marks in src/lessons/academy.js (contradicts Python Lesson 1).",
   );
 });
 
 test("Bug 3: Python Lesson 1 does not display 'Hello' as 'What appears' while asking to predict print('Hello')", () => {
-  const firstSteps = read("first-steps.js");
+  const firstSteps = read("src/lessons/first-steps.js");
   const basics = read("basics.js");
   // Lesson 1 asks the learner to predict print("Hello"). If firstDemo defaults to "Hello",
   // the answer is visible right beside the prediction quiz.
@@ -95,12 +95,12 @@ test("Bug 6: Code font ligatures are disabled globally in CSS so != does not ren
   );
 });
 
-test("Bug 7: replay13.js does not offer 'Replay execution' after a syntax/runtime error with no trace", () => {
-  const src = read("replay13.js");
+test("Bug 7: src/lessons/replay.js does not offer 'Replay execution' after a syntax/runtime error with no trace", () => {
+  const src = read("src/lessons/replay.js");
   assert.match(
     src,
     /!res\.error|res\.error\s*\?/,
-    "offerReplay in replay13.js should hide Replay execution when res.error is present (unless there are valid observations/trace frames to inspect).",
+    "offerReplay in src/lessons/replay.js should hide Replay execution when res.error is present (unless there are valid observations/trace frames to inspect).",
   );
 });
 

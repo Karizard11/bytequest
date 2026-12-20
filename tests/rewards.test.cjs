@@ -5,7 +5,7 @@ function bundle(contents){
   return buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text;
 }
 const mod={exports:{}};
-new Function("module","exports","require",bundle(["rewards","island","voyage","learning","rewards-ui","transfer","paths26","edge-cases"]
+new Function("module","exports","require",bundle(["src/state/rewards","island","src/state/progress","src/state/learning","src/adventure/rewards","src/state/transfer","paths26","edge-cases"]
   .map(name=>"export * from './"+name+"'").join("\n")))(mod,mod.exports,require);
 const {levelNotice,blocks,canEquip,restoreRewards,dayNumber,completeLesson,status,setGoal,reviewReward,gameReward,selectTheme,
   restoreVoyage,voyageXP,recordTask,workshopBonus,earnBonus,finishLesson,readProgress,library,

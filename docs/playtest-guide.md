@@ -11,7 +11,7 @@ Use this guide to watch 3–5 complete beginners play ByteQuest for 30–60 minu
 ## Before the session (5 minutes)
 
 1. Open `ByteQuest.html` on the test device. If it isn't a fresh game, choose **Settings → Reset progress**. Export a save first if you need to keep one.
-2. Open **Settings → Playtest log** and choose **Turn on**.
+2. Start timing at the pier. After landing, open **Settings → Playtest log** and choose **Turn on**. The log begins after the pier.
 3. Have a timer, this sheet and a pen ready. Sit beside the player, not in front of them.
 
 ## What to say
@@ -26,10 +26,10 @@ Give one task at a time. Don't read ahead.
 
 | # | Task | Done when | Target time |
 |---|---|---|---|
-| 1 | "Start the game and do the first thing it asks." | Lesson 1 prediction answered | 3 min |
+| 1 | "Start the game and do the first thing it asks." | Lights the sign and finds the trail | 1 min |
 | 2 | "Finish this lesson." | Lesson 1 Mission passed | 10 min |
 | 3 | "Do the next two lessons." | Lesson 3 complete | 20 min |
-| 4 | "Find out what your rewards are for." | Opens Goals & rewards | 3 min |
+| 4 | "Find out what your rewards are for." | Opens the Workshop Shop | 3 min |
 | 5 | "Find a course about websites." | Opens HTML | 3 min |
 | 6 | "Explore anything you like." | Free play | 10 min |
 
@@ -49,7 +49,7 @@ Write down the time and what happened whenever you see one of these:
 1. In your own words, what does `print("Hello")` do?
 2. What was the most confusing moment?
 3. What was the best moment?
-4. What do XP and crystals do?
+4. What do XP and Sparks do?
 5. Would you play again tomorrow? Why or why not?
 6. If you could change one thing, what would it be?
 
