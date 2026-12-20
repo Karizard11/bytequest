@@ -157,5 +157,11 @@ The second visual course adds 60 lessons after basic conditions. Learners write 
 
 The full suite passed. At phone and desktop widths Chromium and WebKit each checked all 140 visual lessons, including wrong answers, saved programs and repeated submissions. Both browsers also passed the library and island project walkthroughs.
 
+## Batch Q · Hints, chapter records and rewards
+
+All 140 new lessons have a distinct free hint. Daily goals now count each completed visual lesson once. Guided solutions give reduced credit that persists across attempts. Completing the ten lessons in a chapter produces a recap and an exportable record. The harbour signal project also counts toward the weekly project goal.
+
+The offline walkthroughs in Chromium and WebKit at 390 and 1280 pixels tried both levels of help, checked the 14 chapter recaps and confirmed the daily count after all 140 lessons. The library and island checks passed again. The general sequence audit still flags 1,540 candidate steps across 79 older paths. Its keyword matches need manual review.
+
 ### Next teaching work
 Ten paths have all nine automated teaching checks enforced. Phase D still includes web foundations and secure development. Phase E adds three more courses and continues rewriting generic lessons in Studio and AI.

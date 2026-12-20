@@ -35,6 +35,9 @@ def verify(page,width):
         for n,answer in enumerate(answers):
             page.wait_for_selector("#visualAnswer")
             fits()
+            page.locator("#hintLab").evaluate("b=>b.click()")
+            assert len(text("#labHint"))>=28
+            page.locator("#hintLab").evaluate("b=>b.click()")
             if ci==110:
                 if n==0:
                     click(".bitRow button:last-child")
@@ -97,6 +100,13 @@ def verify(page,width):
                         click("#nextCall")
                     assert "Total   6" in text("#stackRead")
             before=xp()
+            guided=n==1
+            if guided:
+                fill("#visualAnswer","wrong")
+                click("#checkLab")
+                click("#revealLab")
+                assert answer in text("#labSolution")
+                assert "5 XP" in text("#labScore")
             # The same DOM events without waiting for hundreds of scroll animations.
             result=page.evaluate("""answer=>{
               const el=id=>document.getElementById(id)
@@ -110,8 +120,10 @@ def verify(page,width):
             }""",answer)
             fail,ok,again=result
             assert fail[0] and fail[1] and int(fail[2].split()[0])==before,(ci,n,fail)
-            assert ok[0] and not ok[1] and xp()==before+10 and ok[2]==again[2],(ci,n,result)
+            assert ok[0] and not ok[1] and xp()==before+(5 if guided else 10) and ok[2]==again[2],(ci,n,result)
             fits()
+            if n%10==9:
+                assert page.locator("#labChapter .rewardCard").count()==1
             page.locator("#continueLab").evaluate("b=>b.click()")
         assert "complete" in text("#content").lower()
         click("#close")
@@ -119,6 +131,7 @@ def verify(page,width):
     before=xp()
     page.reload(timeout=90000)
     click("#brand11")
+    assert "140 new lessons today" in text("#school")
     click("#library [data-course='110']")
     assert "80 / 80 complete" in text("#content").lower()
     page.locator('[data-pos26="49"]').evaluate("b=>b.click()")

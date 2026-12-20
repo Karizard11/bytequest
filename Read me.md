@@ -2,9 +2,15 @@
 
 ## Choose your pace
 
-Open **Courses → Goals & rewards**, or select your XP. Leave the daily goal off or choose one, two or three new lessons. A three-stage lesson counts after you finish all three parts. A single missed day can be covered automatically once per week. Come back and finish the next day’s goal to use it. Longer breaks leave your best streak, XP and courses intact. The calendar uses your device’s local time, with weeks starting on Monday.
+Open **Learn → Goals & rewards**, or select your XP. Leave the daily goal off or choose one, two or three new lessons. A three-stage lesson counts after you finish all three parts. A single missed day can be covered automatically once per week. Come back and finish the next day’s goal to use it. Longer breaks leave your best streak, XP and courses intact. The calendar uses your device’s local time, with weeks starting on Monday.
 
 Two weekly challenges earn three crystals each. Fix three bugs or finish a chapter project without opening a solution. First wins in Reef Rally, treasure hunts, the sprint and Bay games earn up to three more crystals per day in total. Spend crystals on editor colours. Every 100 XP adds a level. Levels unlock more colours, equipment for Byte and festival flags for the district map.
+
+## Try a visual lab
+
+Open **Learn → How Computers Work**. Flip a switch and watch the total change. By the last chapter you can read a packet of bytes and program a tiny computer. After learning about conditions, try **Logic & Math for Programmers** to explore decisions, routes and recursion.
+
+Read the example, try the controls and enter your answer. Use **Free hint** at any time. The first correct answer earns 10 XP. Opening the solution after an attempt reduces that lesson to 5 XP. Each new completion counts toward your daily goal. Finish a chapter to export its record.
 
 ## Chapter projects
 
@@ -113,7 +119,7 @@ Open a course outline and expand **Extras** to find its linked projects. For exa
 
 ## What the counts mean
 
-65 Academy courses contain 7,869 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
+67 Academy courses contain 8,009 numbered course lessons. Python has 201. JavaScript, C#, Java and C++ each have 200. Other paths are shorter. There are 130 specialisation briefs and 650 stages. The specialisations link to course work already in the count. These stages are not additional lessons. Optional practice contains 12,043 placements, including 8,430 shared workshops. Studio has 45 separate workshops with 4,500 activities.
 
 Some exercises share a teaching format. A counted lesson can involve a short conceptual check, several tasks or an independent implementation. There are 10 choice-only lessons in the Academy. Learning objectives and prerequisite links are reviewed for structural coverage, order and cycles. Automated checks cannot tell whether the explanation will work for every beginner. This preview still needs learner testing and individual rewrites in the shorter and recognition-heavy subjects.
 

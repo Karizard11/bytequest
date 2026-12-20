@@ -2,11 +2,13 @@
 
 ByteQuest is an offline coding game for beginners. A new game opens Python Lesson 1. Predict what a program will display, change one part, then write your own solution. In Lesson 2 you'll read a Python error and repair a greeting.
 
-Choose **Courses** to continue a path, **Extras** to find practice and projects, or **Island** to visit Sunrise Bay. The Academy has 65 courses with 7,869 numbered lessons. The 45 Studio tracks and optional practice are counted separately. See the [player guide](Read%20me.md) for project steps and runtime limits.
+Choose **Learn** to continue a path, **Extras** to find practice and projects, or **Island** to visit Sunrise Bay. The Academy has 67 courses with 8,009 numbered lessons. The 45 Studio tracks and optional practice are counted separately. See the [player guide](Read%20me.md) for project steps and runtime limits.
+
+For an optional introduction before Python, open **Learn → How Computers Work**. The 80 lessons include a byte machine with a bounded instruction set and a harbour signal project. After practising conditions, try the 60 lessons in **Logic & Math for Programmers**. Both courses work offline. Run `python3 visual-check.py` with Playwright installed to check every answer, failure and repeat submission in Chromium and WebKit.
 
 ## Goals and rewards
 
-Choose **Courses → Goals & rewards** or open the XP counter. Daily goals start off. A new lesson counts once, including when its last stage is completed out of order. Goals, weekly quests and cosmetic unlocks work offline. See [the player guide](Read%20me.md) for the scoring rules.
+Choose **Learn → Goals & rewards** or open the XP counter. Daily goals start off. A new lesson counts once, including when its last stage is completed out of order. Goals, weekly quests and cosmetic unlocks work offline. See [the player guide](Read%20me.md) for the scoring rules.
 
 `rewards.js` handles local calendar days, awards and unlocks. `rewards-ui.js` connects them to the course list, progress dialog and chapter recap. `edge-cases.js` pairs each prediction with an explanation and, for Python and JavaScript, an additional worker input. Keep the correct option first in the data. The game shuffles the options. Run `node --test rewards.test.cjs` after changing a rule.
 
@@ -30,7 +32,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces all eight course targets on all 110 paths. Run `npm run audit:courses` to inspect each measure. Regenerate [the per-course tracker](COURSE_PROGRESS.md) with `npm run progress:courses` after a change to the measurements. The suite detects stale results.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces all eight course targets on all 112 paths. Run `npm run audit:courses` to inspect each measure. Regenerate [the per-course tracker](COURSE_PROGRESS.md) with `npm run progress:courses` after a change to the measurements. The suite detects stale results.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 

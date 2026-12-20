@@ -307,7 +307,7 @@ function decision(course,n=0){
   if(r.kind==='Existing')return study(course.base,r.old)
   remember26(ci,p);state.page='study26';l=null;crystals26=0
   if(course.visual){
-   visualLesson({c:course,r,v,mount,refresh,show:show26,outline,saveDraft,esc,open})
+   visualLesson({c:course,r,v,state,send,mount,refresh,show:show26,outline,saveDraft,esc,open})
    nav.commit('study26/'+ci+'/'+p);refresh();return
   }
   leave26=workshop({ci,p,state,v,mount,buildRoom,returnProject:()=>tree({c:course,state,v,open,outline,show:show26,refresh,saveDraft,send}).resume(),show:show26,outline,refresh,saveDraft,icon,tone,send,open,moveTo,celebrate:ratio=>{

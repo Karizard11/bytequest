@@ -1,3 +1,4 @@
+import {finishLesson,chapterCard} from "./rewards-ui"
 import {mathTools} from "./math-labs"
 import {machine,fixtures} from "./visual-courses"
 
@@ -175,7 +176,7 @@ export function visualOutline(c,v,open,esc,show,start){
  el("startVisual").onclick=()=>show(c.ci,start)
  document.querySelectorAll("[data-pos26]").forEach(b=>b.onclick=()=>show(c.ci,+b.dataset.pos26))
 }
-export function visualLesson({c,r,v,mount,refresh,show,outline,saveDraft,esc,open}){
+export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDraft,esc,open}){
  const u=c.units[r.j],t=r.model.tasks[0],last=r.p===c.mainCount-1
  const tool=t.l?.lang==="Byte machine"?"cpu":u.tool
  const guided="guided_"+r.key
@@ -193,11 +194,13 @@ export function visualLesson({c,r,v,mount,refresh,show,outline,saveDraft,esc,ope
   <h2 id="labPrompt">${esc(t.topic)}</h2>
   ${t.l?'<textarea id="visualAnswer" rows="8" maxlength="500" spellcheck="false" aria-labelledby="labPrompt"></textarea>':'<input id="visualAnswer" aria-labelledby="labPrompt" autocomplete="off" spellcheck="false" maxlength="120">'}
   <p><button id="checkLab" class="primary">Check ${t.l?"program":"answer"}</button>
+  <button id="hintLab">Free hint</button>
   <button id="revealLab" hidden>Show solution · 5 XP</button></p>
+  <p id="labHint" hidden></p>
   <output id="labFeedback" role="status"></output>
   <pre id="labSolution" hidden></pre>
   <button class="primary" id="continueLab" hidden>${last?"Course outline":"Next lesson →"}</button>
-  </section></div></div><div hidden><div id="viewport"></div></div>`)
+  <div id="labChapter"></div></section></div></div><div hidden><div id="viewport"></div></div>`)
  const input=el("visualAnswer"),feedback=el("labFeedback")
  input.value=v.drafts[r.key]||""
  const score=()=>display("labScore",v.wins[r.key]?"✓ "+v.lessonXP[r.key]+" XP":(v.notes[guided]?5:10)+" XP available")
@@ -212,6 +215,11 @@ export function visualLesson({c,r,v,mount,refresh,show,outline,saveDraft,esc,ope
   v.drafts[r.key]=input.value
   saveDraft()
  }
+ el("hintLab").onclick=()=>{
+  el("labHint").hidden=!el("labHint").hidden
+  display("labHint",t.hint)
+  display("hintLab",el("labHint").hidden?"Free hint":"Hide hint")
+ }
  el("revealLab").onclick=()=>{
   if(!v.wins[r.key]){v.notes[guided]=true;refresh();score()}
   el("labSolution").hidden=false
@@ -221,7 +229,7 @@ export function visualLesson({c,r,v,mount,refresh,show,outline,saveDraft,esc,ope
  el("checkLab").onclick=()=>{
   const result=t.evaluate(input.value)
   if(!result.ok){
-   feedback.textContent=result.error
+   feedback.textContent=!el("labHint").hidden&&result.error.endsWith(t.hint)?"Try again. Check each step in the hint.":result.error
    if(input.value.trim()&&el("labSolution").hidden){
     el("revealLab").hidden=false
     if(v.wins[r.key])display("revealLab","Show solution")
@@ -232,7 +240,9 @@ export function visualLesson({c,r,v,mount,refresh,show,outline,saveDraft,esc,ope
   if(!v.wins[r.key]){
    v.wins[r.key]=true
    v.lessonXP[r.key]=v.notes[guided]?5:10
-   message="+"+v.lessonXP[r.key]+" XP · "
+   const completion=finishLesson(c,r,state,v,{guided:!!v.notes[guided],blank:!!t.l,project:r.p===79&&c.id==="cs0"})
+   if(completion.rows)chapterCard(el("labChapter"),c,completion.rows,v,send,open,esc)
+   message="+"+v.lessonXP[r.key]+" XP · "+completion.notes.map(note=>note+" · ").join("")
    refresh();score()
   }
   feedback.textContent=message+t.why+(c.lessons.every(x=>v.wins[x.key])?" Course complete!":"")

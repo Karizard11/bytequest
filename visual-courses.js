@@ -53,7 +53,7 @@ export function visualCourse(ci,id,name,desc,project,chapters,codeCheck){
   const lines=data.trim().split("\n")
   if(lines.length!==10)throw Error(title+" needs ten steps")
   for(const [k,line] of lines.entries()){
-   const [title,sample,goal,raw,why]=line.split("|")
+   const [title,sample,goal,raw,why,hint]=line.split("|")
    const p=c.lessons.length,key="visual_"+id+"_"+p,answer=raw.replaceAll("~","\n")
    const code=codeCheck(p)
    const guide={title,idea:summary,sample,trace:sample}
@@ -65,10 +65,12 @@ export function visualCourse(ci,id,name,desc,project,chapters,codeCheck){
      return {ok:!error,error}
     }
     const clean=text.replace(/−/g,"-").replace(/\s+/g," ")
-    const ok=id==="cs0"&&[59,71].includes(p)?clean===answer:clean.toLowerCase()===answer.toLowerCase()
-    return {ok,error:ok?"":"Try the example in the lab. Change one input and check what changed."}
+    const exact=id==="cs0"&&[51,52,59,71].includes(p)
+    const decimal=id==="cs0"&&p===26&&/^(?:0)?\.750*$/.test(clean)
+    const ok=decimal||(exact?clean===answer:clean.toLowerCase()===answer.toLowerCase())
+    return {ok,error:ok?"":"Try again. "+hint}
    }
-   const task={caption:title,topic:goal,answer,start:"",guide,why,evaluate,
+   const task={hint,caption:title,topic:goal,answer,start:"",guide,why,evaluate,
     ...(code?{l:{lang:code.lang},spec:{visual:true}}:{lab:true,source:goal})}
    const model={mode:code?"Program":"Explore",lead:sample,example:sample,meaning:summary,tasks:[task]}
    c.lessons.push({key,title,p,j,k,kind:model.mode,group:c.units[j].title,skill:{goal},model})

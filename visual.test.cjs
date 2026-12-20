@@ -10,13 +10,15 @@ for(const c of visualCourses)test(c.name+" teaches before testing and checks sub
  assert.equal(catalogue[c.ci],c)
  assert.equal(c.mainCount,{cs0:80,discrete:60}[c.id])
  const state={marks:{}},save={wins:{},notes:{}}
- const titles=new Set(),prompts=new Set()
+ const titles=new Set(),prompts=new Set(),hints=new Set()
  for(const r of c.lessons){
   const t=plan(c.ci,r.p).tasks[0]
   assert.equal(resumeAt(state,save,c),r.p)
   assert.equal(earned(state,save,c),r.p)
   assert.ok(t.guide.sample.length>32&&t.guide.idea&&t.why&&t.topic!==t.guide.sample,r.title)
   assert.ok(!titles.has(r.title)&&!prompts.has(t.topic),r.title)
+  assert.ok(t.hint.length>=28&&!hints.has(t.hint)&&t.hint!==t.why,r.title)
+  hints.add(t.hint)
   titles.add(r.title);prompts.add(t.topic)
   assert.equal(t.evaluate(t.answer).ok,true,r.title)
   for(const bad of ["  ","???",t.l?"HALT":t.answer+"!"])assert.equal(t.evaluate(bad).ok,false,r.title)
@@ -60,4 +62,17 @@ test("rules run on the full truth table, grade equivalent logic and reject malfo
   assert.ok(!evaluate(p,source).ok,source)
  for(const source of ["NOT (A OR B","A AND","A B","A&B","A OR B)","NOT ".repeat(100)+"A","A()"])
   assert.ok(!evaluate(7,source).ok,source)
+})
+
+test("sequence audit flags untaught operations in questions and submitted programs",()=>{
+ const {scan}=require("./sequence-audit.cjs")
+ for(const [id,lang,symbol] of [["cs0","Byte machine","LOAD"],["discrete","Logic","AND"]]){
+  const c={id,ci:0,mainCount:1,visual:true,lessons:[{p:0}]}
+  const audit=sample=>scan(c,{plan:()=>({tasks:[
+   {guide:{sample},source:"Predict "+symbol},
+   {guide:{sample},l:{lang},answer:symbol}
+  ]})})
+  assert.deepEqual(audit("No example").map(x=>x.kind),["question","code"])
+  assert.deepEqual(audit("Try "+symbol),[])
+ }
 })
