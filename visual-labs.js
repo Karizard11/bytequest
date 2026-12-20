@@ -1,5 +1,8 @@
 import {finishLesson,chapterCard} from "./rewards-ui"
 import {safetyTools} from "./safety-labs"
+import {devTools} from "./dev-labs"
+import {osTools} from "./os-labs"
+import {interpreter} from "./interpreter"
 import {webTools} from "./web-labs"
 import {mathTools} from "./math-labs"
 import {machine,fixtures} from "./visual-courses"
@@ -163,7 +166,7 @@ function packet(host){
  }
  el("packet").oninput=draw;draw()
 }
-const tools={...safetyTools,...webTools,...mathTools,bits:switches,numbers:switches,media,gates,cpu,files,source,packet}
+const tools={...devTools,...osTools,interpreter,...safetyTools,...webTools,...mathTools,bits:switches,numbers:switches,media,gates,cpu,files,source,packet}
 
 export function visualOutline(c,v,open,esc,show,start){
  const count=c.lessons.filter(r=>v.wins[r.key]).length

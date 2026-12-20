@@ -121,6 +121,24 @@ def verify(page,width):
                 if n==40:
                     page.select_option("#sim-user","Bo")
                     assert "Denied" in text("#labResult")
+            if ci==114:
+                if n==0:
+                    fill("#sim-line","cd src")
+                    click("#sim-run")
+                    assert "/work/bay/src" in text("#labResult")
+                if n==30:
+                    click("#sim-into")
+                    assert "Inside double" in text("#labResult")
+            if ci==115 and n==20:
+                assert "Counter   1" in text("#labResult")
+                click("#sim-lock")
+                assert "blocked" in text("#labResult")
+                fill("#sim-order","ABABB")
+                assert "Counter   2" in text("#labResult")
+            if ci==116 and n==10:
+                fill("#sim-src","2 + 3 * 4")
+                assert "(+ 2 (* 3 4))" in text("#labResult")
+                assert "Result   14" in text("#labResult")
             before=xp()
             guided=n==1
             if guided:

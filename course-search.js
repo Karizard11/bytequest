@@ -31,7 +31,7 @@ const byId = new Map(academyPaths.map((course) => [course.id, course]));
 const groups = [
   ["Programming languages", "py js cs cpp java ts rust go lua ruby php", ["Languages"]],
   ["Data & markup", "sql db html css data", []],
-  ["Computer science foundations", "cs0 discrete", ["Core concepts"]],
+  ["Computer science foundations", "cs0 discrete localdev os langbuild", ["Core concepts"]],
   ["Web and security", "webnet security", ["Web & apps"]],
   ["Core concepts", "oop ds algo solid regex fp", ["Core concepts"]],
   ["Software design", "arch qa patterns systems game", ["Core concepts"]],

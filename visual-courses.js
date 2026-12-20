@@ -1,3 +1,9 @@
+import {localdev} from "./localdev"
+import {localCheck} from "./dev-labs"
+import {operating} from "./os-course"
+import {osCheck} from "./os-labs"
+import {language} from "./langbuild"
+import {languageCheck} from "./interpreter"
 import {security,securityCheck} from "./security"
 import {webnet} from "./webnet"
 import {webCheck} from "./web-labs"
@@ -68,7 +74,7 @@ export function visualCourse(ci,id,name,desc,project,chapters,codeCheck){
      return {ok:!error,error}
     }
     const clean=text.replace(/−/g,"-").replace(/\s+/g," ")
-    const exact=id==="cs0"&&[51,52,59,71].includes(p)
+    const exact=id==="cs0"&&[51,52,59,71].includes(p)||id==="localdev"&&[5,7,9,13,16,20,27,48].includes(p)||id==="langbuild"&&[2,4,8,9,25].includes(p)||id==="security"&&p===22
     const decimal=id==="cs0"&&p===26&&/^(?:0)?\.750*$/.test(clean)
     const ok=decimal||(exact?clean===answer:clean.toLowerCase()===answer.toLowerCase())
     return {ok,error:ok?"":"Try again. "+hint}
@@ -86,5 +92,8 @@ export const visualCourses=[
  visualCourse(110,"cs0","How Computers Work","No experience needed. Explore bits, colour, memory and programs in a tiny computer.","Decode a harbour signal",computing,p=>programs[p]&&{lang:"Byte machine",check:code=>checkProgram(p,code)}),
  visualCourse(111,"discrete","Logic & Math for Programmers","After your first Python or JavaScript conditions. Explore decisions, patterns, routes and recursion.","Trace a recursive sum",maths,logicChallenge),
  visualCourse(112,"webnet","How the Internet & Web Work","After basic HTML and programming. Follow a request from the browser to a ferry service.","Repair five network requests",webnet,webCheck),
- visualCourse(113,"security","Secure Coding Basics","After HTML, SQL and introductory programming. Protect bookings and review a release using fictional data.","Review a release",security,securityCheck)
+ visualCourse(113,"security","Secure Coding Basics","After HTML, SQL and introductory programming. Protect bookings and review a release using fictional data.","Review a release",security,securityCheck),
+ visualCourse(114,"localdev","From Browser to Local Projects","Practise paths, packages, debugging and pull requests without changing your computer.","Review a change",localdev,localCheck),
+ visualCourse(115,"os","Operating Systems & Concurrency","After loops and functions. Run threads in different orders and protect shared data.","Repair a lost update",operating,osCheck),
+ visualCourse(116,"langbuild","How Programming Languages Work","After functions and data structures. Explore the stages of a small interpreter and write programs for it.","Build a fare rule",language,languageCheck)
 ]

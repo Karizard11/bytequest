@@ -1,6 +1,6 @@
 # Course quality tracker
 
-**114 of 114 paths meet all eight automated targets.**
+**117 of 117 paths meet all eight automated targets.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
@@ -35,7 +35,7 @@ Inspect the source and reasoning before editing. Try a boundary input that chang
 
 | Group | Paths | Passing | Need work |
 | --- | ---: | ---: | ---: |
-| Computing foundations | 4 | 4 | 0 |
+| Computing foundations | 7 | 7 | 0 |
 | Core route | 5 | 5 | 0 |
 | Operations | 6 | 6 | 0 |
 | Boards and embedded systems | 3 | 3 | 0 |
@@ -84,6 +84,9 @@ A path may miss more than one target. Percentages use the same denominators and 
 | Logic & Math for Programmers | `discrete` | 60 | **Pass** |
 | How the Internet & Web Work | `webnet` | 80 | **Pass** |
 | Secure Coding Basics | `security` | 60 | **Pass** |
+| From Browser to Local Projects | `localdev` | 50 | **Pass** |
+| Operating Systems & Concurrency | `os` | 40 | **Pass** |
+| How Programming Languages Work | `langbuild` | 40 | **Pass** |
 
 ## Core route
 

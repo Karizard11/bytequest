@@ -174,3 +174,17 @@ T introduces validation, bound SQLite lookups and safe text display in 30 lesson
 Both browsers passed 280 visual lessons at 390 and 1280 pixels. The walkthrough checked a name with an apostrophe in a real local SQLite table, text containing markup and a denied request for a different rider’s order. The full suite passed for 114 paths.
 
 For reference, see [MDN on HTTP status](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status), [MDN on CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), [OWASP on parameter binding](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [OWASP on password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [OWASP on authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+
+## Batch V · From Browser to Local Projects
+
+The 50 lessons cover working folders, environments, error reports, a debugger and a reviewed change. Commands use simulated Unix-style paths and project names. No terminal or Git hosting account is needed. The practice tasks check specific commands, including their options and case.
+
+## Batch W · Operating Systems & Concurrency
+
+The 40 lessons cover process isolation, open files, memory, shared updates, deadlock and scheduling. Learners can reproduce a lost increment in two different orders, enable locking, then schedule a retry. The model gives one read or write to each turn and treats a blocked attempt as a turn.
+
+## Batch X · How Programming Languages Work
+
+The 40 lessons show a working scanner, parser and bounded evaluator. Learners write expressions, bindings, branches and single-argument functions in a tiny language. They inspect an interpreter and write programs for it. Implementing an entire interpreter independently remains an extension. Seven different inputs check each runnable task.
+
+The suite passed. Both Chromium and WebKit tested every visual lesson at widths 390 and 1280, including the debugger, lock behaviour, syntax tree, guided credit, chapter recaps and saved progress.
