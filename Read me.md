@@ -50,7 +50,7 @@ Use **Try draft** to experiment without earning XP. **Check all scenarios** runs
 
 ## Practice and Repair Dock
 
-On the Courses screen, Repair Dock offers up to three tasks at a time. You can review after two misses or after completing a task with a mistake or help. Each review starts fresh and keeps your original work and score. Your first independent recall of the day earns 15 XP. Independent recalls bring a task back in one, three and seven days. A fourth successful recall clears it. If you need help, try again tomorrow.
+On the Learn screen, Repair Dock offers up to three tasks at a time. You can review after two misses or after completing a task with a mistake or help. Each review starts fresh and keeps your original work and score. Your first independent recall of the day earns 15 XP. Independent recalls bring a task back in one, three and seven days. A fourth successful recall clears it. If you need help, try again tomorrow.
 
 Choosing an incorrect answer, running the original example without guessing or asking for a hint earns half credit on that task. Opening the solution earns one fifth. Fixing a failed code run yourself still earns full credit. Workshop XP is based on the average across its tasks and rounded to whole points. Solving a blank or debugging workshop without opening the solution adds 10 XP. Chapter projects use a separate score of 50 XP plus 10 per star. Custom input runs are free practice.
 
@@ -150,3 +150,4 @@ Use Replay execution after running supported lessons to inspect a particular inp
 - The Apple silicon app is locally signed without Apple notarization. If macOS blocks it, use the standalone browser file.
 - Progress stays on the device. Export and import a save in Settings to move it between editions. Version 12 practice and final-review locations move to their new positions. Keep a backup before upgrading. A work export is a separate record of your project.
 
+- Teachers and parents can turn on **Settings → Playtest log** before a session. It records screens, button presses and feedback on the device and exports a CSV. It never records typed code.
