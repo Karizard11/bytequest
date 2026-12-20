@@ -98,9 +98,12 @@ For example, Python's Automation project imports station reports. At lesson 133,
 
 ## Practice in Project Studio
 
-Open a course outline and expand **Extras** to find its linked projects. For example, Python links to Debugging for beginners and Python automation. Each of the first 15 Studio tracks has ten chapters. The last lesson of each chapter starts with a blank editor. The optional repair kit is a separate activity.
+Open a course outline and expand **Extras** to find its linked projects. For example, Python links to Debugging for beginners and Python automation. Each of the first 30 Studio tracks has ten chapters. The last lesson of each chapter starts with a blank editor. The optional repair kit is a separate activity.
 
 - **Python projects** include example data and tests in the download. Extract the ZIP, open **Run tests.txt** and run the checks in the folder with your solution. Django exercises use Python in the browser. Their exported tests build real Django requests. The model chapter includes a temporary SQLite test.
+- **Flask and FastAPI** let you try requests and validation locally. In **pytest**, write tests that accept the correct implementation and detect changed behavior. **Matplotlib** shows the figure that your own code creates.
+- **Next.js** mounts interactive React components in the game. Server exercises use local data. Download the project to build a Next.js route. **Express** simulates requests in the game and uses Express in the download. **Vue**, **D3** and **Plotly** show the results of your code in the preview.
+- **Build on your computer** for full PyTorch, Keras and .NET projects. The game lets you work through the numbers with NumPy and try a subset of C# expressions. The downloads include runnable checks. Open the instructions in the extracted folder before installing tools.
 - **Production data** uses SQLite in the browser. Try PostgreSQL locking, migration and query plan behavior separately in a local PostgreSQL environment.
 - **Accessible interfaces** check the page structure and selected visual properties. Try the finished page using only a keyboard, zoom in and test it with a screen reader.
 - **3D projects** let you move between frames and inspect the scene from different angles. **Concurrency** uses controlled event sequences so you can reproduce a lost update.

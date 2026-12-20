@@ -26,7 +26,7 @@ export function installSources(pack) {
 // The standalone browser edition embeds all data. Desktop builds read only
 // fixed, local packs from the installation, never a path supplied by a lesson.
 export function readLab(group) {
-  if (!["core", "science", "ml", "solar", "PHP", "Ruby"].includes(group)) throw Error("Unknown lab");
+  if (!["core", "science", "ml", "solar", "studio", "PHP", "Ruby"].includes(group)) throw Error("Unknown lab");
   if (!window.QUEST_LABS) {
     const nodes = document.querySelectorAll('script[data-lab="' + group + '"]');
     if (!nodes.length) throw Error("Missing offline lab data for " + group);

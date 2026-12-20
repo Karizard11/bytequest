@@ -1,0 +1,62 @@
+// Native parity check for every Studio C# expression, including predictions.
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os")
+const {spawnSync}=require("node:child_process")
+const {buildSync}=require("esbuild")
+const m={exports:{}}
+const src=buildSync({stdin:{contents:"export * from './voyage';export * from './paths26';export * from './studio-dotnet';export * from './project-checks'",resolveDir:__dirname},platform:"node",bundle:true,write:false})
+new Function("module","exports","require",src.outputFiles[0].text)(m,m.exports,require)
+const {tours,kitFiles,library,plan,projectChecks,netImports,declarations,netProject,nativeRun}=m.exports
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"bytequest-dotnet-"))
+function run(program,shouldPass){
+ fs.writeFileSync(path.join(tmp,"Program.cs"),program)
+ const check=spawnSync("dotnet",["run","--project","Checks.csproj","--verbosity","quiet"],{
+  cwd:tmp,encoding:"utf8",timeout:180000,env:{...process.env,DOTNET_CLI_TELEMETRY_OPTOUT:"1",DOTNET_CLI_HOME:tmp}})
+ if(check.error)throw check.error
+ if(shouldPass?check.status!==0:!check.stderr.includes("input 1 returned")){
+  console.error(check.stdout.split("\n").filter(s=>!s.includes("warning")).slice(-20).join("\n"),check.stderr)
+  throw Error("Native checks failed")
+ }
+}
+try{
+ fs.writeFileSync(path.join(tmp,"Checks.csproj"),netProject)
+ fs.writeFileSync(path.join(tmp,"NuGet.Config"),"<configuration><packageSources><clear/></packageSources></configuration>")
+ for(const c of library.filter(c=>["studio28","studio29","studio30"].includes(c.id))){
+  let tests=[],count=0
+  for(let p=0;p<105;p++){
+   const task=p<100?plan(c.ci,p).tasks.at(-1):projectChecks(c,p-100).at(-1)
+   tests.push(nativeRun(task.spec.replay,task.answer,c.id+" lesson "+p))
+   count+=task.spec.replay.length
+   if(task.spec.prediction){
+    const {setup,sample,want}=task.spec.prediction
+    tests.push(nativeRun([[setup,want]],sample,c.id+" prediction "+p))
+    count++
+   }
+  }
+  // Separate local functions keep the generated IL methods small.
+  let program=netImports+tests.map((body,i)=>"void Case"+i+"(){\n"+body+"\n}\nCase"+i+"();").join("\n")+"\n"+declarations[c.id]
+  run(program,true)
+  const t=projectChecks(c,0).at(-1)
+  run(t.files('Console.WriteLine("wrong");')["Program.cs"],false)
+  console.log(c.name,count,"native checks passed and incorrect export rejected")
+ }
+}finally{fs.rmSync(tmp,{recursive:true,force:true})}
+for(const [j,[find,bad]] of [["8 -","9 -"],["aboard > 8","aboard >= 8"],["Item2 > 0","Item2 >= 0"]].entries()){
+ const i=27+j,t=tours[i]
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"bytequest-netkit-"))
+ try{
+  for(const [key,value] of Object.entries(kitFiles(i,t.script))){
+   const file=path.join(dir,key)
+   fs.mkdirSync(path.dirname(file),{recursive:true})
+   fs.writeFileSync(file,value)
+  }
+  fs.writeFileSync(path.join(dir,"NuGet.Config"),"<configuration><packageSources><clear/></packageSources></configuration>")
+  const check=()=>spawnSync("python3",["check_project.py"],{cwd:dir,encoding:"utf8",timeout:90000,
+   env:{...process.env,DOTNET_CLI_TELEMETRY_OPTOUT:"1",DOTNET_CLI_HOME:dir}})
+  const result=check()
+  if(result.status!==0)throw Error(result.stdout+" "+result.stderr)
+  fs.writeFileSync(path.join(dir,t.file),t.script.replace(find,bad))
+  const broken=check()
+  if(!broken.status||!broken.stderr.includes("AssertionError"))throw Error("Expected a failed assertion "+broken.stderr)
+  console.log("Studio",i+1,"passed and boundary mutation rejected")
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+}

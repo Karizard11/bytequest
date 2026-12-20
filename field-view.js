@@ -47,6 +47,13 @@ function render(host,res,lab){
  const v=res.view
  host.dataset.kind=kind
  if(v===undefined||v===null)return
+ if(kind==="figure"&&v.events?.[0]?.[0]==="png"){
+  const img=add(host,"img")
+  img.src="data:image/png;base64,"+v.events[0][1]
+  img.alt="Your Matplotlib chart"
+  img.style.maxWidth="100%"
+  return
+ }
  if(kind==="regex"){
   for(const [i,s] of v.strings.entries()){
    const match=v.matches[i],line=add(host,"div","","fieldMatch")

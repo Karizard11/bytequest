@@ -134,6 +134,29 @@ test("Bonus stars and scores survive backup import, with or without guided help"
   }
 });
 
+test("Every chapter keeps its stars and XP after backup import, without accepting unrelated keys",()=>{
+  const projects=library.flatMap(c=>c.lessons.filter(r=>r.foundation?.mode==="Mini-project").map(r=>r.creditKey||r.key));
+  assert.equal(new Set(projects).size,950);
+  const other=["learn26_0_10","learn26_0_09","learn26_110_9","learn26_55_109","ai27_10_9","r0_0"];
+  const voyage=restoreVoyage();
+  for(const key of [...projects,...other]){
+    voyage.wins[key]=true;
+    workshopBonus(voyage,key,{project:true,guided:false,blank:true});
+    assert.equal(earnBonus(voyage,key),true);
+  }
+  const bytes=new TextEncoder().encode(JSON.stringify({format:"ByteQuest-1",progress:{idx:0,done:[],language:"Python",drafts:{},voyage}}));
+  const restored=readProgress(bytes,21).voyage;
+  for(const key of projects){
+    assert.equal(restored.rewards.stars[key],7,key);
+    assert.equal(restored.lessonXP[key],80,key);
+    assert.equal(earnBonus(restored,key),false,key);
+  }
+  for(const key of other){
+    assert.equal(restored.rewards.stars[key],undefined,key);
+    assert.equal(restored.lessonXP[key],undefined,key);
+  }
+});
+
 test("Out-of-order chapter completion includes both lesson formats and remembers solution use",()=>{
   const c=library[0], rows=c.lessons.slice(0,10);
   for(const guided of [true,false]){
@@ -149,7 +172,7 @@ test("Out-of-order chapter completion includes both lesson formats and remembers
   }
 });
 
-test("All 800 chapter projects have a distinct prediction. JavaScript runs the extra cases",async()=>{
+test("All 950 chapter projects have a distinct prediction. JavaScript runs the extra cases",async()=>{
   const worker={};
   let response;
   new Function("self","Sk","postMessage","require",bundle("import './sandbox'"))(
@@ -169,5 +192,5 @@ test("All 800 chapter projects have a distinct prediction. JavaScript runs the e
     await worker.onmessage({data:{lang:t.l.lang,spec,code:t.answer}});
     assert.ok(response && !response.error,JSON.stringify(response));
   }
-  assert.equal(prompts.size,800);
+  assert.equal(prompts.size,950);
 });

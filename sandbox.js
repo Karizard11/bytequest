@@ -1,3 +1,4 @@
+import {checkDotnet} from "./studio-csharp"
 import {checkWeb} from './web-exercises'
 import {replayProgram} from './scenario-runner'
 import {fieldRun} from './field-runtime'
@@ -28,6 +29,7 @@ const ordered=v=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.f
 import _ from 'lodash'
 import * as d3 from 'd3-array'
 self.onmessage=async({data:{lang,code,spec={},poly,toolbox}})=>{
+ if(spec.dotnet)return postMessage(checkDotnet(code,spec))
  if(spec.webTest)return postMessage(await checkWeb(code,spec.webTest,nodeLab,{_,d3}))
  if(spec.replay)return postMessage(await replayProgram(s=>runC(s,lang),code,spec))
  if(spec.fieldLab)return postMessage(fieldRun(code,spec.fieldLab))

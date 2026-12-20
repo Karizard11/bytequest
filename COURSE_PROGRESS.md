@@ -1,6 +1,6 @@
 # Course quality tracker
 
-**80 of 110 paths meet all eight automated targets. 30 need work.**
+**95 of 110 paths meet all eight automated targets. 15 need work.**
 
 A phase groups related engineering work. Each course keeps its own audit result across phases. The groups below are proposed batches for sharing teaching tools and tests. A group can take multiple deliveries.
 
@@ -30,9 +30,9 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 | Studio · Developer tools and full stack | 5 | 5 | 0 |
 | Studio · Data and accessibility | 5 | 5 | 0 |
 | Studio · Production and frameworks | 5 | 5 | 0 |
-| Studio · Python frameworks and plotting | 5 | 0 | 5 |
-| Studio · Testing and web frameworks | 5 | 0 | 5 |
-| Studio · Browser and .NET | 5 | 0 | 5 |
+| Studio · Python frameworks and plotting | 5 | 5 | 0 |
+| Studio · Testing and web frameworks | 5 | 5 | 0 |
+| Studio · Browser and .NET | 5 | 5 | 0 |
 | Studio · Persistence and JVM | 5 | 0 | 5 |
 | Studio · C++ and Go | 5 | 0 | 5 |
 | Studio · Systems and mobile | 5 | 0 | 5 |
@@ -43,13 +43,13 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Target | Rule | Paths missing it |
 | --- | --- | ---: |
-| `choiceOnly` | At most 10% choice-only generated lessons | 30 |
-| `matching` | At most 20% term-matching questions | 30 |
+| `choiceOnly` | At most 10% choice-only generated lessons | 15 |
+| `matching` | At most 20% term-matching questions | 15 |
 | `reveals` | At most 5% answer-revealing feedback | 0 |
 | `twoOption` | At most 10% two-option questions | 3 |
-| `maxRepeat` | The same question appears in at most three lessons | 30 |
+| `maxRepeat` | The same question appears in at most three lessons | 15 |
 | `goalIsTitle` | No objectives identical to the title | 0 |
-| `blankStart` | At least 10% of code tasks start empty | 30 |
+| `blankStart` | At least 10% of code tasks start empty | 15 |
 | `textDefects` | No flagged text defects | 0 |
 
 ## Core route
@@ -226,31 +226,31 @@ A path may miss more than one target. Percentages use the same denominators and 
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Flask | `studio16` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| FastAPI | `studio17` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| PyTorch | `studio18` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| TensorFlow and Keras | `studio19` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Matplotlib | `studio20` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
+| Flask | `studio16` | 100 | **Pass** |
+| FastAPI | `studio17` | 100 | **Pass** |
+| PyTorch | `studio18` | 100 | **Pass** |
+| TensorFlow and Keras | `studio19` | 100 | **Pass** |
+| Matplotlib | `studio20` | 100 | **Pass** |
 
 ## Studio · Testing and web frameworks
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| Plotly | `studio21` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| pytest | `studio22` | 100 | choiceOnly 69%, matching 69%, maxRepeat 8, blankStart 0% |
-| Next.js | `studio23` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Express | `studio24` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Vue | `studio25` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
+| Plotly | `studio21` | 100 | **Pass** |
+| pytest | `studio22` | 100 | **Pass** |
+| Next.js | `studio23` | 100 | **Pass** |
+| Express | `studio24` | 100 | **Pass** |
+| Vue | `studio25` | 100 | **Pass** |
 
 ## Studio · Browser and .NET
 
 | Path | ID | Lessons | Targets still missed |
 | --- | --- | ---: | --- |
-| D3.js | `studio26` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| Browser APIs | `studio27` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| .NET | `studio28` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| ASP.NET Core | `studio29` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
-| LINQ | `studio30` | 100 | choiceOnly 69%, matching 69%, maxRepeat 9, blankStart 0% |
+| D3.js | `studio26` | 100 | **Pass** |
+| Browser APIs | `studio27` | 100 | **Pass** |
+| .NET | `studio28` | 100 | **Pass** |
+| ASP.NET Core | `studio29` | 100 | **Pass** |
+| LINQ | `studio30` | 100 | **Pass** |
 
 ## Studio · Persistence and JVM
 

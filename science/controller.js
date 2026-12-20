@@ -5,6 +5,7 @@ let worker, url;
 // worker lifetime. A cancelled or timed-out worker takes its cache with it.
 const loaded = new Set();
 function groups(tag) {
+  if (["flask","fastapi","pytest","matplotlib"].includes(tag)) return ["core","science","studio"];
   if (tag === "solar" || tag === "ml") return ["core", "science", tag];
   if (tag === "science") return ["core", "science"];
   return ["core"];

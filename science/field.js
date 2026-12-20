@@ -98,6 +98,22 @@ def _field_call(lab, source, raw, trace=False):
             exec(code,env)
             frames.append(row)
         return frames,frames,0
+    if kind=="figure":
+        import matplotlib.pyplot as plt
+        import base64
+        plt.close("all")
+        try:
+            exec(code,env)
+            if not callable(env.get("draw")):raise ValueError("Define draw(x) and return a Figure.")
+            fig=env["draw"](x)
+            if not hasattr(fig,"axes"):raise ValueError("Return the Figure, not an Axes object.")
+            if trace:
+                buffer=io.BytesIO()
+                fig.savefig(buffer,format="png",dpi=min(fig.dpi,110),bbox_inches="tight")
+                events.append(["png",base64.b64encode(buffer.getvalue()).decode()])
+            if not lab.get("practice"):exec(lab["probe"],{"x":raw,"fig":fig})
+            return "Chart ready",events,0
+        finally:plt.close("all")
     if kind=="data":
         with tempfile.TemporaryDirectory() as folder:
             path=os.path.join(folder,"readings.csv")
@@ -127,7 +143,7 @@ def _field_run(lab,code,plain,same):
     for i,raw in enumerate(lab["cases"]):
         try:
             with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
-                got,events,cost=_field_call(lab,code,raw,True)
+                got,events,cost=_field_call(lab,code,raw,not i if lab["kind"]=="figure" else True)
                 got=plain(got)
                 if not i:view=dict(value=got,events=events,cost=cost)
                 if not lab.get("practice"):

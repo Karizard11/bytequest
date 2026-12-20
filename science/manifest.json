@@ -75,8 +75,144 @@
     "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/tzdata-2025.2-py2.py3-none-any.whl",
     "2106b3c5034e0c2ecc1c320f167a3c69f544493f113a3a6ca01df5b1d9fcf5d3"
   ],
+  "matplotlib": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/matplotlib-3.8.4-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "4082bc4a9f7ab494137014991fe8afe83218aaaeb6bb4dbd6fd2b40c464742e5"
+  ],
+  "contourpy": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/contourpy-1.3.1-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "3fe3d224ef8129f7be7062cf44c26a38a6cb6a1f07e11e93f33ec502476a40e7"
+  ],
+  "cycler": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/cycler-0.12.1-py3-none-any.whl",
+    "4c163eac65b7ced9007b4259575c045a172dd45d36de7e25ae97b2be67b4a7d1"
+  ],
+  "fonttools": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/fonttools-4.56.0-py3-none-any.whl",
+    "862f1298792269b5882f145efc0b2683b5101d30152e43152f2a9ee90e55755a"
+  ],
+  "kiwisolver": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/kiwisolver-1.4.8-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "01451f4a9f0dcd93ea6d9e2e577a793d4c9082fbf1f59cfb8ff3ba376f28d3e3"
+  ],
+  "packaging": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/packaging-24.2-py3-none-any.whl",
+    "fdbc12e70e25c89b3e95a853f09065c629ebd6add9bf7a788ce6cfdb35b5c7b0"
+  ],
+  "pillow": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pillow-11.3.0-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "52984112ca668d60291a7868011a04d66baf526d27e5eaef0a8a16e7ef22ab6c"
+  ],
+  "pyparsing": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyparsing-3.2.1-py3-none-any.whl",
+    "7d595baa16a4640b541ef894a01f1724425bc5b6a07be5e55b1168d637ba7747"
+  ],
+  "pytest": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pytest-8.3.5-py3-none-any.whl",
+    "7e1eaa3e25867b46e8b026c32045ad442a9d1b6474648ab7c16c8a444ddf55f7"
+  ],
+  "atomicwrites": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/atomicwrites-1.4.1-py2.py3-none-any.whl",
+    "b9ced16033c7eb950ef172f6bf69519b5fe1280dde5efcad7f064e8e7428353d"
+  ],
+  "attrs": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/attrs-25.2.0-py3-none-any.whl",
+    "0d44d816c16018765e66e18fc33afc3433ac9dbdcaa27c7c794c0ac0a5502208"
+  ],
+  "more-itertools": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/more_itertools-10.6.0-py3-none-any.whl",
+    "9ad55da327b8b829a17d9ae0eb1cd264f99e5ad67f12c84d03b29a6ca296fe11"
+  ],
+  "pluggy": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pluggy-1.5.0-py3-none-any.whl",
+    "c22b74432ab21fa785b004d97216735958ea87dcb2f2e2f7a322426867d44364"
+  ],
+  "py": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/py-1.11.0-py2.py3-none-any.whl",
+    "3accf43bb8c6eb17bf65d5e0d9f2645a47208c28edde20b3b7ef10fddd58470a"
+  ],
+  "setuptools": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/setuptools-76.0.0-py3-none-any.whl",
+    "4394b38a7bc0fcf8e7c7fe1438d49781ebca9a54b14bc3c4de22d4acf5c08d83"
+  ],
+  "iniconfig": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/iniconfig-2.1.0-py3-none-any.whl",
+    "1ffed2bbe134614f65c7951b51af84928db4d743dc59ff41a447d1e6c006a048"
+  ],
+  "exceptiongroup": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/exceptiongroup-1.2.2-py3-none-any.whl",
+    "1b6bad9e0a03d40ec6ce38359ae5985d91bc96e9c81c412aba1fd43c0af47f22"
+  ],
+  "click": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/click-8.2.1-py3-none-any.whl",
+    "35cd45dc01c3e880bfb0f166a0b2a0ffcf23e14a3227c6527bf42fb7588651c2"
+  ],
+  "jinja2": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/jinja2-3.1.6-py3-none-any.whl",
+    "24fc60a3ea3669f4d0d69a82f4b8032188b61ae1840dcb5dbe7525b6613ebbdd"
+  ],
+  "markupsafe": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/markupsafe-3.0.2-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "31a48bf0c5914d64d442175520d803c6488681882ff152c3a07838736b1f3b60"
+  ],
+  "pydantic": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pydantic-2.10.6-py3-none-any.whl",
+    "6773062f6635c42f052e4e836edd4ff433c0718b2dee6714d684786e59b756eb"
+  ],
+  "typing-extensions": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/typing_extensions-4.14.1-py3-none-any.whl",
+    "cacfad0508850d9e87aaa4ba2af8c8fcd392cbb5a3c7ad33e76ab907da34544c"
+  ],
+  "pydantic-core": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pydantic_core-2.27.2-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "3695112ef99b222e48e0a2837b055ec818b43ff5e2e0802e99f5d6d2dd36af7b"
+  ],
+  "annotated-types": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/annotated_types-0.7.0-py3-none-any.whl",
+    "f2cffbe760f3c616b680279d54d4ae97185c69f6d68eb5b94675f73a834efb67"
+  ],
+  "anyio": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/anyio-4.9.0-py3-none-any.whl",
+    "72b5d6b66bffbc584350772be5959e4506cb3c9d4e830fc9f15d74186c9ee0c4"
+  ],
+  "ssl": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/ssl-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl",
+    "68e1ac39f5e5a83d0eda2baec3771d5322a04c0bc5d6395db2cd6ff0ef57b00a"
+  ],
+  "libopenssl": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/libopenssl-1.1.1w.zip",
+    "48965994b6ace00d3ebbc2dc1b65c11978582620f4ef6c71a50d9ea4c5fc7437"
+  ],
+  "sniffio": [
+    "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/sniffio-1.3.1-py3-none-any.whl",
+    "94160100b8695f765d7742d4d7cad8fe11a6ca9df48c49633cab5b3664fcf168"
+  ],
   "pvlib": [
     "https://files.pythonhosted.org/packages/e9/d5/f82a98fa41b709541ee435e0868dd9fdb0ff39a22bd7dca76fec0a23195b/pvlib-0.13.0-py3-none-any.whl",
     "ed0ffdd703aa12ef13f5bd34a2d57675da0c000305fdf7709207b7b08120ffd0"
+  ],
+  "flask": [
+    "https://files.pythonhosted.org/packages/3d/68/9d4508e893976286d2ead7f8f571314af6c2037af34853a30fd769c02e9d/flask-3.1.1-py3-none-any.whl",
+    "07aae2bb5eaf77993ef57e357491839f5fd9f4dc281593a81a9e4d79a24f295c"
+  ],
+  "werkzeug": [
+    "https://files.pythonhosted.org/packages/52/24/ab44c871b0f07f491e5d2ad12c9bd7358e527510618cb1b803a88e986db1/werkzeug-3.1.3-py3-none-any.whl",
+    "54b78bf3716d19a65be4fceccc0d1d7b89e608834989dfae50ea87564639213e"
+  ],
+  "blinker": [
+    "https://files.pythonhosted.org/packages/10/cb/f2ad4230dc2eb1a74edf38f1a38b9b52277f75bef262d8908e60d957e13c/blinker-1.9.0-py3-none-any.whl",
+    "ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc"
+  ],
+  "itsdangerous": [
+    "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl",
+    "c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef"
+  ],
+  "fastapi": [
+    "https://files.pythonhosted.org/packages/50/b3/b51f09c2ba432a576fe63758bddc81f78f0c6309d9e5c10d194313bf021e/fastapi-0.115.12-py3-none-any.whl",
+    "e94613d6c05e27be7ffebdd6ea5f388112e5e430c8f7d6494a9d1d88d43e814d"
+  ],
+  "starlette": [
+    "https://files.pythonhosted.org/packages/8b/0c/9d30a4ebeb6db2b25a841afbb80f6ef9a854fc3b41be131d249a977b4959/starlette-0.46.2-py3-none-any.whl",
+    "595633ce89f8ffa71a015caed34a5b2dc1c0cdb3f0f1fbd1e69339cf2abeec35"
   ]
 }

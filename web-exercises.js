@@ -1,5 +1,6 @@
 // Executed only inside the offline sandbox worker. Reload both the
 // reference and the submission for each independent scenario.
+import {runRouter} from "./studio-router"
 const AsyncFunction=(async()=>{}).constructor
 const stable=x=>Array.isArray(x)?x.map(stable):x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(key=>[key,stable(x[key])])):x
 const stringify=x=>JSON.stringify(stable(x))??"no value"
@@ -82,6 +83,7 @@ export async function checkWeb(code,task,nodeLab,tools){
   for(const [i,input] of inputs.entries()){
    const run=async source=>{
     const env=kind==="node"?nodeLab(input):kind==="jslibs"?tools:{}
+    if(kind==="express")return runRouter(evaluate(source,{},"create"),clone(input))
     if(kind==="back")return callHandler(evaluate(source,env,"handle"),input)
     const x=clone(input)
     const fn=await new AsyncFunction(...Object.keys(env),'"use strict";\n'+source+'\n;return solve;')(...Object.values(env))

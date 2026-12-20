@@ -50,7 +50,7 @@ def check(root):
    count+=1
  assert count>=10,count
  manifest=plistlib.loads((contents/'_CodeSignature'/'CodeResources').read_bytes())['files2']
- for name in ('ByteQuest.html','desktop.cjs','icon.png','package.json',*[f'labs/{k}.js' for k in ('core','science','ml','solar','PHP','Ruby')]):
+ for name in ('ByteQuest.html','desktop.cjs','icon.png','package.json',*[f'labs/{k}.js' for k in ('core','science','ml','solar','studio','PHP','Ruby')]):
   path='Resources/app/'+name
   assert manifest[path]['hash2']==sha256((contents/path).read_bytes()).digest(),path
  assert (contents/'Frameworks'/'Electron Framework.framework'/'Electron Framework').is_file()

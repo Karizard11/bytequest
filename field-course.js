@@ -7,9 +7,10 @@ const courses={...boards,...buses,...analysis,...techniques}
 export const fieldEdges=Object.fromEntries(Object.entries(courses).map(([id,units])=>
  [id,units.map(u=>[id.toUpperCase()+" · "+u.edge[0],...u.edge.slice(1)])]))
 export const fieldExtension=lab=>!lab?null:lab.kind==="regex"?"txt":lab.kind==="fp"?"js":["arduino","stm32"].includes(lab.kind)?"cpp":"py"
+import {figureFiles} from "./studio-plots"
 import {seriesFiles} from "./series-export"
 export function fieldFiles(lab){
- return {...(lab.series?seriesFiles(lab):{}),"Lab guide.txt":lab.instructions,"Scenarios.json":JSON.stringify(lab.cases,null,2)}
+ return {...(lab.series?seriesFiles(lab):lab.kind==="figure"?figureFiles(lab):{}),"Lab guide.txt":lab.instructions,"Scenarios.json":JSON.stringify(lab.cases,null,2)}
 }
 // Reserve a fresh input for transfer. Even if a learner rehearsed all
 // three workshop runs, the project should require the rule to generalise.

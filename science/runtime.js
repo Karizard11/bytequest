@@ -1,3 +1,4 @@
+import {suitePython} from "../studio-tests"
 import {fieldPython} from "./field"
 import {gunzipSync} from 'fflate'
 // All runtime data is shipped in the page. No network loader or host Python.
@@ -24,8 +25,16 @@ async function setup(){
 const prepared=new Set()
 async function prepare(tag){
  if(prepared.has(tag))return
- let names={science:['numpy','pandas','scipy'],ml:['scikit-learn','pandas'],solar:['tzdata','h5py','numpy','pandas','scipy','requests'],blender:[],poly:[],core:[]}[tag]
+ let names={matplotlib:['matplotlib'],pytest:['pytest'],flask:['click','jinja2'],fastapi:['pydantic','anyio','idna'],science:['numpy','pandas','scipy'],ml:['scikit-learn','pandas'],solar:['tzdata','h5py','numpy','pandas','scipy','requests'],blender:[],poly:[],core:[]}[tag]
  if(names.length)await runtime.loadPackage(names,{messageCallback:()=>{},errorCallback:m=>console.warn(m)})
+ if(tag==="flask"||tag==="fastapi"){
+  const packages=tag==="flask"?["werkzeug","blinker","itsdangerous","flask"]:["starlette","fastapi"]
+  for(const name of packages){
+   const wheel=Object.keys(assets).find(n=>n.toLowerCase().startsWith(name+"-"))
+   const buf=await (await fetch(base+wheel)).arrayBuffer()
+   runtime.unpackArchive(new Uint8Array(buf),"zip",{extractDir:"/lib/python3.13/site-packages"})
+  }
+ }
  if(tag==='solar'){
   const wheel=Object.keys(assets).find(n=>n.startsWith('pvlib-'))
   const buf=await (await fetch(base+wheel)).arrayBuffer()
@@ -33,6 +42,8 @@ async function prepare(tag){
  }
  // Import trusted modules before the timed student snippet starts.
  const warm={
+  flask:"import flask",fastapi:"import fastapi, pydantic",pytest:"import pytest",
+  matplotlib:"import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; plt.close('all')",
   science:'import numpy, pandas, scipy.stats, scipy.spatial, scipy.integrate, scipy.signal, scipy.optimize, scipy.interpolate',
   ml:'import sklearn.model_selection, sklearn.dummy, sklearn.metrics, sklearn.preprocessing, sklearn.impute, sklearn.linear_model, sklearn.tree, sklearn.neighbors, sklearn.pipeline, sklearn.cluster, sklearn.decomposition',
   solar:'import pvlib, pandas, numpy'
@@ -40,7 +51,7 @@ async function prepare(tag){
  if(warm[tag])runtime.runPython(warm[tag])
  prepared.add(tag)
 }
-export const execute=fieldPython+String.raw`
+export const execute=fieldPython+suitePython+String.raw`
 def _quest_execute(msg):
     import contextlib,io,traceback,json,math,sys,re
     data=json.loads(msg)
@@ -65,6 +76,9 @@ def _quest_execute(msg):
         if isinstance(a,(int,float)) and isinstance(b,(int,float)):return math.isclose(a,b,rel_tol=1e-6,abs_tol=0.00001)
         if isinstance(a,list) and isinstance(b,list):return len(a)==len(b) and all(same(i,j) for i,j in zip(a,b))
         return a==b
+    if 'pySuite' in spec:
+        try:return json.dumps(dict(output=check_suite(code,spec["pySuite"]),error=""))
+        except BaseException as exc:return json.dumps(dict(output="",error=str(exc)[:500]))
     if 'fieldLab' in spec:return _field_run(spec['fieldLab'],code,plain,same)
     try:
         with contextlib.redirect_stdout(log),contextlib.redirect_stderr(io.StringIO()):

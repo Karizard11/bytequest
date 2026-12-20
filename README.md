@@ -30,7 +30,7 @@ Progress stays on the device. Use **Settings → Export save** before changing d
 
 - `npm run test:smoke` checks the save queue, unused code and course paths.
 - `npm run test:regressions` checks beginner feedback, grading, replay and save recovery.
-- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces all eight course targets on 80 paths. Run `npm run audit:courses` to see the remaining courses. Regenerate [the per-course tracker](COURSE_PROGRESS.md) with `npm run progress:courses` after a change to the measurements. The suite detects stale results.
+- `npm test` includes both sets of checks and the curriculum, application, project and AI audits. It enforces all eight course targets on 95 paths. Run `npm run audit:courses` to see the remaining courses. Regenerate [the per-course tracker](COURSE_PROGRESS.md) with `npm run progress:courses` after a change to the measurements. The suite detects stale results.
 
 After building, use Chrome with Python Playwright in an isolated environment to check the learner experience.
 
@@ -87,12 +87,22 @@ The lesson planner applies `field-course.js` to 15 paths. The course banks live 
 
 ## AI systems and Studio projects
 
-`series-course.js` installs 100 lessons and five additional capstone checks per path. The first 15 Studio tracks link back to their courses through **Extras**. Their separate kit repair exercises still compare source patches. A correct patch does not establish that the full framework application runs.
+`series-course.js` installs 100 lessons and five additional capstone checks per path. The first 30 Studio tracks link back to their courses through **Extras**. Their separate kit repair exercises still compare source patches. A correct patch does not establish that the full framework application runs.
 
 - `series-unit.js` defines four measurements and four example inputs for each Python project. `series-python.js` combines those measurements and reserves a new input for submission. After changing a Python task, inspect the resulting outputs with `python series-traces.py --write` in a Playwright environment. Review the diff and rerun without `--write` against the built game.
 - `series-lab.js` supports the shell, Git, SQLite, HTML, Three.js, workflow and asynchronous JavaScript activities. `node --test series.test.cjs` checks exercise and prediction contracts and executes the workflow and ledger predictions.
 - Build the game, then run `python workshop-check.py series workers`, `python workshop-check.py series ui` and `python workshop-check.py series ui webkit` in the Playwright environment. The worker pass checks reference programs, nonempty starters and incorrect project submissions. The UI passes check projects and capstones across the paths and sample predictions, downloads and navigation.
 - `python series-native.py` checks a sample of exported Python solutions and the Django starter project with correct and incorrect submissions. Use an isolated environment with Django, pvlib and scikit-learn installed. No app server is needed.
+
+### Studio 16–30
+
+The offline game includes Flask, FastAPI, Matplotlib and pytest in the Studio Python package. The browser runs React, Vue, Plotly.js and selected D3 modules in isolated frames. Express uses in-memory requests. Next.js server exercises use local data and record calls. PyTorch and Keras lessons use NumPy to teach the calculations, with real training in the downloads. The C# runner supports a subset of expressions. Download the .NET projects to run them with the SDK.
+
+- Run `python workshop-check.py framework workers` after building to check all 1,575 answers, starters and incorrect project submissions. Run `python workshop-check.py framework ui` and `python workshop-check.py framework ui webkit` to check the interface, chart output, ZIPs and navigation. The older `series` commands still cover the preceding 20 paths.
+- Run `python studio-native.py` with Flask, FastAPI, httpx, NumPy, Matplotlib, Plotly, pytest, PyTorch and TensorFlow available. Set `MODEL_PYTHON` to a second Python executable with NumPy, PyTorch and TensorFlow to keep the model dependencies separate. The command tests exported solutions and repair kits with both correct and faulty implementations.
+- Run `node studio-web-check.cjs` with Node 22 or newer. It installs packages in temporary folders unless `BYTEQUEST_NODE_TEST_ROOT` points to an absolute directory containing a prepared `node_modules` with React 19, React DOM 19, Next 16, Sucrase 3, jsdom 26, Supertest 7, Express 5, Vue 3 and D3 7. Set `CHECK_WEB_CHAPTERS=1` for all 60 chapter projects and `CHECK_NEXT_BUILD=1` for Next.js production builds. The test compares output and interactions in a local DOM. Inspect visual rendering in the game.
+- Run `node studio-dotnet-check.cjs` with the .NET 8 SDK and `python3` available. It checks 1,575 C# examples and predictions, rejects incorrect exports and tests the three repair kits. The ASP.NET test starts a temporary loopback server.
+- `science/download.py` refreshes the Python wheels. Verify their digests and update `science/studio-notices.txt` when changing dependencies. Keep browser and native claims separate in lesson descriptions.
 
 ## Design, graphics and AI workshops
 

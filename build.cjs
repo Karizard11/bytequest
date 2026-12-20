@@ -74,6 +74,8 @@ const files = {
   }).outputFiles[0].text,
   jsx: bundle("jsx.js"),
   frame: bundle("frame.js"),
+  studioFrame: bundle("studio-frame.js"),
+  plotly: read("node_modules/plotly.js-basic-dist-min/plotly-basic.min.js"),
   // WebKit file workers cannot stream Blob URLs. Use isomorphic-git’s pako fallback.
   operations: bundle("ops-worker.js"),
   git: bundle("git-worker.js", { CompressionStream: "undefined" }),
@@ -85,6 +87,7 @@ const files = {
 };
 let licenses = [
   read("science/notices.txt"),
+  read("science/studio-notices.txt"),
   "PHP 8.3 WebAssembly runtime distributed by WordPress Playground, @php-wasm/web-8-3 3.1.68. GPL-2.0-or-later. Source and build tools at https://github.com/WordPress/wordpress-playground and https://www.npmjs.com/package/@php-wasm/web-8-3/v/3.1.68 .",
   "@ruby/3.3-wasm-wasi and @ruby/wasm-wasi 2.10.1, MIT. Source at https://github.com/ruby/ruby.wasm . Ruby language distribution at https://www.ruby-lang.org/en/about/license.txt",
 ];
@@ -145,6 +148,8 @@ for (const key of [
   "scripts",
   "jsx",
   "frame",
+  "studioFrame",
+  "plotly",
   "stepper",
   "three",
   "react",

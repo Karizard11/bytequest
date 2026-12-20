@@ -79,6 +79,11 @@ async function render(chartIndex=0){
 }
 async function main(){
  try{
+  if(spec?.studioFrame){
+   if(/\b(while|for)\s*\(|\bdo\s*\{/.test(code))throw Error("Use map or forEach for this interactive preview.")
+   await window.runStudio(code,spec.studioFrame)
+   return report(issue)
+  }
   await render()
   // A new preview iframe can be evaluated while its CSS layout is still pending.
   // Wait for layout, with a fallback when the page is offscreen.

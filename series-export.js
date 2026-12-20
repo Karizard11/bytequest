@@ -111,12 +111,14 @@ class Solution(unittest.TestCase):
                 got = solve(x)
                 self.assertTrue(same(got, want), f"Expected {want!r}, got {got!r}")
 `
+import {trainingFiles} from "./studio-export"
 export function seriesFiles(lab){
  const django=lab.series==="studio15",model=django&&lab.chapter===6
- const dependency={studio10:"pvlib",studio11:"scikit-learn",studio15:"Django"}[lab.series]
+ const dependency={studio10:"pvlib",studio11:"scikit-learn",studio15:"Django",studio16:"Flask",studio17:"fastapi",studio18:"numpy\ntorch",studio19:"numpy\ntensorflow"}[lab.series]
  return {
+  ...trainingFiles(lab.series),
   "Expected.json":JSON.stringify(lab.expected,null,2),
-  "Run tests.txt":"Use a fresh Python 3 environment in this directory.\n"+(dependency?"python -m pip install -r requirements.txt\n":"")+"python -m unittest -v test_solution\n"+
+  "Run tests.txt":"Use a fresh Python 3 environment in this directory.\n"+(dependency?"python -m pip install -r requirements.txt\n":"")+"python -m unittest discover -v\n"+
     (django?"The test builds real Django requests and passes their values to solve. "+(model?"Edit trip.py to try the model with a temporary SQLite database.":""):""),
   "test_solution.py":(django?setup+"\n":"")+"kind = "+JSON.stringify(django?"django":lab.kind)+"\n"+testSource+(model?modelTest:""),
   ...(model?{"trip.py":modelExample}:{}),

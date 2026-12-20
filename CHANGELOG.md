@@ -1,5 +1,11 @@
 # ByteQuest release history
 
+## Fifteen Studio framework and library projects
+
+- Added ten chapter projects and five additional capstone checks to each track from Flask through LINQ. All 95 upgraded paths pass the original eight automated targets. The last 15 Studio paths remain.
+- Added in-game Python services, rendered charts, tests against changed implementations, interactive web components and C# practice. Downloads include native checks for all 15 project kits.
+- Fixed a reload bug that discarded stars and bonus XP in courses outside the original project list. The game now checks saved stars against the course catalogue.
+
 ## Twenty AI systems and Studio paths
 
 - Replaced 2,000 lesson activities with projects, experiments and coding tasks. Added 200 chapter projects within those lessons and another 100 capstone checks.

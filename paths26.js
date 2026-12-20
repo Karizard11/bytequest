@@ -396,3 +396,8 @@ function lessonPlan(ci,p){
 }
 
 organise(library,plan)
+
+// Restore project credit only for real chapter assessments in this catalogue.
+export const projectKeys=new Set(library.flatMap(c=>c.lessons
+ .filter(r=>r.foundation?.mode==="Mini-project")
+ .map(r=>r.creditKey||r.key)))

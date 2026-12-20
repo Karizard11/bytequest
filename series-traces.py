@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parent
 url=(root.parent/"outputs"/"ByteQuest.html").as_uri()
 bundle=subprocess.check_output(["node","-e","""
 process.stdout.write(require('esbuild').buildSync({stdin:{contents:
-  "export {executeLesson} from './runner';export * from './series-unit';export * from './series-ai';export * from './series-data';export * from './series-apps'",
+  "export {executeLesson} from './runner';export * from './series-unit';export * from './series-ai';export * from './series-data';export * from './series-apps';export * from './studio-servers';export * from './studio-models'",
   resolveDir:process.cwd()},bundle:true,globalName:'Lab',format:'iife',write:false}).outputFiles[0].text)
 """],cwd=root).decode()
 
@@ -18,9 +18,9 @@ with sync_playwright() as pw:
     page.wait_for_selector("#predict")
     page.add_script_tag(content=bundle)
     traces={}
-    for key in page.evaluate("Object.keys({...Lab.aiBanks,...Lab.dataBanks,...Lab.appBanks})"):
+    for key in page.evaluate("Object.keys({...Lab.aiBanks,...Lab.dataBanks,...Lab.appBanks,...Lab.serverBanks,...Lab.modelBanks})"):
         traces[key]=page.evaluate("""async id=>{
-            const bank=({...Lab.aiBanks,...Lab.dataBanks,...Lab.appBanks})[id]
+            const bank=({...Lab.aiBanks,...Lab.dataBanks,...Lab.appBanks,...Lab.serverBanks,...Lab.modelBanks})[id]
             const results=[]
             for(const [j,u] of bank.entries()){
               const answer=Lab.functionFor(u,[0,1,2,3])

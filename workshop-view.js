@@ -45,7 +45,7 @@ export function inputPanel(t,read,busy){
   const source=read()
   if(!source.trim()){output.textContent="Write a draft before running it.";return}
   const i=list.selectedIndex
-  const spec=replay?{practice:true,replay:[replay[i]]}:{webTest:{...webTest,practice:true,inputs:[samples[i]]}}
+  const spec=replay?{dotnet:t.spec.dotnet,practice:true,replay:[replay[i]]}:{webTest:{...webTest,practice:true,inputs:[samples[i]]}}
   run.disabled=true
   output.textContent="Running draft…"
   const job=current=executeLesson(document.createElement("div"),t.l,source,spec)

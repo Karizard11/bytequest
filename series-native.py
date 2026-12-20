@@ -18,7 +18,7 @@ const files={departures:kitFiles(14,tours[14].script)}
 for(const c of library.filter(x=>seriesIds.includes(x.id))){
  const i=c.id==="studio15"?69:99
  const t=plan(c.ci,i).tasks.at(-1),lab=t.spec?.fieldLab
- if(lab)files[c.id]={...fieldFiles(lab),"Check.py":t.answer}
+ if(lab&&(!c.kit||c.ci<70))files[c.id]={...fieldFiles(lab),"Check.py":t.answer}
 }
 process.stdout.write(JSON.stringify(files))
 """

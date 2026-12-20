@@ -117,7 +117,7 @@ export function workshop({
       let setup = t.spec?.inputs ? t.spec.inputs[0][0]+"\n" : "";
       let example = "";
       if(t.spec?.workshopId&&!t.lab){
-        Object.assign(files,workshopFiles(t));
+        Object.assign(files,workshopFiles(t,saved(n) ?? t.answer));
         files["Part-"+(n+1)+"-Solution."+t.spec.ext]=saved(n) ?? t.answer;
         return;
       }

@@ -3,7 +3,7 @@ const assert=require("node:assert/strict")
 const {buildSync}=require("esbuild")
 const bundle=contents=>buildSync({stdin:{contents,resolveDir:process.cwd()},bundle:true,platform:"node",write:false}).outputFiles[0].text
 const m={exports:{}}
-new Function("module","exports","require",bundle("export * from './series-sql';export * from './ops-engine';export * from './series-delivery';export * from './paths26';export * from './project-briefs';export * from './project-checks';export * from './edge-cases';export * from './series-course';export * from './field-course'"))(m,m.exports,require)
+new Function("module","exports","require",bundle("export * from './studio-router';export * from './series-sql';export * from './ops-engine';export * from './series-delivery';export * from './paths26';export * from './project-briefs';export * from './project-checks';export * from './edge-cases';export * from './series-course';export * from './field-course'"))(m,m.exports,require)
 const {library,plan,projectFor,projectChecks,cases,seriesIds,fieldFiles}=m.exports
 const records=[]
 for(const c of library.filter(c=>seriesIds.includes(c.id))){
@@ -20,6 +20,17 @@ for(const c of library.filter(c=>seriesIds.includes(c.id))){
 if(process.argv.includes("--cases")){
  process.stdout.write(JSON.stringify(records.map(({task,steps,...row})=>({...row,l:task.l,answer:task.answer,start:task.start,spec:task.spec,lab:task.lab,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer)}))}))))
 }else{
+ test("All 90 Express forecasts agree with their executed request logs",async()=>{
+  let count=0
+  for(const {task,steps} of records.filter(t=>t.id==="studio24"&&t.steps.length)){
+   const {source,requests,field}=task.spec.routeTrace
+   const create=new Function(source+"\nreturn create")()
+   const [status,data]=(await m.exports.runRouter(create,requests)).at(-1)
+   assert.equal(String(field?data[field]:status),steps[0].answer,source)
+   count++
+  }
+  assert.equal(count,90)
+ })
  test("All 90 workflow predictions match the delivery engine",()=>{
   const {rehearsal,simulate}=m.exports
   const prompts=new Set()
