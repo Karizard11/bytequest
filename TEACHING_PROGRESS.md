@@ -225,7 +225,7 @@ Each activity gets a shorter objective, a first step, an optional way to reason 
 
 ## Batches AH through AO · 32 more courses
 
-The strict teaching checks now pass on 91 of 117 paths, up from 59. The original eight checks still pass on all 117. The thresholds and the sequence scanner are unchanged. The wider scan fell from 411 possible teaching-order gaps across 48 paths to 173 across 26. Some flagged words were ordinary prose. Zero flags cannot establish that a complete beginner will understand a topic.
+The strict teaching checks now pass on 91 of 117 paths, up from 59. The original eight checks still pass on all 117. The thresholds and the sequence scanner are unchanged. The wider scan fell from 411 possible teaching-order gaps across 48 paths to 173 across 21. Another five paths have only other teaching flags. Some flagged words were ordinary prose. Zero flags cannot establish that a complete beginner will understand a topic.
 
 | Batch | Paths | What changed |
 | --- | --- | --- |
