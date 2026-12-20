@@ -113,6 +113,65 @@ def workers(p):
     assert not failures,len(failures)
     print(f"All {len(selected):,} answers and nonempty drafts checked",flush=True)
 
+def relay_cards(p):
+    # Exercise every prediction panel at phone width without having to earn
+    # 1,100 projects. The separate play_relay flow uses the actual course UI.
+    source=subprocess.check_output(["node","-e",'''process.stdout.write(require("esbuild").buildSync({
+ stdin:{contents:"export * from './project-relay';export * from './paths26'",resolveDir:process.cwd()},
+ format:"iife",globalName:"RelaySweep",bundle:true,write:false
+}).outputFiles[0].text)'''],text=True)
+    p.add_script_tag(content=source)
+    counts=p.evaluate("""()=>{
+     const {library,relayItem,relayPrediction}=RelaySweep
+     const host=document.createElement("div")
+     host.style="position:fixed;left:12px;top:0;width:336px;display:flex;background:#111;z-index:1000;overflow:auto;max-height:100vh"
+     document.body.append(host)
+     let cards=0,corrected=0,explain=0
+     let wide=[]
+     const esc=x=>{let p=document.createElement("p");p.textContent=x;return p.innerHTML}
+     for(const c of library)for(const r of c.lessons.slice(0,c.mainCount).filter(r=>r.foundation?.mode==="Mini-project")){
+       const data=relayItem(c,r), [,right,a,b,why]=data.edge
+       let saves=0,advance=0
+       const check=(valid,msg)=>{if(!valid)throw Error(c.id+' '+r.p+' '+msg)}
+       const button=x=>Array.from(host.querySelectorAll("[data-relay]")).find(el=>el.textContent===String(x))
+       function width(key){
+        if(host.scrollWidth>host.clientWidth+1)wide.push([c.id,r.p,key,host.scrollWidth-host.clientWidth])
+       }
+       const wrong=cards%2?a:b
+       relayPrediction(host,{...data,last:true,next:()=>advance++,finish:x=>{
+          saves++
+          check(x===wrong,"first choice")
+          return [{title:r.title,helped:false,predicted:false}]
+       }},esc)
+       width("open")
+       check(button(right)&&button(a)&&button(b),"three choices")
+       button(wrong).click()
+       check(button(wrong).disabled&&saves===1&&document.activeElement.id==="relayNote","hint")
+       width("retry")
+       if(cards%3===0){
+         button(right).click()
+         check(host.textContent.includes("Corrected with a hint"),"corrected")
+         corrected++
+       }else{
+         if(cards%3===2)button(wrong===a?b:a).click()
+         check(!host.querySelector("#continue26"),"no auto reveal")
+         host.querySelector("#relayExplain").click()
+         explain++
+       }
+       check(host.querySelector("p b").textContent===String(right),"answer shown")
+       check(host.textContent.includes("Round complete · 0 / 1"),"first score kept")
+       check(host.textContent.includes(why),"debrief")
+       width("done")
+       host.querySelector("#continue26").click()
+       check(saves===1&&advance===1,"one result")
+       cards++
+     }
+     host.remove()
+     return {cards,corrected,explain,wide:wide.slice(0,12),count:wide.length}
+    }""")
+    assert counts=={"cards":1100,"corrected":367,"explain":733,"wide":[],"count":0},counts
+    print("Relay panels at 360px",counts,flush=True)
+
 def play_relay(p):
     def write(text):
         p.click("#editor26 .cm-content")
@@ -527,17 +586,21 @@ with sync_playwright() as pw:
     webkit="webkit" in sys.argv
     browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
     errors=[]
-    p=browser.new_page(viewport=dict(width=390,height=844),offline=not webkit,reduced_motion="reduce")
+    p=browser.new_page(viewport=dict(width=360 if "cards" in sys.argv else 390,height=844),offline=not webkit,reduced_motion="reduce")
     p.set_default_timeout(18000)
     p.on("pageerror",lambda error:errors.append(str(error)))
     p.on("request",lambda req:errors.append(req.url) if req.url.startswith(("http:","https:")) else None)
     try:
         p.goto(url,timeout=90000)
         p.wait_for_selector("#predict")
-        if "ui" not in sys.argv:
-            workers(p)
-        if "workers" not in sys.argv:
-            (play_relay if relay else play)(p)
+        if "cards" in sys.argv:
+            assert relay,"Use relay cards to check all relay predictions."
+            relay_cards(p)
+        else:
+            if "ui" not in sys.argv:
+                workers(p)
+            if "workers" not in sys.argv:
+                (play_relay if relay else play)(p)
         assert not errors,errors
         print("All selected checks passed",flush=True)
     except Exception:
