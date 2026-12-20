@@ -53,9 +53,9 @@ function pipeline(text,f){
     const result=dep.includes("failed")?"failed":dep.includes("skipped")?"skipped":"passed"
     if(when==="failure"&&result!=="failed"||when==="success"&&result!=="passed"){
       events.push(name+" · skipped after "+needs.join(", "))
-      return {needs,status:"skipped"}
+      return {needs,when,status:"skipped"}
     }
-    const files={...f.files},row={needs}
+    const files={...f.files},row={needs,when}
     if(j.download){
       ensure(needs.includes(j.download)&&done[j.download].artifact!=null,name+" needs a direct dependency on the job that uploaded the file.")
       files.artifact=done[j.download].artifact
@@ -125,6 +125,12 @@ function docker(text,f){
       }
       case "RUN":{
         const result=runShell(value,{files,env})
+        // On the empty-app scenario, a nonzero command is the intended
+        // outcome. A shell error must still be reported as a mistake.
+        if(f.emptyApp&&!result.err&&result.code){
+          events.push("Build stopped on the empty app")
+          return {state:{rejected:true},events}
+        }
         ensure(!result.err&&!result.code,"Build command failed. Check which files have been copied.")
         for(const key of Object.keys(files))if(!Object.hasOwn(result.files,"/work/"+key))delete files[key]
         for(const [path,data] of Object.entries(result.files)){
@@ -151,6 +157,7 @@ function docker(text,f){
     events.push(op+" · "+(cache?"cached":"rebuilt")+" · +"+(size-before)+" MB")
   }
   ensure(image,"Choose an image.")
+  ensure(!f.emptyApp,"This build accepted an empty app. Check the copied file with a RUN command.")
   const running=command?.[0]==="serve"&&!!files[command[1]]
   events.push(size+" MB · "+hits+" of "+layers+" layers reused · "+(running?"serving":"stopped"))
   return {state:{image,workdir,files,env,user,port,command,running,size,layers,hits},events}

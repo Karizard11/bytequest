@@ -4,6 +4,7 @@ import {cases,projectSpec} from "./edge-cases"
 import {objectExercise,objectTracks} from "./design-objects"
 import {webRevision} from "./relay-web"
 import {coreEdge} from "./relay-core-edges"
+import {toolsRevision} from "./relay-tools"
 import {interfaceRevision} from "./relay-interfaces"
 import {coreRevision} from "./relay-core"
 import {languageTask} from "./relay-languages"
@@ -33,7 +34,7 @@ export function relayItem(c,r){
  const pair=objectTracks[c.id]?objectExercise(c.id,r.j,6,true):null
  const report=reportTask(c,r.j,original)
  const decision=decisionTask(c,r.j,original)||languageTask(c,r.j,original)
- const application=interfaceRevision(c,r.j,original)
+ const application=interfaceRevision(c,r.j,original)||toolsRevision(c,r.j,original)
  const revision=application?.task||webRevision(c,r.j,original)||coreRevision(c,r.j,original)
  const edge=application?.edge||pair?.edge||(revision?.spec.coreRevision?coreEdge(c.id,r.j):cases[c.id][r.j])
  const task=pair?{...original,caption:"Two-step preview · "+c.units[r.j].title,

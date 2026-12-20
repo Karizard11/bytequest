@@ -72,9 +72,27 @@ export function checkOwners(code,spec){
  }catch(e){return {error:e.message,lifetime}}
 }
 const spans=[[0,1],[1,2],[2,3],[0,2],[3,4],[1,3],[0,3],[2,4],[1,4],[0,4],[0,4]]
-export function ownerLab(c,j,k){
+export function ownerLab(c,j,k,relay=false){
  const [idea,...stages]=chapters[j]
  const [from,to]=spans[k],actions=stages.slice(from,to)
+ if(relay){
+  const extras=[
+   [move("b","c"),borrow("c")],
+   [swap("a","b"),release("b")],
+   [swap("a","c"),borrow("c")],
+   [move("c","a"),borrow("a")],
+   [move("b","a"),release("a")],
+   [create("a","n"),swap("a","b")],
+   [move("a","c"),borrow("c")],
+   [create("b","m"),move("b","c")],
+   [create("b","m"),borrow("b")],
+   [move("a","b"),borrow("b")]
+  ]
+  if(j===8){
+   // Keep one owner alive while the other is released and reacquired.
+   actions.splice(2,0,release("held"),stages[1])
+  }else actions.push(...extras[j])
+ }
  const join=steps=>steps.map(a=>a[0]).join("\n")
  const answer=join(actions)
  const make=([n,m])=>{

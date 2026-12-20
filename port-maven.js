@@ -92,8 +92,20 @@ function predict(j,k){
  return [...item,parts[j][0]]
 }
 export const modelRecall=j=>predict(j,11)
-export function pomLab(c,j,k){
- const chapter=parts[j],ids=groups[k],answer=pom(chapter,ids)
+export function pomLab(c,j,k,relay=false){
+ let reviewProperty
+ const chapter=[...parts[j]],ids=[...groups[k]]
+ if(relay){
+  const [name,value,override]=[
+   ["station.port","Bay","Lake"],["region","west","east"],["report.mode","compact","full"],
+   ["suite","unit","all"],["db.mode","local","memory"],["log.level","WARN","DEBUG"],
+   ["test.groups","fast","full"],["audit","off","on"],["channel","snapshot","release"],["tests.mode","quick","strict"]
+  ][j]
+  reviewProperty=[name,value,override]
+  chapter.push(["properties/"+name,value],["profiles",text("profile",text("id","review")+text("properties",text(name,override)))])
+  ids.push(4,5)
+ }
+ const answer=pom(chapter,ids)
  const labels=chapter.slice(1).map(([p,v])=>{
   if(!v.includes("<"))return [p+" = "+v]
   const fields=[...v.matchAll(/<([\w.]+)>([^<]+)<\/\1>/g)].map(([,key,value])=>key+" = "+value)
@@ -103,7 +115,9 @@ export function pomLab(c,j,k){
  })
  const goal="Build on your computer · Maven. Write a complete POM. Use project with modelVersion 4.0.0 and coordinates org.example:tickets:1.0.0 unless changed below. Add only the specified entries, in the given order for repeated elements. Paths show nesting. The browser parses XML without fetching dependencies.\n"+instructions(labels,ids)
  const edge=predict(j,12)
- return lab(c,j,k,{lang:"XML",ext:"xml",idea:chapter[0],goal,answer,sample:pom(chapter,[(ids.at(-1)+1)%4]),trace:chapter[0],
+ const result=lab(c,j,k,{lang:"XML",ext:"xml",idea:chapter[0],goal,answer,sample:pom(chapter,[(ids.at(-1)+1)%4]),trace:chapter[0],
   title:chapter[ids.at(-1)+1][0],start:k<8?pom(chapter,ids.slice(0,-1)):"",forecast:predict(j,k),edge:[edge[0],String(edge[1]),"Not configured","Build failure"],
   spec:{pom:answer,workshopId:c.id}})
+ if(relay)result.task.reviewProperty=reviewProperty
+ return result
 }

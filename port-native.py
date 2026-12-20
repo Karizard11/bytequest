@@ -48,10 +48,10 @@ for(const id of JSON.parse(process.argv[1])){
  for(const k of (relay||process.argv[2]==="all"?Array.from({length:10},(_,j)=>j):[9])){
   const p=k*10+9,original=plan(course.ci,p).tasks.at(-1)
   const t=relay?relayItem(course,course.lessons[p]).model.tasks[0]:original
-  if(relay&&!t.spec.decision)throw Error("Missing relay decision "+id+"."+p)
+  if(relay&&!t.spec.decision&&!t.spec.toolsRevision)throw Error("Missing relay decision "+id+"."+p)
   const file="Part-1-Solution."+t.spec.ext
   const bad=relay?original.answer:plan(course.ci,p-(id===36?3:1)).tasks.at(-1).answer
-  const near=relay?require("./relay-errors.cjs").nearMiss(course.id,k,t.answer):undefined
+  const near=t.spec.toolsRevision?require("./relay-tools-errors.cjs").toolMiss(course.id,k,t.answer):relay?require("./relay-errors.cjs").nearMiss(course.id,k,t.answer):undefined
   result.push({id,position:p+1,file,bad,near,files:{...workshopFiles(t,t.answer),[file]:t.answer}})
  }
 }
@@ -102,7 +102,7 @@ if __name__=="__main__":
     if args.mode in ("forecasts","relay"):
         allowed=[31,32,35,37,38,39,40,41,42,43,44]
         if args.mode=="relay":
-            allowed.append(45)
+            allowed=list(range(31,46))
         if args.tracks==list(range(31,46)):
             args.tracks=allowed
         if not set(args.tracks)<=set(allowed):

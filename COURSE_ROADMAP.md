@@ -534,3 +534,19 @@ All ten chapter projects have a changed requirement and a closing prediction in 
 ### Checkpoint for the next run
 
 There are 160 optional rebuilds in the last 16 paths. Tackle pi, arduino, stm32, linux, gitops101, devops, containers, iac, sre, studio2, studio3, studio13, studio20, studio33, studio34 and studio36 together. Keep each earlier lesson intact, check the new brief and prediction, and reject the old answer and a plausible error. Verify real tools where available and label simulations. Recheck local time, regenerate progress and audit results, rebuild the game, run the complete suite and the browser checks, then verify the source archive.
+
+## Thirty-third delivery · Finish the changed practice projects
+
+The last 160 rebuilds now have a different requirement. All 1,100 chapter projects in all 110 paths have an optional changed brief, a blank editor and a closing prediction. The lessons, their rewards and all eight audit thresholds stay unchanged. The audit JSON matches the preceding delivery.
+
+- Raspberry Pi, Arduino and STM32 projects send two ordered readings and predict a value on a button transition. Studio 20 derives a figure annotation from the actual data. `python3 relay-instruments.py` runs the Pi and Matplotlib examples through the Python code used by the worker. It checks four inputs per exercise, the Pi predictions and 40 faulty submissions. The boards model signals in software.
+- Linux and Studio 2 preserve output and use it for a new report or check. Git and Studio 3 tag a baseline, inspect a second snapshot and compare both without switching branches. These tasks operate on simulated files or in-memory repositories.
+- DevOps and Studio 13 add a reporting job that must run even after failure. Five assignments initially accepted a success-only job because their fixtures never failed. The simulator now compares the trigger itself. Containers includes an empty build input to distinguish existence from nonempty contents. Infrastructure plans add dependent resources and SRE reports add a service, capacity or incident measurement. These models do not operate a real cluster.
+- Studios 33, 34 and 36 add profile overrides, test inputs and ownership transitions. `python3 port-native.py 33 34 36 --mode relay --jobs 3` verified the 30 solutions and rejected both the prior answer and another mistake in each native project.
+- `node --test relay.test.cjs` checks every changed brief and the answers and two negative examples for 140 projects in this batch. It also checks the microcontroller predictions against their execution traces. The full suite passed, including the strict audit.
+
+- Chromium completed all 1,060 worker projects. Chromium and WebKit each completed 109 individual courses and a mixed Python round. Both mounted all 1,100 closing panels at 360 pixels without overflow.
+
+### Next teaching check
+
+Some early relay projects still close with the original chapter question. Start with the 17 series dashboards in `relay-python.js`. Ask learners to predict a specific field on a different input. Verify answers against the offline interpreter and keep the user’s lesson results separate. Then check the ten other dashboard courses, decision projects and web exercises. No automated score establishes that beginners can transfer these skills on their own.

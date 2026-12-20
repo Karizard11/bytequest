@@ -66,9 +66,10 @@ export function checkJUnit(code,suite){
   return {output:"Correct implementation passed. Your tests caught "+targets.length+" regressions."}
  }catch(e){return {error:e.message}}
 }
-export function junitLab(c,j,k){
+export function junitLab(c,j,k,relay=false){
  const [idea,name,,values,result]=topics[j]
  const targets=groups[k].map(i=>values[i])
+ if(relay)targets.push([2,7,2,7,1,2,7,9,0,7][j])
  const labels=targets.map(n=>call(j,n)+" → "+(result(n)??"IllegalArgumentException"))
  const hint=j===5?"Write one @ParameterizedTest with @CsvSource and two int parameters.":(j===6?"Declare Gate gate and initialize it in @BeforeEach. ":"")+"Write a distinct @Test void method per input. Use one assertEquals or assertThrows per method, with literal values."
  const goal="JUnit 5 · The browser checks a subset of assertions. Build on your computer for test discovery and execution. Supply only members inside GateTest. The imports and this implementation are provided.\n"+source(j)+"\n"+hint+"\n"+labels.join("\n")
@@ -76,10 +77,12 @@ export function junitLab(c,j,k){
  const probes=j===3&&k>=3&&k<9?[[0,1],[1,8],[8,9],[0,9],[-1,0,1],[1,2,8]][k-3]:[input]
  const calls=probes.map(n=>call(j,n)).join(" + ")
  const probe=probes.length===1?result(input):probes.reduce((sum,n)=>sum+result(n),0)
- return lab(c,j,k,{lang:"Java",ext:"java",idea,goal,answer:program(j,targets),start:k>=8?"":targets.length>1?program(j,targets.slice(0,-1)):"// Add a named test here.",
+ const exercise=lab(c,j,k,{lang:"Java",ext:"java",idea,goal,answer:program(j,targets),start:k>=8?"":targets.length>1?program(j,targets.slice(0,-1)):"// Add a named test here.",
   title:"Test "+name+" with "+targets.join(", "),trace:idea,sample:program(j,[values[(groups[k].at(-1)+1)%4]]),
   forecast:[source(j)+"\nWith a fresh fixture, what is the result of "+calls+"? For an exception give the class name.",probe??"IllegalArgumentException",idea],
   edge:["Which outcome should a fresh "+call(j,5)+" check?",String(result(5)??"IllegalArgumentException"),"NullPointerException","999"],spec:{junit:{j,targets},workshopId:c.id}})
+ if(relay)exercise.task.reviewCase=[call(j,targets.at(-1)),result(targets.at(-1))]
+ return exercise
 }
 export const junitImports="import org.junit.jupiter.api.*;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.CsvSource;\nimport static org.junit.jupiter.api.Assertions.*;\n"
 export function versions({j,targets}){return [source(j),...targets.map(n=>source(j,n))]}
