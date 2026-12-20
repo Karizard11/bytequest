@@ -8,7 +8,7 @@ export function demonstration(c,r){
   const {guide,task}=r.foundation
   return [r.title,guide.idea,['Example',guide.sample,guide.trace],['Your task',task.topic,task.hint]]
  }
- if(r.depth){
+ if(r.depth||r.portfolio){
   const model=r.studio.make((prompt,answer,choices,why)=>({prompt,answer,choices,why}))
   const a=model.tasks[0].guide
   if(a?.changes?.length)return [a.title,a.idea,['Original',a.sample,a.trace||a.idea],a.changes[0]]

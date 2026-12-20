@@ -46,8 +46,9 @@ function fn(lang, caption, args, body, rows, why, extra={}) {
 }
 const one = (...pairs)=>pairs.map(([x,y])=>[[x],y]);
 const python = {
-  1:()=>program(py,"Fix the greeting","Run the starter code. Python tries to look up a name called Hi. Change the line so it displays the message Hi instead.",
-    "print(Hi)",'print("Hi")',{output:"Hi"},"Quotes tell Python to use the letters as text. You can use a matching pair of single or double quotes."),
+  1:()=>({...program(py,"Fix the greeting","Run the starter code. Python tries to look up a name called Hi. Change the line so it displays the message Hi instead.",
+    "print(Hi)",'print("Hi")',{output:"Hi"},"Without quotes, Python looks for a name called Hi. The quotes let it display the greeting even when no such name exists."),
+    introduction:"How can Python tell a message from a name? A matching pair of single or double quotes marks the text you want to print."}),
 };
 
 function pythonTask(n) {

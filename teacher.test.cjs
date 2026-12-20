@@ -99,3 +99,31 @@ test("Prediction pages present the actual files, variables and input types",()=>
   }
  }
 })
+
+test("Python 101–201 builds six runnable projects with progressively less scaffolding",()=>{
+ const c=api.library.find(c=>c.id==="py")
+ const projects=c.lessons.filter(r=>r.portfolio)
+ assert.equal(projects.length,101)
+ assert.deepEqual(scan(c,api),[])
+ const releases=[]
+ for(const [i,r] of projects.entries()){
+  assert.equal(r.p,100+i)
+  const model=api.plan(c.ci,r.p)
+  const task=model.tasks.at(-1)
+  const lab=task.spec.fieldLab
+  assert.equal(lab.kind,"portfolio")
+  assert.equal(lab.cases.length,lab.expected.length)
+  assert.equal(lab.cases.length,lab.calls.length)
+  assert.ok(lab.cases.length>=3)
+  assert.ok(new Set(lab.cases.map(x=>JSON.stringify(x))).size===lab.cases.length,r.title)
+  assert.ok(task.answer!==task.start && !task.answer.includes("def solve("))
+  assert.ok(task.guide.sample && task.guide.trace && task.hint!==task.guide.trace)
+  if(i<10)assert.match(task.start,/def /)
+  if(lab.launch){
+   assert.equal(task.start,"")
+   assert.ok(r.studio.release && lab.blind)
+   releases.push(r.p+1)
+  }
+ }
+ assert.deepEqual(releases,[120,132,152,171,181,201])
+})

@@ -44,11 +44,11 @@ Replaced the first five chapters with short Python scripts. The first challenge 
 
 Each lesson has three independent inputs. `debug-check.py` checked all 50 exported Python suites and 49 predictions including mixed practice. The offline runners in Chromium and WebKit checked 105 Debugging activities including the additional project checks. The updated course replaces three of the earlier prerequisite inserts and adds one at the transition, leaving 163 lessons with additional examples across 39 courses.
 
-### Remaining work
+### Checkpoint after Batch C
 
 The teaching audit still flags 1,556 possible prerequisite problems across 85 courses, 9,381 repeated explanations, 3,400 repeated hint introductions, 6,688 long goal lines and 4,222 possible repetitive exercises. Review those in context. The zero compact-object flags do not guarantee that every question reads naturally.
 
-Continue Phase B with the JavaScript DOM and asynchronous work in 51–100 and the six Python projects in 101–201. Align the optional Debugging projects with the script progression, then continue the AI mini-builds, core wording, navigation, mastery map and new computer science courses from the review.
+The next steps at this checkpoint were the JavaScript DOM and asynchronous work in 51–100 and the six Python projects in 101–201. Align the optional Debugging projects with the script progression, then continue the AI mini-builds, core wording, navigation, mastery map and new computer science courses from the review.
 
 ## Batch D · JavaScript 51–100
 
@@ -57,3 +57,20 @@ Rebuilt 50 lessons around real browser elements, forms, keyboard events, lists, 
 The separate issue at Debugging 83 now has a worked example of zip. The current additional examples cover 162 lessons across 39 courses, after removing inserts for retired JavaScript tasks.
 
 `browser-check.py` passed 68 page, review and project exercises in each engine, including wrong answers, five additional project scenarios and two standalone exports. The built game passed `teacher-check.py` at 390 and 1280 pixels on Chromium and WebKit, including preview and submission in JavaScript 51. WebKit can suppress focus in a sandbox, so the check also recognises a focus request on the correct input. The full test suite passed.
+
+## Batch E · Python 101–201
+
+The 101 lessons build six projects. Download the ZIP after a delivery lesson and run `python3 app.py` in its extracted folder. Use `python3 test_project.py` to check edits. Practice in the game uses a temporary directory per check. The desktop task list and journal retain their files between launches.
+
+| Lessons | Project | What the learner demonstrates |
+| --- | --- | --- |
+| 101–120 | Command-line task manager | Preserve task names with spaces and reopen a saved list |
+| 121–132 | Stock converter | Read quoted CSV, aggregate counts and identify rejected records in JSON |
+| 133–152 | Note search | Build a word index, rank results and preserve the original text |
+| 153–171 | Bike hire | Model state with classes and write tests that catch faulty implementations |
+| 172–181 | Log reader | Raise specific errors and recover one row at a time |
+| 182–201 | Trip journal | Connect earlier helpers to search, editing, persistence and recovery |
+
+The supplied helpers are working reference implementations of earlier steps. Learners can inspect them even if they skipped a lesson. Later tasks remove starter code and the six deliveries reserve additional inputs for submission. Corrected early examples of lower, len and all, separated feedback in lesson 2 and shortened eight directory objectives. The editor keeps the full requirements.
+
+Python passes all nine automated teaching checks. The full test suite now enforces this. The checks recognise a limited set of constructs and cannot judge every explanation. The project checks passed 101 correct and 101 incomplete or faulty submissions each in native Python, Chromium and WebKit. All six exported applications ran in native Python. The two persistent apps were reopened. The phone and desktop walkthroughs in both browsers tested a failed preview, a different correct solution and the downloaded ZIP for lesson 201.

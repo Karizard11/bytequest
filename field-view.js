@@ -1,3 +1,4 @@
+import {pythonLiteral} from "./python-values"
 import {executeLesson} from "./runner"
 
 function add(host,tag,text="",className=""){
@@ -78,7 +79,7 @@ function render(host,res,lab){
    for(const token of event)add(row,"code",String(token),"fieldToken")
   }
  }
- add(host,"pre","Return → "+JSON.stringify(value))
+ add(host,"pre",kind==="portfolio"?"Result → "+pythonLiteral(value):"Return → "+JSON.stringify(value))
  if(lab.chart&&lab.labels.length>1&&Array.isArray(value)){
   for(const [i,series] of value.entries()){
    if(!Array.isArray(series)||!series.length||!series.every(Number.isFinite))continue
@@ -113,11 +114,19 @@ export function fieldPanel(t,source,busy){
  const lab=t.spec.fieldLab,box=document.createElement("section")
  box.className="shellBox opsBox fieldLab"
  add(box,"b",lab.kind.toUpperCase()+" · Offline lab")
- add(box,"small",lab.blind?"Try the first input here. Submission also checks two more inputs.":"Practise on any input without earning XP. Submit to check all three.")
+ const count=lab.cases.length
+ add(box,"small",lab.kind==="portfolio"?
+  (lab.blind?"Try the first input here. Submission checks all "+count+" scenarios.":"Practise on any input without earning XP. Submit to check all "+count+"."):
+  lab.blind?"Try the first input here. Submission also checks two more inputs.":"Practise on any input without earning XP. Submit to check all three.")
+ if(lab.support){
+  const helpers=add(box,"details")
+  add(helpers,"summary","Supplied Python helpers")
+  add(helpers,"pre",lab.support)
+ }
  const controls=add(box,"div","","opsControls")
  const menu=add(controls,"select")
  menu.setAttribute("aria-label","Practice input")
- lab.cases.slice(0,lab.blind?1:3).forEach((_,i)=>add(menu,"option","Input "+(i+1)))
+ lab.cases.slice(0,lab.blind?1:count).forEach((_,i)=>add(menu,"option","Input "+(i+1)))
  const run=add(controls,"button","Try draft","subtle")
  const input=add(box,"pre")
  const board=["arduino","pi","stm32"].includes(lab.kind)
@@ -161,6 +170,11 @@ export function fieldPanel(t,source,busy){
   cancel()
   results.replaceChildren()
   const x=scenario()
+  if(lab.kind==="portfolio"){
+   const i=menu.selectedIndex
+   input.textContent=lab.calls[i]+"\nExpected → "+pythonLiteral(lab.expected[i])
+   return
+  }
   input.textContent=lab.kind==="script"?"x = "+JSON.stringify(x):typeof x==="string"?x:JSON.stringify(x)
  }
  menu.onchange=clear

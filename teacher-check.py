@@ -1,6 +1,7 @@
 """Run against the rebuilt offline page with bundled Playwright browsers."""
 from pathlib import Path
 import sys
+import zipfile
 from playwright.sync_api import sync_playwright
 
 url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
@@ -119,6 +120,34 @@ def verify(page):
     page.keyboard.insert_text("result = x")
     click("#check26")
     page.wait_for_selector("#continue26")
+    click("#courses")
+    click('[data-course="0"]')
+    click('[data-pos26="200"]')
+    assert "trip journal" in read("#teach26").lower()
+    click("#try26")
+    assert "trips.json" in read("#challenge26")
+    assert "def journal(" in page.text_content(".fieldLab details")
+    assert page.locator(".fieldLab option").count()==1
+    click("#editor26 .cm-content")
+    page.keyboard.insert_text('def app(lines):\n    return "5"')
+    page.get_by_role("button",name="Try draft",exact=True).click()
+    page.wait_for_selector(".opsPractice .opsWarn")
+    assert "trips.json" in read(".opsPractice")
+    assert not page.locator("#continue26").is_visible()
+    click("#editor26 .cm-content")
+    page.keyboard.press("ControlOrMeta+a")
+    page.keyboard.insert_text('def app(lines):\n    trips = journal("trips.json", lines)\n    if trips is None:\n        return "Check file"\n    active = until_quit(lines)\n    return respond(trips, active[-1] if active else "list")')
+    click("#check26")
+    page.wait_for_selector("#continue26")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    with page.expect_download() as download:
+        click("#export26")
+    with zipfile.ZipFile(download.value.path()) as archive:
+        assert archive.testzip() is None
+        for name in ["app.py","test_project.py","checks.json","Part-1-Solution.py"]:
+            entry=next(n for n in archive.namelist() if n.endswith(name))
+            if name.endswith("Solution.py"):
+                assert "trips = journal" in archive.read(entry).decode()
     assert not errors,errors
 
 with sync_playwright() as pw:

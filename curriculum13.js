@@ -1,6 +1,7 @@
 import {addBasicsRecall} from "./basics-recall"
 import {installSeries} from "./series-course"
 import {installDesign} from "./design-course"
+import {installPythonProjects} from "./python-projects"
 import {installBatch} from './workshop-batch'
 import {installField} from './field-course'
 import {installOperations} from './ops-course'
@@ -120,6 +121,7 @@ export function organise(library,plan){
   installOperations(c)
   installField(c)
   installBatch(c)
+  if(c.id==='py')installPythonProjects(c)
   installDesign(c)
   installSeries(c)
   addBasicsRecall(c)
@@ -136,7 +138,9 @@ export function organise(library,plan){
     refs.push({ci:course.ci,p,key:prev.key,title:prev.title,reason})
    }
    const u=c.units[r.j],l=c.base?.lessons[r.old]
-   if(r.foundation){
+   if(r.portfolio){
+    link(c,r.p-1,"Previous project step")
+   }else if(r.foundation){
     for(const n of r.foundation.requires)link(c,n-1,'Practise this skill')
    }else if(r.kind==='Shared'){
     const from=library[r.studio.source]
@@ -185,7 +189,7 @@ export function organise(library,plan){
     return this.measured||tidy(teaches)
    },refs,requires:refs.map(x=>x.title).join(' · ')||c.prior,get goal(){
     // Build task-specific objectives on demand so opening the game stays fast.
-    return tidy(r.foundation?.task.topic||
+    return tidy(r.foundation?.goal||r.foundation?.task.topic||
     (c.id==='py'&&r.p===1?'Repair an unquoted greeting and explain how quotes change its meaning.':
      c.id==='py'&&r.p===5?'Name a crew count and use it to calculate a new total.':null)||l?.goal||r.studio?.goal||objective(c,r,u,plan))
    }}

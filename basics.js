@@ -24,8 +24,8 @@ a('Text or number?','A value’s type tells Python which operations make sense. 
 'print(int("@4@7@") + 2)',['6','42','An error'],'Read from the inside out. Convert the text to a number, add 2, then display the sum.',9,
 'The shop sends a cost as text. Convert ~cost~ to an integer, add a fee of 3 and print the total.','cost = "12"\n','cost = "12"\nprint(int(cost) + 3)',out(15,'\\bint\\s*\\(','Wrap cost in int before adding a number.'))
 a('Clean up a string','Names typed by people can include spaces or inconsistent case. String methods are actions you call on a string using a dot.',
-'~strip()~ removes spaces at both ends. It leaves interior spaces intact.|~upper()~ produces uppercase text. The second method acts on the first result. Save the result under a name if you want to reuse it. The original string stays the same.',
-'signal = "  @go@wait@  "\nprint(signal.strip().upper())',['GO','go','  go  '],'The outer spaces disappear and the remaining letters become capitals.','WAIT',
+'~strip()~ removes spaces at both ends. It leaves interior spaces intact.|~lower()~ makes a lowercase copy. Save that as ~clean~. Printing ~clean.upper()~ shows a capitalised version without changing ~clean~.',
+'signal = "  @Go@Wait@  "\nclean = signal.strip().lower()\nprint(clean.upper())',['GO','go','  go  '],'The outer spaces disappear and the remaining letters become capitals.','WAIT',
 'Clean the callsign in ~tag~ and print it in lowercase. Use ~lower()~ for lowercase.','tag = "  ByTE  "\n','tag = "  ByTE  "\nprint(tag.strip().lower())',out('byte','(?=[\\s\\S]*\\.strip\\s*\\()(?=[\\s\\S]*\\.lower\\s*\\()','Chain strip() and lower() so the second call works on the first result.'))
 a('Comparisons','A yes or no value is a boolean. Python spells the two possibilities True and False. A comparison produces one of them.',
 '~>=~ means greater than or equal to. ~>~ excludes equality. Use ~<~ for less than and ~<=~ for less than or equal.|~==~ checks whether values are equal. A single ~=~ assigns a value to a name.',
@@ -37,7 +37,7 @@ a('Choose a branch','A condition is a yes or no question. An if statement lets y
 'Print ~Open~ when there are at least 3 keys and ~Locked~ otherwise. Try changing keys to 2 after your first run.','keys = 3\nif keys > 3:\n    print("Open")\nelse:\n    print("Locked")','keys = 3\nif keys >= 3:\n    print("Open")\nelse:\n    print("Locked")',out('Open','\\bif\\b[\\s\\S]*(?:>=|<=|>|<)','At least includes the boundary. Compare with >=.'))
 a('Lists and positions','A list stores several values in order. Use one name for the whole collection and a position to retrieve one item.',
 'Commas separate items inside square brackets. The first position, or index, is 0.|~gear[1]~ reads the second item. ~len(gear)~ counts the items, which is one more than the last index.',
-'gear = ["rope", "map", "tent"]\nprint(gear[@1@0@])',['map','rope','tent'],'Counting from zero gives rope at 0, map at 1 and tent at 2. The list has three items, so index 3 would be past the end.','rope',
+'gear = ["rope", "map", "tent"]\ncount = len(gear)\nprint(gear[@1@0@])',['map','rope','tent'],'Counting from zero gives rope at 0, map at 1 and tent at 2. count holds 3. Only the item is printed. Index 3 would be past the end.','rope',
 'Print the third supply, then print how many supplies are in the list.','supplies = ["food", "torch", "water", "map"]\n','supplies = ["food", "torch", "water", "map"]\nprint(supplies[2])\nprint(len(supplies))',out('water\n4','\\blen\\s*\\(','Use index 2, then count with len.'))
 a('Update a list','You can change a list without creating a replacement. This is useful for an inventory that grows during play.',
 '~[]~ creates an empty list. ~append(item)~ puts one value at the end.|The list changes in place. Each append increases its length by one. ~[-1]~ reads its last item.',

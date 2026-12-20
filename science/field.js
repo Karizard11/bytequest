@@ -1,6 +1,7 @@
 // Executed inside the existing offline Pyodide worker. Every call gets fresh
 // globals, inputs and event storage. No device or socket is opened.
-export const fieldPython=String.raw`
+import {portfolioPython} from "../portfolio-runtime"
+export const fieldPython=portfolioPython+String.raw`
 def _field_call(lab, source, raw, trace=False):
     import sys, json, io, copy, contextlib, tempfile, os
     kind=lab["kind"]
@@ -104,6 +105,7 @@ def _field_call(lab, source, raw, trace=False):
             exec(code,env)
             frames.append(row)
         return frames,frames,0
+    if kind=="portfolio":return portfolio_run(lab,source,raw),events,0
     if kind=="figure":
         import matplotlib.pyplot as plt
         import base64

@@ -571,8 +571,8 @@ workshop(79,"Write","Report each repeat once",[62,72,77],
 
 workshop(80,"Mini-project","Trace duplicate tags to their first row",[47,72,77,78,79],
   "A useful duplicate report includes the original location and each later location. Keep the index separate from the list of findings.",
-  'first = {"A": 2}\nissues = []\nif "A" in first:\n    issues.append(["A", first["A"], 5])\nprint(issues)',
-  "The new finding points from row 5 back to row 2. The index still remembers the first row.",
+  'first = {"A": 2}\nissues = []\nif "A" in first:\n    issues.append(["A", first["A"], 5])\nprint(issues)\nprint(all([first["A"] > 0, first["A"] < 5]))',
+  "The new finding points from row 5 back to row 2. The index still remembers the first row. all gives True only when every check passes. Row 2 is both positive and earlier than row 5.",
   "Write duplicates(tags). Trim spaces and uppercase tags. Skip blanks but count their rows. For every repeat return a [cleaned tag, first row, current row] entry, ordered by current row. Row numbers start at 1. A third occurrence still points to the first.",
   "","def duplicates(tags):\n    first = {}\n    issues = []\n    for n, raw in enumerate(tags, 1):\n        tag = raw.strip().upper()\n        if not tag:\n            continue\n        if tag in first:\n            issues.append([tag, first[tag], n])\n        else:\n            first[tag] = n\n    return issues",
   examples("duplicates",[["A","B","A"],[["A",1,3]]],[[],[]],[[" q ","Q","q"],[["Q",1,2],["Q",1,3]]],
@@ -729,6 +729,19 @@ workshop(100,"Mini-project","Publish a sensor change bulletin",[80,95,96,97,98,9
     [["oops"," ,3","Q,1,2","x,?"],{}],[["X,0","x,4","X,-2"],{X:[-1,-2],x:[4,null]}]),
   "Keep a list per site. Check what happens when readings from two sites alternate. Handle the single-reading case before subtracting.",
   "The bulletin handles damaged rows, interleaved sites, repeated values and a site with no earlier reading.");
+
+// The course directory previews the skill. The editor retains every rule and edge case.
+const goals = {
+  30:"Read a pass, group size and seat count. Decide which boarding message takes priority.",
+  50:"Build a manifest from crate records. Keep valid tags in order, even when some weights are missing.",
+  60:"Import cargo one line at a time. Keep valid entries and recover from malformed weights.",
+  70:"Track stock changes, reject overdrafts and undo the most recent accepted change.",
+  80:"Find duplicate tags and report both the first row and each later occurrence.",
+  90:"Read a dispatch CSV, validate the rows and export them in priority order.",
+  99:"Write tests that distinguish a correct change calculation from four common mistakes.",
+  100:"Group sensor readings by site and report the median and latest change for each site."
+}
+for(const [number,goal] of Object.entries(goals))workshops.get(Number(number)).goal=goal
 
 export function foundation(number) {
   return workshops.get(number);

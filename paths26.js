@@ -331,7 +331,7 @@ function lessonPlan(ci,p){
   const task=application(ci,p)
   const linked=c.lessons.filter(x=>x.j===j && x.kind==='Existing' && x.p<p)
   const applied=linked[Math.min(linked.length-1, Math.max(0,now.findIndex(x=>x[0]===f[0])))]
-  lead=task?task.why:meaning
+  lead=task?(task.introduction||task.why):meaning
   const first=transferCheck(c.id,p,r.title,meaning,question) || (pool.length===1 && opening(c.id,r.title,meaning,question))
   if(first)tasks.push(first)
   else match(f,!task && kind==='Stress test'?0:1)
