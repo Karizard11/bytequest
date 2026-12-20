@@ -78,10 +78,10 @@ function predictionReview(){
   return [
     "## Prediction variety","",
     "The "+total.toLocaleString("en-US")+" typed predictions include "+recalls+" explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?","",
-    "**"+flagged+" of "+eligible+" eligible chapters across "+findings.length+" paths need a closer look.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.","",
-    "For each of the first ten chapters, count main-path Prediction.txt tasks excluding explicit recalls. Include chapters with at least six such tasks. Flag a chapter when one exact answer, after trimming, occurs at least two thirds of the time. Each entry gives the chapter number and the most frequent answer’s count over the chapter total.","",
+    (flagged?"**"+flagged+" of "+eligible+" eligible chapters across "+findings.length+" paths need a closer look.**":"**No chapter reached the repetition threshold out of "+eligible+" eligible chapters.**")+" This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.","",
+    "For each of the first ten chapters, count main-path Prediction.txt tasks excluding explicit recalls. Include chapters with at least six such tasks. Flag a chapter when one exact answer, after trimming, occurs at least two thirds of the time. Each flagged entry gives the chapter number and the most frequent answer’s count over the chapter total.","",
     "Inspect the source and reasoning before editing. Try a boundary input that changes the result or ask for a different observation from the same run. Keep the examples executable and verify the wrong answer fails.","",
-    "| Course | ID | Chapters to inspect |","| --- | --- | --- |",
+    ...(flagged?["| Course | ID | Chapters to inspect |","| --- | --- | --- |"]:[]),
     ...findings.sort((a,b)=>b.hits.length-a.hits.length).map(({course,hits})=>
       "| "+course.name.replaceAll("|","\\|")+" | `"+course.id+"` | "+hits.join(", ")+" |"),
     ""

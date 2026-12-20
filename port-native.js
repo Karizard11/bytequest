@@ -31,7 +31,7 @@ const commands={
  Swift:["main.swift",["swiftc","main.swift","-o","checks"],["./checks"],"Swift 5.7 or newer"],
  Dart:["main.dart",null,["dart","main.dart"],"Dart 3"],
  Java:["Main.java",["javac","Main.java"],["java","Main"],"JDK 17 or newer"],
- "C#":["Program.cs",null,["dotnet","run","--project","Checks.csproj","--verbosity","quiet"],"the .NET 8 SDK"]
+ "C#":["Program.cs",["dotnet","build","Checks.csproj","--verbosity","quiet"],["dotnet","run","--no-build","--project","Checks.csproj"],"the .NET 8 SDK"]
 }
 export function localFiles(t){
  const {port,replay,ext}=t.spec

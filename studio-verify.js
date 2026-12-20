@@ -114,11 +114,12 @@ async function controls(code,frame){
    else flushSync(()=>b.click())
   }
   inspect()
-  if(ids.includes(1))for(let i=0;i<=limit;i++){
+  if(ids.includes(1))for(let i=0;i<(frame.trace?.clicks??(limit+1));i++){
    await click(get("button#step"))
    if(!disabled(n,start,limit))n=advance(n,start,limit)
    inspect()
   }
+  if(frame.trace)ensure(get("span#count")?.textContent===frame.trace.expected,"Check the predicted count after "+frame.trace.clicks+" clicks.")
   if(ids.includes(3)){
    await click(get("button#reset"))
    n=start

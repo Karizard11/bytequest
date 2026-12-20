@@ -50,6 +50,63 @@ const chapters=[
  [marker("trip","Ferry to East"),field("quantity","Seat count"),action("reserve","Reserve seats",true),notice("result","Ready to book")],
  "What should follow Reserve seats in reading order?","Booking status","The quantity field","The trip heading"]
 ]
+// Keep the markup in each question so browser checks exercise the learner's example.
+function keyboardPreview(k){
+ const [attrs,tabs,answer,why]=[
+  [["",""],1,"port","With no overrides, Tab follows document order."],
+  [["disabled",""],1,"day","A disabled field is skipped."],
+  [['tabindex="-1"',"",""],2,"party","A negative tabindex skips port, so the two stops are day and party."],
+  [["readonly",""],1,"port","Read-only text can still receive keyboard focus."],
+  [["",'tabindex="0"',""],2,"day","Zero keeps the field in normal order."],
+  [["hidden","",""],1,"day","The hidden field has no place in the Tab sequence."],
+  [["","disabled",""],2,"party","The disabled middle field is skipped."],
+  [['tabindex="0"','tabindex="-1"',"",""],3,"email","The three stops are port, party and email."],
+  [["disabled","readonly","hidden",""],2,"email","Read-only day remains in the order. Hidden party and disabled port do not."]
+ ][k]
+ const html=attrs.map((a,i)=>'<input id="'+["port","day","party","email"][i]+'"'+(a?" "+a:"")+">").join("\n")
+ return ["Start before these text fields. Press Tab "+tabs+" time"+(tabs===1?"":"s")+". Enter the focused id without #.\n"+html,answer,why]
+}
+function buttonPreview(k){
+ const [attrs,clicks,answer,why]=[
+  ['type="button"',1,0,"A plain action button has no default submit action."],
+  ['type="submit"',1,1,"An enabled submit button requests submission."],
+  ["",2,2,"Inside this form the omitted type defaults to submit."],
+  ['type="submit" disabled',2,0,"A disabled control ignores clicks."],
+  ['type="reset"',1,0,"Reset restores the fields without submitting."],
+  ['type="submit" tabindex="-1"',3,3,"Leaving the Tab sequence does not block pointer clicks."],
+  ['type="button" name="submit"',2,0,"The name does not change the button type."],
+  ['type="submit" aria-disabled="true"',2,2,"ARIA alone does not suppress native clicks. Use disabled or implement the behavior."],
+  ['type="submit" aria-label="Save"',1,1,"An accessible name does not change the default action."]
+ ][k]
+ return ["Count submit events. The form prevents navigation on every submit. Try "+clicks+" pointer click"+(clicks===1?"":"s")+" on Save. Enter the number of submits.\n<form><button"+(attrs?" "+attrs:"")+">Save</button></form>",answer,why]
+}
+function noticePreview(k){
+ const [event,role,reason]=[
+  ["A draft was saved in the background.","status","The user can keep typing."],
+  ["The reservation just expired. Stop payment immediately.","alert","Continuing now could charge for an expired hold."],
+  ["The filter finished and found four trips.","status","A search result can wait for a pause."],
+  ["The selected sailing was cancelled during checkout. Choose again immediately.","alert","The current purchase cannot continue."],
+  ["A passenger was added to the list.","status","An expected count change needs no interruption."],
+  ["Autosave failed and unsaved work will be lost on exit. Act now.","alert","The risk of data loss is urgent."],
+  ["A receipt was sent as requested.","status","The confirmation is routine."],
+  ["Payment failed and the last seat releases in ten seconds. Retry now.","alert","There is an immediate deadline."],
+  ["The fare was recalculated after removing a seat.","status","This update follows the user's own action."]
+ ][k]
+ return ["Choose the role for this message. Type status for a routine update or alert for an urgent interruption.\n"+event,role,reason]
+}
+function announcementPreview(k){
+ const [prefix,old,next,suffix,whole]=[
+  ["Gate ","B","C","",true],["Seats ","5","3","",false],
+  ["","2","1"," left",true],["Stop ","Bay","East","",false],
+  ["Total R","40","60","",true],["","4","7"," min",false],
+  ["Pier ","3","4"," open",true],["Board at ","11","12","",false],
+  ["Next ","East","Bay"," ferry",true]
+ ][k]
+ const html='<div aria-live="polite" aria-atomic="'+whole+'">'+prefix+'<span>'+old+'</span>'+suffix+'</div>'
+ return ['In this simulation, true reads the whole region and false reads just the changed span. Replace “'+old+'” with “'+next+'”. Type the resulting announcement exactly.\n'+html,
+  whole?prefix+next+suffix:next,(whole?"Keep the surrounding words when the span changes.":"Only the new span text is requested in this model.")+" Check real behavior with a screen reader."]
+}
+
 export function accessSeries(c,j,k){
  const [idea,parts,...edge]=chapters[j],ids=groups[k],selected=ids.map(i=>parts[i])
  const html=selected.flatMap(row=>row.slice(2))
@@ -59,18 +116,18 @@ export function accessSeries(c,j,k){
  const n=k+1
  const forecasts=[
   ["At a contrast of "+n+" to 1, does normal text meet 4.5 to 1? Enter yes or no.",n>=4.5?"yes":"no"],
-  ["Which tabindex keeps a button in normal order, 0 or "+n+"?",0],
+  k<9&&keyboardPreview(k),
   ['<label for="trip'+n+'">Port</label> Which input id connects it?',"trip"+n],
-  ["Of "+(n+2)+" native buttons, "+n+" are disabled. How many remain available?",2],
-  ["A routine update reports "+n+" seats. Enter the appropriate role, status or alert.","status"],
+  k<9&&buttonPreview(k),
+  k<9&&noticePreview(k),
   ['aria-describedby="fix'+n+'" needs which message id?',"fix"+n],
   ['<section id="stop'+n+'"> needs what same-page href?',"#stop"+n],
   ["The root size is "+(12+n)+"px. Enter the pixel count for 2rem.",2*(12+n)],
-  ["Only the digit "+n+" changes. Which aria-atomic value asks for the entire phrase?","true"],
+  k<9&&announcementPreview(k),
   ['The label uses for="count'+n+'". Enter the matching input id.',"count"+n]
  ]
  const start=k<3?sample:k<8?code(selected.slice(0,-1)):""
  if(j===9&&ids.length>1)html.push(["order",...ids.map(i=>["#trip","#quantity","#reserve","#result"][i])])
  return lab(c,j,k,{lang:"HTML",ext:"html",view:true,idea,sample,trace,title:parts[ids.at(-1)][0],goal:"Write an HTML fragment. Use inline styles for this preview.\n"+instructions(parts,ids)+(j===9?"\nPreserve this reading order.":""),
-  answer:code(selected),start,spec:{html,workshopId:c.id},forecast:[...forecasts[j],trace],edge})
+  answer:code(selected),start,spec:{html,workshopId:c.id},forecast:k<9?[forecasts[j][0],forecasts[j][1],forecasts[j][2]||trace]:null,edge})
 }

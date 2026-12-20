@@ -101,12 +101,15 @@ export function sqlPreview(j,k){
  let script,want
  if(j<3){
   const id=k%4?n+1:1,ref=k%3?"B"+n:"A"
+  const addParent=k>=3&&k%2===0
+  const parent=addParent?insert("("+n+",'Bay',"+(n+1)+")")+"\n":""
+  const read=k<3?"SELECT trip FROM ticket;":"SELECT seats FROM sailing JOIN ticket ON sailing.id=ticket.trip;"
   script=[
    "CREATE TABLE tag(id INTEGER PRIMARY KEY, ref TEXT UNIQUE);\nINSERT INTO tag VALUES(1,'A');\nINSERT INTO tag VALUES("+id+",'"+ref+"');\nSELECT COUNT(*) FROM tag;",
    "CREATE TABLE cabin(qty INTEGER NOT NULL CHECK(qty BETWEEN 0 AND 5));\nINSERT INTO cabin VALUES("+qty+");\nSELECT qty FROM cabin;",
-   "PRAGMA foreign_keys=ON;\n"+sample+"\nCREATE TABLE ticket(trip INTEGER REFERENCES sailing(id));\nINSERT INTO ticket VALUES("+n+");\nSELECT trip FROM ticket;"
+   "PRAGMA foreign_keys=ON;\n"+sample+"\n"+parent+"CREATE TABLE ticket(trip INTEGER REFERENCES sailing(id));\nINSERT INTO ticket VALUES("+n+");\n"+read
   ][j]
-  want=[id===1||ref==="A"?"reject":2,qty<0||qty>5?"reject":qty,n<=3?n:"reject"][j]
+  want=[id===1||ref==="A"?"reject":2,qty<0||qty>5?"reject":qty,n<=3?n:addParent?n+1:"reject"][j]
  }else{
   const rollback=k%2===1
   const version=k%3===1?2:1
@@ -119,7 +122,7 @@ export function sqlPreview(j,k){
    6:["ALTER TABLE sailing ADD COLUMN held INTEGER NOT NULL DEFAULT "+k+";\nSELECT sum(held) FROM sailing;",3*k],
    7:["CREATE INDEX open_port ON sailing(port) WHERE seats>"+threshold+";\nSELECT count(*) FROM sailing WHERE seats>"+threshold+";",[n,0,2].filter(x=>x>threshold).length],
    8:["CREATE TABLE restored AS SELECT * FROM sailing WHERE seats<>"+threshold+";\nSELECT count(*) FROM (SELECT id FROM sailing EXCEPT SELECT id FROM restored);",[n,0,2].filter(x=>x===threshold).length],
-   9:["UPDATE sailing SET seats=seats-"+cost+", version=version+1 WHERE id=1 AND seats>="+cost+" AND version="+version+";\nSELECT version FROM sailing WHERE id=1;",version===1&&n>=cost?2:1]
+   9:["UPDATE sailing SET seats=seats-"+cost+", version=version+1 WHERE id=1 AND seats>="+cost+" AND version="+version+";\nSELECT "+(k<3?"version":"seats")+" FROM sailing WHERE id=1;",k<3?(version===1&&n>=cost?2:1):(version===1&&n>=cost?n-cost:n)]
   }[j]
   script=sample+"\n"+statement
   want=value

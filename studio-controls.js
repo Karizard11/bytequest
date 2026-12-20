@@ -68,17 +68,21 @@ export function controls(c,j,k){
   contract+" Start n at start. Render a main element. Each listed control must work on its own, including at the boundary. Use only numbers in the displays.\n"+instructions(requirements,ids)
  const frame={childDisplay,childButton,engine:isVue?"vue":"next",ids,label,move,show,blocked,inputs:[[1,5],[0,2],[4,4],[2,3]]}
  const forecastValue=[k+1,2,k+1,3,4,1,2,4,2][k]||1
- const start=k%4,limit=forecastValue+start
- const prompt="Start with n = "+start+" and limit = "+limit+". Click "+label+" "+(k+1)+" times. Each enabled click must "+operation+". Disable when "+blocked+". What is n now?"
+ // Include partial returns, exact exhaustion and clicks after exhaustion.
+ const returns=[[3,1],[1,2],[5,2],[0,1],[8,3],[2,2],[7,1],[9,4],[11,2]]
+ const [start,clicks]=blocked==="n<=0"&&k<9?returns[k]:[k%4,k+1]
+ const limit=forecastValue+start
+ const prompt="Start with n = "+start+" and limit = "+limit+". Click "+label+" "+clicks+(clicks===1?" time.":" times.")+" Each enabled click must "+operation+". Disable when "+blocked+". What is n now?"
  let n=start
- for(let t=0;t<=k;t++){
+ for(let t=0;t<clicks;t++){
   if(blocked==="n<=0")n=Math.max(0,n-(move.includes("2")?2:1))
   else if(blocked==="n+2>limit"){if(n+2<=limit)n+=2}
   else n=Math.min(limit,n+(move.includes("3")?3:1))
  }
  const forecast=bug?null:[prompt,n,"Evaluate the disabled condition before every click. "+idea]
+ const controlTrace=forecast&&k<9?{start,limit,clicks,code:program(isVue,meta,[1,2],j)}:null
  const draft=bug?answer.replace("use client","use server"):k===7?answer.replace(isVue?"count.value=start":"setCount(start)",isVue?"count.value=limit":"setCount(limit)"):k<8?program(isVue,meta,ids.slice(0,-1),j):""
- const result=lab(c,j,k,{lang:isVue?"JavaScript":"React",ext:isVue?"js":"jsx",view:true,spec:{studioFrame:frame,workshopId:c.id},
+ const result=lab(c,j,k,{lang:isVue?"JavaScript":"React",ext:isVue?"js":"jsx",view:true,spec:{studioFrame:frame,controlTrace,workshopId:c.id},
   idea,sample,trace:idea,title,goal,answer,start:draft,forecast,edge:["Start at "+start+" with limit "+limit+". After "+(k+1)+" clicks on "+label+", what is n? The rule is "+operation+" unless "+blocked+".",String(n),String(n+1),String(n+2)]})
  if(k===7){
   result.mode="Debug"

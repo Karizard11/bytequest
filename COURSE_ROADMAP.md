@@ -409,3 +409,15 @@ The diagnostic fell from 75 to 33 flagged chapters. All 745 chapters remained el
 - Database Design uses SQLite transcripts to identify which rows survive, which constraint stops an insert, and how a default or update changes a value. All 60 predictions ran in SQLite. Software Testing now pairs cases around boundaries. All 60 forecasts were checked against the working functions.
 - Architecture and Design Patterns trace interacting policies. C#, C++, Java, Rust, Ruby and PHP distinguish full groups, remainders and top-ups. Studio 1, Studio 2 and Retrieval and RAG compare collections, command exit statuses and ranked matches.
 - Ran the full suite and the 1,216 workshop checks. Chrome and WebKit each tried a wrong and correct response in a changed lesson from every path at 390 pixels. Use `python3 prediction-check.py first` with Playwright and append `webkit` for the second browser.
+
+## Twenty-third delivery · Trace behavior in the other 15 paths
+
+The last 33 flagged chapters now use varied observations. Zero of 745 eligible chapters meet the repetition threshold. The full audit is byte-for-byte unchanged, with 110 paths meeting the eight original targets and 7,322 typed predictions including 450 prior-chapter recalls. The variety check can still miss shallow questions.
+
+- Studio 6 now follows foreign keys to a parent row and checks seats after a stale write. Studio 7 covers Tab order, the effects of native and ARIA attributes, urgency and simulated announcements. Chrome and WebKit each verified 18 focus and submit examples. Real screen reader output still needs manual evaluation.
+- Studios 23–25 vary how close counters are to exhaustion and how Express dispatches, converts and rejects requests. Mounted 143 React and Vue control examples and checked an incorrect result for each. All 90 Express request logs and 90 SQLite exercises agreed with the forecasts.
+- Studios 31–35, 38 and 41–44 had flagged chapters. The shared expression exercises also changed in Studios 37, 39 and 40. Learners trace a single observation before comparing two outputs from the same fixture. All 990 snippets ran in 110 native chapter checks, each with a negative run. Unreal exercises cover portable C++ only.
+- The JUnit simulator now accepts valid reservations of 1 through 8 and rejects incorrect exception expectations. The C# export checker separates compiler warnings from stdout. Verified all 20 EF Core and JUnit chapter exports with positive and negative runs, 109 JDK predictions and 11 Maven profile outcomes.
+- The full suite passed, as did the 5,250 Studio and AI worker checks. Both browsers exercised wrong and correct predictions in all 30 paths at 390 pixels.
+
+Next, change the requirements in more relay projects and test the previous answers against them. Preserve the blank start, the original projects, separate practice scores and retry behavior.

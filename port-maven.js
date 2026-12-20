@@ -74,6 +74,9 @@ export function checkPom(code,xml){
 }
 function predict(j,k){
  const id="trip-"+(k+1),v="1."+k+".0"
+ const base=["WARN","INFO","WARN"][k%3]
+ const level=["DEBUG","TRACE","ERROR"][Math.floor(k/3)%3]
+ const active=k%3!==1
  const item=[
   ["A project has name Harbor "+k+" and artifactId "+id+". Which artifactId does dependency resolution use?",id],
   ["Group org.port, artifact "+id+", version "+v+". Type group:artifact:version.","org.port:"+id+":"+v],
@@ -82,7 +85,7 @@ function predict(j,k){
   ["There are "+(k+2)+" direct test dependencies and "+(k+1)+" compile dependencies. With no transitive dependencies how many of these are on the standard runtime path?",k+1],
   ["The root has "+(k+2)+" direct dependencies. One adds two new transitive artifacts, one of which is excluded. How many artifacts remain besides the root?",k+3],
   ["Surefire discovers "+(k+4)+" test methods and disables two. How many run?",k+2],
-  ["The base log level is WARN. Profile dev"+k+" sets log.level to DEBUG. Which level wins with just -Pdev"+k+" active?", "DEBUG"],
+  ["The base log.level is "+base+". Profile dev"+k+" sets log.level to "+level+". "+(active?"Run with -Pdev"+k+".":"Run without any active profiles.")+" What value does the build read for log.level?",active?level:base],
   ["Under org/port/"+id+"/"+v+"/, what is the default installed jar filename?",id+"-"+v+".jar"],
   ["A clean test report shows "+(k+10)+" tests, no skips, two errors and one failure. How many passed?",k+7]
  ][j]

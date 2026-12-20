@@ -27,6 +27,35 @@ process.stdout.write(JSON.stringify(tasks))
 tasks=json.loads(subprocess.check_output(["node","-e",source,*sys.argv[1:]],cwd=root))
 assert len(tasks)==(15 if {"first","second"}&set(sys.argv) else 30)
 
+def accessibility(page):
+    # Read the exact examples the game shows. Exercise native behavior independently.
+    probe=source.split("const first=")[0]+"""
+    const c=library.find(x=>x.id==="studio7")
+    process.stdout.write(JSON.stringify([1,3].flatMap(j=>Array.from({length:9},(_,k)=>{
+      const t=plan(c.ci,10*j+k).tasks.at(-2)
+      return [j,t.source,t.answer]
+    }))))
+    """
+    rows=json.loads(subprocess.check_output(["node","-e",probe],cwd=root))
+    for chapter,prompt,answer in rows:
+        question,html=prompt.split("\n",1)
+        page.set_content(html)
+        if chapter==1:
+            for _ in range(int(question.split("Press Tab ")[1].split()[0])):
+                page.keyboard.press("Tab")
+            actual=page.evaluate("document.activeElement.id")
+        else:
+            page.evaluate("""()=>{
+              window.submits=0
+              document.querySelector("form").onsubmit=e=>{e.preventDefault();window.submits++}
+            }""")
+            box=page.locator("button").bounding_box()
+            for _ in range(int(question.split("Try ")[1].split()[0])):
+                page.mouse.click(box["x"]+5,box["y"]+5)
+            actual=str(page.evaluate("window.submits"))
+        assert actual==answer,(prompt,actual,answer)
+    print(len(rows),"keyboard and button examples confirmed")
+
 def play(page):
     def write(text):
         page.click("#editor26 .cm-content")
@@ -73,6 +102,8 @@ with sync_playwright() as pw:
     p.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
     p.set_default_timeout(12000)
     try:
+        if "first" not in sys.argv:
+            accessibility(p)
         p.goto(url,timeout=90000)
         p.wait_for_selector("#predict")
         play(p)

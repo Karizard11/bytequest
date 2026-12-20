@@ -107,31 +107,51 @@ function trace(j,k,parts,program){
   requests=[request(2,x===undefined?{}:{party:x})]
   field="count";answer=x??0
  }else if(j===2){
-  ids=[Math.floor(k/3)]
-  const method=["GET","POST","PUT"][k%3]
-  requests=[request(ids[0],{},method)]
-  answer=ids[0]===k%3?(k%3===1?201:200):404
+  // Change the registered methods independently of the incoming verb.
+  const [routes,verb,readBody]=[
+   [[0],0,true],[[0],1],[[1],1],[[1,2],2,true],[[1,2],0],
+   [[0,3],3,true],[[0,3],0],[[0,1,2],3],[[0,1,2,3],1,true]
+  ][k]
+  ids=routes
+  requests=[request(verb)]
+  if(readBody){field="action";answer=["read","create","replace","cancel"][verb]}
+  else answer=!ids.includes(verb)?404:verb===1?201:200
  }else if(j===3){
-  ids=[2];requests=[request(2,{party:n})]
-  field="integer";answer=Number.isInteger(n)
- }else if(j===4||j===6||j===8){
+  const [route,body]=[
+   [2,{party:2}],[2,{party:"2"}],[1,{party:"2"}],[1,{party:" 07 "}],
+   [3,{}],[3,{party:null}],[1,{}],[2,{party:1.5}],[1,{party:"-4"}]
+  ][k]
+  ids=[route];requests=[request(route,body)]
+  field=[null,"n","integer","supplied"][route]
+  answer=route===1?Number(body.party??0):route===2?Number.isInteger(body.party):Object.hasOwn(body,"party")
+ }else if(j===6){
+  const [route,body,error]=[
+   [0,{},"missing"],[0,{party:0}],[1,{party:"2"},"type"],
+   [1,{party:2}],[2,{party:8}],[2,{party:9},"large"],
+   [3,{port:""},"port"],[3,{port:"Bay"}],[3,{},"port"]
+  ][k]
+  ids=[route];requests=[request(route,body)]
+  if(error&&k%2===0){field="error";answer=error}
+  else answer=error?422:200
+ }else if(j===4||j===8){
   ids=[j===8?0:2]
   requests=[request(ids[0],{party:n})]
   const fits=Number.isInteger(n)&&n>0&&n<=8
   if(j===8){field="fits";answer=fits}
-  else answer=j===6?(n>8?422:200):(fits?200:400)
+  else answer=fits?200:400
  }else if(j===5){
   ids=[2]
   const port=[" Bay ","","   ","Pier","Up Town","N "," East"," Bay City ",undefined][k]
   requests=[request(2,port===undefined?{}:{port})]
   field="size";answer=(port??"Bay").trim().length
  }else{
-  requests=[request(0,{party:6}),request(0,{party:n})]
+  const first=j===7?[1,6,2,5,4,3,2,7,5][k]:6
+  requests=[request(0,{party:first}),request(0,{party:n})]
   if(j===7){
-   field="used";answer=Number.isInteger(n)&&n>0&&n<=2?6+n:6
+   field="used";answer=Number.isInteger(n)&&n>0&&first+n<=8?first+n:first
   }else answer=!Number.isInteger(n)||n<=0?400:n>2?409:201
  }
  const source=program(ids)
- const question="Read the example. A fresh app receives these requests in order. An unmatched request returns 404. What is the last response’s "+(field?"JSON field "+field+"? Use lowercase for a boolean.":"status code?")+"\n"+source+"\n"+requests.map(r=>r.method+" "+r.path+" "+JSON.stringify(r.body)).join("\n")
+ const question="Read the example. A fresh app receives these requests in order. An unmatched request returns 404. What is the last response’s "+(field?"JSON field "+field+"? Use lowercase for a boolean and omit quotes around text.":"status code?")+"\n"+source+"\n"+requests.map(r=>r.method+" "+r.path+" "+JSON.stringify(r.body)).join("\n")
  return {source,requests,field,answer,question}
 }

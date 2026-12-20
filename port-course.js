@@ -37,9 +37,13 @@ function project(c,j,k){
    if([0,1,2].some(i=>run(alternative,i)!==run(answer,i))){start=alternative;break}
   }
  }
- const ix=k%3,probe=make([Math.floor(k/3)%4])
+ // Read individual observations first, then compare two related values
+ // on the same fixture. Do not show the exact code for the pending task.
+ const probes=[[2],[0],[1],[0,2],[1,2],[1,3],[0,3],[0,1],[2,3]]
+ const ix=k%3,fields=probes[k]||[0],probe=make(fields)
  const prediction=k<9?{setup:cases[ix].setup,code:probe,output:run(probe,ix)}:null
- const forecast=prediction?["Trace "+c.units[j].title+". Type the single line printed by this program.\n"+prediction.setup+"\n"+probe,prediction.output,idea]:null
+ const forecast=prediction?["Trace "+c.units[j].title+". "+(fields.length===1?"Type the single line printed by this program.":"Type both results in order, one per line. Use the same input for both.")+"\n"+prediction.setup+"\n"+probe,prediction.output,
+  "Read "+fields.map(i=>parts[i][0]).join(", then ")+". "+idea]:null
  const edgeProbe=make([3]),edgeResult=run(edgeProbe,4)
  const edge=["Input changes. What does this print?\n"+cases[4].setup+"\n"+edgeProbe,edgeResult,...(Number.isFinite(Number(edgeResult))?[String(Number(edgeResult)+1),String(Number(edgeResult)-1)]:[edgeResult.toLowerCase()==="true"?(lang==="C#"?"False":"false"):(lang==="C#"?"True":"true"),"An exception"])]
  const result=lab(c,j,k,{lang,ext,idea,title:labels.at(-1),sample,trace,goal:(debug?"Repair the incorrect output or ordering.\n":"")+goal,answer,start,forecast,edge,

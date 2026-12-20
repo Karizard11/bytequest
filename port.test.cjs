@@ -2,11 +2,11 @@ const {test}=require("node:test")
 const assert=require("node:assert/strict")
 const {buildSync}=require("esbuild")
 const mod={exports:{}}
-const parts=["paths26","project-checks","port-runner","port-owners","port-maven","port-junit","workshop-batch","voyage"]
+const parts=["paths26","edge-cases","project-checks","port-runner","port-owners","port-maven","port-junit","workshop-batch","voyage"]
 const contents=parts.map(f=>"export * from './"+f+"'").join(";")
 new Function("module","exports","require",buildSync({stdin:{contents,resolveDir:__dirname},
  bundle:true,write:false,platform:"node"}).outputFiles[0].text)(mod,mod.exports,require)
-const {library,plan,projectChecks,checkPort,readPort,checkOwners,checkPom,checkJUnit,workshopFiles,kitFiles,tours}=mod.exports
+const {library,plan,cases,projectChecks,checkPort,readPort,checkOwners,checkPom,checkJUnit,workshopFiles,kitFiles,tours}=mod.exports
 function run(t,code){
  const s=t.spec
  if(s.owner)return checkOwners(code,s)
@@ -47,6 +47,19 @@ for(const c of library.slice(85,100))test(c.name+" · project, forecast, starter
    assert.equal(readPort(r.code,s.port.lang,input[2]),entries.at(-2).answer,label)
   }
  }
+})
+test("Reservation assertions reject false exceptions and accept valid boundary checks",()=>{
+ const t=plan(88,49).tasks.at(-1)
+ const throws=n=>"@Test void bad"+n+"(){ assertThrows(IllegalArgumentException.class, () -> Gate.reserve("+n+")); }"
+ const valid="@Test void min(){assertEquals(7,Gate.reserve(1));}\n@Test void max(){assertEquals(0,Gate.reserve(8));}"
+ assert.equal(run(t,t.answer+"\n"+valid).error,undefined)
+ assert.ok(run(t,t.answer+"\n"+throws(1)).error)
+ assert.ok(run(t,t.answer+"\n"+throws(8)).error)
+ assert.equal(plan(88,41).tasks[0].answer,"7")
+ assert.equal(plan(88,46).tasks.at(-2).answer,"0")
+ assert.equal(plan(88,47).tasks[0].answer,"IllegalArgumentException")
+ assert.equal(plan(88,56).tasks[0].answer,"pass")
+ assert.equal(cases.studio34[4][1],"3")
 })
 test("A constant cannot stand in for a database query even on a fixed seed",()=>{
  const t=plan(85,0).tasks.at(-1)

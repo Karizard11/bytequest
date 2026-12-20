@@ -6,7 +6,7 @@ const topics=[
  ["Name the behavior rather than the implementation. The API reports remaining places, not the quantity booked.","left","return 8-n;",[1,2,5,8],n=>8-n],
  ["An empty group has no charge. Every positive group pays a service fee exactly once.","charge","return n==0?0:n*2+1;",[0,1,3,8],n=>n===0?0:n*2+1],
  ["A single off-by-one error can admit an invalid party. Test both boundaries and their nearest neighbors.","fits","return n>0 && n<=8 ? 1 : 0;",[0,1,8,9],n=>+(n>0&&n<=8)],
- ["Verify the type of failure with assertThrows. Pass the call inside a lambda so JUnit can observe the throw.","reserve",'if(n<1||n>8)throw new IllegalArgumentException("party"); return 8-n;',[-1,0,9,10],()=>null],
+ ["Verify the type of failure with assertThrows. Pass the call inside a lambda so JUnit can observe the throw.","reserve",'if(n<1||n>8)throw new IllegalArgumentException("party"); return 8-n;',[-1,0,9,10],n=>n<1||n>8?null:8-n],
  ["Use @ParameterizedTest and @CsvSource to run the same assertion with a separate expected integer for each input.","price","return n>=4?n+4:n*2;",[1,3,4,6],n=>n>=4?n+4:n*2],
  ["JUnit creates a fresh instance per test. Use @BeforeEach to give each case a new Gate instead of relying on execution order.","book","remaining-=n; return remaining;",[0,1,5,8],n=>8-n],
  ["Separate checks for linked outcomes make it easier to locate a regression. Group accepted counts at an upper boundary of eight.","capped","return Math.min(n,8);",[1,7,8,10],n=>Math.min(n,8)],
@@ -72,10 +72,13 @@ export function junitLab(c,j,k){
  const labels=targets.map(n=>call(j,n)+" → "+(result(n)??"IllegalArgumentException"))
  const hint=j===5?"Write one @ParameterizedTest with @CsvSource and two int parameters.":(j===6?"Declare Gate gate and initialize it in @BeforeEach. ":"")+"Write a distinct @Test void method per input. Use one assertEquals or assertThrows per method, with literal values."
  const goal="JUnit 5 · The browser checks a subset of assertions. Build on your computer for test discovery and execution. Supply only members inside GateTest. The imports and this implementation are provided.\n"+source(j)+"\n"+hint+"\n"+labels.join("\n")
- const input=[0,1,2,3,4,7,8,9,10,11,12][k],probe=result(input)
+ const input=[0,1,2,3,4,7,8,9,10,11,12][k]
+ const probes=j===3&&k>=3&&k<9?[[0,1],[1,8],[8,9],[0,9],[-1,0,1],[1,2,8]][k-3]:[input]
+ const calls=probes.map(n=>call(j,n)).join(" + ")
+ const probe=probes.length===1?result(input):probes.reduce((sum,n)=>sum+result(n),0)
  return lab(c,j,k,{lang:"Java",ext:"java",idea,goal,answer:program(j,targets),start:k>=8?"":targets.length>1?program(j,targets.slice(0,-1)):"// Add a named test here.",
   title:"Test "+name+" with "+targets.join(", "),trace:idea,sample:program(j,[values[(groups[k].at(-1)+1)%4]]),
-  forecast:[source(j)+"\nWith a fresh fixture, what does "+call(j,input)+" return? For an exception give the class name.",probe??"IllegalArgumentException",idea],
+  forecast:[source(j)+"\nWith a fresh fixture, what is the result of "+calls+"? For an exception give the class name.",probe??"IllegalArgumentException",idea],
   edge:["Which outcome should a fresh "+call(j,5)+" check?",String(result(5)??"IllegalArgumentException"),"NullPointerException","999"],spec:{junit:{j,targets},workshopId:c.id}})
 }
 export const junitImports="import org.junit.jupiter.api.*;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.CsvSource;\nimport static org.junit.jupiter.api.Assertions.*;\n"

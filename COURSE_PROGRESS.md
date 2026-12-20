@@ -12,29 +12,12 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 
 The 7,322 typed predictions include 450 explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?
 
-**33 of 745 eligible chapters across 15 paths need a closer look.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.
+**No chapter reached the repetition threshold out of 745 eligible chapters.** This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.
 
-For each of the first ten chapters, count main-path Prediction.txt tasks excluding explicit recalls. Include chapters with at least six such tasks. Flag a chapter when one exact answer, after trimming, occurs at least two thirds of the time. Each entry gives the chapter number and the most frequent answer’s count over the chapter total.
+For each of the first ten chapters, count main-path Prediction.txt tasks excluding explicit recalls. Include chapters with at least six such tasks. Flag a chapter when one exact answer, after trimming, occurs at least two thirds of the time. Each flagged entry gives the chapter number and the most frequent answer’s count over the chapter total.
 
 Inspect the source and reasoning before editing. Try a boundary input that changes the result or ask for a different observation from the same run. Keep the examples executable and verify the wrong answer fails.
 
-| Course | ID | Chapters to inspect |
-| --- | --- | --- |
-| Accessible interface design | `studio7` | 2 (9/9), 4 (9/9), 5 (9/9), 9 (9/9) |
-| Express | `studio24` | 3 (6/9), 4 (7/9), 7 (8/9), 8 (7/9) |
-| Hibernate | `studio35` | 2 (6/9), 5 (6/9), 8 (6/9), 9 (6/9) |
-| Vue | `studio25` | 3 (9/9), 5 (9/9), 9 (9/9) |
-| Entity Framework Core | `studio31` | 1 (6/9), 3 (6/9), 5 (6/9) |
-| Rust | `studio41` | 2 (6/9), 6 (6/9), 9 (6/9) |
-| PostgreSQL and production data | `studio6` | 3 (6/9), 10 (6/9) |
-| Spring Boot | `studio32` | 1 (6/9), 8 (6/9) |
-| JUnit | `studio34` | 4 (6/9), 5 (9/9) |
-| Next.js | `studio23` | 2 (9/9) |
-| Maven | `studio33` | 8 (9/9) |
-| Unreal Engine C++ | `studio38` | 3 (7/9) |
-| Kotlin | `studio42` | 4 (6/9) |
-| Swift | `studio43` | 4 (6/9) |
-| Dart | `studio44` | 4 (6/9) |
 
 ## Work groups
 

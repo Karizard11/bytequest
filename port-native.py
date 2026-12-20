@@ -18,6 +18,27 @@ const {library,plan,workshopFiles,kitFiles,tours}=m.exports
 const result=[]
 for(const id of JSON.parse(process.argv[1])){
  const course=library.find(c=>c.id==="studio"+id)
+ if(process.argv[2]==="forecasts"){
+  // Compile the nine exact snippets from each chapter in one executable.
+  // The first insertion point lets the negative run add an extra line.
+  for(let j=0;j<10;j++){
+   const steps=Array.from({length:9},(_,k)=>plan(course.ci,10*j+k).tasks)
+   const t=steps[0].at(-1)
+   const examples=steps.map(tasks=>tasks.at(-1).spec.port.prediction)
+   const replay=examples.map(({setup},i)=>[setup,steps[i].at(-2).answer])
+   const files=workshopFiles({...t,spec:{...t.spec,replay}})
+   let i=0
+   files["Template.txt"]=files["Template.txt"].replaceAll("// BYTEQUEST_SOLUTION",tag=>{
+    const code=examples[i++].code
+    return i===1?tag:code
+   })
+   if(i!==9)throw Error("Expected nine separate traces")
+   const file="Part-1-Solution."+t.spec.ext
+   const first=examples[0].code
+   result.push({id,position:10*j+1,file,bad:first+"\\n"+first,files:{...files,[file]:first}})
+  }
+  continue
+ }
  if(process.argv[2]==="kits"){
   const kit=tours[id-1]
   result.push({id,position:0,files:kitFiles(id-1,kit.script),file:kit.file})
@@ -68,10 +89,16 @@ def inspect(job):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("tracks",nargs="*",type=int,default=list(range(31,46)))
-    cli.add_argument("--mode",choices=["sample","all","kits"],default="sample")
+    cli.add_argument("--mode",choices=["sample","all","kits","forecasts"],default="sample")
     cli.add_argument("--jobs",type=int,default=1)
     args=cli.parse_args()
+    if args.mode=="forecasts":
+        allowed=[31,32,35,37,38,39,40,41,42,43,44]
+        if args.tracks==list(range(31,46)):
+            args.tracks=allowed
+        if not set(args.tracks)<=set(allowed):
+            cli.error("The forecasts mode covers expression labs in Studio "+str(allowed))
     data=json.loads(subprocess.check_output(["node","-e",source,json.dumps(args.tracks),args.mode],cwd=root))
-    assert len(data)==len(args.tracks)*(10 if args.mode=="all" else 1)
+    assert len(data)==len(args.tracks)*(10 if args.mode in ("all","forecasts") else 1)
     with ThreadPoolExecutor(args.jobs) as pool:
         list(pool.map(inspect,data))

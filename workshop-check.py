@@ -48,6 +48,15 @@ def workers(p):
             if(r.error)errors.push([label,r.error])
             if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
             if(t.scaffold && !(await run(t.scaffold)).error)errors.push([label,"partial example passed"])
+            if(t.spec.controlTrace){
+              const {start,limit,clicks,code}=t.spec.controlTrace
+              const frame={...t.spec.studioFrame,ids:[1,2],childDisplay:false,inputs:[[start,limit]]}
+              const check=expected=>run(code,{studioFrame:{...frame,trace:{clicks,expected}}})
+              const answer=t.steps.at(-1).answer
+              const observed=await check(answer)
+              if(observed.error)errors.push([label,"control prediction",observed.error])
+              if(!(await check(String(Number(answer)+1))).error)errors.push([label,"incorrect control prediction passed"])
+            }
             if(t.sample && t.spec.pageTrace){
               const {fixture,page}=t.spec.pageTrace
               const l={...t.l,fixture:t.l.lang==="React"?"":fixture}
