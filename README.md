@@ -175,3 +175,7 @@ Run `node --test relay.test.cjs` to check every project, queue and save rule. Af
 ### Prediction checks
 
 Use `python3 prediction-check.py` after building. Append `webkit` for a second browser. Both runs cover 30 paths at phone width plus native focus and submit behavior. For the portable exercises run `python3 port-native.py --mode forecasts` with the SDKs above and `python3 prediction-java.py` with a JDK and Maven. The latter checks Java results and Maven profile selection in temporary projects. Maven may need to download the resources plugin on the first run.
+
+### Mixed coding practice
+
+Use `python3 workshop-check.py mixed workers` for the 145 workshop recalls, then `python3 workshop-check.py mixed ui` for a complete lesson and ZIP inspection in each path. Append `webkit` for WebKit or `chromium` for the Playwright headless shell. The default uses installed Chrome.

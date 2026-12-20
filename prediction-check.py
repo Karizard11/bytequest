@@ -20,7 +20,7 @@ const second={studio6:28,studio7:43,studio23:14,studio24:72,studio25:85,studio31
 const tasks=Object.entries(process.argv.includes("first")?first:process.argv.includes("second")?second:{...first,...second}).map(([id,p])=>{
  const c=library.find(c=>c.id===id),steps=plan(c.ci,p).tasks.slice(0,-1)
  if(!steps.some(t=>t.file==="Prediction.txt"))throw Error(id+" has no prediction")
- return {id,ci:c.ci,p,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer),source:t.source}))}
+ return {id,ci:c.ci,p,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer),source:t.source,prior:t.priorChapter}))}
 })
 process.stdout.write(JSON.stringify(tasks))
 """
@@ -74,7 +74,10 @@ def play(page):
         for i,step in enumerate(t["steps"]):
             if page.locator("#try26").is_visible():
                 page.click("#try26")
-            if "choice" in step:
+            if step.get("prior"):
+                write(step["answer"])
+                page.click("#check26")
+            elif "choice" in step:
                 page.click(f'[data-choice26="{step["choice"]}"]')
             else:
                 assert page.inner_text("#editor26 .cm-content").strip()==""
@@ -95,7 +98,7 @@ def play(page):
 
 with sync_playwright() as pw:
     webkit="webkit" in sys.argv
-    browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel="chrome")
+    browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
     p=browser.new_page(viewport={"width":390,"height":844},offline=not webkit,reduced_motion="reduce")
     errors=[]
     p.on("pageerror",lambda e:errors.append(str(e)))

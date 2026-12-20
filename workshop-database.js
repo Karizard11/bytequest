@@ -66,7 +66,7 @@ export function databaseExercise(j,k){
  insert("Check below range",8,"F",required-1,2,range)
  insert("Check above range",9,"G",high+1,2,range)
  insert("Check reference to absent base 99",10,"H",required,99,fk)
- if(j===3&&k>=4)return migrateBookings(k,create(flags),idea,tests)
+ if(j===3&&k>=4&&k<=7)return migrateBookings(k,create(flags),idea,tests)
  const instructions=[unique?"Make "+key+" unique.":"Allow repeated labels.",
   range?"Require "+n+" between "+required+" and "+high+" inclusive.":"Do not restrict the numeric range yet.",
   fk?"Reference bases(id) from base_id.":"Leave base_id without a foreign key for now."].join(" ")

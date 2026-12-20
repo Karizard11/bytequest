@@ -431,3 +431,13 @@ Project Relay now changes the brief for 330 of 1,100 projects. The other 770 rem
 - The full suite and all 1,060 executable relay projects passed, including rejections of old solutions, previews that overwrite state and reports with wrong keys. The remaining 40 evaluation projects run in Node. Phone checks covered a mixed Python round and 41 individual courses in both browser engines.
 
 Next, extend mixed practice beyond the 50 Studio and AI paths. Check that each added question is distinct from its chapter’s original exercise, and verify the submitted answer against the underlying behavior.
+
+## Twenty-fifth delivery · Earlier coding skills in 17 workshops
+
+The audit gained 145 code exercises and 145 blank starts with no change in lesson count. All 110 paths still pass. The tracker now distinguishes writing earlier code from typing an earlier prediction.
+
+- Lesson seven in chapters two through ten adds a previous-chapter coding task before the current repair. JavaScript starts this sequence in chapter seven and C# in chapter five to preserve earlier foundations. Each new answer differs from all workshop answers taught in the preceding chapter.
+- Frontend and React compare initial and current values in a live panel with Reset. The services, test and language exercises combine requirements that learners practised separately. SQL combines uniqueness and a foreign key without imposing the former range check.
+- The lesson download keeps each source file and its supporting files. Earlier inputs and fixtures use an Earlier- prefix. Checked a partial submission, a successful solution, the repair and the downloaded files in every path with Chromium and WebKit. The 145 new worker checks, 1,216 previous checks, both 30-path prediction runs and full suite passed.
+
+Next, bring previous-chapter work to the field courses. Check transaction logs and real board outputs where applicable and avoid duplicate exercises. Keep the two code steps separate when saving or exporting.

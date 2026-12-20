@@ -11,7 +11,7 @@ function exercises(c){
  for(const r of c.lessons.slice(0,100)){
   const model=plan(c.ci,r.p)
   const t=model.tasks?.at(-1)
-  if(t?.spec?.workshopId)labs.push({...t,p:r.p,prediction:model.tasks.length>1&&model.tasks[0].lab?model.tasks[0].answer:null})
+  if(t?.spec?.workshopId)labs.push({...t,p:r.p,prediction:model.tasks.length>1&&model.tasks.at(-2).lab?model.tasks.at(-2).answer:null})
  }
  for(let n=0;n<5;n++){
   const checks=projectChecks(c,n),t=checks.at(-1)
@@ -20,11 +20,41 @@ function exercises(c){
  return labs
 }
 const courses=exerciseIds.map(id=>library.find(c=>c.id===id))
-if(process.argv.includes("--cases")){
+const earlier=courses.flatMap(c=>c.lessons.slice(0,100).flatMap(r=>{
+ const prior=r.foundation?.recall
+ if(!prior?.priorChapter)return []
+ const model=plan(c.ci,r.p),current=model.tasks.at(-1)
+ const previous=c.lessons.slice(10*(r.j-1),10*r.j).map(row=>row.foundation?.task).filter(t=>t?.spec?.workshopId)
+ return [{id:c.id,ci:c.ci,p:r.p,chapter:r.j,prior,model,previous,current}]
+}))
+if(process.argv.includes("--mixed")){
+ process.stdout.write(JSON.stringify(earlier.map(({ci,id,p,prior,model,current,previous})=>({
+  ci,id,p,l:prior.l,spec:prior.spec,answer:prior.answer,start:previous[0].answer,
+  topic:prior.topic,current:{topic:current.topic,start:current.start,answer:current.answer},
+  steps:model.tasks.slice(1,-1).map(t=>t.answer)
+ }))))
+}else if(process.argv.includes("--cases")){
  const list=courses.flatMap(c=>exercises(c).map(t=>({id:c.id,ci:c.ci,p:t.p,answer:t.answer,start:t.start,sample:t.guide.sample,l:t.l,spec:t.spec,prediction:t.prediction,
-  input:t.prediction&&t.spec.replay?plan(c.ci,t.p).tasks[0].source.slice(0,-1-t.guide.sample.length):undefined,index:t.index,brief:t.brief})))
+  input:t.prediction&&t.spec.replay?plan(c.ci,t.p).tasks.at(-2).source.slice(0,-1-t.guide.sample.length):undefined,index:t.index,brief:t.brief})))
  process.stdout.write(JSON.stringify(list))
 }else{
+ test("145 previous-chapter coding steps mix a fresh combination into lesson seven",()=>{
+  assert.equal(earlier.length,145)
+  assert.equal(new Set(earlier.map(row=>row.id)).size,17)
+  for(const {id,p,chapter,prior,model,current,previous} of earlier){
+   const label=id+" "+p
+   assert.equal(p%10,6,label)
+   assert.equal(model.revision,"mixed1")
+   assert.equal(prior.start,"",label)
+   assert.equal(prior.priorChapter,chapter,label)
+   assert.equal(model.tasks[0],prior,label)
+   assert.equal(model.tasks.length,current.spec.webTest&&["js","ts","node","jslibs"].includes(id)?2:3,label)
+   assert.notEqual(prior.answer,prior.guide.sample,label)
+   assert.ok(!previous.some(t=>t.answer===prior.answer),label)
+   assert.ok(prior.topic&&prior.why&&prior.hint&&!prior.topic.includes("undefined"),label)
+   assert.ok(current.start&&current.start!==current.answer,label)
+  }
+ })
  function worker(contents,...args){
   const self={}
   let reply
@@ -49,7 +79,7 @@ if(process.argv.includes("--cases")){
   const rows=exercises(c).filter(t=>t.prediction)
   assert.equal(rows.length,60)
   for(const row of rows){
-   const f=plan(c.ci,row.p).tasks[0]
+   const f=plan(c.ci,row.p).tasks.at(-2)
    const db=new SQL.Database()
    try{
     db.run("PRAGMA foreign_keys=ON; CREATE TABLE bases(id INTEGER PRIMARY KEY); INSERT INTO bases VALUES (1),(2),(3);")
@@ -72,7 +102,7 @@ if(process.argv.includes("--cases")){
   const rows=exercises(c).filter(t=>t.prediction)
   assert.equal(rows.length,60)
   for(const row of rows){
-   const f=plan(c.ci,row.p).tasks[0]
+   const f=plan(c.ci,row.p).tasks.at(-2)
    const subject=new Function(row.spec.webTest.good+";return subject")()
    const inputs=f.source.split("\n")
    const expected=inputs.length===2?subject(JSON.parse(inputs[1].slice("Expected output for ".length,-"? Use JSON notation.".length))):
@@ -90,7 +120,7 @@ if(process.argv.includes("--cases")){
    for(const t of traces){
     const {expected,reset}=t.spec.pageTrace.page
     assert.equal(t.prediction,reset?expected.at(-1)+"\n"+expected[0]:expected.at(-1))
-    const f=plan(c.ci,t.p).tasks[0]
+    const f=plan(c.ci,t.p).tasks.at(-2)
     assert.ok(f.source.includes(t.guide.sample))
     if(reset)assert.ok(!f.evaluate(expected.at(-1)).ok)
    }
@@ -128,7 +158,7 @@ if(process.argv.includes("--cases")){
    assert.notEqual(t.start,t.answer,place)
    if(t.p>=100||t.p%10===9)assert.equal(t.start,"",place)
    if(t.prediction){
-    const f=plan(c.ci,t.p).tasks[0]
+    const f=plan(c.ci,t.p).tasks.at(-2)
     assert.ok(f.evaluate(f.answer).ok&&!f.evaluate("").ok,place)
    }
    if(t.l.view||["php","ruby"].includes(c.id))continue
@@ -139,7 +169,7 @@ if(process.argv.includes("--cases")){
    const start=await run(t,t.start,spec)
    assert.ok(start.error,place+" starter passed\n"+t.start)
    if(t.spec.replay&&t.prediction){
-    const q=plan(c.ci,t.p).tasks[0]
+    const q=plan(c.ci,t.p).tasks.at(-2)
     const fixture=q.source.slice(0,-1-t.guide.sample.length)
     const check=await run(t,t.guide.sample,{replay:[[fixture,t.prediction]]})
     assert.ok(!check.error,place+" "+check.error)

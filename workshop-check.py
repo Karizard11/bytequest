@@ -7,15 +7,16 @@ import zipfile
 from playwright.sync_api import sync_playwright
 
 url=(Path(__file__).resolve().parent.parent/"outputs"/"ByteQuest.html").as_uri()
+mixed="mixed" in sys.argv
 relay="relay" in sys.argv
 design="design" in sys.argv
 framework="framework" in sys.argv
 portable="portable" in sys.argv
 series="series" in sys.argv or framework or portable
-cases=json.loads(subprocess.check_output(["node","relay.test.cjs" if relay else "series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--cases"]))
+cases=json.loads(subprocess.check_output(["node","relay.test.cjs" if relay else "series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--mixed" if mixed else "--cases"]))
 if series:
     cases=[t for t in cases if (85<=t["ci"]<100 if portable else 70<=t["ci"]<85 if framework else not 70<=t["ci"]<100)]
-assert len(cases)==(1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
+assert len(cases)==(145 if mixed else 1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
@@ -297,6 +298,52 @@ def play(p):
         p.click(editor+" .cm-content")
         p.keyboard.press("ControlOrMeta+a")
         p.keyboard.insert_text(text)
+    if mixed:
+        for ci in dict.fromkeys(t["ci"] for t in cases):
+            t=next(t for t in cases if t["ci"]==ci)
+            print("Earlier code",t["id"],flush=True)
+            enter(t)
+            assert "Revisit chapter" in p.inner_text("#challenge26 h2")
+            assert not p.inner_text("#editor26 .cm-content").strip()
+            write(t["start"])
+            p.click("#check26")
+            p.wait_for_function("!document.querySelector('#check26').disabled")
+            assert not p.locator("#continue26").count()
+            assert p.inner_text("#feedback26").strip()
+            write(t["answer"])
+            p.click("#check26")
+            for forecast in [*t["steps"],None]:
+                p.click("#continue26")
+                if p.locator("#try26").is_visible():
+                    p.click("#try26")
+                if forecast is None:
+                    assert p.inner_text("#editor26 .cm-content").strip()
+                    write(t["current"]["answer"])
+                else:
+                    assert not p.inner_text("#editor26 .cm-content").strip()
+                    write(forecast)
+                p.click("#check26")
+            p.wait_for_selector("#continue26")
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            with p.expect_download() as outgoing:
+                p.click("#export26")
+            with zipfile.ZipFile(outgoing.value.path()) as archive:
+                assert archive.testzip() is None
+                def read(suffix):
+                    name=next(n for n in archive.namelist() if n.split("/")[-1]==suffix)
+                    return archive.read(name).decode().replace("\r\n","\n").strip()
+                assert read("Earlier-Exercise.txt")==t["topic"].strip()
+                assert read("Exercise.txt")==t["current"]["topic"].strip()
+                ext=t["spec"]["ext"]
+                assert read("Part-1-Solution."+ext)==t["answer"].strip()
+                last=2+len(t["steps"])
+                assert read(f"Part-{last}-Solution."+ext)==t["current"]["answer"].strip()
+                if t["steps"]:
+                    assert "\nYour prediction\n"+t["steps"][0]+"\n" in read("Part-2-Prediction.txt")
+                for extra in ["Inputs.txt","Inputs.json","Starting-data.sql","Starting-page.html"]:
+                    if any(n.split("/")[-1]==extra for n in archive.namelist()):
+                        assert read("Earlier-"+extra)
+        return
     for ci in dict.fromkeys(t["ci"] for t in cases):
         t=next(row for row in cases if row["ci"]==ci and row["p"]%10==9 and row["p"]<100)
         print("Project",t["id"],flush=True)
@@ -436,7 +483,7 @@ def play(p):
 
 with sync_playwright() as pw:
     webkit="webkit" in sys.argv
-    browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel="chrome")
+    browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
     errors=[]
     p=browser.new_page(viewport=dict(width=390,height=844),offline=not webkit,reduced_motion="reduce")
     p.set_default_timeout(18000)

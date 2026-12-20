@@ -60,6 +60,17 @@ export function installBatch(c){
    // Keep the authored Beacon sequence and the introductory Rust repairs.
    if(k!==6&&(c.id==="cs"&&j<3||c.id==="rust"&&j===0&&k<4))return
    const work=create(c,j,k)
+   // Stage eight combines earlier requirements in a new way. Leave
+   // foundation JavaScript and the Beacon sequence with their own reviews.
+   const first=c.id==="js"?5:c.id==="cs"?3:0
+   if(k===3&&j>first){
+    const previous=create(c,j-1,8)
+    const caption="Revisit chapter "+j+" · "+previous.guide.title
+    const guide={...previous.guide,title:caption}
+    work.recall={...previous.task,guide,caption,priorChapter:j,start:"",
+     topic:"Use the rule from "+c.units[j-1].title+" before the current repair.\n"+previous.task.topic,
+     why:previous.guide.idea}
+   }
    r.title=work.guide.title
    r.info=[work.guide.sample,work.guide.trace]
    r.foundation={...work,requires:r.p?[r.p]:[]}

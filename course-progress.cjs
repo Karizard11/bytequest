@@ -46,15 +46,20 @@ function predictionReview(){
   new Function("module","exports","require",bundle)(target,target.exports,require)
   const {library,plan}=target.exports
   const findings=[]
-  let eligible=0,flagged=0,total=0,recalls=0
+  const typedPaths=new Set(),codingPaths=new Set()
+  let eligible=0,flagged=0,total=0,recalls=0,coding=0
   for(const course of library){
     const chapters=Array.from({length:10},()=>new Map())
     for(const row of course.lessons.slice(0,course.mainCount)){
       if(row.kind==="Existing")continue
       for(const task of plan(course.ci,row.p).tasks){
+        if(task.priorChapter&&task.application){
+          coding++
+          codingPaths.add(course.id)
+        }
         if(task.file!=="Prediction.txt")continue
         total++
-        if(task===row.foundation?.recall){recalls++;continue}
+        if(task===row.foundation?.recall){recalls++;typedPaths.add(course.id);continue}
         const frequencies=chapters[row.j]
         if(!frequencies)continue
         const key=task.answer.trim()
@@ -76,6 +81,8 @@ function predictionReview(){
     if(hits.length)findings.push({course,hits})
   }
   return [
+    "## Mixed practice","",
+    "Lesson seven brings back previous chapters in "+new Set([...typedPaths,...codingPaths]).size+" paths. Across "+codingPaths.size+" paths, "+coding+" exercises ask learners to write code using an earlier skill. Another "+recalls+" exercises in "+typedPaths.size+" paths ask learners to predict a result. These are steps inside existing lessons. The count excludes other review activities.","",
     "## Prediction variety","",
     "The "+total.toLocaleString("en-US")+" typed predictions include "+recalls+" explicit recalls from earlier chapters. This diagnostic looks for a learner shortcut. Can one repeated answer pass most of a chapter?","",
     (flagged?"**"+flagged+" of "+eligible+" eligible chapters across "+findings.length+" paths need a closer look.**":"**No chapter reached the repetition threshold out of "+eligible+" eligible chapters.**")+" This is separate from the eight targets. A repeated answer can be useful when a rule stays true despite changing inputs.","",

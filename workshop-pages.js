@@ -27,7 +27,6 @@ function interaction([mode,label,a,b],k){
  const title=["Show the starting value","Connect the control","Add a label","Restore the initial state","Announce changes","Format the summary","Complete the panel","Add keyboard feedback","Review interaction"][k]
  const labelled=[2,5,6,7].includes(k),reset=[3,6,7,8].includes(k),live=[4,5,6,7,8].includes(k)
  const active=k!==0
- const prefix=labelled?label+(k===5?" = ":" · "):""
  const aria=live?' aria-live="polite"':""
  const start=input?'""':toggle?"false":list?"0":String(a)
  const button=input?null:toggle?"Toggle":list?"Next":"Add"
@@ -47,11 +46,12 @@ function interaction([mode,label,a,b],k){
   const original=value
   value=s=>"["+original(s)+"]"
  }
- const display=s=>prefix+value(s)
  const initial=input?"":toggle?false:list?0:a
+ const prefix=k===8?value(initial)+" → ":labelled?label+(k===5?" = ":" · "):""
+ const display=s=>prefix+value(s)
  const steps=input?[" Jo ","Kai"," ","<A>"]:Array.from({length:list?a.length+1:3},(_,i)=>toggle?i%2===0:list?(i+1)%a.length:a+b*(i+1))
  const goal=(input?"Preview the trimmed input, using "+a+" for blank text.":toggle?"Start with "+a+" and alternate with "+b+" on each click.":list?"Cycle through "+a.join(", ")+" starting with the first and wrapping after the last.":"Start at "+a+" and add "+b+" per click.")+formatting
- const caption=k===0?"Initial text must be "+JSON.stringify(display(initial))+".":goal+(prefix?" Prefix the displayed text with "+JSON.stringify(prefix)+".":"")
+ const caption=k===0?"Initial text must be "+JSON.stringify(display(initial))+".":goal+(k===8?" Show the original value on the left and the current value on the right. After Reset both sides should agree.":"")+(prefix?" Prefix the displayed text with "+JSON.stringify(prefix)+".":"")
  const trigger=input?'input aria-label="'+label+'"':'button'
  const control=active?(input?'<'+trigger+'>':"<button>"+button+"</button>"):""
  const resetButton=reset?"<button id=\"reset\">Reset</button>":""
