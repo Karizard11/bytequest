@@ -1,3 +1,4 @@
+import {maths,logicChallenge} from "./discrete"
 import {computing} from "./cs0"
 
 export function machine(code,initial,limit=64){
@@ -77,5 +78,6 @@ export function visualCourse(ci,id,name,desc,project,chapters,codeCheck){
  return c
 }
 export const visualCourses=[
- visualCourse(110,"cs0","How Computers Work","No experience needed. Explore bits, colour, memory and programs in a tiny computer.","Decode a harbour signal",computing,p=>programs[p]&&{lang:"Byte machine",check:code=>checkProgram(p,code)})
+ visualCourse(110,"cs0","How Computers Work","No experience needed. Explore bits, colour, memory and programs in a tiny computer.","Decode a harbour signal",computing,p=>programs[p]&&{lang:"Byte machine",check:code=>checkProgram(p,code)}),
+ visualCourse(111,"discrete","Logic & Math for Programmers","After your first Python or JavaScript conditions. Explore decisions, patterns, routes and recursion.","Trace a recursive sum",maths,logicChallenge)
 ]

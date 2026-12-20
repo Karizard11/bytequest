@@ -1,3 +1,4 @@
+import {mathTools} from "./math-labs"
 import {machine,fixtures} from "./visual-courses"
 
 const el=id=>document.getElementById(id)
@@ -159,7 +160,7 @@ function packet(host){
  }
  el("packet").oninput=draw;draw()
 }
-const tools={bits:switches,numbers:switches,media,gates,cpu,files,source,packet}
+const tools={...mathTools,bits:switches,numbers:switches,media,gates,cpu,files,source,packet}
 
 export function visualOutline(c,v,open,esc,show,start){
  const count=c.lessons.filter(r=>v.wins[r.key]).length

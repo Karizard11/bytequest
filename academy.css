@@ -388,3 +388,10 @@ dialog:has(#backCode){max-width:min(96vw,690px)}
 .truth th {color:var(--mint)}
 @media(max-width:850px){.labColumns{grid-template-columns:1fr}}
 @media(max-width:510px){.mixer{grid-template-columns:1fr}.pixels{gap:2px}.ram{grid-template-columns:1fr 1fr}.visualLab button{font-size:14px}.bitRow small{font-size:10px}}
+
+.cycle,.graphMap {display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:.75em 0}
+.cycle span,.frameRow {padding:6px;border-radius:6px;background:#233652;text-align:center;margin-bottom:4px}
+.cycle .chosen,.frameRow:first-child {background:var(--mint);color:#092424}
+.graphMap {grid-template-columns:repeat(3,minmax(0,1fr))}
+.visualLab .graphMap button {min-width:0;padding:9px 3px}
+.visualLab #bars meter {display:block;width:100%;height:18px}

@@ -51,3 +51,13 @@ test("machine challenges accept different programs and catch constant and partia
  assert.equal(task(71).evaluate("b").ok,false)
  assert.equal(task(23).evaluate("−2").ok,true)
 })
+
+test("rules run on the full truth table, grade equivalent logic and reject malformed input",()=>{
+ const evaluate=(p,s)=>plan(111,p).tasks[0].evaluate(s)
+ for(const [p,source] of [[6,"not (not a or B)"],[7,"NOT A AND NOT B"],[8,"(NOT B) AND (NOT A)"],[9,"(a AND NOT b) OR (NOT a AND b)"]])
+  assert.ok(evaluate(p,source).ok,source)
+ for(const [p,source] of [[6,"A"],[7,"A XOR B"],[8,"NOT (A OR B)"],[9,"A XOR B"],[9,"A OR B"]])
+  assert.ok(!evaluate(p,source).ok,source)
+ for(const source of ["NOT (A OR B","A AND","A B","A&B","A OR B)","NOT ".repeat(100)+"A","A()"])
+  assert.ok(!evaluate(7,source).ok,source)
+})

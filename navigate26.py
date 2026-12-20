@@ -3,7 +3,7 @@ with sync_playwright() as pw:
  play(pw,sys.argv[1])
  click('#courses')
  log('academy',p.locator('.course').count())
- assert p.locator('.course').count()==67
+ assert p.locator('.course').count()==68
  click('[data-filter="7"]');assert p.locator('.course').count()==6
  snap('DevOps26')
  click('[data-filter="0"]')

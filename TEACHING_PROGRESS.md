@@ -1,6 +1,6 @@
 # Teaching improvements · 20 December 2026
 
-The implementation follows [Neon's review](TEACHER_REVIEW_AND_CODEX_PLAN.md). The existing eight structural checks still pass for 110 courses. They cannot establish that a beginner has been taught everything a lesson asks them to use.
+The implementation follows [Neon's review](TEACHER_REVIEW_AND_CODEX_PLAN.md). All 112 paths pass the eight structural checks. They cannot establish that a beginner has been taught everything a lesson asks them to use.
 
 ## Batch A · shared workshop and first steps
 
@@ -151,5 +151,11 @@ Visual lessons have their own experiments, drafts and guided solutions. A first 
 
 The full suite passed. Chromium and WebKit checked every lesson at 390 and 1280 pixels, including incorrect answers, repeat credit and a saved alternate program.
 
+## Batch P · Logic & Math for Programmers
+
+The second visual course adds 60 lessons after basic conditions. Learners write Boolean expressions and test every pair of inputs. Other labs explore sets and duplicate rows, remainders, step counts, routes through a directed graph and every return from a recursive sum. The sequence audit now checks the byte machine instructions and Boolean operators against examples learners see before the question.
+
+The full suite passed. At phone and desktop widths Chromium and WebKit each checked all 140 visual lessons, including wrong answers, saved programs and repeated submissions. Both browsers also passed the library and island project walkthroughs.
+
 ### Next teaching work
-Nine paths now have all nine automated teaching checks enforced. The original eight structural checks pass for all 111 paths. Phase D still includes logic, web foundations and secure development. Phase E adds three more courses and continues rewriting generic lessons in Studio and AI.
+Ten paths have all nine automated teaching checks enforced. Phase D still includes web foundations and secure development. Phase E adds three more courses and continues rewriting generic lessons in Studio and AI.

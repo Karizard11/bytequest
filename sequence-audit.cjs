@@ -1,8 +1,10 @@
 // Flag first uses for review. Only a demonstrated example counts as evidence.
 // A later task, solution, starter, prompt or hint cannot teach an earlier step.
 const js=/\b(?:const|let|function|return|async|await|try|catch|new Set|new Map|typeof|instanceof)\b|\b(?:Number|Boolean|String|parseInt|parseFloat)(?=\()|\.(?:push|pop|shift|unshift|slice|splice|map|filter|reduce|flatMap|find|findIndex|some|every|includes|indexOf|sort|reverse|join|split|trim|toLowerCase|toUpperCase|startsWith|endsWith|replace|replaceAll|keys|values|entries|fromEntries|assign|freeze|has|add|get|set|delete|then|catch|all|resolve|reject|parse|stringify|querySelector|querySelectorAll|addEventListener|preventDefault|appendChild|removeChild|classList|textContent|innerHTML|getAttribute|setAttribute|getItem|setItem)\b|=>|\?\?|\?\./g
-const languages={cpp:"C++",java:"Java",rust:"Rust",go:"Go",lua:"Lua",ruby:"Ruby",php:"PHP",cs:"C#",py:"Python",js:"JavaScript",ts:"TypeScript",css:"CSS",html:"HTML",sql:"SQL",linux:"Shell",gitops101:"Git"}
+const languages={cs0:"Byte machine",discrete:"Logic",cpp:"C++",java:"Java",rust:"Rust",go:"Go",lua:"Lua",ruby:"Ruby",php:"PHP",cs:"C#",py:"Python",js:"JavaScript",ts:"TypeScript",css:"CSS",html:"HTML",sql:"SQL",linux:"Shell",gitops101:"Git"}
 const tokens={
+ "Byte machine":/\b(?:SET|LOAD|STORE|ADD|SUB|JMP|JZ|HALT)\b/g,
+ Logic:/\b(?:NOT|AND|OR|XOR)\b/g,
  Python:/\b(?:def|class|lambda|yield|async|await|try|except|finally|raise|with|import|for|while|if|elif|else|return|break|continue)\b|\b(?:int|float|str|bool|list|dict|set|tuple|len|range|sum|min|max|sorted|reversed|enumerate|zip|map|filter|any|all|abs|round|open|isinstance|type|print|input)(?=\s*\()|\.(?:append|extend|pop|insert|remove|sort|reverse|strip|lstrip|rstrip|split|join|replace|lower|upper|title|startswith|endswith|find|count|get|keys|values|items|update|setdefault|add|discard|union|intersection|format|isdigit|isalpha|read|readline|readlines|write|fromkeys)\b/g,
  JavaScript:js,TypeScript:js,React:js,"Node.js":js,
  SQL:/\b(?:SELECT|DISTINCT|WHERE|BETWEEN|LIKE|IS NULL|ORDER BY|GROUP BY|HAVING|LIMIT|OFFSET|JOIN|UNION|EXCEPT|INTERSECT|CASE|COUNT|SUM|AVG|MIN|MAX|COALESCE|NULLIF|CAST|SUBSTR|LENGTH|LOWER|UPPER|TRIM|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|BEGIN|COMMIT|ROLLBACK|OVER|PARTITION BY|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD|EXISTS|PRIMARY KEY|FOREIGN KEY|UNIQUE|CHECK|DEFAULT|REFERENCES|INDEX)\b/g,
@@ -46,14 +48,14 @@ function scan(c,{plan,prepareGuide}){
   }
   const language=model.tasks.findLast(t=>t.l)?.l?.lang||languages[c.id]
   for(const [i,t] of model.tasks.entries()){
-   const g=prepareGuide(c,r,model,i)
+   const g=c.visual?t.guide:prepareGuide(c,r,model,i)
    const lang=t.l?.lang||language
    if(!tokens[lang])continue
    add(lang,g?.sample)
    for(const [example] of g?.demonstrations||[])add(lang,example)
    for(const [,example] of g?.changes||[])add(lang,example)
    if(t.l)check("code",lang,t.answer)
-   else if(t.file==="Prediction.txt"||t.choices)check("question",lang,t.source||t.prompt)
+   else if(c.visual||t.file==="Prediction.txt"||t.choices)check("question",lang,t.source||t.prompt)
   }
  }
  return issues

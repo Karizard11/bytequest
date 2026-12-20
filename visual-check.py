@@ -72,6 +72,30 @@ def verify(page,width):
                 if n==70:
                     fill("#packet","41 FF")
                     assert "four pairs" in text("#decoded")
+            if ci==111:
+                if n==0:
+                    fill("#rule","A XOR B")
+                    assert "2 / 4" in text("#ruleInfo")
+                if n==6:
+                    answer="NOT B AND A"
+                if n==10:
+                    fill("#setA","Sam, Sam, Ada")
+                    assert "Matching rows including repeats   3" in text("#setInfo")
+                if n==20:
+                    click("#tickMath")
+                    assert "12 % 4 = 0" in text("#remainders")
+                if n==30:
+                    assert "4 → 2 → 1" in text("#halves")
+                if n==40:
+                    click("[data-edge='AD']")
+                    assert "Moves   1" in text("#routeLab")
+                    click("[data-edge='AD']")
+                    click("[data-edge='AB']")
+                    assert "No route" in text("#routeLab")
+                if n==50:
+                    for _ in range(7):
+                        click("#nextCall")
+                    assert "Total   6" in text("#stackRead")
             before=xp()
             # The same DOM events without waiting for hundreds of scroll animations.
             result=page.evaluate("""answer=>{

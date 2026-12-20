@@ -5,7 +5,7 @@ const rows=JSON.parse(execFileSync(process.execPath,["course-quality-audit.cjs",
 const missing=r=>Object.keys(r.results).filter(k=>!r.results[k].pass)
 const passing=rows.filter(r=>!missing(r).length)
 const groups=[
-  ["Computing foundations","cs0"],
+  ["Computing foundations","cs0 discrete"],
   ["Core route","py js html css sql"],
   ["Operations","linux gitops101 devops containers iac sre"],
   ["Boards and embedded systems","pi arduino stm32"],

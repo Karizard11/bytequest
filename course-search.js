@@ -31,7 +31,7 @@ const byId = new Map(academyPaths.map((course) => [course.id, course]));
 const groups = [
   ["Programming languages", "py js cs cpp java ts rust go lua ruby php", ["Languages"]],
   ["Data & markup", "sql db html css data", []],
-  ["Computer science foundations", "cs0", ["Core concepts"]],
+  ["Computer science foundations", "cs0 discrete", ["Core concepts"]],
   ["Core concepts", "oop ds algo solid regex fp", ["Core concepts"]],
   ["Software design", "arch qa patterns systems game", ["Core concepts"]],
   ["AI & agents", academyPaths.filter((c) => c.ai).map((c) => c.id), ["AI & agents"]],
@@ -123,7 +123,7 @@ export const overview=shelves.map(([title,courses])=>[title,courses.filter(c=>{
 })]).filter(([,courses])=>courses.length)
 const previews=new Set(["cs","java","cpp","rust","go","objcs","objcpp","objjava","blender"])
 export function courseTier(c){
- if(startHere.includes(c.id))return "Core"
+ if(c.visual||startHere.includes(c.id))return "Core"
  if(c.kit){
   const n=Number(c.id.slice(6))
   return n>=28||[15,18,19,23].includes(n)?"Build on your computer":"In-browser project"

@@ -255,7 +255,7 @@ function decision(course,n=0){
  ['Zero to developer','Write your first program, save your work with Git, then build a page and connect it to data.',[0,49,50,2,3,1,8]],
  ['DevOps & cloud','Use a terminal, track changes and practise shipping and monitoring a service.',[49,50,51,52,53,54]],
  ['Data & AI','Use Python to clean data, explore a model and test how it behaves on new examples.',[0,22,25,26,104,109]],
- ['Computer science foundations','Experiment with a tiny computer. Use Python, logic and algorithms to solve problems.',[110,0,17,18,21]],
+ ['Computer science foundations','Experiment with a tiny computer. Use Python, logic and algorithms to solve problems.',[110,0,111,17,18,21]],
  ['First program','Start with Python. Learn how objects, data structures and algorithms fit together.',[0,16,17,18]],
  ['Web apps','Build a page, make it interactive, then add type checking and components.',[2,3,1,4,15,5,30]],
  ['Backend & data','Start with the language and runtime. Practice queries, design storage and model a service.',[1,6,7,8,9,21]],
