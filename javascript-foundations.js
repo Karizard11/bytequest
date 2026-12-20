@@ -153,7 +153,7 @@ workshop(20,"Mini-project","Print a ticket summary",[10,15,17,18,19],
   "Plan a receipt by naming the values you read and the values you calculate. A label can be text even when it contains digits.",
   'const code = "007";\nconst packs = 2;\nconsole.log("Code", code);\nconsole.log("Items", packs * 6);',
   "The code keeps its leading zeros. The pack count determines the number of items.",
-  "Read four replies with prompt() in order — event name, adult count, child count and price per ticket. Both groups pay the same price. Log four lines labelled Event, Tickets, Cost and Empty. Follow each label with a space. Empty is true only when the total count is zero.",
+  "Use prompt() for event name, adults, children and price per ticket, in order. Log four lines labelled Event, Tickets, Cost and Empty. Put one space before each value. Empty is true only for zero tickets.",
   "",'const eventName = prompt();\nconst adults = Number(prompt());\nconst children = Number(prompt());\nconst price = Number(prompt());\nconst total = adults + children;\nconsole.log("Event", eventName);\nconsole.log("Tickets", total);\nconsole.log("Cost", total * price);\nconsole.log("Empty", total === 0);',
   {stdin:[
     [["Night Cup","2","3","4"],"Event Night Cup\nTickets 5\nCost 20\nEmpty false"],
@@ -229,7 +229,7 @@ workshop(30,"Mini-project","Build a team roster lookup",[21,25,26,28,29],
   "Check that a position exists before reading a field. A missing record is different from a record with a missing field.",
   'const seats = [];\nconst chosen = seats[0];\nif (chosen === undefined) {\n  console.log("Vacant");\n} else {\n  console.log(chosen.row);\n}',
   "There is no first seat. The program prints Vacant and skips the property lookup.",
-  "The lab supplies team, an array of player objects, and index, a position starting at zero. Log Size and the length. If the position is absent, log Unknown player on the next line. Otherwise log Player and the name, then Score and the score on separate lines. Use Pending for a missing or null score. Separate labels and values with one space.",
+  "Given team and a zero-based index, log Size and team.length. If absent log Unknown player. Otherwise log Player and name, then Score and score. Use Pending for null or absent scores. One line per label, one space before each value.",
   "",'console.log("Size", team.length);\nconst player = team[index];\nif (player === undefined) {\n  console.log("Unknown player");\n} else {\n  console.log("Player", player.name);\n  console.log("Score", player.score ?? "Pending");\n}',
   given(["team","index"],[
     [[[{name:"Jo",score:7},{name:"Mia",score:2}],1],"Size 2\nPlayer Mia\nScore 2"],
@@ -310,7 +310,7 @@ workshop(40,"Mini-project","Transform the round scores",[21,32,34,38,39],
   "Separate a calculation from the rule that limits its result. Check the rule on both sides of the boundary.",
   'function available(stock, used) {\n  const left = stock - used;\n  if (left < 0) return 0;\n  return left;\n}\nconsole.log(available(2, 5));',
   "The difference is −3. The first return ends the call with zero. A positive difference would reach the second return.",
-  "Write transform(scores, factor, bonus). Return a new array in the original order. Multiply each score by factor, then add bonus. Replace any negative result with zero. Keep duplicates, leave scores unchanged and return [] for an empty array.",
+  "Write transform(scores, factor, bonus). Multiply each score by factor, add bonus and replace negative results with zero. Return a new array in order, including duplicates. An empty array gives [].",
   "","function transform(scores, factor, bonus) {\n  return scores.map(n => {\n    const value = n * factor + bonus;\n    if (value < 0) return 0;\n    return value;\n  });\n}",
   checkFunction("transform",[
     [[[2,4,0],3,1],[7,13,1]],[[[1,3,5],2,-6],[0,0,4]],[[[],2,7],[]],
@@ -396,7 +396,7 @@ workshop(50,"Mini-project","Publish a local results feed",[30,42,47,48,49],
   "Break the job into stages. Load the text, check the data, choose the records and return the requested fields. Decide what the caller receives if a stage fails.",
   'function openGates(rows) {\n  if (Array.isArray(rows)) {\n    return rows.filter(g => g.open).map(g => g.id);\n  }\n  return [];\n}\nconsole.log(openGates([{id:"A", open:true}]));',
   "The guard handles a missing list. On a list of gates the filter keeps open gates and map extracts their ids.",
-  "Write results(load, minimum). Await load() for JSON text. A valid feed is an array of players with name and numeric score. Return an array of names scoring at least minimum in feed order, keeping duplicates. Return [] for a rejected request, malformed JSON or a non-array. All array entries are valid players.",
+  "Write results(load, minimum). Await load() for a JSON array of players. Return names with score at least minimum in order, keeping duplicates. Return [] if the request fails, JSON is invalid or the result is not an array.",
   "","async function results(load, minimum) {\n  try {\n    const team = JSON.parse(await load());\n    if (Array.isArray(team)) {\n      return team.filter(p => p.score >= minimum).map(p => p.name);\n    }\n    return [];\n  } catch {\n    return [];\n  }\n}",
   localFeed("results",[
     ['[{"name":"Jo","score":4},{"name":"Kai","score":8}]',[5],["Kai"]],
@@ -409,13 +409,13 @@ workshop(50,"Mini-project","Publish a local results feed",[30,42,47,48,49],
 
 // Generate the same example for the practice button and exported program.
 // Learner data is always passed as a literal, never as source text.
-export function javascriptTrial(spec) {
+export function javascriptTrial(spec,experiment) {
   const {logCases,rows,expr,loader}=spec;
   if (!logCases && !rows && !loader) return;
   const [reply,params]=loader?.cases[0] ?? [];
-  const args=loader ? [reply,...params] : (logCases?.rows ?? rows)[0][0];
+  const args=experiment ? [experiment.input] : loader ? [reply,...params] : (logCases?.rows ?? rows)[0][0];
   const lines=args.map((x,i)=>loader && i===0 ? String(x) : JSON.stringify(x));
-  const label=loader
+  const label=experiment ? "Edit the example for "+expr+". The original returns "+JSON.stringify(experiment.output)+". Use JSON with double quotes around text." : loader
     ? (params.length ? "Feed text on line 1, minimum on line 2." : "One reply from the local loader.")+" Enter !offline on line 1 to simulate a failure."
     : "One value per line. Keep double quotes around text. "+(logCases ? "Values in order — "+logCases.names.join(", ")+"." : "Use the argument order shown above.");
   function program(src,input=lines,preview=false) {

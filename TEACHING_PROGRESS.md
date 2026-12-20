@@ -115,8 +115,11 @@ Learners now reproduce a bug, save a failing case, parse a report, trace balance
 
 All 100 Python exports and 99 prediction snippets passed. Chromium and WebKit each ran all 100 reference scripts and rejected broken or unfinished drafts. The full suite passed with Debugging added to the stricter checks.
 
+## Batch K · JavaScript 101–200
+
+All 100 advanced lessons now have a specific directory goal. The 66 generic coding contracts became named functions, each with a small editable case, a worked explanation, a hint and a runnable JavaScript export. These include undo history, subscriptions, request order and form encoding. Existing decision labs and test design exercises stay in place. Four earlier project briefs are shorter in both the editor and the directory.
+
+All original grading inputs plus the new cases passed. Tests cover mutation, malformed input and exports. Chromium and WebKit ran all 66 functions and rejected unfinished drafts. Walkthroughs in both engines at 390 and 1280 pixels verified a changed input, an invalid input, unchanged learning progress during practice and a successful graded submission. The full suite passed.
+
 ### Next teaching work
-
-Seven core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Across the catalogue, the stricter review reports 1,535 possible teaching-order issues across 79 paths, 8,827 repeated explanations, 3,202 repeated hint introductions, 6,672 long goal lines, 921 repeated chapter openings and 4,111 possible repetitive coding tasks. These are overlapping review candidates. The scanner cannot establish that a beginner will understand the material.
-
-Next priorities are practical JavaScript past lesson 100, and the AI mini-builds in the review. Continue checking teaching order as each course changes.
+Eight core paths now have all nine automated teaching checks enforced. The original eight structural checks still pass for all 110 paths. Continue with the AI mini-builds and the remaining language families.

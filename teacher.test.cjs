@@ -4,7 +4,7 @@ const {features,scan,load}=require("./sequence-audit.cjs")
 const api=load()
 const helpers={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './workshop-coach';export * from './first-steps'",resolveDir:__dirname},
+ stdin:{contents:"export * from './workshop-coach';export * from './first-steps';export * from './javascript-foundations'",resolveDir:__dirname},
  platform:"node",bundle:true,write:false
 }).outputFiles[0].text)(helpers,helpers.exports,require)
 const {nudgeFor,stepHint,firstStep}=helpers.exports
@@ -173,4 +173,36 @@ test("HTML, CSS and SQL teach mission syntax and give individual feedback",()=>{
   assert.equal(outcomes.size,total)
   assert.deepEqual(scan(c,api),[])
  }
+})
+
+test("JavaScript projects run edited examples, exports and every original case without mutating their inputs",async()=>{
+ const c=api.library.find(c=>c.id==="js")
+ const names=new Set()
+ for(const r of c.lessons.slice(100,c.mainCount)){
+  const t=api.plan(c.ci,r.p).tasks[0]
+  if(!t.experiment)continue
+  const {spec,answer,start,experiment}=t
+  assert.ok(!names.has(spec.expr))
+  names.add(spec.expr)
+  assert.ok(t.hint && t.why && t.hint!==t.why)
+  assert.doesNotMatch(JSON.stringify(t),/\bsolve\(/)
+  const fn=Function(answer+"\nreturn "+spec.expr)()
+  for(const [args,want] of spec.rows){
+   const input=structuredClone(args)
+   assert.deepEqual(fn(...input),want,r.title)
+   assert.deepEqual(input,args,r.title)
+  }
+  const trial=helpers.exports.javascriptTrial(spec,experiment)
+  const logged=[],sink={log:x=>logged.push(x)}
+  Function("console",trial.program(answer))(sink)
+  await Promise.resolve()
+  assert.deepEqual(logged,[experiment.output],r.title)
+  const [args,want]=spec.rows.find(([args])=>JSON.stringify(args[0])!==trial.lines[0])
+  const lines=args.map(x=>JSON.stringify(x))
+  const AsyncFunction=Object.getPrototypeOf(async()=>{}).constructor
+  await new AsyncFunction("console",trial.program(answer,lines,true))(sink)
+  assert.deepEqual(logged[1],want,r.title)
+  assert.throws(()=>trial.program(start,["["]),/line 1/)
+ }
+ assert.equal(names.size,66)
 })

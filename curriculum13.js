@@ -1,4 +1,5 @@
 import {missionExamples} from "./mission-examples"
+import {javascriptProjects} from "./javascript-projects"
 import {addBasicsRecall} from "./basics-recall"
 import {installSeries} from "./series-course"
 import {installDesign} from "./design-course"
@@ -126,6 +127,7 @@ export function organise(library,plan){
   installDesign(c)
   installSeries(c)
   addBasicsRecall(c)
+  if(c.id==="js")javascriptProjects(c)
  }
  // References are resolved only after every original unit is in its final slot.
  for(const c of library){

@@ -18,7 +18,8 @@ const {library,plan,fieldFiles}=m.exports
 const rows=[]
 for(const c of library.filter(c=>process.argv.slice(1).includes(c.id))){
  for(const r of c.lessons.slice(0,c.mainCount)){
-  const t=plan(c.ci,r.p).tasks.at(-1)
+  const t=plan(c.ci,r.p).tasks?.at(-1)
+  if(!t)continue
   if(t.spec?.fieldLab?.kind==="script" || t.experiment){
     rows.push({n:c.id+" "+(r.p+1),answer:t.answer,start:t.start,spec:t.spec,l:t.l})
   }

@@ -146,8 +146,8 @@ export function workshop({
       if(t.spec?.css || (c.id==="css" && t.l?.lang==="CSS" && t.l.fixture))files["Part-"+(n+1)+".html"]=cssDocument(t.l.fixture,"Part-"+(n+1)+"-Solution.css");
       if(t.l?.lang==="HTML" && (saved(n) ?? t.answer)?.includes("gem.svg"))files["gem.svg"]=gem;
       if(t.spec?.stdin)files["Sample-input.txt"]=t.spec.stdin[0][0].join("\n")+"\n";
-      if (t.l?.lang === "JavaScript" && r.foundation) {
-        const trial=javascriptTrial(t.spec);
+      if (t.l?.lang === "JavaScript" && (r.foundation || t.experiment)) {
+        const trial=javascriptTrial(t.spec,t.experiment);
         if(trial){
           files["Part-"+(n+1)+"-Solution.js"]=trial.program(saved(n) ?? t.answer);
           return;
@@ -667,9 +667,9 @@ export function workshop({
     }
   }
   function trialFor(t){
-    if(!r.foundation || !t.spec)return;
+    if((!r.foundation && !t.experiment) || !t.spec)return;
     if(t.l?.lang==="Python")return pythonTrial(t.spec);
-    if(t.l?.lang==="JavaScript")return javascriptTrial(t.spec);
+    if(t.l?.lang==="JavaScript")return javascriptTrial(t.spec,t.experiment);
   }
   async function run(trial = false) {
     if (closed || busy || !ed || $("modal").open) return;
