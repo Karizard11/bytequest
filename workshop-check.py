@@ -37,8 +37,8 @@ def workers(p):
           document.body.append(host)
           const errors=[]
           for(const t of items){
-            const run=async code=>{
-              const job=RunnerTest.executeLesson(host,t.l,code,t.spec)
+            const run=async (code,spec=t.spec,l=t.l)=>{
+              const job=RunnerTest.executeLesson(host,l,code,spec)
               const result=await job.result
               job.cancel()
               return result
@@ -48,6 +48,20 @@ def workers(p):
             if(r.error)errors.push([label,r.error])
             if(t.start && !(await run(t.start)).error)errors.push([label,"starter passed"])
             if(t.scaffold && !(await run(t.scaffold)).error)errors.push([label,"partial example passed"])
+            if(t.sample && t.spec.pageTrace){
+              const {fixture,page}=t.spec.pageTrace
+              const l={...t.l,fixture:t.l.lang==="React"?"":fixture}
+              const example=await run(t.sample,{page},l)
+              if(example.error)errors.push([label,"prediction",example.error])
+              const expected=page.expected.slice()
+              expected[expected.length-1]+=" incorrect"
+              if(!(await run(t.sample,{page:{...page,expected}},l)).error)errors.push([label,"incorrect page prediction passed"])
+            }
+            if(t.input && ["php","ruby"].includes(t.id)){
+              const replay=await run(t.sample,{replay:[[t.input,t.prediction]]})
+              if(replay.error)errors.push([label,"prediction",replay.error])
+              if(!(await run(t.sample,{replay:[[t.input,"wrong"]]})).error)errors.push([label,"wrong output passed"])
+            }
             if(t.relay){
               const wrong=t.old||"incomplete"
               if(!(await run(wrong)).error)errors.push([label,"incorrect rebuild passed"])

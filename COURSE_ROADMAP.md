@@ -400,3 +400,12 @@ Start with [the flagged chapters](COURSE_PROGRESS.md#prediction-variety). Two gr
 1. Inspect `front`, `react`, `db`, `qa`, `arch`, `patterns`, `cs`, `cpp`, `java`, `rust`, `ruby`, `php`, `studio1`, `studio2` and `ragai`. Frontend, React and Database Design have 27 flagged chapters between them. Compare predicted values to the program or actual query results. Keep prior-chapter recall separate from the current prediction.
 2. Inspect Studio 6, 7, 23, 24, 25, 31, 32, 33, 34, 35, 38, 41, 42, 43 and 44. Prioritize accessibility and the controls exercises where a single word or number currently works for a whole chapter. Retain browser and native parity for changed expressions. In particular, validate Express against executed requests.
 3. Further transfer work can introduce new interfaces in the remaining 930 relay projects. The 170 dictionary variants show one approach. Avoid measuring a new scenario solely by changing a name or a number. Classroom evidence, full Unreal integration and installer testing remain open.
+
+## Twenty-second delivery · Trace behavior in the first 15 paths
+
+The diagnostic fell from 75 to 33 flagged chapters. All 745 chapters remained eligible, and the original audit results were byte-for-byte identical.
+
+- Frontend and React predictions now cover repeated clicks, empty inputs, cyclic indexes, formatted displays and the state before and after Reset. Replayed all 120 page demos, including the crew-list exercise whose warm-up asks about stable keys. Each replay also rejected a deliberately incorrect display.
+- Database Design uses SQLite transcripts to identify which rows survive, which constraint stops an insert, and how a default or update changes a value. All 60 predictions ran in SQLite. Software Testing now pairs cases around boundaries. All 60 forecasts were checked against the working functions.
+- Architecture and Design Patterns trace interacting policies. C#, C++, Java, Rust, Ruby and PHP distinguish full groups, remainders and top-ups. Studio 1, Studio 2 and Retrieval and RAG compare collections, command exit statuses and ranked matches.
+- Ran the full suite and the 1,216 workshop checks. Chrome and WebKit each tried a wrong and correct response in a changed lesson from every path at 390 pixels. Use `python3 prediction-check.py first` with Playwright and append `webkit` for the second browser.

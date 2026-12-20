@@ -10,6 +10,33 @@ const tables=[
  ["certificates","serial","months",1,36,"A validity period has a lower and an upper limit. Test both before relying on the register."],
  ["allocations","seat","duration",1,24,"Two clients may request the same seat. A unique database constraint rejects the second insert even if both previously saw availability."]
 ]
+// Keep a complete SQLite transcript. A chapter should require more than
+// guessing whether the second INSERT fails. Read the surviving data or
+// identify the exact rule that stopped one statement.
+function registryTrace(table,tag,n,min,max,pair,schema,k){
+ const t="practice_"+table
+ const insert=(values,ignore=false)=>"INSERT "+(ignore?"OR IGNORE ":"")+"INTO "+t+" VALUES ("+values+");"
+ const first=insert("1,'A',"+min+",1")
+ const rows=[
+  [insert("2,'B',"+max+",1")+"\nSELECT COUNT(*) FROM "+t+";",2,
+   "The two records have different keys. Both endpoints of BETWEEN are valid."],
+  [insert("2,'A',"+max+",2",true)+"\nSELECT COUNT(*) FROM "+t+";",pair?2:1,
+   pair?"The labels match, but the bases differ. The compound key compares both fields.":"The label alone must be unique. OR IGNORE skips its second occurrence."],
+  [insert("2,'B',"+max+",2")+"\n"+insert("3,'C',"+(max+1)+",2",true)+"\nSELECT SUM("+n+") FROM "+t+";",min+max,
+   "Add the amounts at both endpoints. OR IGNORE skips the row above the maximum."],
+  [insert("2,'A',"+min+",1"),"UNIQUE",
+   "A new id does not help when the label and base match an existing record."],
+  [insert("2,'B',"+max+",99"),"FOREIGN KEY",
+   "The amount is valid, but the referenced base must exist before the child record."],
+  [insert("2,'B',"+max+",3")+"\nUPDATE "+t+" SET base_id=2 WHERE id=1;\nSELECT "+tag+" FROM "+t+" WHERE base_id=2;","A",
+   "The update changes only the base on the first row. The original label travels with that row."]
+ ]
+ const [statements,value,why]=rows[k]
+ const script=[schema,first,statements].join("\n")
+ const ask=k===3||k===4?"Which constraint stops the final insert? Type PRIMARY KEY, UNIQUE, NOT NULL, CHECK or FOREIGN KEY.":
+  "What single value does SELECT return? Omit quotation marks."+(k===1||k===2?" OR IGNORE skips a row that breaks a unique or range constraint.":"")
+ return ["The bases table contains IDs 1, 2 and 3. Foreign keys are on.\n"+script+"\n"+ask,value,why]
+}
 export function databaseExercise(j,k){
  const [table,tag,n,min,max,idea]=tables[j],pair=[2,7,9].includes(j)
  const key=pair?"base_id, "+tag:tag
@@ -48,13 +75,7 @@ export function databaseExercise(j,k){
  const debug=k===1||k===3
  const start=k===0?initial.replace("PRIMARY KEY",""):debug?answer.replace(",\n  UNIQUE ("+key+")",""):""
  const sample=k>=6?"CREATE TABLE tags (id INTEGER PRIMARY KEY, label TEXT NOT NULL UNIQUE, amount INTEGER NOT NULL);":create([1,1,1]).replaceAll(table,"practice_"+table)
- const candidates=[
-  ["2,'C',"+max+",1",true],["2,'A',"+min+",2",pair],["1,'B',"+min+",3",false],
-  ["2,'B',"+(max+1)+",2",false],["2,NULL,"+min+",1",false],["2,'B',"+max+",99",false],
-  ["2,'A',"+min+",1",false],["2,'B',"+min+",3",true],["2,'B',"+(min-1)+",1",false]
- ]
- const [row,allowed]=candidates[(j*2+k)%candidates.length]
- const prediction=k>=6?null:["Suppose bases contains IDs 1, 2 and 3. Foreign keys are on.\n"+sample+"\nINSERT INTO practice_"+table+" VALUES (1,'A',"+min+",1);\nINSERT INTO practice_"+table+" VALUES ("+row+");\nType accept or reject for the second insert.",allowed?"accept":"reject","Check the ID, unique fields, range and base. A compound key compares the whole pair."]
+ const prediction=k<6?registryTrace(table,tag,n,min,max,pair,sample,k):null
  const title=["Record identity","Label uniqueness","Range check","Combine constraints","Foreign key","Validate references","Complete register","Tighten the range","Uniqueness within a base"][k]
  const edge=[table+" · Which "+n+" value is the smallest permitted in the final register?",String(min),String(min-1),String(min+1),idea]
  return {title,topic,answer,start,debug,idea,sample,trace:k>=6?"Check whether each label is unique everywhere or only at the same base. Try an unknown base and both ends of the range.":"Look for UNIQUE ("+key+"). The range includes "+min+" and "+max+". Each base must exist.",prediction,edge,l:{lang:"SQL",answer},spec:{mode:"schema",tests}}

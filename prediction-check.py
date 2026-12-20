@@ -1,0 +1,86 @@
+"""Exercise the changed predictions through the built offline UI at phone width."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parent
+url=(root.parent/"outputs"/"ByteQuest.html").as_uri()
+source="""
+const {buildSync}=require("esbuild")
+const app={exports:{}}
+new Function("module","exports","require",buildSync({
+ stdin:{contents:"export * from './paths26'",resolveDir:process.cwd()},
+ platform:"node",bundle:true,write:false
+}).outputFiles[0].text)(app,app.exports,require)
+const {library,plan}=app.exports
+const first={front:27,react:77,db:56,qa:26,arch:17,patterns:87,cs:84,cpp:85,java:48,rust:64,ruby:45,php:48,studio1:82,studio2:63,ragai:52}
+const second={studio6:28,studio7:43,studio23:14,studio24:72,studio25:85,studio31:44,studio32:75,studio33:74,studio34:45,studio35:84,studio38:25,studio41:15,studio42:35,studio43:35,studio44:35}
+const tasks=Object.entries(process.argv.includes("first")?first:process.argv.includes("second")?second:{...first,...second}).map(([id,p])=>{
+ const c=library.find(c=>c.id===id),steps=plan(c.ci,p).tasks.slice(0,-1)
+ if(!steps.some(t=>t.file==="Prediction.txt"))throw Error(id+" has no prediction")
+ return {id,ci:c.ci,p,steps:steps.map(t=>({answer:t.answer,choice:t.choices?.indexOf(t.answer),source:t.source}))}
+})
+process.stdout.write(JSON.stringify(tasks))
+"""
+tasks=json.loads(subprocess.check_output(["node","-e",source,*sys.argv[1:]],cwd=root))
+assert len(tasks)==(15 if {"first","second"}&set(sys.argv) else 30)
+
+def play(page):
+    def write(text):
+        page.click("#editor26 .cm-content")
+        page.keyboard.press("ControlOrMeta+a")
+        page.keyboard.insert_text(text)
+    for t in tasks:
+        print(t["id"],t["p"]+1,flush=True)
+        ci=t["ci"]
+        if 55<=ci<100:
+            page.click("#studio")
+            page.click(f'[data-act="track26:{ci-55}"]')
+        else:
+            page.click("#courses")
+            page.click(f'[data-course="{ci}"]')
+        page.click(f'[data-pos26="{t["p"]}"]')
+        for i,step in enumerate(t["steps"]):
+            if page.locator("#try26").is_visible():
+                page.click("#try26")
+            if "choice" in step:
+                page.click(f'[data-choice26="{step["choice"]}"]')
+            else:
+                assert page.inner_text("#editor26 .cm-content").strip()==""
+                assert page.inner_text("#challenge26 p").strip()
+                write("incorrect result")
+                page.click("#check26")
+                message=page.inner_text("#feedback26").strip()
+                assert message and not page.locator("#continue26").count()
+                if len(step["answer"])>=3:
+                    assert step["answer"] not in message,message
+                write(step["answer"])
+                assert not page.inner_text("#live27").strip()
+                page.click("#check26")
+            page.wait_for_selector("#continue26")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            if i<len(t["steps"])-1:
+                page.click("#continue26")
+
+with sync_playwright() as pw:
+    webkit="webkit" in sys.argv
+    browser=pw.webkit.launch() if webkit else pw.chromium.launch(channel="chrome")
+    p=browser.new_page(viewport={"width":390,"height":844},offline=not webkit,reduced_motion="reduce")
+    errors=[]
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.on("request",lambda r:errors.append(r.url) if r.url.startswith(("http:","https:")) else None)
+    p.set_default_timeout(12000)
+    try:
+        p.goto(url,timeout=90000)
+        p.wait_for_selector("#predict")
+        play(p)
+        assert not errors,errors
+        print(len(tasks),"prediction sequences passed")
+    except Exception:
+        print(errors[:4],p.inner_text("body")[-480:])
+        raise
+    finally:
+        p.context.close()
+        browser.close()

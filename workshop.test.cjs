@@ -21,7 +21,8 @@ function exercises(c){
 }
 const courses=exerciseIds.map(id=>library.find(c=>c.id===id))
 if(process.argv.includes("--cases")){
- const list=courses.flatMap(c=>exercises(c).map(t=>({id:c.id,ci:c.ci,p:t.p,answer:t.answer,start:t.start,sample:t.guide.sample,l:t.l,spec:t.spec,prediction:t.prediction,index:t.index,brief:t.brief})))
+ const list=courses.flatMap(c=>exercises(c).map(t=>({id:c.id,ci:c.ci,p:t.p,answer:t.answer,start:t.start,sample:t.guide.sample,l:t.l,spec:t.spec,prediction:t.prediction,
+  input:t.prediction&&t.spec.replay?plan(c.ci,t.p).tasks[0].source.slice(0,-1-t.guide.sample.length):undefined,index:t.index,brief:t.brief})))
  process.stdout.write(JSON.stringify(list))
 }else{
  function worker(contents,...args){
@@ -42,6 +43,59 @@ if(process.argv.includes("--cases")){
  const compiler={baseLibrary:["es5","es2015.symbol","es2015.iterable","es2015.core","es2015.collection"].map(s=>fs.readFileSync("node_modules/typescript/lib/lib."+s+".d.ts","utf8")).join("\n")}
  new Function("self","ts",bundle("import './tscheck'"))(compiler,ts)
  const typed=worker("self.compileLesson=compile;import './sandbox';",["compile",compiler.compileLesson])
+ test("All 60 database predictions match actual SQLite rows or the named failed constraint",async()=>{
+  const SQL=await require("sql.js/dist/sql-wasm-inline.js")()
+  const c=courses.find(c=>c.id==="db")
+  const rows=exercises(c).filter(t=>t.prediction)
+  assert.equal(rows.length,60)
+  for(const row of rows){
+   const f=plan(c.ci,row.p).tasks[0]
+   const db=new SQL.Database()
+   try{
+    db.run("PRAGMA foreign_keys=ON; CREATE TABLE bases(id INTEGER PRIMARY KEY); INSERT INTO bases VALUES (1),(2),(3);")
+    if(f.source.startsWith("An existing tags row")){
+     db.run("CREATE TABLE tags(id INTEGER PRIMARY KEY); INSERT INTO tags VALUES(7);")
+     db.run(f.source.split("\n").slice(1,-1).join("\n"))
+     assert.equal(String(db.exec("SELECT level FROM tags WHERE id=7")[0].values[0][0]),f.answer)
+    }else{
+     const script=f.source.split("\n").slice(1,-1).join("\n")
+     if(["UNIQUE","FOREIGN KEY"].includes(f.answer)){
+      assert.throws(()=>db.exec(script),new RegExp(f.answer+" constraint failed"),script)
+     }else assert.equal(String(db.exec(script).at(-1).values[0][0]),f.answer,script)
+    }
+    assert.ok(!f.evaluate("reject").ok)
+   }finally{db.close()}
+  }
+ })
+ test("QA forecasts trace the working program on one case and on pairs",()=>{
+  const c=courses.find(c=>c.id==="qa")
+  const rows=exercises(c).filter(t=>t.prediction)
+  assert.equal(rows.length,60)
+  for(const row of rows){
+   const f=plan(c.ci,row.p).tasks[0]
+   const subject=new Function(row.spec.webTest.good+";return subject")()
+   const inputs=f.source.split("\n")
+   const expected=inputs.length===2?subject(JSON.parse(inputs[1].slice("Expected output for ".length,-"? Use JSON notation.".length))):
+    inputs.slice(-3,-1).map(s=>subject(JSON.parse(s)))
+   assert.equal(JSON.stringify(expected),f.answer)
+   assert.ok(!f.evaluate("null").ok)
+  }
+ })
+ test("Page prediction text follows the actual state before and after reset",()=>{
+  for(const c of courses.filter(c=>["react","front"].includes(c.id))){
+   const traces=exercises(c).filter(t=>t.prediction)
+   // React lesson 19 asks about stable keys instead of tracing output.
+   assert.equal(traces.length,c.id==="react"?59:60)
+   assert.equal(exercises(c).filter(t=>t.spec.pageTrace).length,60)
+   for(const t of traces){
+    const {expected,reset}=t.spec.pageTrace.page
+    assert.equal(t.prediction,reset?expected.at(-1)+"\n"+expected[0]:expected.at(-1))
+    const f=plan(c.ci,t.p).tasks[0]
+    assert.ok(f.source.includes(t.guide.sample))
+    if(reset)assert.ok(!f.evaluate(expected.at(-1)).ok)
+   }
+  }
+ })
  test("A migration must preserve existing records and constrain later updates",async()=>{
   const task=exercises(courses.find(c=>c.id==="db")).find(t=>t.p===39)
   const deleted=await sql(task,"DELETE FROM bookings;\n"+task.answer)

@@ -39,8 +39,8 @@ function reported(value){
  return {operation,value}
 }
 const display=x=>typeof x==="string"?x:typeof x==="number"&&!Number.isInteger(x)?String(Number(x.toFixed(6))):pythonLiteral(x)
-function prediction(guide,source,raw){
- const {value,operation}=reported(raw)
+function prediction(guide,source,raw,measure){
+ const {value,operation}=measure||reported(raw)
  const approximate=typeof value==="number"&&!Number.isInteger(value)
  const question=source+"\nReport "+operation+"."+(typeof value==="string"?" Enter text without quotes.":typeof value==="boolean"?" Use True or False.":value===null?" Use Python spelling for a missing result.":approximate?" Within 0.001 is fine.":"")
  const t=predict(guide,[question,display(value),guide.trace])
@@ -60,10 +60,21 @@ export function pythonRecall(c,j,guide){
  return task
 }
 function trace(c,j,k,u,guide){
- const [i,n]=k===9?[3,3]:c.id==="studio5"&&j===8&&k===8?[1,1]:probe[k]
+ const ranking=c.id==="ragai"&&j===5
+ const [i,n]=k===9?[3,3]:ranking&&k===2?[1,1]:ranking&&k===4?[0,0]:c.id==="studio5"&&j===8&&k===8?[1,1]:probe[k]
  const raw=outputs[c.id][j][n][i]
  const fixture=u.kind==="data"?"Contents of the CSV at x\n"+u.cases[n]:u.kind==="folder"?"Files in folder x\n"+JSON.stringify(u.cases[n]):"x = "+pythonLiteral(u.cases[n])
- return prediction(guide,fixture+"\nReport the following measurement — "+u.parts[i][0]+".\n"+functionFor(u,[i])+"\nresult = solve(x)",raw)
+ const debugging=c.id==="studio1"&&j===8
+ // Compare the whole collection with an individual observation. Python
+ // counts True as one when summing a list of Boolean decisions.
+ const measure=debugging&&[1,2,7].includes(k)?{operation:"sum(result)",value:raw.filter(Boolean).length}:
+  ranking&&k===4?{operation:"len(result)",value:raw.length}:null
+ const task=prediction(guide,fixture+"\nReport the following measurement — "+u.parts[i][0]+".\n"+functionFor(u,[i])+"\nresult = solve(x)",raw,measure)
+ if(measure){
+  task.why=debugging?"Each True contributes one to sum. Compare both rules on the zero-size requests.":"Count every ranked ID. Selecting only the first ID would report a position instead of the number of matches."
+  task.hint=debugging?"Count the True entries after applying the displayed rule to each pair.":"Look at how many IDs survive the score filter."
+ }
+ return task
 }
 function edge(c,j,u){
  // Select a scalar that varies across inputs. A fresh fourth fixture

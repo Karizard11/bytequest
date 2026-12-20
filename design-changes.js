@@ -131,7 +131,10 @@ export function changeExercise(id,j,k){
  }
  const answer=program(chosen)
  const start=k===0?program([]):k===1?program([0]):k===3?program([1]):k===4?program([]):""
- const sample=program(k<2?[]:k===6?[1,2]:[0])
+ // Contrast the base rule with a composition whose second step matters.
+ const payment=id==="arch"&&j===1&&k===4
+ const duplicate=id==="patterns"&&j===8&&k===4
+ const sample=program(payment?[0,1]:duplicate?[1,2]:k<2?[]:k===6?[1,2]:[0])
  const note=goal+". In this order, "+describe(chosen)+"."
  const topic="Write solve(x) in JavaScript. Keep the rule in a separate function "+fn+"(x). Call that function from solve. Preserve the input. "+note+" An omitted flag means false."
  const check=forecasts[id][j][2][k-1]
@@ -141,8 +144,10 @@ export function changeExercise(id,j,k){
  ]:null
  const title=["Extend the rule","Replace a stale rule","Add a new policy","Restore the earlier requirement","Introduce the final override","Combine two changes","Accept the full change request","Retire the second policy"][k]
  const trace="Start at x."+field+". Track value after each line. Retest an ordinary input and one that activates the new rule."
- const row=records[k%records.length]
- const prediction=k>=6?null:[sample+"\nWhat does solve("+JSON.stringify(row)+") return? Use compact JSON, including quotes around text.",forecasts[id][j][0][k],trace]
+ const row=records[duplicate?2:k%records.length]
+ const prediction=k>=6?null:[sample+"\nWhat does solve("+JSON.stringify(row)+") return? Use compact JSON, including quotes around text.",forecasts[id][j][0][k],
+  payment?"The boarding check reads the updated stage, so a single call can move the booking twice.":
+  duplicate?"An order can be approved and paid yet still fail the duplicate check. Follow the last assignment.":trace]
  const [example,correct,other,third]=forecasts[id][j][1]
  const edge=[fn+" · Apply the full policy to "+JSON.stringify(records[example])+". What is returned?",correct,other,third??String(Number(correct)+2),idea]
  return {title,idea,decision,answer,topic,sample,trace,start,prediction,edge,debug:k===1||k===3,l:{lang:"JavaScript"},

@@ -132,8 +132,15 @@ export function testExercise(j,k){
  const title=chosen.map(r=>r[1]).join(" • ")
  const debug=k===1||k===3
  const start=k===0?sample:k===1?line(rows[0]):k===3?line(chosen[0]):""
+ // Ask for paired outputs in the second half. An input on either side of
+ // a boundary should catch an implementation that returns a constant.
+ const pair=[[0,1],[2,3],[3,0]][k-3]
  const row=rows[(k+2)%4]
- const prediction=k>=6?null:[idea+"\nExpected output for "+JSON.stringify(row[0])+"? Use JSON notation.",JSON.stringify(row[3]),"Identify the input class and apply the rule before checking the boundary."]
+ const prediction=k>=6?null:pair?[
+  idea+"\nPredict both results in order for these separate inputs.\n"+pair.map(i=>JSON.stringify(rows[i][0])).join("\n")+"\nReturn one compact JSON array of the two results.",
+  JSON.stringify(pair.map(i=>rows[i][3])),
+  "Evaluate each call separately. These inputs exercise "+pair.map(i=>rows[i][1]).join(" and ")+". Check that your tests would detect a mistake in either case."
+ ]:[idea+"\nExpected output for "+JSON.stringify(row[0])+"? Use JSON notation.",JSON.stringify(row[3]),"Identify the input class and apply the rule before checking the boundary."]
  const topic="Write JavaScript tests using check(input, expected). Each must pass on the working version. Together they must expose every listed bug. Use JSON-compatible inputs.\n"+idea+"\nFaults affect "+title+"."
  return {title,topic,answer,start,debug,idea,sample,trace:"The example asserts the expected result for a different input. A passing example can still miss a broken version if it never reaches the changed rule.",prediction,edge:[...transfers[j],idea],l:{lang:"JavaScript"},spec:{webTest:{kind:"qa",good,bugs}}}
 }

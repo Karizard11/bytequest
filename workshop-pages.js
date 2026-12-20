@@ -59,6 +59,29 @@ function interaction([mode,label,a,b],k){
  const instructions=(active?input?'Use one input with aria-label="'+label+'" and respond to input events. ':'Use a button labelled '+button+'. ':"")+"Show the value in one output element. "+caption+(live?' Give output aria-live="polite".':"")+(reset?" A second button labelled Reset with id reset restores the initial state.":"")+(k===7?" Pressing Escape anywhere in the panel should reset it too.":"")
  return {title,steps,active,input,initial,display,reset,live,control,resetButton,output,instructions,button,start,step,expr:JSON.stringify(prefix)+" + "+expr}
 }
+// Use the same event sequence in the question and in the browser replay.
+// Learners can type the answers on a keyboard without a middle dot key.
+function pagePrediction(demo,react,k,row){
+ const {u,page,fixture}=demo
+ const [mode,,items]=row
+ const visits=mode==="list"?items.length:3
+ const texts=[" Jo ",null,"  Ada Li  ","   "," Pier 2 ","  Ada Bay "]
+ const count=[1,0,2,visits,1,2][k]
+ const typed=u.input&&u.active?[texts[k]]:null
+ const states=typed||u.steps.slice(0,count)
+ const expected=[u.initial,...states].map(v=>u.display(v).replaceAll(" · "," - "))
+ const actions=!u.active?"on first render":typed?"after entering "+JSON.stringify(typed[0]):"after "+count+" "+u.button+" click"+(count===1?"":"s")
+ const ask=u.reset?"Give two output lines. First report the display "+actions+", then the display after Reset.":"What does output show "+actions+"? Include any label or punctuation."
+ const results=u.reset?[expected.at(-1),expected[0]]:[expected.at(-1)]
+ const why=!u.active?"No event has run. Read the starting value through the output expression.":
+  u.reset?"Reset restores the original state. Check how that state is displayed after the handler runs.":
+  typed?"Trim first. A field containing only spaces uses the fallback. Apply any case conversion after the fallback.":
+  mode==="list"?"Each click advances the index. Taking the remainder wraps the last position back to the first.":
+  mode==="switch"?"Each click flips the Boolean once. An even number of flips restores its initial value.":
+  "Each click adds the step to the previous total. Format the display after applying the last change."
+ return {question:["Read this example"+(react?"":" with "+fixture)+"\n"+demo.answer+"\n"+ask,results.join("\n"),why],
+  replay:{fixture,page:{...page,typed,expected}}}
+}
 export function pageExercise(kind,j,k){
  const react=kind==="react",row=(react?components:vanilla)[j]
  const [,label,,,idea]=row
@@ -80,7 +103,8 @@ export function pageExercise(kind,j,k){
   return {u,fixture,answer,page}
  }
  const {u,fixture,answer,page}=render(k)
- const demo=render([1,0,1,1,1,2,4,3,1][k])
+ const demo=render([1,0,1,2,3,4,4,3,1][k])
+ if(k===3)demo.answer=demo.answer.replaceAll(" · "," - ")
  const debug=k===1||k===3
  let start=k===0?answer.replace('"" + ','"old" + '):""
  if(k===1)start=react?answer.replace(u.input?"set(e.target.value)":"set(v=>"+u.step+")",u.input?'set("")':'set(v=>v)'):answer.replace(u.input?"v = e.target.value;":"v = "+u.step+";","v = v;")
@@ -89,6 +113,7 @@ export function pageExercise(kind,j,k){
  const trace="Read the initial value, follow one event and check the next render. "+(react?"The setter should receive a different value.":"Update the stored value before writing it into output.")
  const topic=(react?"Write function App() using JSX and useState for changing values. ":"Write JavaScript for this supplied HTML.\n"+fixture+"\n")+u.instructions
  const edge=[label+" · After Reset, what should the plain display show?",render(3).page.expected[0],render(3).page.expected[1],"undefined",idea]
- const prediction=k>=6?null:["Read this example"+(react?"":" with "+demo.fixture)+"\n"+demo.answer+"\nWhat does output show "+(!demo.u.active?"on first render":demo.u.input?'after typing “ Jo ”?':"after one click?"),demo.page.expected[demo.u.active?1:0],trace]
- return {title,idea,topic,answer,start,debug,sample:demo.answer,trace,edge,prediction,l:{lang:react?"React":"JavaScript",view:true,fixture:react?"":fixture},spec:{page}}
+ const probe=k<6?pagePrediction(demo,react,k,row):null
+ const prediction=probe?.question
+ return {title,idea,topic,answer,start,debug,sample:demo.answer,trace,edge,prediction,l:{lang:react?"React":"JavaScript",view:true,fixture:react?"":fixture},spec:{page,pageTrace:probe?.replay}}
 }

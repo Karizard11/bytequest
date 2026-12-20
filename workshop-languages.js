@@ -154,7 +154,10 @@ export function languageExercise(id,j,stage){
   (id==="php"?"$n":"n")+" is "+a+". "+(id==="php"?"$m":"m")+" is "+b+"."
  const idea=ideas[type]
  const demo=parts[[1,0,1,2,2,3,1,2,2,0,0,1][stage]]
- const exampleRow=data[stage%3]
+ // Contrast an incomplete group, an exact fit and topping up a short group.
+ // Keep the test fixtures independent from the worked input.
+ const exampleRow=type==="pack"&&stage<6?
+  [[2*k+1,k],[2*k-1,k],[3*k,k],[k-1,k],[2*k,k],[k+1,k]][stage]:data[stage%3]
  const sample=source([demo])
  const trace="With "+setup(exampleRow,list,form)+" this shows "+demo.label+". "+idea
  const debug=stage===1||stage===3

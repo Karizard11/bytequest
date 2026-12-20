@@ -72,7 +72,11 @@ export function shellSeries(c,j,k){
  const [idea,text,...edge]=chapters[j],parts=rows(text),ids=groups[k]
  const script=i=>parts[i][1].replaceAll("\\n","\n")
  const answer=ids.map(script).join("\n")
- const a=(k+1)%4,n=Math.floor(k/4),sample=script(a),res=runShell(sample,fixtures[n])
+ const a=(k+1)%4,n=Math.floor(k/4)
+ // Compare adjacent exit codes before another command overwrites $?.
+ const statusPairs=[[0,1],[1,0],[2,3],[3,0],[1,3],[2,1]]
+ const sample=j===6&&k>=3&&k<9?statusPairs[k-3].map(script).join("\n"):script(a)
+ const res=runShell(sample,fixtures[n])
  const file=Object.keys(res.files).find(p=>res.files[p]!==runShell("",fixtures[n]).files[p])
  const data=(res.out||(file?res.files[file]:"")||"").trim()
  const trace=parts[a][0]+" Compare the output, working directory and saved files separately."
