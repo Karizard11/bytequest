@@ -441,3 +441,12 @@ The audit gained 145 code exercises and 145 blank starts with no change in lesso
 - The lesson download keeps each source file and its supporting files. Earlier inputs and fixtures use an Earlier- prefix. Checked a partial submission, a successful solution, the repair and the downloaded files in every path with Chromium and WebKit. The 145 new worker checks, 1,216 previous checks, both 30-path prediction runs and full suite passed.
 
 Next, bring previous-chapter work to the field courses. Check transaction logs and real board outputs where applicable and avoid duplicate exercises. Keep the two code steps separate when saving or exporting.
+
+## Twenty-sixth delivery · Earlier field skills in 15 more courses
+
+Each field course adds nine exercises with an empty editor. The audit gained 135 code tasks and 135 blank starts. The mixed practice tracker covers 82 paths with 280 coding exercises and 450 typed predictions.
+
+- Data and engineering learners combine measurements on three scenarios. The board tasks pair an LED condition with a serial report. I2C and Modbus retain simulated transaction checks. The regex tasks use nine new matching rules with valid strings, near misses and exact capture requirements.
+- All 280 mixed exercises accepted the reference answers and rejected a partial solution from an earlier lesson. Both browsers completed a lesson per course and checked the 32 downloads, including separate instructions and fixtures for both steps. The full suite passed.
+
+Next, extend mixed practice to the design and workflow courses, including two-instance behavior, composition, frame-by-frame state and acceptance tests.

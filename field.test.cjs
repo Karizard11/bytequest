@@ -4,7 +4,7 @@ const {buildSync}=require("esbuild")
 const mod={exports:{}}
 const code=buildSync({stdin:{resolveDir:process.cwd(),contents:"export * from './paths26';export * from './project-briefs';export * from './project-checks';export * from './field-runtime';export * from './field-course'"},format:"cjs",write:false,bundle:true}).outputFiles[0].text
 new Function("module","exports",code)(mod,mod.exports)
-const {library,plan,projectFor,fieldRun,projectChecks,fieldFiles}=mod.exports
+const {library,plan,projectFor,fieldRun,projectChecks,fieldFiles,fieldExtension}=mod.exports
 const ids="pi arduino stm32 i2c rs485 modbus netplus data science ml solar ds algo fp regex".split(" ")
 const courses=ids.map(id=>library.find(c=>c.id===id))
 function tasks(c){
@@ -13,10 +13,46 @@ function tasks(c){
  for(let i=0;i<5;i++)checks.push({...projectChecks(c,i).at(-1),p:100+i})
  return checks
 }
-if(process.argv.includes("--cases")){
+const returns=courses.flatMap(c=>c.lessons.slice(0,100).filter(r=>r.foundation?.recall?.priorChapter).map(r=>{
+ const {tasks:steps}=plan(c.ci,r.p),[prior,current]=steps
+ const earlier=c.lessons.slice(10*(r.j-1),10*r.j).flatMap(x=>x.foundation?[x.foundation.task]:[])
+ return {ci:c.ci,id:c.id,p:r.p,steps,prior,current,earlier}
+}))
+if(process.argv.includes("--mixed")){
+ process.stdout.write(JSON.stringify(returns.map(({ci,id,p,prior,current,earlier})=>({
+  ci,id,p,l:prior.l,spec:prior.spec,answer:prior.answer,start:earlier[0].answer,topic:prior.topic,
+  current:{topic:current.topic,start:current.start,answer:current.answer},steps:[],ext:fieldExtension(prior.spec.fieldLab)
+ }))))
+}else if(process.argv.includes("--cases")){
  const cases=courses.flatMap(c=>tasks(c).map(({p,spec,l,answer,start,guide,led})=>({id:c.id+p,ci:c.ci,brief:p===100?projectFor(c).title:undefined,p,led,spec,l,answer,start,sample:guide.sample})))
  process.stdout.write(JSON.stringify(cases))
 }else{
+ test("Field recall combines earlier skills in 135 new blank exercises",()=>{
+  assert.equal(returns.length,135)
+  for(const {id,p,steps,prior,current,earlier} of returns){
+   const label=id+" "+p
+   assert.equal(p%10,6,label)
+   assert.equal(steps.length,2,label)
+   assert.equal(prior.priorChapter,Math.floor(p/10),label)
+   assert.equal(prior.start,"",label)
+   assert.ok(prior.topic&&!prior.topic.includes("undefined")&&prior.hint&&prior.why,label)
+   assert.ok(!earlier.some(t=>t.answer===prior.answer),label)
+   assert.ok(current.start&&current.start!==current.answer,label)
+   const lab=prior.spec.fieldLab
+   assert.equal(lab.blind,true)
+   assert.equal(new Set(lab.cases.map(x=>JSON.stringify(x))).size,3,label)
+   assert.equal(lab.transaction,earlier[0].spec.fieldLab.transaction)
+   if(!prior.l.science){
+    assert.equal(fieldRun(prior.answer,lab).error,"",label)
+    assert.ok(fieldRun(earlier[0].answer,lab).error,label)
+   }
+   if(id==="regex"){
+    const pattern=new RegExp(prior.answer,"u")
+    assert.ok(lab.cases[0].some(s=>pattern.test(s))&&lab.cases[0].some(s=>!pattern.test(s)),label)
+    assert.ok(fieldRun(".*",lab).error,label)
+   }
+  }
+ })
  for(const c of courses)test(c.id+" · runnable practice, ten projects and five additional capstone checks",()=>{
   const group=tasks(c)
   assert.equal(group.length,c.id==="modbus"?55:75)

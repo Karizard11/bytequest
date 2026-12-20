@@ -10,7 +10,7 @@ Regenerate with `npm run progress:courses`. See [the roadmap](COURSE_ROADMAP.md)
 
 ## Mixed practice
 
-Lesson seven brings back previous chapters in 67 paths. Across 17 paths, 145 exercises ask learners to write code using an earlier skill. Another 450 exercises in 50 paths ask learners to predict a result. These are steps inside existing lessons. The count excludes other review activities.
+Lesson seven brings back previous chapters in 82 paths. Across 32 paths, 280 exercises ask learners to write code using an earlier skill. Another 450 exercises in 50 paths ask learners to predict a result. These are steps inside existing lessons. The count excludes other review activities.
 
 ## Prediction variety
 

@@ -178,4 +178,4 @@ Use `python3 prediction-check.py` after building. Append `webkit` for a second b
 
 ### Mixed coding practice
 
-Use `python3 workshop-check.py mixed workers` for the 145 workshop recalls, then `python3 workshop-check.py mixed ui` for a complete lesson and ZIP inspection in each path. Append `webkit` for WebKit or `chromium` for the Playwright headless shell. The default uses installed Chrome.
+Use `python3 workshop-check.py mixed workers` for the 280 workshop and field coding exercises, then `python3 workshop-check.py mixed ui` for a complete lesson and ZIP inspection in each path. Append `webkit` for WebKit or `chromium` for the Playwright headless shell. The default uses installed Chrome.

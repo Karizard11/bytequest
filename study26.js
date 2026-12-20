@@ -127,7 +127,9 @@ export function workshop({
         return;
       }
       if(t.spec?.fieldLab){
-        Object.assign(files,fieldFiles(t.spec.fieldLab));
+        for(const [name,contents] of Object.entries(fieldFiles(t.spec.fieldLab))){
+          files[(t.priorChapter?"Earlier-":"")+name]=contents;
+        }
         files["Part-"+(n+1)+"-Solution."+fieldExtension(t.spec.fieldLab)]=saved(n) ?? t.answer;
         return;
       }

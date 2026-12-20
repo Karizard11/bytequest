@@ -118,7 +118,7 @@ def play(p):
 
 with sync_playwright() as pw:
     webkit="webkit" in sys.argv
-    b=pw.webkit.launch() if webkit else pw.chromium.launch(channel="chrome")
+    b=pw.webkit.launch() if webkit else pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
     errors=[]
     p=b.new_page(viewport=dict(width=390,height=844),offline=not webkit,reduced_motion="reduce")
     p.set_default_timeout(20000)

@@ -139,6 +139,21 @@ function pattern(idea,good,near,rows,q){
  const cases=[good,near,[...good.map(s=>"!"+s+"!"),"",...near.map(s=>s+"0")]]
  return {...unit(idea,cases,"",rows,q),demo:"^$",intro:"Enter one JavaScript regular expression without slashes or flags. Unicode mode is on. Check the first match and capture only the requested groups. Letters and digits mean ASCII. Use anchors for a whole string."}
 }
+// A new matching contract for each earlier chapter. Include valid and
+// near-miss strings for every rule, including captures and match location.
+export const patternReviews=[
+ ["a whole callsign of two to four uppercase letters and exactly one digit",String.raw`^[A-Z]{2,4}\d$`,["AB3","LONG9","A1","ABCDE2","ABC33","aB3"]],
+ ["a whole ID- followed by exactly three digits, capturing only the digits",String.raw`^ID-(\d{3})$`,["ID-012","ID-000","ID-12","ID-1234","aID-123","ID-123!"]],
+ ["a whole code of two or three uppercase letters followed by one digit, capturing only the letters",String.raw`^([A-Z]{2,3})\d$`,["AB1","ABC0","A1","ABCD5","AB12","Ab1"]],
+ ["the first complete word of three ASCII letters, with no capture",String.raw`\b[A-Za-z]{3}\b`,["in the box","A cat!","Ada","Axle","abc_","9abc","abc1"]],
+ ["a whole Celsius or Fahrenheit reading with an optional minus, one or more digits, a dot and exactly one fractional digit. Capture only the unit",String.raw`^-?\d+\.\d([CF])$`,["0.5C","-18.0F","1.25C","1C","1x0F","+.1C","1.0K"]],
+ ["a whole line of three nonempty comma-separated fields, capturing the first and last only",String.raw`^([^,]+),[^,]+,([^,]+)$`,["one,2,end","1,2,3","a,,b",",a,b","a,b,","1,2","a,b,c,d"]],
+ ["a whole pair of identical uppercase words separated by a colon. Capture the first word only",String.raw`^([A-Z]+):\1$`,["A:A","GO:GO","GO:OK","GO:GOO","go:go","GO-GO"]],
+ ["a whole WARN or ERR label followed by one space and one or more digits. Capture the digits only",String.raw`^(?:WARN|ERR) (\d+)$`,["WARN 09","ERR 4","INFO 1","WARN  4","XERR 2","ERR 2a"]],
+ ["the first digit run immediately followed by a colon and one uppercase letter. Exclude the colon and letter from the match. No captures",String.raw`\d+(?=:[A-Z])`,["12:A","a2:X9","1:a","1:","4 :Q","12:3","1:a 23:B"]]
+]
+
+
 const regex=[
  pattern("A character class consumes one character. Use a quantifier to keep adjacent characters together and anchors to check the entire callsign.",["A2","XY9","ABC12","A"],["x1","01","-B5","AA5!"],String.raw`first uppercase letter|[A-Z]
 first digit|[0-9]

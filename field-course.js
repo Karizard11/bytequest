@@ -1,7 +1,7 @@
 import {boards,ledPrediction} from "./field-board"
 import {buses} from "./field-bus"
 import {analysis} from "./field-data"
-import {techniques} from "./field-tech"
+import {techniques,patternReviews} from "./field-tech"
 
 const courses={...boards,...buses,...analysis,...techniques}
 export const fieldEdges=Object.fromEntries(Object.entries(courses).map(([id,units])=>
@@ -42,7 +42,7 @@ export function reportInputs(kind,j,lab){
  const third=lab.budget?lab.cases[2]:transfer(kind,j,u,true)
  return {u,cases:[u.cases[2],u.cases[0],third]}
 }
-const stages=[[0],[1],[2],[0,1],[3],[1,2],[0,2,3],[0,1,2]]
+const stages=[[0],[1],[2],[0,1],[3],[1,2],[0,2,3],[0,1,2],[0,3]]
 // Each fault is a runnable misconception or a deliberate write to frozen
 // input. Keep the target behaviour identical to the ordinary lesson.
 const repairs={
@@ -82,7 +82,8 @@ const repairs={
 function lesson(c,j,k){
  const kind=c.id,u=courses[kind][j],project=k===6,cap=k===7
  const regex=kind==="regex",js=kind==="fp",cpp=kind==="arduino"||kind==="stm32"
- const ids=regex?[k]:stages[k],parts=ids.map(i=>u.parts[i]),multi=parts.length>1
+ const review=k===8,pattern=regex&&review?patternReviews[j]:null
+ const ids=regex?[k]:stages[k],parts=pattern?[pattern]:ids.map(i=>u.parts[i]),multi=parts.length>1
  const header=(u.pre?u.pre+"\n":"")
  function program(expressions){
    const expr=expressions.length>1?"["+expressions.join(", ")+"]":expressions[0]
@@ -112,8 +113,9 @@ function lesson(c,j,k){
  const trace=k===0?opening:"The example handles "+u.parts[prior][0]+". Check what must change for the new request."
  const guide={title:regex&&!project&&!cap?c.units[j].title+" · "+title:title,idea:u.idea,sample,trace}
  const start=repair?answer.replaceAll(repair[0],repair[1]):k===0?demo:debug?k===1?program([u.parts[0][1]]):regex?sample:u.board?program([parts[1][1]]):program([parts[1][1],parts[0][1]]):""
- const blind=project||cap
- const cases=blind?[...u.cases.slice(0,2),transfer(kind,j,u,cap)]:u.cases
+ const blind=project||cap||review
+ const cases=pattern?[pattern[2],u.cases[0],u.cases[2]]:review?[u.cases[2],u.cases[1],transfer(kind,j,u,false)]:
+   blind?[...u.cases.slice(0,2),transfer(kind,j,u,cap)]:u.cases
  const fieldLab={kind,cases,answer,transaction:u.transaction,instructions,blind}
  if(kind==="algo"&&j===9){
    fieldLab.cases=[...u.cases.slice(0,2),Array.from({length:96},(_,i)=>(i*17+(cap?5:project?4:3))%47)]
@@ -132,6 +134,14 @@ export function installField(c){
    slots.forEach((r,i)=>{
      const k=slots.length===5?[0,1,2,4,6][i]:i
      const work=lesson(c,j,k)
+     if(j>0&&r.p%10===6){
+       const previous=lesson(c,j-1,8).task
+       const caption="Revisit chapter "+j+" · "+c.units[j-1].title
+       const refs=courses[c.id][j-1].parts.map(([name],i)=>(i+1)+". "+name)
+       work.recall={...previous,caption,priorChapter:j,
+        guide:{...previous.guide,title:caption},
+        context:["Earlier chapter requirements",refs.join("\n")]}
+     }
      r.title=work.guide.title
      // Preserve JavaScript regex examples for the syntax reference and its audit.
      if(c.id!=="regex")r.info=[work.guide.sample,work.guide.trace]

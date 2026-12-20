@@ -14,9 +14,11 @@ framework="framework" in sys.argv
 portable="portable" in sys.argv
 series="series" in sys.argv or framework or portable
 cases=json.loads(subprocess.check_output(["node","relay.test.cjs" if relay else "series.test.cjs" if series else "design.test.cjs" if design else "workshop.test.cjs","--mixed" if mixed else "--cases"]))
+if mixed:
+    cases+=json.loads(subprocess.check_output(["node","field.test.cjs","--mixed"]))
 if series:
     cases=[t for t in cases if (85<=t["ci"]<100 if portable else 70<=t["ci"]<85 if framework else not 70<=t["ci"]<100)]
-assert len(cases)==(145 if mixed else 1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
+assert len(cases)==(280 if mixed else 1100 if relay else 1575 if framework or portable else 2100 if series else 1500 if design else 1216)
 
 def workers(p):
     source=subprocess.check_output(["node","-e", """
@@ -332,9 +334,14 @@ def play(p):
                 def read(suffix):
                     name=next(n for n in archive.namelist() if n.split("/")[-1]==suffix)
                     return archive.read(name).decode().replace("\r\n","\n").strip()
-                assert read("Earlier-Exercise.txt")==t["topic"].strip()
-                assert read("Exercise.txt")==t["current"]["topic"].strip()
-                ext=t["spec"]["ext"]
+                lab=t["spec"].get("fieldLab")
+                title="Lab guide.txt" if lab else "Exercise.txt"
+                assert read("Earlier-"+title)==t["topic"].strip()
+                assert read(title) in t["current"]["topic"]
+                if lab:
+                    assert json.loads(read("Earlier-Scenarios.json"))==lab["cases"]
+                    assert json.loads(read("Scenarios.json"))!=lab["cases"]
+                ext=t.get("ext") or t["spec"]["ext"]
                 assert read("Part-1-Solution."+ext)==t["answer"].strip()
                 last=2+len(t["steps"])
                 assert read(f"Part-{last}-Solution."+ext)==t["current"]["answer"].strip()
