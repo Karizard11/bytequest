@@ -600,3 +600,9 @@ All nine Python recall exercises now name earlier examples. Lesson 67 uses white
 
 - `python-foundations.test.cjs` runs the examples and predictions with the packaged interpreters. `basics-check.py` also parses each prediction with Python's AST and compares its calls, argument counts, operators and selected syntax against the earlier examples. Both Chromium and WebKit completed the lesson 17 transition with keyboard input, incorrect and correct attempts and an exported prediction. The full suite passed with unchanged audit results.
 - This checks nine spaced recalls, not all Python lesson explanations or all 110 paths. Continue with analogous prerequisite checks in other paths. Look for new syntax or tools inside a question presented as a review, and check the actual teaching screen before the question.
+
+## Thirty-seventh delivery · Teach the operation before asking for a prediction
+
+[The sequencing review](COURSE_SEQUENCE.md) lists 62 revised review questions across 19 paths. Shared teaching changes also cover worked inputs, reading the result and context that was previously hidden. All 110 main paths now run through `sequence.test.cjs`. Keep the eight original audit targets separate from this check.
+
+For the next review, use the examples in the report to watch a beginner work from the guide to a prediction. Check whether they can explain each step before opening a hint. Prioritize unfamiliar syntax inside otherwise familiar expressions and the first prediction after changing tools.

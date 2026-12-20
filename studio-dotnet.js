@@ -227,6 +227,10 @@ export function dotnetLab(c,j,k){
  const sample=program([probe])
  const forecast=["Trace "+c.units[j].title+" · "+context+". Use True or False for a boolean. Keep JSON quotes, omit surrounding spaces and type (blank) for empty output.\n"+setup+"\n"+sample,runDotnet(sample,fixture).trim()||"(blank)",idea]
  const goal="Build on your computer · .NET 8. The browser checks a C# subset with the declarations below. Write one Console.WriteLine expression per result in order. Use var for local calculations. The download includes native checks.\n"+declarations[c.id]+"\n"+instructions(parts,ids)
- return lab(c,j,k,{lang:"C#",ext:"cs",idea,answer,goal,title:parts[ids.at(-1)][0],sample:program([(ids.at(-1)+1)%4]),trace:idea,
+ const [example,inputs]=makeInput(c.id,(k+1)%4)
+ const index=k<9?probe:(ids.at(-1)+1)%4
+ const expression=program([index])
+ const trace="Read "+parts[index][0]+". For these inputs the line prints "+(runDotnet(expression,inputs).trim()||"(blank)")+"."
+ return lab(c,j,k,{lang:"C#",ext:"cs",idea,answer,goal,title:parts[ids.at(-1)][0],sample:example+"\n"+expression,trace,
   start:k<8?(ids.length>1?program(ids.slice(0,-1)):'Console.WriteLine("TODO");'):"",spec:{dotnet:true,replay,prediction:k<9?{setup,sample,want:runDotnet(sample,fixture)}:null,blind:k>=9,workshopId:c.id},forecast,edge})
 }

@@ -114,7 +114,11 @@ ${join(stages.slice(0,from))}`
  const name=["a","b","c","observed","shared","held","watch.expired()"][field]
  const question=c.units[j].title+" · After these operations what value is in "+name+"? Use 0 for empty and 1 for expired.\n"+make([x,y])[0]+"\n"+answer
  const goal=idea+"\nWrite one C++ operation per step. The starter owns integers through unique_ptr. Use make_unique<int>, std::move, swap, reset, read(*owner), acquire or the shared operations shown. Each line is checked before the next runs. Try a draft to inspect the ownership timeline.\n"+actions.map((a,i)=>(i+1)+". "+a[1]).join("\n")
- return lab(c,j,k,{lang:"C++",ext:"cpp",idea,goal,answer,sample:stages[(to+1)%4][0],trace:idea,
+ const [setup,states]=make([15,7])
+ const example=k<9?actions:actions.slice(0,1)
+ const value=states.split("\n")[example.length-1].split(" ")[field]
+ const trace=example.map(a=>a[1]).join(" ")+" After this example, "+name+" is "+value+"."
+ return lab(c,j,k,{lang:"C++",ext:"cpp",idea,goal,answer,sample:setup+"\n"+join(example),trace,
   title:actions.at(-1)[1],start:k>=8?"":actions.length===1?"// Choose the owner and operation.":join(actions.slice(0,-1)),spec:{replay,owner:actions.map(a=>a[1]),port:{lang:"C++",imports:headers},workshopId:c.id,blind:k>=9},
   forecast:[question,last[field],idea],edge:[question,last[field],String(+last[field]+1),String(+last[field]+2)]})
 }

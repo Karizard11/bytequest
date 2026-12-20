@@ -30,7 +30,6 @@ function project(c,j,k){
  const atoms=Object.keys(cases[0].values).join("  ·  ")
  const tip="Use one output statement per line. Each line must read at least one observation. Combine the listed observations with integer arithmetic, comparisons or parentheses. No imports or main function."
  const goal=heading+"\n"+idea+"\n"+tip+"\nAvailable observations\n"+atoms+"\n"+instructions(parts,ids)
- const trace="For input 1, the example prints "+run(sample,0)+". "+idea
  const debug=k===2||k===3||k===7
  let start=k>=8?"":debug?make(ids.length>1?[...ids].reverse():[0]):ids.length>1?make(ids.slice(0,-1)):printLine(lang,"999")
  // A swap can be unobservable (e.g. two database counts both equal 1).
@@ -50,7 +49,14 @@ function project(c,j,k){
   "Read "+fields.map(i=>parts[i][0]).join(", then ")+". "+idea]:null
  const edgeProbe=make([3]),edgeResult=run(edgeProbe,4)
  const edge=["Input changes. What does this print?\n"+cases[4].setup+"\n"+edgeProbe,edgeResult,...(Number.isFinite(Number(edgeResult))?[String(Number(edgeResult)+1),String(Number(edgeResult)-1)]:[edgeResult.toLowerCase()==="true"?(lang==="C#"?"False":"false"):(lang==="C#"?"True":"true"),"An exception"])]
- const result=lab(c,j,k,{lang,ext,idea,title:labels.at(-1),sample,trace,goal:(debug?"Repair the incorrect output or ordering.\n":"")+goal,answer,start,forecast,edge,
+ // Include the input declarations. Demonstrate the same observation on
+ // another practice fixture and reserve the held-out cases for assessment.
+ const example=prediction?(ix+1)%3:0
+ const expression=prediction?probe:sample
+ const observations=prediction?fields:[(ids.at(-1)+1)%4]
+ const output=run(expression,example).split("\n").join(" followed by ")
+ const trace="Read "+observations.map(i=>parts[i][0]).join(", then ")+". With these starting values the output is "+output+"."
+ const result=lab(c,j,k,{lang,ext,idea,title:labels.at(-1),sample:cases[example].setup+"\n"+expression,trace,goal:(debug?"Repair the incorrect output or ordering.\n":"")+goal,answer,start,forecast,edge,
   spec:{port:{lang,labels,prediction,imports:imports||""},workshopId:c.id,replay,blind:k>=9}})
  if(debug)result.mode="Debug"
  return result
@@ -86,6 +92,7 @@ export function interleave(c,j,k,lesson){
  }
  const topic=c.units[earlier].title
  lesson.recall=predict(past.guide,["Recall · "+topic+"\n"+question,answer,past.guide.idea])
+ lesson.recall.prerequisiteLessons=[(earlier+1)*10]
  lesson.recall.caption="Recall · "+topic
  lesson.mode="Mixed practice"
 }

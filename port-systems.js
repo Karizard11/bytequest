@@ -41,7 +41,7 @@ std::array<int,3> seats{n,limit,price};`
   "auto it=std::ranges::find_if(seats,[limit](int x){return x>=limit;});\nint index=int(it-seats.begin());\nint picked=it==seats.end()?-1:*it;",
   {index:n>=cap?0:1,picked:Math.max(n,cap)},
   ["Zero-based position","index"],["Selected count","picked"],["Unused capacity on that trip","picked - limit"],["Whether the first departure was skipped","index > 0"])
- if(j===5)return lab("A span borrows contiguous storage. A write through its owner is visible through the view. The view does not extend the lifetime of the array.",
+ if(j===5)return lab("A span borrows storage. subspan(1) skips the first item. On the remaining view, front() and back() read the first and last items and size() counts them. Changes to the array stay visible while it lives.",
  "std::span<int> all{seats};\nauto tail=all.subspan(1);\nseats[1]+=price;",
  {"tail.front()":cap+price,"tail.back()":price,"tail.size()":2,"all.front()":n},
  ["Size of the borrowed tail","tail.size()"],["Updated first value of the tail","tail.front()"],["Last value of the view","tail.back()"],["Sum of all three values","all.front() + tail.front() + tail.back()"])
@@ -185,7 +185,7 @@ ${extra}`,{n,limit:cap,rate,...v},...parts)
  if(j===6)return lab("An interface describes behavior. Inject a Rate through Cost. Callers ask for a quote without knowing its concrete representation.",
  "var service Cost = Rate(rate)\n_ = service",{"service.Price(n)":n*rate,"service.Price(limit)":cap*rate,"service.Price(1)":rate},
  ["Quote per seat","service.Price(1)"],["Group quote","service.Price(n)"],["Full trip quote","service.Price(limit)"],["Signed unused revenue","service.Price(limit) - service.Price(n)"])
- if(j===7)return lab("Context cancellation is cooperative. A worker checks Err before accepting each task. Simulate the same sequence without sleeping or scheduling real goroutines.",
+ if(j===7)return lab("WithCancel returns a context and a cancel function. Calling cancel makes ctx.Err() non-nil. The loop checks it before counting a task. The deferred call runs when the function exits.",
  "ctx, cancel := context.WithCancel(context.Background())\ndefer cancel()\nprocessed:=0\nfor t:=0;t<limit;t++{if t==n{cancel()}; if ctx.Err()!=nil{break};processed++}\n_ = processed",
  {processed:Math.min(n,cap),"ctx.Err() != nil":n<cap},
  ["Processed tasks","processed"],["Whether cancellation was observed","ctx.Err() != nil"],["Skipped tasks","limit - processed"],["Cost of processed tasks","processed * rate"])

@@ -12,7 +12,7 @@ process.stdout.write(require('esbuild').buildSync({stdin:{contents:
 """],cwd=root).decode()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(channel="chrome")
+    browser=pw.chromium.launch(channel=None if "chromium" in sys.argv else "chrome")
     page=browser.new_page(offline=True)
     page.goto(url,timeout=90000)
     page.wait_for_selector("#predict")

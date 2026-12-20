@@ -39,13 +39,29 @@ function reported(value){
  return {operation,value}
 }
 const display=x=>typeof x==="string"?x:typeof x==="number"&&!Number.isInteger(x)?String(Number(x.toFixed(6))):pythonLiteral(x)
+// Explain the reporting step before the prediction, including the two
+// different meanings of len when the output is a collection or a string.
+function reportRule(operation,raw){
+ switch(operation){
+  case "result[0]":return "Read result[0] from the first position. For [8, 3] that gives 8, because Python starts at zero."
+  case "len(result[0])":return 'First take the first string, then count its characters. For ["Bay", "Pier"], len(result[0]) gives 3.'
+  case "len(result)":return Array.isArray(raw)?"len(result) counts outer items. A list containing two pairs has length 2.":
+   typeof raw==="string"?'len(result) counts characters, including spaces. "A B" has length 3.':
+   "len(result) counts dictionary keys. Two keys pointing to the same value still count as two."
+  case "sum(result)":return "In a sum, True contributes one and False contributes zero. For [True, False, True], sum(result) is 2."
+  default:return "Report the value stored in result, exactly as the function returns it."
+ }
+}
 function prediction(guide,source,raw,measure){
  const {value,operation}=measure||reported(raw)
+ const rule=reportRule(operation,raw)
+ guide.trace+=" "+rule
  const approximate=typeof value==="number"&&!Number.isInteger(value)
  const question=source+"\nReport "+operation+"."+(typeof value==="string"?" Enter text without quotes.":typeof value==="boolean"?" Use True or False.":value===null?" Use Python spelling for a missing result.":approximate?" Within 0.001 is fine.":"")
- const t=predict(guide,[question,display(value),guide.trace])
+ const t=predict(guide,[question,display(value),"This input returns "+pythonLiteral(raw)+". "+rule])
+ t.reportOperation=operation
  const exact=t.evaluate
- t.customHint="Trace only the example input. "+(operation==="len(result)"?"For a dictionary, count its keys.":operation==="result[0]"?"Read the first entry of the returned list.":"Write one value.")
+ t.customHint="Trace only the example input. "+(operation==="len(result)"?"Count the outer items, dictionary keys or characters, depending on the type.":operation==="result[0]"?"Read the first entry of the returned list.":"Write one value.")
  t.evaluate=s=>{
   const v=s.trim()
   const ok=typeof value==="number"&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v)&&Math.abs(Number(v)-value)<=(approximate?.001:0)
@@ -59,17 +75,43 @@ export function pythonRecall(c,j,guide){
  task.why=u.idea
  return task
 }
+function inputDescription(u,n){
+ return u.kind==="data"?"Contents of the CSV at x\n"+u.cases[n]:u.kind==="folder"?"Files in folder x\n"+JSON.stringify(u.cases[n]):"x = "+pythonLiteral(u.cases[n])
+}
+// A project has a fourth input reserved for assessment. Teach on a
+// different practice input, preferring one that changes the observed value.
+function demonstrate(c,j,k,u,guide,part,input,raw){
+ const rows=outputs[c.id][j]
+ const available=[0,1,2].filter(n=>n!==input)
+ const example=available.find(n=>JSON.stringify(rows[n][part])!==JSON.stringify(raw))??available[0]
+ const sample=functionFor(u,[part])
+ const worked=inputDescription(u,example).trimEnd()+"\nFor this input, solve returns "+pythonLiteral(rows[example][part])+"."
+ if(guide.sample===modelExample){
+  // The Django model is the chapter's first example. Link the validation
+  // function to that model before tracing what the form supplies.
+  guide.sample+="\n\n# Validate form values before saving\n"+sample
+  guide.trace+="\n"+worked
+ }else{
+  if(k!==9&&guide.sample!==sample)guide.changes=[["Related example",guide.sample,guide.trace]]
+  guide.sample=sample
+  guide.trace=worked
+ }
+ return example
+}
 function trace(c,j,k,u,guide){
  const ranking=c.id==="ragai"&&j===5
  const [i,n]=k===9?[3,3]:ranking&&k===2?[1,1]:ranking&&k===4?[0,0]:c.id==="studio5"&&j===8&&k===8?[1,1]:probe[k]
  const raw=outputs[c.id][j][n][i]
- const fixture=u.kind==="data"?"Contents of the CSV at x\n"+u.cases[n]:u.kind==="folder"?"Files in folder x\n"+JSON.stringify(u.cases[n]):"x = "+pythonLiteral(u.cases[n])
+ const fixture=inputDescription(u,n)
  const debugging=c.id==="studio1"&&j===8
  // Compare the whole collection with an individual observation. Python
  // counts True as one when summing a list of Boolean decisions.
  const measure=debugging&&[1,2,7].includes(k)?{operation:"sum(result)",value:raw.filter(Boolean).length}:
   ranking&&k===4?{operation:"len(result)",value:raw.length}:null
+ const example=demonstrate(c,j,k,u,guide,i,n,raw)
  const task=prediction(guide,fixture+"\nReport the following measurement — "+u.parts[i][0]+".\n"+functionFor(u,[i])+"\nresult = solve(x)",raw,measure)
+ task.exampleInput=example
+ task.predictionInput=n
  if(measure){
   task.why=debugging?"Each True contributes one to sum. Compare both rules on the zero-size requests.":"Count every ranked ID. Selecting only the first ID would report a position instead of the number of matches."
   task.hint=debugging?"Count the True entries after applying the displayed rule to each pair.":"Look at how many IDs survive the score filter."

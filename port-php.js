@@ -46,9 +46,10 @@ export function phpLab(c,j,k){
   return [setup,ids.map(n=>parts[n][2]).join("\n")]
  })
  const test=context(j,k%3),index=Math.floor(k/3)%4
- const sample=code([(ids.at(-1)+1)%4])
+ const example=context(j,(k+1)%3),worked=k<9?index:(ids.at(-1)+1)%4
+ const sample=example.setup+"\n"+code([worked])
  const edge=context(j,4),correct=String(edge.parts[3][2])
- return lab(c,j,k,{lang:"PHP",ext:"php",idea,answer:code(ids),sample,trace:idea+" Print each result on its own line with PHP_EOL.",
+ return lab(c,j,k,{lang:"PHP",ext:"php",idea,answer:code(ids),sample,trace:"Read "+example.parts[worked][0]+". For this input the output is "+example.parts[worked][2]+". PHP_EOL ends the line.",
   title:parts[ids.at(-1)][0],goal:"Use PHP 8.3. The declarations in the panel run first. Omit the opening tag. Print the following results in order, one per line.\n"+instructions(parts,ids),
   start:k>=8?"":ids.length>1?code(ids.slice(0,-1)):"echo 'TODO', PHP_EOL;",
   forecast:["Predict this PHP output. Preserve any JSON quotes.\n"+test.setup+"\n"+code([index]),test.parts[index][2],idea],

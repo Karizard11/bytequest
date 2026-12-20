@@ -14,7 +14,7 @@ root=Path(__file__).resolve().parent
 source="""
 const m={exports:{}}
 new Function("module","exports","require",require("esbuild").buildSync({
- stdin:{contents:"export * from './paths26';export * from './basics-recall'",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './paths26';export * from './basics-recall';export * from './shell'",resolveDir:process.cwd()},
  platform:"node",bundle:true,write:false}).outputFiles[0].text)(m,m.exports,require)
 const {library,plan,recallExamples}=m.exports
 const rows=Object.entries(recallExamples).flatMap(([id,examples])=>{
@@ -23,11 +23,17 @@ const rows=Object.entries(recallExamples).flatMap(([id,examples])=>{
   const p=16+j*10,lesson=c.lessons[p]
   const {tasks}=plan(c.ci,p),t=tasks[0]
   if(t!==lesson.foundation.recall||!t.evaluate(t.answer).ok||t.evaluate("wrong").ok)throw Error(id+" "+p)
-  const prior=t.prerequisiteLessons?.map(n=>{
+  if(!t.prerequisiteLessons.length||!t.guide.sample||!t.guide.trace)throw Error(id+" missing review "+p)
+  if(id==="linux"){
+    const result=m.exports.runShell(row[0],row[3]||{})
+    if(result.code||result.err||result.out.trim()!==t.answer)throw Error(id+" "+p+" "+JSON.stringify(result))
+  }
+  const prior=t.prerequisiteLessons.map(n=>{
+   if(n<1||n>p-6)throw Error(id+" "+p+" depends on lesson "+n)
    const r=c.lessons[n-1]
    return r.foundation?.guide.sample||c.base.lessons[r.old].example
   })
-  return {id,p,ci:c.ci,row,prior,steps:tasks.map(x=>({answer:x.answer,choice:x.choices?.indexOf(x.answer)}))}
+  return {id,p,ci:c.ci,row,prior,lesson:t.prerequisiteLessons[0],steps:tasks.map(x=>({answer:x.answer,choice:x.choices?.indexOf(x.answer)}))}
  })
 })
 process.stdout.write(JSON.stringify(rows))
@@ -150,14 +156,24 @@ def check_examples(page):
         if kind in ["py","linux"]:
             with TemporaryDirectory() as tmp:
                 command=[sys.executable,"-I","-c"] if kind=="py" else ["/bin/sh","-c"]
-                result=subprocess.check_output(command+[code],cwd=tmp,text=True,timeout=10).strip()
+                command.append(code)
+                if kind=="linux":
+                    fixture=t["row"][3] if len(t["row"])>3 else {}
+                    for name,contents in fixture.get("files",{}).items():
+                        path=Path(tmp)/name
+                        path.parent.mkdir(exist_ok=True,parents=True)
+                        path.write_text(contents)
+                    command.extend(["lesson",*fixture.get("args",[])])
+                result=subprocess.check_output(command,cwd=tmp,text=True,timeout=10).strip()
         elif kind=="sql":
-            result=db.execute(code).fetchone()[0]
+            values=db.execute(code).fetchall()
+            assert len(values)==1 and len(values[0])==1,(code,values)
+            result=values[0][0]
         elif kind=="html":
             page.set_content(code)
             result=page.evaluate(t["row"][-1])
         elif kind=="css":
-            page.set_content('<style>'+code+'</style><section style="width:400px"><div id="box" aria-expanded="true"><a href="#"></a><span></span></div></section>')
+            page.set_content('<style>'+code+'</style><section style="width:400px"><div id="box" class="box"><a aria-current="page" href="#"></a><span></span></div></section>')
             result=page.evaluate("""key=>{
               const box=document.querySelector("#box")
               if(key==="child")return box.firstChild.getBoundingClientRect().width
@@ -186,6 +202,9 @@ def play(page):
         page.click(f'[data-course="{t["ci"]}"]')
         page.click(f'[data-pos26="{t["p"]}"]')
         for index,step in enumerate(t["steps"]):
+            if index==0:
+                page.wait_for_selector("#try26")
+                assert "lesson "+str(t["lesson"]) in page.inner_text("#teach26"),t["id"]
             if t["id"]=="py":
                 page.wait_for_selector("#try26")
                 guide=page.inner_text("#teach26")

@@ -122,6 +122,8 @@ function assistantTask(id,j,k){
 }
 // A public record must survive reordering, but fail on a missing,
 // altered or unexpected field. Test each possible omission separately.
+const exactExample="function solve(x) {\n  return Object.keys(x).length === 1 && x.zone === 'A';\n}"
+const exactTrace="Object.keys(x) lists the field names. Its length counts them, even if a value is empty. With just zone set to 'A', both tests pass. Add a note field and the count becomes two, so the check fails."
 export function recordReview(id,j){
  const {fields,record,action}=fixtures(id,j)
  const inputs=[record,Object.fromEntries(Object.entries(record).reverse()),
@@ -133,8 +135,8 @@ export function recordReview(id,j){
  const checks=fields.map(key=>"x."+key+" === "+JSON.stringify(record[key]))
  const answer="function solve(x) {\n  return Object.keys(x).length === "+fields.length+" &&\n    "+checks.join(" &&\n    ")+";\n}"
  const idea="A public copy must preserve each approved value and leave out every extra field. Key order can change."
- const sample="function solve(x) {\n  return Object.keys(x).length === 1 && x.zone === 'A';\n}"
- const trace="Check the number of keys and compare each required value with ===. A numeric string is different from a number."
+ const sample=exactExample
+ const trace=exactTrace+" Compare each required value with ===. A numeric string differs from a number."
  const topic="Write JavaScript solve(x). Check this "+action+" record. Return true only for the same keys with the same values and types in any order. Reject missing keys and all additional keys, even if empty.\n"+JSON.stringify(record)
  return {topic,answer,start:"",l:{lang:"JavaScript"},why:idea,hint:trace,
   guide:{idea,sample,trace},spec:{workshopId:id,ext:"js",blind:true,webTest:{kind:"js",inputs,reference:answer}},application:true}
@@ -170,9 +172,15 @@ export function workflowExercise(c,j,k){
  if(checks){
   guide.sample="function solve(x) {\n  return x.zone === 'A' && !('private' in x);\n}"
   guide.trace="The in operator checks whether a key exists. ! negates that check. A private field with an empty value is still present."
+  if(k===6){
+   guide.trace+=" To reject every extra field, count the names. Object.keys(x).length is 2 for a record containing zone and note."
+   guide.changes=[["Reject any extra field",exactExample,exactTrace]]
+  }
  }else if(k<=3){
   guide.sample="task summary\nkeep name place\nmissing unknown\nformat json"
   guide.trace="For the input {\"name\":\"Jo\"} this returns summary → {\"name\":\"Jo\",\"place\":\"unknown\"}. The simulator reads these four instructions and shows both results as you type."
+  if(k===1)guide.trace+=" Keep only approved fields. For example, a public name and a private note leave one public field."
+  if(k===2)guide.trace+=" A missing field marked unknown still needs review. Only complete records can proceed automatically."
  }
  if(k===7&&!draft){
   const candidate=task.answer.split("\n")

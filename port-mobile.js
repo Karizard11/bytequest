@@ -44,7 +44,7 @@ function build(lang,j,i){
  if(j===1){
   const source=kotlin?"val supplied: Int? = raw.toIntOrNull()":swift?"let supplied: Int? = Int(raw)":"final supplied = int.tryParse(raw);"
   const empty="supplied == "+nil
-  return {idea:(kotlin?"Int? allows an absent value.":swift?"An Int? can contain zero or be nil.":"Pass required arguments by name even when changing their order.")+" Missing input differs from a parsed zero. The route retains capacity when parsing fails.",
+  return {idea:(kotlin?"toIntOrNull() parses integer text or returns null if it fails.":swift?"Int(raw) parses integer text or gives nil when parsing fails.":"int.tryParse(raw) returns an integer or null if parsing fails.")+" Missing input differs from a parsed zero. The route retains capacity when parsing fails.",
    setup:base+"\n"+source,values:{...basic,[empty]:missing},parts:[["Whether parsing failed",empty],["Characters in the input",length],["Fare field of the constructed trip","trip.fare"],["Revenue if one seat is held back","(trip.seats - 1) * trip.fare"]]}
  }
  if(j===2)return {idea:"Read text as an integer before doing arithmetic. Use -1 as a sentinel for failed parsing and check it before billing. A parsed integer may still exceed capacity.",setup:[base,parse,binding].join("\n"),

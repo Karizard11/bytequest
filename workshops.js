@@ -4,6 +4,16 @@ import labs from './labs.json'
 import {web} from './web'
 import {database} from './database'
 const techniques=[
+ [/sorted\(.+key=len/,"sorted returns a new list. With key=len compare word lengths. reverse=False places shorter words first. Ties keep their original order."],
+ [/sorted\(set\(.+\)\s*-/,"set removes duplicates. Subtracting a set removes every matching value. sorted puts the survivors in ascending order."],
+ [/zip\(xs,\s*xs\[1:\]\)/,"xs[1:] skips the first item. zip pairs each original item with its neighbour and stops when the shorter sequence ends. For [2, 9, 4] the pairs are (2, 9) and (9, 4)."],
+ [/max\(xs\)\s*\+\s*min\(xs\)/,"max finds the largest value and min the smallest. In [3, 8, 5] those values are 8 and 3. Add the two extremes."],
+ [/sum\(abs\(/,"abs measures distance from zero. Both abs(-4) and abs(4) give 4. Add the individual distances before dividing by the count."],
+ [/\.strip\(\)\.upper\(\)/,"strip removes whitespace at both ends. upper changes letters to capitals. The text '  a b ' becomes 'A B'."],
+ [/Math\.min\(.+Math\.max\(/,"Work from the inside out. Math.max picks the larger value to enforce the lower limit. Math.min picks the smaller value to enforce the upper limit."],
+ [/\.slice\(\d+,\s*\d+\)/,"slice counts positions from zero. It includes the start and stops before the end. For ['A','B','C'], slice(0,2) keeps A and B."],
+ [/\.some\(/,"some checks whether at least one item passes. For [3, 8], some(x => x > 5) is true because 8 passes. An empty list gives false."],
+ [/\.forEach\(/,"forEach runs its function once per item in order. In [3, 8] the function receives 3 first and 8 next. Track any changes made by each call."],
  [/\.reduce\(/,'Read the initial value at the end first. Each callback returns the value that the next iteration will receive.'],
  [/\.filter\(/,'Test each item separately. Keep the original item when the test succeeds, then pass the smaller collection to the next step.'],
  [/\.map\(/,'Imagine an empty result list. Run the arrow function once per input and place its return value at the same position in that list.'],

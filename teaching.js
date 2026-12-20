@@ -108,9 +108,10 @@ export function syntaxCheck(question) {
 
 // Every guided question has a lesson before it. Projects and case studies
 // use the failure or decision rationale as the explanation.
+import {withPredictionReading} from "./prediction-reading"
 import {withOpeningTrace} from './opening-traces'
 export function prepareGuide(c,r,model,step) {
-  return withOpeningTrace(c,guideFor(c,r,model,step))
+  return withPredictionReading(c.id,withOpeningTrace(c,guideFor(c,r,model,step)),model.tasks)
 }
 function guideFor(c,r,model,step) {
   const current=model.tasks[step];

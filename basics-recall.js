@@ -16,48 +16,48 @@ const examples={
  ],
  // For markup, the last entry is the independent DOM observation used by QA.
  html:[
-  ['<h1>Bay</h1><p>Ferry <strong>12</strong></p>',"Type the full text of the paragraph.","Ferry 12","The strong element contributes its text inside the paragraph.",'document.querySelector("p").textContent'],
+  ['<h1>Bay</h1><p>Gate 3</p><p>Ferry 12</p>',"Type the text of the second paragraph.","Ferry 12","The heading is separate. Each p marks one paragraph, so Gate 3 is first and Ferry 12 is second.",'document.querySelectorAll("p")[1].textContent'],
   ['<a href="#east">Fast</a><a href="#west">Scenic</a>',"Type the href of the Scenic link, including the symbol.","#west","Read the destination of the second link, including its fragment marker.",'document.links[1].getAttribute("href")'],
   ['<a href="#work">Skip</a><nav>Map</nav><main id="work">Lab</main>',"Follow Skip. Type the text inside its target.","Lab","The fragment selects the element whose id is work.",'document.querySelector(document.links[0].hash).textContent'],
-  ['<ul><li>A<ul><li>B</li><li>C</li></ul></li><li>D</li></ul>',"How many list items are direct children of the outer list?",2,"The nested list belongs to the first item. Only A and D are at the outer level.",'document.querySelector("ul").children.length'],
+  ['<table><tr><th scope="row">Bay</th><td>4</td></tr><tr><th scope="row">Pier</th><td>9</td></tr></table>',"What number belongs to Pier?","9","Follow the row headed Pier to the data cell in that same row.",'document.querySelector("table").rows[1].cells[1].textContent'],
   ['<figure><img alt="Map"><figcaption>East pier</figcaption></figure>',"Type the caption, excluding the alternative text.","East pier","The caption describes the figure. The image has its own text alternative.",'document.querySelector("figcaption").textContent'],
-  ['<table><tr><th>Day</th><th>Fare</th></tr><tr><td>Fri</td><td>12</td></tr></table>',"What is the fare in the Friday row?",12,"Read the second cell of the data row under Fare.",'document.querySelector("table").rows[1].cells[1].textContent'],
+  ['<p>Board on <time datetime="2028-06-04">4 June</time>.</p>',"Type the date a machine reads, including the year.","2028-06-04","The datetime attribute stores the date. The words between the tags are for the reader.",'document.querySelector("time").dateTime'],
   ['<label for="to">Arrival</label><input id="from"><input id="to">',"Type the id of the field named Arrival.","to","The for attribute makes an explicit association, even when another input intervenes.",'document.querySelector("label").control.id'],
   ['<form><input type="radio" name="meal" value="rice"><input type="radio" name="meal" value="soup" checked></form>',"Which value does the form send for meal?","soup","Only the checked radio contributes its value.",'new FormData(document.forms[0]).get("meal")'],
   ['<form><input name="trip" value="7" readonly><input name="tip" value="3" disabled></form>',"Type the single submitted field name.","trip","Read-only controls submit their values. Disabled ones are excluded.",'Array.from(new FormData(document.forms[0]).keys()).join(",")']
  ],
  css:[
-  ["#box{font-size:12px} #box{font-size:19px}","Which font size wins in pixels?",19,"With equal specificity, the later declaration wins.","fontSize"],
-  ["#box{width:80px;padding:6px;border:2px solid;box-sizing:content-box}","How wide is the outer box in pixels, including both borders?",96,"Each side adds six pixels of padding and two of border.","width"],
-  ["#box{display:flex;width:220px;gap:12px} #box>*{flex:1}","Two equal empty items share the row. How many pixels wide is one?",104,"Subtract the single gap before dividing the remaining width.","child"],
-  ["#box{display:grid;width:300px;grid-template-columns:1fr 2fr;gap:15px}","How wide in pixels is the first grid track?",95,"The gap leaves 285 pixels to divide into three equal fractions.","child"],
-  ["html{font-size:18px} #box{font-size:16px;padding-left:2rem}","How many pixels of left padding?",36,"rem uses the root size. The local font size does not change the calculation.","paddingLeft"],
-  ["#box a{font-weight:700} a{font-weight:400}","Which numeric font weight applies to a link inside the box?",700,"The selector with the id is more specific.","link"],
-  ['#box{height:20px} #box[aria-expanded="true"]{height:64px}',"The box has aria-expanded set to true. Enter its height in pixels.",64,"The attribute selector matches the expanded state.","height"],
-  ["#box{outline:3px solid;outline-offset:4px;width:120px}","How wide in pixels is the layout box, excluding the outline?",120,"Outlines paint outside the border without taking up layout space.","width"],
-  ["#box{width:75%;max-width:240px}","Inside a 400px container, how many pixels wide is the box?",240,"The percentage gives 300 pixels, then the maximum applies.","width"]
+  [".box { font-size: 1.5rem; font-weight: 700; }","The root font size is 16px. How large is the text in .box in pixels?",24,"Each rem is 16px. One and a half times 16 is 24. The weight controls boldness.","fontSize"],
+  [".box { width: 80px; padding: 6px; }","How wide is .box in pixels including its padding?",92,"Add six pixels to the left and six to the right of the 80px content.","width"],
+  [".box { font-size: 18px; } div { font-size: 14px; }","Which font size in pixels applies to a div with class box?",18,"The class rule is more specific than the div rule even though it comes first.","fontSize"],
+  [".box { display: grid; width: 300px; grid-template-columns: 1fr 1fr; gap: 14px; }","Two empty items share the row. How wide in pixels is one track?",143,"The gap leaves 286 pixels to divide equally between two tracks.","child"],
+  [".box { font-size: 20px; line-height: 1.5; }","How tall in pixels is one line of text in .box?",30,"The unitless line height multiplies the font size. Half of 20 plus 20 is 30.","lineHeight"],
+  [".box a { font-weight: 700; } a { font-weight: 400; }","Which numeric font weight applies to a link inside .box?",700,"The selector with the class and the link type is more specific.","link"],
+  ['a { font-weight: 400; } a[aria-current="page"] { font-weight: 700; }',"A link has aria-current set to page. Enter its numeric font weight.",700,"The attribute matches, so the more specific link rule sets its weight.","link"],
+  [".box { outline: 3px solid; outline-offset: 4px; width: 120px; }","How wide in pixels is the layout box, excluding the outline?",120,"Outlines paint outside the border without taking up layout space.","width"],
+  [".box { width: 75%; max-width: 240px; }","Inside a 400px container, how many pixels wide is the box?",240,"The percentage gives 300 pixels, then the maximum applies.","width"]
  ],
  sql:[
-  ["SELECT COUNT(*) FROM trips WHERE hours > 2",2,"The two-hour trip is on the excluded boundary."],
-  ["SELECT COUNT(DISTINCT pilot) FROM trips",2,"COUNT DISTINCT collapses the duplicate name and ignores NULL."],
+  ["SELECT id FROM trips WHERE hours > 2 AND zone = 'E'",2,"The first trip lasts exactly two hours. Only trip 2 is both longer and in the east."],
+  ["SELECT DISTINCT zone FROM trips WHERE hours > 1 AND id < 3","E","The first two trips pass both tests. They share the same zone, so DISTINCT returns it once."],
   ["SELECT SUM(hours) FROM trips WHERE zone='E'",7,"Only the two east rows contribute hours."],
   ["SELECT COUNT(pilot) FROM trips",3,"COUNT(column) ignores the unassigned row."],
   ["SELECT CASE WHEN hours>=5 THEN 'long' ELSE 'short' END FROM trips WHERE id=2","long","The equality case belongs to the first branch."],
-  ["SELECT upper(substr(pilot,1,2)) FROM trips WHERE id=1","MI","SQLite starts this substring at character one, then uppercases the result."],
+  ["SELECT pilot FROM trips WHERE pilot LIKE 'K%'","Kai","Only Kai begins with K. The percent sign accepts any ending."],
   ["SELECT id FROM trips ORDER BY hours DESC, id ASC LIMIT 1",2,"Break the tie for the longest trip with the lower id."],
   ["SELECT id FROM trips WHERE pilot IS NULL",4,"IS NULL finds a missing assignment."],
-  ["SELECT MAX(hours)-MIN(hours) FROM trips",4,"The five-hour longest trip exceeds the one-hour shortest trip by four."]
+  ["SELECT SUM(CASE WHEN hours >= 5 THEN 1 ELSE 0 END) FROM trips",2,"Trips 2 and 3 each add one. The other two add zero."]
  ],
  linux:[
-  ["mkdir -p logs/daily\ncd logs/daily\ncd ..\nbasename \"$PWD\"","logs","One move up from daily lands in its parent."],
-  ["printf 'OK\\nERR\\nERR\\n' | grep -c '^ERR$'",2,"Only lines containing exactly ERR are counted."],
-  ['set -- north east west\nprintf "%s" "$2"',"east","The first argument is north. The second is east."],
-  ['false\nprintf "%s" "$?"',1,"The status of false is available immediately after the command."],
-  ['set -- "Bay City" pier\nprintf "%s" "$#"',2,"The quoted words form a single argument."],
-  ["printf 'A\\nB\\nA\\n' | sort | uniq | wc -l",2,"Sorting puts repeated lines together before uniq removes adjacent repeats."],
-  ['printf first > report\nprintf second >> report\ncat report',"firstsecond","Append keeps the first text. Neither printf adds a newline."],
-  ['test -s missing || printf down',"down","A missing file fails the nonempty check, so the fallback runs."],
-  ['printf old > copy\ncp copy saved\nprintf new > copy\ncp saved copy\ncat copy',"old","The backup still holds the previous content and replaces the edited file."]
+  ["cd logs\ncd ..\ncat note","Pier","Moving up returns to the starting folder. cat reads its note, leaving the other file alone.",{files:{note:"Pier\n","logs/note":"Jetty\n"}}],
+  ["grep ERR service | wc -l",2,"The filter keeps both ERR lines. The pipe passes only those lines to wc.",{files:{service:"OK\nERR\nOK\nERR\n"}}],
+  ['echo "$2"',"east","The first argument is north. The second is east.",{args:["north","east","west"]}],
+  ["grep CLOSED gates || echo Clear","Clear","The file has no matching line. The search fails and the command after || runs.",{files:{gates:"OPEN\n"}}],
+  ['echo "$#"',2,"Bay City arrived as one argument. The other argument is pier.",{args:["Bay City","pier"]}],
+  ["sort crew | uniq | wc -l",2,"Sorting puts repeated lines together before uniq removes adjacent repeats.",{files:{crew:"Ana\nBo\nAna\n"}}],
+  ["echo First > report\necho Second >> report\ncat report | wc -l",2,"Append keeps the first line. Each echo adds a newline."],
+  ["if [ -s ready ]; then echo Online; else echo Offline; fi","Offline","The file exists but is empty. The size check fails and the else branch runs.",{files:{ready:""}}],
+  ["echo old > copy\ncp copy saved\necho new > copy\ncp saved copy\ncat copy","old","The backup still holds the previous content and replaces the edited file."]
  ],
 
  gitops101:[
@@ -76,18 +76,18 @@ const examples={
   ["Two builds use the same locked inputs. The reports contain version 7 and version 8. How many distinct versions were produced?",2,"A different version is observable evidence that the outputs differ."],
   ["Lint and unit tests start together. They take 2 and 7 minutes. Packaging starts only after both finish. At which minute can packaging start?",7,"The longer parallel job sets the earliest start time."],
   ["Release requires three passing checks. Tests and lint pass but the dependency check fails. How many required checks still block release?",1,"One failed requirement is enough to block deployment."],
-  ["The approved candidate is build 41. Build 42 has only passed compilation. What build number can be promoted without changing candidates?",41,"Promote the artifact that received approval."],
-  ["Staging ran build 17 before build 18 failed verification. Rolling back one release restores which build number?",17,"Identify the last verified build before the failed change."],
+  ["A job cached dependencies using lock version 41. Its next run sees version 42. Which version should the fresh dependencies use?",42,"The key changed. Prepare dependencies from the new lock before testing."],
+  ["The build job uploads artifact 17. Approval passes. Build 18 is still running elsewhere. Which build number does the deploy job download from the completed build job?",17,"The deploy job downloads the artifact from its own prerequisite."],
   ["A rehearsal requires one check in each of four regions. Two regions pass, one fails and one is untested. How many regions lack a passing result?",2,"An untested region has no passing evidence either."],
   ["Send exactly 5 percent of 800 requests to a canary. How many requests reach the canary?",40,"One percent is eight requests. Five such groups reach the new version."],
-  ["A failure begins at 09:12, an alert fires at 09:16 and service returns at 09:27. Enter total minutes of impact.",15,"Count from the first failure, including the minutes before detection."]
+  ["Release 24 was stable. Release 25 fails its first live check. A rollback succeeds. Which release number should the recovery check see?",24,"Rollback restores the previous stable release."]
  ],
  containers:[
-  ["Start three containers from the same image. Remove one container and keep the others running. How many running containers remain?",2,"Removing one instance leaves the other instances intact."],
-  ["A service uses port 8080 inside its container. The mapping is 9000:8080 in host:container order. Which port does a host client use?",9000,"The client dials the exposed host side of the mapping."],
-  ["A builder contains 600 MB. The final stage starts from 40 MB and copies a 12 MB executable alone. Ignore metadata. Enter the final size in MB.",52,"Only the base and copied executable enter the final image."],
+  ['An image recipe uses FROM slim:1, then COPY board ., then CMD ["display","board"]. What is the name of the program started by default? Type only the program name.',"display","The first word in CMD names the program. The second gives it the board file."],
+  ['A recipe contains RUN cp lock deps, RUN test -s deps and CMD ["serve","app"]. How many of these three instructions execute a command during the build?',2,"Both RUN commands execute at build time. CMD records what to run at startup."],
+  ["A cached recipe starts with an unchanged base. Its next layers are COPY lock ., RUN cp lock deps, COPY app . and CMD [\"serve\",\"app\"]. Only app changes. How many of those four layers can be reused before the first change?",2,"COPY lock and the dependency step can be reused. COPY app is the first changed layer."],
   ["A named volume holds seven notes. Replace the container, reattach the same volume and add two notes. How many are present?",9,"The replacement reuses the stored data."],
-  ["A stack starts two web instances, three workers and one database. How many running containers should the stack have?",6,"Count the running instances of every service."],
+  ["The API must wait for a healthy store. The store starts at minute 1 and first passes its health check at minute 4. At what minute can the API start?",4,"Starting the store alone is insufficient. Its first passing check opens the gate."],
   ["A controller wants six replicas and currently has four. With no pending starts, how many more should it create?",2,"The controller reconciles the difference between desired and actual count."],
   ["A service selects ready pods labelled web. Three web pods are ready, one web pod is starting and two ready pods are workers. How many endpoints qualify?",3,"Only pods satisfying both conditions count."],
   ["An app reads MODE once at startup. It starts with MODE=blue. The configuration changes to green without restarting the app. What value is still in memory?","blue","The process has not reread its startup configuration."],
@@ -95,25 +95,25 @@ const examples={
  ],
  iac:[
   ["State tracks three services and two disks. How many resources are tracked?",5,"Each managed service and each disk contributes one entry."],
-  ["A module creates two resources per station. Deploy it for four stations with no shared resources. How many resources are planned?",8,"Each independent instance contributes the same two resources."],
-  ["A plan adds two servers and updates a disk in place. How many existing disks does it destroy?",0,"An in-place update preserves the disk."],
+  ['A service uses size = var.capacity. The test workspace supplies 2 and production supplies 6. What size is planned in production?',6,"The variable takes its value from the selected workspace."],
+  ["Live inventory contains a service and a disk. Only the service size changes in the plan. How many existing resources are updated in place?",1,"The service changes in place. The unchanged disk is kept."],
   ["Desired capacity is five. A manual change leaves eight running. How many excess instances would reconciliation remove?",3,"Compare live capacity with the declared count."],
   ["A network takes 2 minutes. Two services then start in parallel, taking 4 and 7 minutes. When are both ready, in minutes from the start?",9,"Wait for the network, then for the slower service."],
-  ["A module provisions three replicas by default. East overrides it to five. West uses the default. How many replicas in total?",8,"Only the east instance overrides the shared default."],
-  ["A team workspace permits a single writer. Three teammates try to apply changes together. While one holds the lock, how many must wait?",2,"The lock allows one active writer at a time."],
-  ["Copy 120 records to a replacement store. Verification finds 116 distinct originals there. How many originals remain unverified?",4,"A successful copy still needs a matching record for every original."],
-  ["Policy permits at most five instances. A plan keeps four and adds three. By how many instances does it exceed the limit?",2,"Evaluate the proposed total before comparing it to the limit."]
+  ["Each station module creates a network and a service. Deploy a station for each of three piers. How many resources are created?",6,"Each instance expands into two resources. Three instances create six."],
+  ["The workspace owner is Jo and the current revision is 8. Jo presents the correct lock with revision 7. Which revision must Jo use for the next attempt if nothing else changes?",8,"The lock proves ownership. The proposal must also match the current revision."],
+  ["A disk replacement needs a snapshot and permission to destroy the old disk. A snapshot exists but permission is missing. How many of the two safeguards still need attention?",1,"The copy is ready. The replacement still needs explicit permission."],
+  ["Service capacity costs 3 credits per unit. With a budget of 10 credits, by how many credits does a service of size 4 exceed the budget?",2,"Four units cost twelve credits. The excess is twelve minus ten."]
  ],
  sre:[
   ["In 100 requests, three fail. Enter the success percentage without a percent sign.",97,"Successes are the total minus failures, out of one hundred."],
-  ["Attempts A, B and C arrive. B fails and succeeds on retry. How many attempts, including the retry, were recorded?",4,"Three original attempts and one retry are four observations."],
-  ["Sorted response times in ms are 8, 12, 13, 40, 90. Enter the median in ms.",13,"The third value has two observations on each side."],
-  ["A request spends 20 ms in a queue, 35 ms in a database and 10 ms rendering. These stages run in order. Enter total latency in ms.",65,"End-to-end latency includes time waiting as well as processing."],
+  ["A log lists failures at minutes 8, 2 and 5 and a success at minute 9. At what minute was the latest failure?",8,"Filter out the success before comparing timestamps. The last line in the file may be older."],
+  ["Sorted response times in ms are 8, 12, 13, 40, 90. Enter the nearest-rank p50 in ms.",13,"Half of five is 2.5. Round up to rank three and read the third value."],
+  ["A booking waits 20 ms for the API, 35 ms for storage and 10 ms for rendering. How long in ms is the slowest stage?",35,"Compare the three durations. Storage has the longest wait."],
   ["The error budget permits 10 failures. Four have occurred. How many additional failures would use up the budget exactly?",6,"Subtract the failures already observed."],
   ["An alert requires three consecutive bad minutes. The first four readings are bad, bad, good, bad. How long is the current bad streak?",1,"The healthy minute reset the streak."],
   ["Each worker handles 30 requests per second. With 91 requests per second and no queue, what is the smallest whole number of workers needed?",4,"Three workers cover only ninety requests per second."],
-  ["A fault starts at minute 2, is detected at minute 6 and ends at minute 11. How many minutes pass between detection and recovery?",5,"Use the detection time as the start for this interval."],
-  ["The recovery test requires 20 successful checks. There are 17 so far. How many more successes are required?",3,"Count the remaining checks before declaring recovery."]
+  ["Three incidents are diagnosed as load, database and load. How many call for scaling the service?",2,"Both load incidents call for scaling. The database incident needs failover."],
+  ["After mitigation, verification shows success, failure, success. How many more consecutive successful bookings are needed to reach a streak of two?",1,"The failure reset the streak. Only the last success counts toward the current pair."]
  ]
 }
 
@@ -121,20 +121,116 @@ const examples={
 const sqlRows="trips(id,pilot,hours,zone)\n1  Mia  2  E\n2  Kai  5  E\n3  Mia  5  W\n4  NULL 1  W"
 const prompts={
  py:"What does this Python program print?",
- linux:"Run in a new empty directory using a POSIX shell. What is the output? Ignore surrounding spaces.",
  sql:"Type the single value returned.\n"+sqlRows
 }
-const strategies={
- py:"Track the variables after each line. Copy only what reaches print.",
- html:"Follow the element nesting and the connections between attributes.",
- css:"Identify the rule that applies before calculating the final size or weight.",
- sql:"Work out which rows survive before applying the requested expression.",
- linux:"Follow each change to the files, arguments or stream before reading the final command.",
- gitops101:"Keep the working copy, staged changes and branch history separate.",
- devops:"Trace the dependencies and mark which stages have completed successfully.",
- containers:"Separate the running instances from the image and any persistent data.",
- iac:"Compare what exists with the requested state. Count only the resources affected.",
- sre:"Mark the time window and the unit being measured before calculating."
+function shellContext({files={},args=[]}={}){
+ const inputs=Object.entries(files).map(([name,s])=>name+(s?" contains these lines\n"+s.trimEnd():" is empty"))
+ if(args.length)inputs.push("Arguments in order · "+args.map(x=>JSON.stringify(x)).join(" "))
+ return ["What does the shell print? Ignore surrounding spaces.",...inputs,"Commands"].join("\n")
+}
+
+// Each list follows the nine review stops, starting at lesson 17.
+// Cite the actual lesson for the rule, even when it predates the last chapter.
+const reviews={
+ html:[
+  [[8],"Read each pair of p tags as one paragraph. Leave the heading out of the count."],
+  [[14],"Find the link by its visible words, then read the href on that same opening tag."],
+  [[30,14],"Match the part after # in the link to the id on the destination. Read the destination's text."],
+  [[36],"Find the row heading first, then read the data cell before the closing tr tag."],
+  [[43,21],"The figcaption describes the whole figure. The alt attribute supplies a replacement for the image."],
+  [[54],"Look inside the opening time tag for the machine-readable date."],
+  [[34],"Match the label's for value to an input id, even if another field comes first."],
+  [[71],"In a radio group with a shared name, the checked choice supplies its value."],
+  [[68],"A disabled input is omitted. A readonly text input still submits its name and value."]
+ ],
+ css:[
+  [[6,3],"Multiply the rem value by the root font size. Weight affects boldness, independently of size."],
+  [[14],"With ordinary content sizing, add the horizontal padding twice, once on each side."],
+  [[22,3],"A class selector beats an element selector when both set the same property here."],
+  [[32],"Subtract one gap between the two columns. Two 1fr tracks share what remains equally."],
+  [[45],"A line height with no unit multiplies the element's own font size."],
+  [[57,25],"Look for a link inside the named class. That selector outranks a rule for all links."],
+  [[58,22],"Check whether the attribute value matches. A matching attribute makes the link selector more specific."],
+  [[72,14],"An outline and its offset affect the drawing without using layout space."],
+  [[67],"Take the percentage of the parent width, then check whether the maximum caps it."]
+ ],
+ sql:[
+  [[3,7],"Check both conditions on each row. An exact boundary fails a strict greater-than test."],
+  [[13,3],"First keep the rows that pass both tests. DISTINCT removes repeats of the selected value."],
+  [[23,2],"Filter by zone first. SUM adds the hours in the remaining rows."],
+  [[25],"COUNT of a column includes only rows with a value in that column."],
+  [[42],"Find the row by id. A value exactly at the threshold passes a greater-than-or-equal test."],
+  [[52],"Read the prefix before the percent sign. Any ending, even an empty one, can follow."],
+  [[14,11],"Sort from longest to shortest, using the smaller id first for a tie. LIMIT 1 keeps the first row."],
+  [[12],"IS NULL finds a missing value. Read the id from that row."],
+  [[82],"Assign one or zero to each row according to the condition. Now add those numbers."]
+ ],
+ linux:[
+  [[8,5],"cd enters a directory. The path .. goes back up one level. Read the file in the final directory."],
+  [[16,13],"grep keeps matching lines. Each line here ends in a newline, so wc -l counts the matches."],
+  [[25],"Script arguments start at position 1. The number after $ selects the argument to display."],
+  [[38,13],"A search with no matches prints nothing and fails. The command after || runs only on failure."],
+  [[27],"The shell counts each quoted argument once, even when it contains a space. $# gives that count."],
+  [[54,52,16],"Sort to put duplicates next to each other, collapse each group with uniq, then count the lines."],
+  [[18,17,16],"A single > replaces the file. A double >> adds to it. Each echo writes a complete line."],
+  [[71,41],"The -s test needs a file with at least one byte. Follow the else branch if the test fails."],
+  [[82,17],"cp copies the contents at that moment. Track the two filenames separately after each write."]
+ ],
+ gitops101:[
+  [[5],"Remember the file contents at the last git add. A plain commit takes that staged snapshot."],
+  [[11],"Check each edited path against the list of files staged before the commit."],
+  [[23,21],"Start at the common commit. Count only new commits made on the named branch."],
+  [[33],"Fetching updates the tracking reference. A separate integration step would move the local branch."],
+  [[41,23],"Count commits on the proposal branch since it split, including review fixes."],
+  [[53],"Group conflicting edits by filename. A single path can contain several competing changes."],
+  [[61],"On a direct advance the receiving branch moves to the existing tip."],
+  [[72],"A revert keeps existing commits and adds a new one that reverses a change."],
+  [[87],"Each clean cherry-pick in this example creates a commit on the receiving branch."]
+ ],
+ devops:[
+  [[10],"Follow the needs links. Add the durations of jobs that have to run one after another."],
+  [[12],"Compare the recorded outputs, counting each distinct version once."],
+  [[23],"Independent jobs can overlap. Wait for the last required job before starting the next step."],
+  [[33],"A job with several required checks waits for all to pass. Count the checks that failed."],
+  [[44],"When the lock changes, the old cache key no longer matches. Rebuild from the current lock."],
+  [[51],"Follow an uploaded artifact from the required build to the deployment that downloads it."],
+  [[63],"A region needs evidence from a passing check. Include untested regions when counting missing evidence."],
+  [[71],"Divide total traffic by 100 to find one percent, then multiply by the canary percentage."],
+  [[90],"After a failed release, rollback restores the most recent stable version."]
+ ],
+ containers:[
+  [[1],"FROM picks a base. COPY places a file. CMD sets the default startup command. Its first entry names the program."],
+  [[11],"RUN executes during the build. CMD saves a command for startup."],
+  [[21],"Scan from top to bottom. Stop counting reusable layers at the first changed input."],
+  [[33],"A replacement can use the same named volume. Begin with its stored contents."],
+  [[41],"A health dependency waits for the first passing probe, even if the process started earlier."],
+  [[52],"Compare the requested copy count with the number already running. Create only the missing copies."],
+  [[63],"First filter by the service label. Keep only ready pods among those matches."],
+  [[71],"Trace the configuration value at the time the process reads it. A startup-only read needs a restart to see a change."],
+  [[82],"Subtract the maximum unavailable count from the desired count to find the minimum available."]
+ ],
+ iac:[
+  [[3],"Count each managed resource once, regardless of its size."],
+  [[11],"A variable uses the value supplied by the chosen workspace. Look up that environment alone."],
+  [[22],"Compare each declared size with its live size. Only count changes made in place."],
+  [[32],"Compare live and desired capacity. A surplus is the amount above the target."],
+  [[43],"Wait for the shared prerequisite once. For parallel work, use the longer duration after that wait."],
+  [[52],"Expand one station into its resources, then repeat for each instance."],
+  [[62],"A proposal needs both the correct owner and the workspace's current revision."],
+  [[80],"Check the snapshot and permission separately. Each protects a different part of the replacement."],
+  [[81],"Multiply size by the unit rate before comparing the total with the budget."]
+ ],
+ sre:[
+  [[3],"Subtract failed requests from the total. For a total of 100 the success count is also the percentage."],
+  [[13],"First filter by outcome. Then choose the largest timestamp among the matching entries."],
+  [[23],"For nearest-rank p50, halve the number of samples and round up. Count from one in the sorted list."],
+  [[31],"Compare the component times in the same units. Find the largest individual wait."],
+  [[43],"The budget is the allowed number of failures. Deduct those already observed."],
+  [[52],"A good reading breaks the run. Count consecutive bad readings from the end."],
+  [[62],"Multiply a whole worker count by the per-worker rate. Find the smallest count that meets demand."],
+  [[80],"Match each cause to its response. Scaling addresses load, while database faults need failover."],
+  [[90],"An unsuccessful check breaks the streak. Count successful checks since the last failure."]
+ ]
 }
 // Each warm-up depends only on earlier worked examples. The first number
 // is the example to show. Other numbers cover supporting operations.
@@ -156,13 +252,12 @@ export function addBasicsRecall(c){
  rows.forEach((row,j)=>{
   const lesson=c.lessons[(j+1)*10+6]
   const [snippet,answer,why]=dom?row.slice(1):row
-  const text=dom?snippet+"\n"+row[0]:prompts[c.id]?prompts[c.id]+"\n"+snippet:snippet
-  const guide={title:"Recall · "+c.units[j].title,idea:"Use an earlier skill on a new example before continuing.",
-   sample:c.lessons[j*10+9].foundation.guide.sample,trace:strategies[c.id]}
+  const text=c.id==="linux"?shellContext(row[3])+"\n"+snippet:dom?snippet+"\n"+row[0]:prompts[c.id]?prompts[c.id]+"\n"+snippet:snippet
+  const guide={title:"Recall · "+c.units[j].title}
   // Lesson 17 teaches comma-separated print only after this recall.
   const welcome=c.id==="py"&&j===0
-  const review=c.id==="py"?pythonReview[j]:null
-  if(review&&!welcome){
+  const review=(c.id==="py"?pythonReview:reviews[c.id])[j]
+  if(!welcome){
    const [[number],strategy]=review
    const earlier=c.lessons[number-1]
    const worked=earlier.foundation?.guide||c.base.lessons[earlier.old]
@@ -176,8 +271,8 @@ export function addBasicsRecall(c){
    guide.sample='port = "Bay"\nprint("Dock")\nprint(port)'
    guide.trace="The first line of output says Dock. The next line says Bay. The assignment itself displays nothing."
   }
-  const t=predict(guide,[text,answer,why],review?review[1]:guide.trace)
-  if(review)t.prerequisiteLessons=review[0]
+  const t=predict(guide,[text,answer,why],review[1])
+  t.prerequisiteLessons=review[0]
   t.caption=guide.title
   t.customHint=welcome?"Type the two output lines without quotes. Press Enter between them.":typeof answer==="number"?"Type a number without units.":"Enter the requested text without quotes."
   lesson.foundation.recall=t

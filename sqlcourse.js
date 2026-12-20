@@ -82,7 +82,7 @@ export function queries(add){
  'For flights return one row with the number of flights as trips and total hours as duration.',
  'SELECT COUNT(*) AS trips, SUM(hours) AS duration FROM flights;','Put the two aggregate expressions in the same SELECT.',{labels:true})
  q('Group by category','A single total hides how work is distributed. Grouping builds a separate total for every category.',
- '~GROUP BY zone~ gathers flights with the same zone into groups.|Select the grouping column and an aggregate. A raw id would have no single obvious value within a group.',
+ '~GROUP BY zone~ gathers flights with the same zone into groups. ~SUM~ adds the values in a group. ~MAX~ keeps the largest one.|Select the grouping column and an aggregate. A raw id would have no single obvious value within a group.',
  'SELECT zone, @SUM@MAX@(hours) AS duration\nFROM flights GROUP BY zone;',['Ice 7, Sea 3','Ice 4, Sea 2','A single 10'],'Ice totals 3 + 4 and Sea totals 2 + 1. MAX instead keeps the largest value in each group.',
  '2|Split the four flights into two groups. / 1|Apply the same function independently to each group.',
  'Return pilot_id and the total hours as total for each pilot who flew.',

@@ -67,7 +67,7 @@ export function databaseExercise(j,k,relay=false){
  insert("Check below range",8,"F",required-1,2,range)
  insert("Check above range",9,"G",high+1,2,range)
  insert("Check reference to absent base 99",10,"H",required,99,fk)
- if(j===3&&k>=4&&k<=7)return migrateBookings(k,create(flags),idea,tests,relay)
+ if(j===3&&k>=4&&k<=8)return migrateBookings(k,create(flags),idea,tests,relay)
  if(relay){
   if(!pair)insert("Reject the label even at another base",7,"A",required,2,true)
   insert("Reject a space-only label",11,"   ",required,2,true)
@@ -91,7 +91,7 @@ export function databaseExercise(j,k,relay=false){
 
 function migrateBookings(k,create,idea,tests,relay){
  const schemaSetup=create+"\nINSERT INTO bookings VALUES (41,'OLD',3,1),(42,'KEPT',4,2);"
- const title=["Preserve old bookings","Count reminders","Record a channel","Limit attempts"][k-4]
+ const title=["Preserve old bookings","Count reminders","Record a channel","Limit attempts","Track revisions"][k-4]
  const sample="ALTER TABLE tags ADD COLUMN level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 4);"
  const prediction=k>=6?null:[
   "An existing tags row has id 7. Run this change.\n"+sample+(k===4?"\nWhat level does row 7 now have?":"\nUPDATE tags SET level=4 WHERE id=7;\nWhat is its level now?"),
@@ -101,7 +101,8 @@ function migrateBookings(k,create,idea,tests,relay){
   ["confirmed","an integer with default 0 accepting only 0 and 1","INTEGER NOT NULL DEFAULT 0 CHECK (confirmed IN (0,1))",0,1,[-1,2]],
   ["reminders","an integer with default 0 and no negative counts","INTEGER NOT NULL DEFAULT 0 CHECK (reminders>=0)",0,8,[-1]],
   ["channel","TEXT with default 'web' allowing only 'web' and 'desk'","TEXT NOT NULL DEFAULT 'web' CHECK (channel IN ('web','desk'))","web","'desk'",["'other'"]],
-  ["attempts","an integer with default 0 and range 0 to 3 inclusive","INTEGER NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 3)",0,3,[-1,4]]
+  ["attempts","an integer with default 0 and range 0 to 3 inclusive","INTEGER NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 3)",0,3,[-1,4]],
+  ["revision","an integer with default 1 and range 1 to 9 inclusive","INTEGER NOT NULL DEFAULT 1 CHECK (revision BETWEEN 1 AND 9)",1,9,[0,10]]
  ]
  const selected=relay?[fields[1],fields[2],fields[3]]:k===4?[fields[0]]:[fields[0],fields[k-4]]
  const topic="Keep both existing bookings. Use ALTER TABLE to add the following required columns.\n"+selected.map(([field,rule])=>field+" · "+rule).join("\n")+"\nStarting database\n"+schemaSetup
