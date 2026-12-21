@@ -235,6 +235,8 @@ def exercise(browser, mode):
         press('[data-play="toggle"]')
         assert "Storage unavailable" in p.inner_text(".logCount")
         screen("storage")
+        press("#close")
+        p.goto("about:blank")
     except Exception:
         print(errors,p.evaluate("document.body.innerText.slice(0,800)"),flush=True)
         p.screenshot(path="/tmp/bq-error-"+mode+".png")
@@ -247,7 +249,7 @@ def exercise(browser, mode):
 
 if __name__=="__main__":
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(channel="chrome")
+        browser=pw.chromium.launch(channel="chrome",args=["--disable-gpu"])
         for mode in sys.argv[1:] or ["desktop","mobile","apk"]:
             exercise(browser,mode)
-        browser.close()
+        # The Playwright context owns Chrome and closes it after the last page.
