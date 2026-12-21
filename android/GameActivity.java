@@ -19,9 +19,12 @@ import android.widget.Toast;
 import java.io.*;
 import java.util.Collections;
 
-public final class GameActivity extends Activity {
+public class GameActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
     private static final String HOME = ORIGIN + "/assets/index.html";
+    private static boolean homePage(String url) {
+        return HOME.equals(url) || (url != null && url.startsWith(HOME + "#"));
+    }
     private static final int IMPORT = 21, EXPORT = 22;
     private WebView game;
     private boolean codeKeyboard;
@@ -73,7 +76,7 @@ public final class GameActivity extends Activity {
         game.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb,
                                                        FileChooserParams params) {
-                if (!HOME.equals(view.getUrl())) return false;
+                if (!homePage(view.getUrl())) return false;
                 if (picker != null) picker.onReceiveValue(null);
                 picker = cb;
                 Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -93,6 +96,10 @@ public final class GameActivity extends Activity {
         game.loadUrl(HOME);
     }
 
+    protected InputStream asset(String path) throws IOException {
+        return getAssets().open(path, android.content.res.AssetManager.ACCESS_STREAMING);
+    }
+
     // Only these eight APK assets can be requested. No file:// access or remote fallback.
     private final class LocalContent extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
@@ -103,7 +110,7 @@ public final class GameActivity extends Activity {
                 if (page || path.matches("labs/(core|science|ml|solar|PHP|Ruby|studio)\\.js")) {
                     try {
                         return new WebResourceResponse(page ? "text/html" : "text/javascript",
-                            "UTF-8", getAssets().open(path, android.content.res.AssetManager.ACCESS_STREAMING));
+                            "UTF-8", asset(path));
                     } catch (IOException ignored) { }
                 }
             }
@@ -112,17 +119,17 @@ public final class GameActivity extends Activity {
         }
 
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-            return req.isForMainFrame() && !HOME.equals(req.getUrl().toString());
+            return req.isForMainFrame() && !homePage(req.getUrl().toString());
         }
 
         @Override public void onPageFinished(WebView view, String url) {
-            if (!HOME.equals(url)) return;
+            if (!homePage(url)) return;
             if (exports != null) exports.close();
             WebMessagePort[] ports = view.createWebMessageChannel();
             exports = ports[0];
             exports.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                 @Override public void onMessage(WebMessagePort port, WebMessage message) {
-                    if (port == exports && HOME.equals(view.getUrl())) receive(message.getData());
+                    if (port == exports && homePage(view.getUrl())) receive(message.getData());
                 }
             });
             view.postWebMessage(new WebMessage("bytequest-export", new WebMessagePort[]{ports[1]}),
@@ -132,6 +139,12 @@ public final class GameActivity extends Activity {
 
     // Send only the top-level game a private port. Student previews receive no Android bridge.
     private void receive(String part) {
+        if (part != null && part.matches("haptic:(run|hit|win|level)")) {
+            game.performHapticFeedback(part.equals("haptic:run")
+                ? android.view.HapticFeedbackConstants.KEYBOARD_TAP
+                : android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+            return;
+        }
         if ("keyboard:on".equals(part) || "keyboard:off".equals(part)) {
             boolean next = "keyboard:on".equals(part);
             if (next != codeKeyboard) {
@@ -143,13 +156,13 @@ public final class GameActivity extends Activity {
         if (pendingFile != null || part == null) return;
         if (part.startsWith("file:")) {
             String name = part.substring(5);
-            if (!name.matches("ByteQuest-(\\d{4}-\\d{2}-\\d{2}\\.json|playtest-\\d{4}-\\d{2}-\\d{2}T\\d{4}\\.csv|Portfolio\\.zip)")) return;
+            if (!name.matches("ByteQuest-(\\d{4}-\\d{2}-\\d{2}\\.json|Trophy\\.png|playtest-\\d{4}-\\d{2}-\\d{2}T\\d{4}\\.csv|Portfolio\\.zip)")) return;
             filename = name;
             chunks = new ByteArrayOutputStream();
         } else if (chunks != null && part.equals("end")) {
             pendingFile = chunks.toByteArray();
             chunks = null;
-            String mime = filename.endsWith(".csv") ? "text/csv" : filename.endsWith(".zip") ? "application/zip" : "application/json";
+            String mime = filename.endsWith(".png") ? "image/png" : filename.endsWith(".csv") ? "text/csv" : filename.endsWith(".zip") ? "application/zip" : "application/json";
             Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime)
                     .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, filename);
             try { startActivityForResult(create, EXPORT); }
@@ -204,13 +217,16 @@ public final class GameActivity extends Activity {
     }
     @Override public void onBackPressed() { back(); }
     @Override protected void onPause() {
-        game.evaluateJavascript("window.dispatchEvent(new Event('blur'))", null);
+        game.evaluateJavascript("window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('questPause'))", null);
         game.onPause();
+        game.pauseTimers();
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
+        game.resumeTimers();
         game.onResume();
+        game.evaluateJavascript("window.dispatchEvent(new Event('questResume'))", null);
     }
     @Override protected void onDestroy() {
         if (picker != null) picker.onReceiveValue(null);

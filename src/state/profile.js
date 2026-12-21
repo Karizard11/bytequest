@@ -16,10 +16,10 @@ export function checkProfile(data, levelCount) {
   return {...data, version: profileVersion};
 }
 
-export function loadProfile(key, levelCount) {
+export function loadProfile(key, levelCount, source) {
   let raw;
   try {
-    raw = localStorage.getItem(key);
+    raw = source ? source.initial : localStorage.getItem(key);
     if (raw === null) return {};
     return {progress: checkProfile(JSON.parse(raw), levelCount)};
   } catch {

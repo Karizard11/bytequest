@@ -1,3 +1,4 @@
+import {framePage} from "./src/web/frame.cjs"
 import {courseTier} from "./course-search"
 import {fieldExtension} from './field-course'
 import {extensions} from './ops-course'
@@ -171,10 +172,10 @@ export function createVoyage({v,save,xp,send,open,icon,refresh,saveDraft,tone,le
   // Share the large background and Python runtime with the rest of the game.
   // Substitute the player data last so text in a draft is never used as a template.
   const trip={...v.ferry,quiet:!!save.reduce,sound:!!save.sound,size:save.size}
-  frame.srcdoc=PACK.ferry
+  frame.srcdoc=framePage(PACK.ferry
     .replace('__HARBOR8__',()=>PACK.assets[2])
     .replace('__SKULPT8__',()=>JSON.stringify(PACK.sk).slice(1,-1).replace(/<\/script/gi,'<\\/script'))
-    .replace('__FERRY8__',()=>JSON.stringify(trip).replaceAll('<','\\u003c'))
+    .replace('__FERRY8__',()=>JSON.stringify(trip).replaceAll('<','\\u003c')))
 
  }
 

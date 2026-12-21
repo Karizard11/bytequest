@@ -1,4 +1,5 @@
-import { Compartment } from "@codemirror/state";
+import {toggleLines} from "./src/play/comments";
+import { Compartment, EditorState } from "@codemirror/state";
 import { undo, isolateHistory } from "@codemirror/commands";
 import { typingAttributes } from "./src/play/keyboard";
 import {
@@ -117,6 +118,7 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
       EditorView.lineWrapping,
       history(),
       bracketMatching(),
+      EditorState.languageData.of(()=>[{closeBrackets:{brackets:["(","[","{","'","\"",...(/Script|React/.test(lang)?["`"]:[])]}}]),
       closeBrackets(),
       lang==="Text"?[]:mode(),
       indentUnit.of(
@@ -131,6 +133,7 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
       }),
       keyboard.of(attributes(true)),
       keymap.of([
+        {key:"Mod-/",run:view=>toggleLines(view,lang)},
         {
           key: "Mod-Enter",
           run: () => {
@@ -156,6 +159,7 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
       if (view.contentDOM.dataset.codeKeyboard !== (on ? "on" : "off"))
         view.dispatch({effects:keyboard.reconfigure(attributes(on))});
     },
+    text: () => view.state.doc.toString(),
     cursor: () => view.coordsAtPos(view.state.selection.main.head),
     undo: () => undo(view),
     insertText: text => insertText(view,text),

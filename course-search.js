@@ -107,7 +107,7 @@ export function searchCourses(query, filter, inProgress) {
 
 // Search and direct links still address individual courses. Only the initial
 // view groups related subjects and moves the core courses up to Start here.
-export const startHere=["cs0","py","studio1","linux","gitops101","html","css","js","sql"]
+export const startHere=["py","js","html","css","sql","cs","java","cpp","cs0"]
 export const families=[
  ["Object-oriented programming","Start with objects and classes or practise in a language you know.","oop objpy objjava objjs objcs objcpp"],
  ["Using AI every day","Write clearer prompts and check suggestions before using them.","workai promptai vibeai"],
@@ -118,9 +118,10 @@ export const families=[
 export function courseFamily(c){
  return families.find(group=>group.courses.includes(c))
 }
-export const overview=shelves.map(([title,courses])=>[title,courses.filter(c=>{
+const tools=["studio1","linux","gitops101"].map(id=>library.find(c=>c.id===id))
+export const overview=[["Developer essentials",tools],...shelves].map(([title,courses])=>[title,courses.filter(c=>{
  const family=courseFamily(c)
- return !startHere.includes(c.id)&&(!family||family.courses[0]===c)
+ return (courses===tools||!tools.includes(c))&&!startHere.includes(c.id)&&(!family||family.courses[0]===c)
 })]).filter(([,courses])=>courses.length)
 const previews=new Set(["cs","java","cpp","rust","go","objcs","objcpp","objjava","blender"])
 export function courseTier(c){

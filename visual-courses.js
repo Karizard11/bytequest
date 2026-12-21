@@ -56,7 +56,15 @@ function checkProgram(p,code){
 }
 
 export function visualCourse(ci,id,name,desc,project,chapters,codeCheck){
- const c={ci,id,name,desc,project,icon:"circuit-board",color:"#6ee7d3",visual:true,lessons:[],units:[]}
+ const c={ci,id,name,desc,project,icon:"circuit-board",color:"#6ee7d3",visual:true,first:{title:chapters[0][0]},mainCount:chapters.length*10,coreCount:chapters.length*10}
+ for(const key of ["units","lessons"])Object.defineProperty(c,key,{enumerable:true,configurable:true,get(){
+  Object.defineProperty(c,"units",{enumerable:true,value:[]})
+  Object.defineProperty(c,"lessons",{enumerable:true,value:[]})
+  populate()
+  return c[key]
+ }})
+ return c
+ function populate(){
  for(const [j,[title,tool,summary,data]] of chapters.entries()){
   c.units.push({title,tool,summary})
   const lines=data.trim().split("\n")
@@ -85,8 +93,7 @@ export function visualCourse(ci,id,name,desc,project,chapters,codeCheck){
    c.lessons.push({key,title,p,j,k,kind:model.mode,group:c.units[j].title,skill:{goal},model})
   }
  }
- c.mainCount=c.coreCount=c.lessons.length
- return c
+ }
 }
 export const visualCourses=[
  visualCourse(110,"cs0","How Computers Work","No experience needed. Explore bits, colour, memory and programs in a tiny computer.","Decode a harbour signal",computing,p=>programs[p]&&{lang:"Byte machine",check:code=>checkProgram(p,code)}),

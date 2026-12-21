@@ -1,3 +1,4 @@
+import {haptic} from "../feedback/haptics";
 import {rank,shop,equipment} from "../state/collection";
 import {badges,level,outfitLevels,outfits,themes} from "../state/rewards";
 import {portrait} from "../adventure/byte";
@@ -130,6 +131,7 @@ export function feedbackSession(save,sound,equip){
       gain>0?"+"+gain+" XP":"",bonus>0?"+"+bonus+" Sparks":""].filter(Boolean).join(" · ");
     document.body.append(notice);
     sound.effect("win",combo);
+    haptic(level?"level":"win");
     if(!save.reduce)burst();
     setTimeout(()=>notice.remove(),1900);
   }

@@ -165,7 +165,8 @@ for (const key of [
   files.compressed[key] = gzipSync(files[key], { level: 9 }).toString("base64");
   delete files[key];
 }
-const app = bundle("app.js");
+const {courseIndex}=require("./course-index.cjs");
+const app = bundle("app.js",{QUEST_INDEX:JSON.stringify(courseIndex())});
 const arrival = bundle("src/adventure/arrival.js");
 const payload = gzipSync(app,{level:6}).toString("base64");
 const sources = Object.entries(files.compressed).map(([name,content]) =>
@@ -188,6 +189,10 @@ function render(inline, native = false) {
 }
 const outDir=process.env.BYTEQUEST_OUTPUT || "../outputs";
 fs.mkdirSync(outDir, { recursive: true });
+if(process.argv.includes("--web")){
+  require("./build-web.cjs").buildWeb({dir:outDir+"/web",read,app,arrival,pack,packs,css:fonts+styles,sources});
+  return;
+}
 fs.writeFileSync(outDir+"/ByteQuest.html", render(true));
 const ue = "UE/Content/UI";
 fs.mkdirSync(ue + "/labs", { recursive: true });

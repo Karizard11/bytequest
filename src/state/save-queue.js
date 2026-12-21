@@ -1,7 +1,7 @@
 // Only draft edits are delayed. Navigation, wins and settings commit immediately.
 // Keep a bounded wait even for continuous typing. Never cache a snapshot here.
 export function saveQueue(write, pending, clock = globalThis) {
-  let timer = null,
+  let lastWrite, timer = null,
     deadline = null;
   function discard() {
     if (timer !== null) clock.clearTimeout(timer);
@@ -10,7 +10,7 @@ export function saveQueue(write, pending, clock = globalThis) {
   }
   function persist() {
     discard();
-    write();
+    lastWrite=write();
   }
   function draft() {
     if (timer !== null) clock.clearTimeout(timer);
@@ -22,6 +22,7 @@ export function saveQueue(write, pending, clock = globalThis) {
   }
   function flush() {
     if (timer !== null) persist();
+    return lastWrite;
   }
   return {
     persist,

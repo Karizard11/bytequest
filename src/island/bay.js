@@ -3,7 +3,6 @@ import {request,deliver,sites,degrees,careers,shifts,skies,restore,storeBay,weat
 import {scene as picture} from '../../lesson-scene'
 import {learn,hunt,concepts,inputs,explain,ruleTip,coaching} from '../../fieldwork'
 import {recordShift,impact,guideFor,islandLesson,shiftReceipt,courseTitle} from './guide'
-import {crew} from '../adventure/crew'
 import {games,puzzle} from './games'
 import {drawBay} from './renderer'
 import {clients,clientPortfolio,delivered} from '../../client-files'
@@ -161,7 +160,7 @@ export function bayView({v,save,studyProgram,icon,enter,esc,refresh,show,open,ed
   const puzzleBtn=btn('play:'+i,(activeGame?'Replay ':'Play ')+games[i][0]+(activeGame?' · '+activeGame+'/3':''),activeGame?'circle-check':'gamepad-2','subtle')
   const codeBtn=btn('lab:'+i,ok?'Edit your code':s.runs[i]?'Fix your code':'Write '+p.name+' code',ok?'circle-check':'code-2',lv&&practiced&&!ok?'primary':'subtle')
   const needsRepair=s.wear[i]===5
-  return `${over(p.name+' · '+(lv?'Level '+lv:'Chapter '+(i+1)),p.ic)}<h2>${courseTitle(p)}</h2>${crew(i)}
+  return `${over(p.name+' · '+(lv?'Level '+lv:'Chapter '+(i+1)),p.ic)}<h2>${courseTitle(p)}</h2>
   ${!story&&!s.free&&!done?btn('site:'+current,'Resume '+sites[current].name,'arrow-left'):''}
   ${islandLesson({s,i,beacons:lightCount,icon,labels,paid,solved:practiced,scene:picture,receipt:paid?shiftReceipt(i,labels,n,key(s,i)):''})}
   <div class="steps10">

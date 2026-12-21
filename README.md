@@ -1,8 +1,8 @@
-# ByteQuest 13.3
+# ByteQuest 13.4
 
 **A free game that teaches coding from scratch.** Pick a language, type your first line of code and watch Sunrise Bay light up. From there, Byte and the harbour crew take you from your first `print` to real projects across 117 courses.
 
-- **Free, with no ads, no account and no tracking.** The game makes no network requests and your progress stays on your device.
+- **Free, with no ads, no account and no tracking.** The standalone game makes no network requests. The hosted edition downloads game files and keeps progress in your browser.
 - **Works offline.** Python, SQL, PHP, Ruby and the other runtimes are built in, so it runs without an internet connection.
 - **Learn by playing.** Your code drives what happens on screen. Hints and retries never cost XP.
 
@@ -17,6 +17,15 @@
 | **Linux** (x64) | [ByteQuest-Linux-x64.tar.gz](https://github.com/Karizard11/bytequest/releases/latest/download/ByteQuest-Linux-x64.tar.gz) |
 
 Installation steps and checksums are on the [latest release page](https://github.com/Karizard11/bytequest/releases/latest).
+
+## What's new in 13.4
+
+- Choose Adventure from the first tab or the ByteQuest logo. Start with one of nine flagship tracks in Library, or search all 117 paths.
+- Keep Byte in view as your Arcade code runs. Tap variable and function names above the phone keyboard, try Snap Blocks through lesson 80, and see Sunrise Bay grow on the Mission tab.
+- Open Scratchpad from the desktop toolbar. Drag the divider to resize the editor and press Ctrl or Cmd + / to toggle comments. Save an “I made this!” Trophy PNG from My Creations, Sky Painter or Neon Banner.
+- Send a class directly to `#play/py/1`, `#play/js/1`, `#play/cs/1`, `#trail/html`, `#blitz`, `#island`, `#arcade` or `#library`. Lesson numbers start at one.
+- Courses load as needed. Browser profiles migrate to IndexedDB when opened. Export a JSON backup before moving to another browser, file location or web host.
+- Android 13.4.0 includes optional haptic feedback, background pausing and Auto Backup rules. Reduce motion also switches off haptics.
 
 ## What's new in 13.3
 
@@ -44,7 +53,7 @@ The **Library** holds all 117 paths: 72 Academy courses and 45 Studio project tr
 
 New to computers? Start with **Library → How Computers Work**. Its 80 lessons include a byte machine with a limited instruction set and a harbour signal project. After practising conditions, try the 60 lessons in **Logic & Math for Programmers**. The seven visual courses also cover web requests, defensive programming, project setup, operating systems and how programming languages work.
 
-**Adventure** returns to the map via the ByteQuest logo. See the [player guide](Read%20me.md) for projects, scoring and runtime limits.
+The **Adventure** tab and ByteQuest logo both open your trail. See the [player guide](Read%20me.md) for projects, scoring and runtime limits.
 
 ## Platforms
 
@@ -69,6 +78,12 @@ Open the XP counter for the Workshop Shop, optional daily goals and your badge c
 ## Repository layout
 
 The game shell and domain content live at the root. Adventure, curriculum planning, lessons, play tools, feedback, island systems and profile state live in `src/`. Node tests are in `tests/`, Python browser checks in `checks/` and developer documents in `docs/`. See the [code map](docs/code-map.md) to find the module for a feature and the [playtest guide](docs/playtest-guide.md) to run a session with beginners. **Settings → Playtest log** records a session on the device for that guide.
+
+## Host the PWA
+
+After installing dependencies, run `npm run build:web`. Deploy the contents of `../outputs/web/` over HTTPS with the included Cloudflare Pages `_headers` or Vercel configuration. Use the same origin for updates. The first service worker installation caches roughly 121 MiB, including the lab packs. Wait for installation to finish before going offline. A waiting update offers a restart on the Pier, Adventure or Library screen.
+
+The hosted policy blocks inline scripts except for a fixed, hash-authorized bootstrap inside sandboxed lesson frames. It permits dynamic evaluation for the programming runtimes, blob workers and inline game styles. Keep student previews sandboxed. Run `python3 checks/release134.py` with Playwright and Chrome after building the standalone page, PWA and signed APK.
 
 ## Build and play
 

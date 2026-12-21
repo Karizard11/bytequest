@@ -50,7 +50,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
  add('settings','Settings','Editor, sound, motion and saves','settings','Places','backup preferences import export font',0,()=>$('settings').click())
  add('progress','My progress','Activity and milestones','star','Places','xp stars saved recent',0,progress)
  library.forEach((c,i)=>{
-  const project=c.visual?null:projectFor(c)
+  const project=c.visual?null:c.kit&&c.first?{title:c.first.project,sprints:c.first.sprints}:projectFor(c)
   if(!c.visual)gates.forEach((g,n)=>add('project11/'+i+'/'+n,project.title+' · '+stageNames[n],c.name+' · Capstone '+(n+1)+' after lesson '+(g+1),'hammer','Projects',c.name+' capstone '+project.sprints[n][0]))
   add('outline/'+i,c.name,'Course · '+c.mainCount+' course lessons',c.icon,'Courses',c.id+' '+c.desc+' '+c.project,2,()=>outline(c))
 
@@ -196,6 +196,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
    client:['.wBrief','.wDesk','.out8'],contract:['.wBrief','.wDesk','.out8'],cargo:['.yLeft','.wDesk','.out8'],ferry:['.story','.studio','.output'],
    kit:['.wBrief','.wDesk','.out8'],boss:['.wBrief','.wDesk','.out8'],sandbox:['.wBrief','.wDesk','.out8']
   }[kind]
+  if(kind==='arcade')$('arcade').dataset.panel="0"
   strip.hidden=!anchors
   strip.replaceChildren()
   if(!anchors)return
@@ -205,6 +206,10 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
     const f=$('boat8')
     f?.contentWindow?.postMessage({jump11:i},'*')
    }else{
+    if(kind==='arcade'){
+     $('arcade').dataset.panel=i
+     if(i<2){window.scrollTo(0,0);return}
+    }
     const target=document.querySelector(anchors[i])
     if(!target)return
     target.tabIndex=-1
@@ -225,6 +230,15 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   const old=bouncing?stack.pop():null
   bouncing=false
   current={id,y:old?.y||0}
+  // Keep shared links current when navigating away from their destination.
+  if(window.location.hash&&!window.QUEST_NATIVE){
+   const [kind,ci,p]=parts,c=library[ci]
+   const pos=kind==='lesson'?c?.lessons.findIndex(r=>r.old===+p&&r.kind==='Existing'):+p
+   const hash=kind==='adventure'?'trail/'+library[v.notes.active26-1]?.id:
+    ['lesson','study26'].includes(kind)&&c&&pos>=0?'play/'+c.id+'/'+(pos+1):
+    ({arcade:'arcade',home:'library',bay:'island',studio:'projects'})[kind]
+   if(hash)history.replaceState(history.state,'','#'+hash)
+  }
   const number=++revision
   if(!['town','studio','home','adventure','bag'].includes(parts[0])){
    const base=parts[0]==='lesson'?id.split('/').slice(0,3).join('/')+'/':id
@@ -232,8 +246,8 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
    // The caller commits recent links together with the page state.
    v.links=next
   }
-  const dest=['study26','project11'].includes(parts[0])?(library[+parts[1]]?.kit?'studio':'courses'):['arcade','rally','cargo','ferry'].includes(parts[0])?'map':['studio','kit','caps','contract','clients','client'].includes(parts[0])?'studio':parts[0]==='adventure'?'brand11':['lesson','home'].includes(parts[0])?'courses':'town'
-  for(const k of ['brand11','town','courses','studio','map']){
+  const dest=['study26','project11'].includes(parts[0])?(library[+parts[1]]?.kit?'studio':'courses'):['arcade','rally','cargo','ferry'].includes(parts[0])?'map':['studio','kit','caps','contract','clients','client'].includes(parts[0])?'studio':parts[0]==='adventure'?'adventure134':['lesson','home'].includes(parts[0])?'courses':'town'
+  for(const k of ['adventure134','town','courses','studio','map']){
    $(k).classList.toggle('on',dest===k)
    if(dest===k)$(k).setAttribute('aria-current','page');else $(k).removeAttribute('aria-current')
   }
@@ -256,7 +270,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   move(stack[stack.length-1].id)
  }
  back.onclick=prior;bar.onclick=find;$('progress11').onclick=progress
- $('brand11').onclick=()=>move('adventure')
+ $('adventure134').onclick=$('brand11').onclick=()=>move('adventure')
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||modal.open)return
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();find()}

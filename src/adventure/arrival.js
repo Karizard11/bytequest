@@ -1,3 +1,5 @@
+import {prepareStorage} from "../state/storage";
+import {route} from "./routes";
 import {installKeyboard} from "../play/keyboard";
 import {startPlaytestLog} from "../../playtest-log";
 import {chrome} from './chrome'
@@ -24,15 +26,28 @@ async function launch(destination,starter) {
   loading=true;
   window.questDestination=destination;
   window.questStarter=starter;
+  const ready=(async()=>{
+    try{window.questStore=await prepareStorage(localStorage,explorers(localStorage).key)}
+    catch{window.questStore={blocked:true}}
+  })();
+  if(window.QUEST_CHUNKS){
+    const game=document.createElement("script");
+    game.src="game.js";
+    await ready;
+    document.body.append(game);
+    return;
+  }
   const payload=$("quest-source");
   const source=new Blob([await expand(decodeBytes(payload.textContent))],{type:"text/javascript"});
   payload.remove();
   const script=document.createElement("script");
   script.src=URL.createObjectURL(source);
   script.onload=()=>{URL.revokeObjectURL(script.src);script.remove()};
+  await ready;
   document.body.append(script);
 }
 function arrive(){
+  if(route(location.hash))return launch();
   try { if(localStorage.getItem(explorers(localStorage).key)!==null)return launch() }
   catch { return launch() }
   landing(launch);

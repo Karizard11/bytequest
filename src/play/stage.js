@@ -1,3 +1,4 @@
+import {haptic} from "../feedback/haptics";
 import {portrait} from "../adventure/byte";
 import {crew} from "../adventure/crew";
 import {equipment} from "../state/collection";
@@ -121,6 +122,7 @@ export function stage(host,v,row,tasks,index,boss,tone){
       render("puzzled",dare?.clue||"Bonk! Take a peek at the clue.",result,source);
     },
     win(output,result,source,preview=false){
+    if(battle)haptic("hit");
       render("cheering",hit?dare.fixed:battle?(preview?"Practice shot!":index===tasks.length-1?"Glitch squashed!":"Direct hit!"):"Look what you made!",result||{output},source,preview);
       dare=null;hit=false;
     },

@@ -1,3 +1,4 @@
+import {haptic} from "../feedback/haptics";
 import {logEvent} from "../../playtest-log"
 import {stageKey} from "../state/lesson-keys"
 import {explore} from "../state/collection"
@@ -642,7 +643,7 @@ export function workshop({
         );
       }
       selectGap();
-      toys({host:$("editor26"),ed,lang,answer:t.answer,replace:resetCode,play,early:p<30&&!review,reduce,spec:t.spec})
+      toys({host:$("editor26"),ed,lang,answer:t.answer,replace:resetCode,play,early:p<80&&!review,reduce,spec:t.spec})
       $("hint26").title=relay ? "Using help marks this relay attempt as supported." : review ? "Using help schedules another review tomorrow." : "Help yourself! You keep all your XP.";
       $("check26").onclick = () => run();
       $("reset26").onclick = () => {
@@ -688,6 +689,7 @@ export function workshop({
     if(t.l?.lang==="JavaScript")return javascriptTrial(t.spec,t.experiment);
   }
   async function run(trial = false) {
+    haptic("run");
     if (closed || busy || !ed || $("modal").open) return;
     logEvent("run",model.mode+" · "+(i+1));
     const t = tasks[i],

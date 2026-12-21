@@ -81,3 +81,26 @@ The paired run below uses the saved standalone build of `386544b` and the rebuil
 The pier stayed under 260 ms. The three-click transition took 31.4 ms longer in this sample. Saved reload was effectively unchanged. The game still initializes the shared course banks when opening a saved lesson. Branch milestones now wait until the course plan needs them, and the project key index shares the forecast pass. The browser starts the shell before reading the large inert lab payloads. CSS sprite animation does not schedule JavaScript frame callbacks.
 
 The separate `checks/performance-test.py` run recorded 12 orbit draws with zero new image buffers, no canvas draws or animation callbacks behind Settings, and one save for 20 keystrokes. An immediate reload retained the next draft edit. No lab packs were requested on startup.
+
+## 13.4 course loading and browser storage
+
+I rebuilt `4102022` before editing and ran both profiles again on the 13.4 standalone page on the same Mac. Chrome 159.0.8154.108 used a 1366 × 768 viewport. The table uses the median of five fresh, isolated offline contexts per revision from `checks/boot-profile.py`. The runs were separate, so small timing differences may include system load. Heap values are immediate samples in decimal MB and include objects awaiting garbage collection.
+
+| Measurement | 4102022 | 13.4 |
+|---|---:|---:|
+| Standalone bytes | 122,570,611 | 122,604,484 |
+| Pier ready | 267.4 ms | 251.6 ms |
+| Pier JS heap | 5.80 MB | 5.82 MB |
+| Pier idle animation callbacks per second | 0 | 0 |
+| Pier through three clicks to Python 1 | 602.8 ms | 465.1 ms |
+| Python 1 JS heap | 97.53 MB | 35.17 MB |
+| Lesson idle animation callbacks per second | 0 | 0 |
+| Lesson idle task time per second | 1.01 ms | 1.92 ms |
+| Saved lesson reload | 636.2 ms | 435.5 ms |
+| Immediate reload JS heap | 160.63 MB | 70.86 MB |
+| Next lesson handler | 3.4 ms | 3.0 ms |
+| Next lesson through two frames | 54.5 ms | 56.9 ms |
+
+Saved reload took 31.5% less time and sampled heap fell 55.9%. The standalone payload still ships all courses. The build supplies summary counts and project keys, and the active course constructs its lesson rows and exercises on demand. Cross-course operations such as full lesson search and exports can still build the entire catalogue. Hydrated courses stay available until reload.
+
+In `checks/performance-test.py`, median time to a drawn town over three loads fell from 641 to 436 ms and sampled heap from 109 to 45 MB. Both builds drew 12 orbit changes without allocating another image buffer. Both stopped drawing behind Settings, made one local mirror write for 20 keystrokes, recovered the last edit on immediate reload and requested no lab packs. That small draft fits the 4,096-character mirror. The separate PWA check restored a larger IndexedDB-only profile offline and reassembled science and solar from cached chunks.

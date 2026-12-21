@@ -28,6 +28,13 @@ export function installSources(pack) {
 // fixed, local packs from the installation, never a path supplied by a lesson.
 export function readLab(group) {
   if (!["core", "science", "ml", "solar", "studio", "PHP", "Ruby"].includes(group)) throw Error("Unknown lab");
+  if(window.QUEST_CHUNKS){
+    return Promise.all(window.QUEST_CHUNKS[group].map(async path=>{
+      const res=await fetch(path);
+      if(!res.ok)throw Error("Cannot load "+group+" lab");
+      return res.arrayBuffer();
+    })).then(parts=>new Blob(parts).text()).then(JSON.parse);
+  }
   if (!window.QUEST_LABS) {
     const nodes = document.querySelectorAll('script[data-lab="' + group + '"]');
     if (!nodes.length) throw Error("Missing offline lab data for " + group);

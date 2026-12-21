@@ -400,7 +400,6 @@ dialog.pSheet[open]{position:fixed;inset:auto 0 0;width:min(100%,540px);max-widt
 #v8.pStudio .pPage button {min-height:44px}
 #v8.pStudio .pStudioHelp{margin:10px 0}
 
-body .pDock :is(#courses,#map,#town,#studio) {font:700 13px/1 Body;min-width:0}
 #v8.pStudio #filter8 {flex:1;min-width:0;max-width:none;width:100%;min-height:44px;flex-basis:100%}
 .pMenuNote {grid-column:1/-1;color:#cad8ee;margin:0 0 8px;font:15px/1.45 Body}
 #v8 #bay10.pIsland .head10>div:first-child {padding:3px 0;gap:4px;flex-wrap:nowrap}
@@ -598,3 +597,11 @@ body:has(#phoneKeys:not([hidden]))>#jumps11:not([hidden])+.pNavMenu {display:non
   body:has(#phoneKeys:not([hidden])) #school .lab26 .rail,
   body:has(#phoneKeys:not([hidden])) #school .toys {display:none!important}
 }
+
+#scratch134{display:none!important}
+body .pDock :is(#adventure134,#courses,#map,#town,#studio){min-width:0;font:700 12px/1 Body;padding-inline:1px}
+#v8 #bay10[data-view=mission]>.grid10>div:first-child{display:block!important;margin-bottom:8px}
+#v8 #bay10[data-view=mission]>.grid10>div:first-child>:not(#land10),
+#v8 #bay10[data-view=mission] #land10>:not(canvas){display:none!important}
+#v8 #bay10[data-view=mission] #land10{height:clamp(110px,19dvh,190px);min-height:0;overflow:hidden;touch-action:pan-y}
+#v8 #bay10[data-view=mission] #land10 canvas{pointer-events:none}

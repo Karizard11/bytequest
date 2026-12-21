@@ -1,6 +1,6 @@
-# ByteQuest 13.3 for Android
+# ByteQuest 13.4.0 for Android
 
-## Updating from 10.0.1 through 13.2.0
+## Updating from 10.0.1 through 13.3.1
 
 Install the new APK over the previous ByteQuest app. Keep your current app installed. The package name and release signing key are unchanged. You can also export a backup from Settings before updating.
 
@@ -18,7 +18,7 @@ Guided Python and JavaScript practice runs in local workers. Other courses can u
 
 ## Phone controls
 
-- Use Island, Courses, Projects and Arcade along the bottom of the screen. On wide landscape screens the main controls sit on the left.
+- Use Adventure, Island, Arcade, Library and Projects along the bottom of the screen. On wide landscape screens the main controls sit on the left.
 - During lessons and activities the bottom bar changes to match the task. Tap Menu to switch areas. Back first closes an open menu, then returns from a lesson editor to the task. Lesson tools opens notes, practice and related activities.
 
 - On Island, choose Mission for the current task, Map for the town and Explore for chapters, sailing, challenges, creative mode and other destinations. You can tap each chapter step. Build and Reward explain the requirements before you spend resources or advance a shift.
@@ -41,6 +41,21 @@ Code shortcuts appear while typing. Use Done to dismiss them. Settings includes 
 ## Progress
 
 Your phone starts with its own local progress. Settings → Export save writes a JSON backup to a location you choose. Keep a backup before clearing application data or uninstalling. Settings → Import save reads a ByteQuest JSON backup or a copy of the Windows Adventure.sav. Review the summary before replacing the phone's progress. Devices do not sync automatically.
+
+Auto Backup includes the WebView default profile’s Local Storage and IndexedDB directories. Restore depends on Android backup settings, available quota and WebView storage layout. Keep a separate JSON export. Haptics use the private game port and respect both Reduce motion and the Haptic feedback switch.
+
+## Google Play app bundle
+
+The direct APK stays on API 35 with all labs bundled. The Gradle project targets API 36 and uses [Play Asset Delivery](https://developer.android.com/guide/playcore/asset-delivery/integrate-java). Use JDK 17, SDK Platform 36, Gradle 8.11.1 and the Android SDK path in `ANDROID_HOME`. From the repository root after `npm run build`, or from the extracted Android source folder containing `android/`, run
+
+```sh
+python3 android/gradle/prepare.py
+gradle -p android/gradle :app:bundleRelease
+```
+
+Run the preparation step again after each web or shell rebuild. It stages the base page, shared manifest rules, resources and Java source. The core lab installs with the game. Science, solar, ml, studio, PHP and Ruby download through Play on first use. Keep the app open and retry if a download times out. The standalone APK remains fully offline.
+
+The release bundle under `android/gradle/app/build/outputs/bundle/release/` needs upload signing through Android Studio or a private signing configuration. Keep credentials outside the repository. Before publishing, test on-demand installs and backup restore on a device through the Play internal testing track. See [Android Auto Backup](https://developer.android.com/identity/data/autobackup).
 
 ## Rebuild the Android package
 

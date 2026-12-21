@@ -33,7 +33,10 @@ export function explorers(storage){
       next.list.splice(next.list.indexOf(item),1);
     }else throw Error("Switch to a different explorer first.");
     storage.setItem(directory,JSON.stringify(next));
-    if(action==="delete")storage.removeItem(keyFor(id));
+    if(action==="delete"){
+      storage.removeItem(keyFor(id));
+      return globalThis.questStore?.remove(keyFor(id));
+    }
   }
   return {current,list:data.list,key:keyFor(current.id),change};
 }

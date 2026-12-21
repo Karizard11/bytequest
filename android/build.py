@@ -4,21 +4,15 @@ import os,shutil,subprocess,tempfile,zipfile,hashlib,sys
 here=Path(__file__).resolve().parent
 src=here.parent
 outputs=Path(os.environ.get('BYTEQUEST_OUTPUT',src.parent/'outputs'))
-tools=Path(os.environ['ANDROID_BUILD_TOOLS'])
-android=Path(os.environ['ANDROID_JAR'])
-key=Path(os.environ['BYTEQUEST_STORE'])
-if not key.is_file() or not os.environ.get('BYTEQUEST_PASSWORD'):
-    raise ValueError("Set BYTEQUEST_STORE and BYTEQUEST_PASSWORD outside the source tree")
 def run(*args):
     subprocess.run([str(x) for x in args],check=True)
 def tool(name):
     return tools/(name+('.exe' if os.name=='nt' else ''))
-def assemble(build):
+def stage(build):
     res=build/'res'
     assets=build/'assets'
-    classes=build/'classes'
-    dex=build/'dex'
-    for folder in [res/'drawable-nodpi',res/'values',assets,classes,dex]:folder.mkdir(parents=True)
+    for folder in [res/'drawable-nodpi',res/'values',assets/'labs']:folder.mkdir(parents=True,exist_ok=True)
+    shutil.copytree(here/'res/xml',res/'xml',dirs_exist_ok=True)
     shutil.copyfile(src/'ports/icon.png',res/'drawable-nodpi/quest.png')
     shutil.copyfile(here/'styles.xml',res/'values/styles.xml')
     # Use the lightweight launch page. The seven optional local lab bundles stay separate.
@@ -34,9 +28,15 @@ def assemble(build):
     cut=page.rindex('</body>')
     page=page[:cut]+'<script>'+ (here/'phone-layout.js').read_text('utf8')+'\n'+(here/'phone-shell.js').read_text('utf8')+'\n'+(here/'mobile.js').read_text('utf8')+'</script>'+page[cut:]
     open(assets/'index.html','w',encoding='utf8',newline='\n').write(page)
-    (assets/'labs').mkdir()
     for name in ('core','science','ml','solar','Ruby','PHP','studio'):
         shutil.copyfile(src/f'UE/Content/UI/labs/{name}.js',assets/f'labs/{name}.js')
+def assemble(build):
+    res=build/'res'
+    assets=build/'assets'
+    classes=build/'classes'
+    dex=build/'dex'
+    for folder in [res/'drawable-nodpi',res/'values',assets,classes,dex]:folder.mkdir(parents=True)
+    stage(build)
     run(tool('aapt2'),'compile','--dir',res,'-o',build/'res.zip')
     run(tool('aapt2'),'link','-I',android,'--manifest',here/'AndroidManifest.xml',
         '-A',assets,'-o',build/'unsigned.apk',build/'res.zip')
@@ -64,4 +64,9 @@ def assemble(build):
     (outputs/'ByteQuest-Android.sha256').write_text(sha+'  '+name+'\n',encoding='ascii')
     print(name,apk.stat().st_size,sha)
 if __name__=='__main__':
+    tools=Path(os.environ['ANDROID_BUILD_TOOLS'])
+    android=Path(os.environ['ANDROID_JAR'])
+    key=Path(os.environ['BYTEQUEST_STORE'])
+    if not key.is_file() or not os.environ.get('BYTEQUEST_PASSWORD'):
+        raise ValueError("Set BYTEQUEST_STORE and BYTEQUEST_PASSWORD outside the source tree")
     with tempfile.TemporaryDirectory(prefix='bytequest-apk-') as d:assemble(Path(d))

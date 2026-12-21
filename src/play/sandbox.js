@@ -1,3 +1,4 @@
+import {trophy} from "./trophy";
 import {executeLesson} from "../../runner";
 import {courseLanguage} from "./language";
 const python=[
@@ -65,6 +66,11 @@ export function sandbox(open,course){
     current=lang;
     buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===lang));
     cancel=lang===modes[2]?banner(host,drafts.get(lang)):fireworks(host,lang,drafts.get(lang));
+    const download=document.createElement("button");
+    download.textContent="I made this! · Save Trophy PNG";
+    download.id="trophy134";
+    download.onclick=()=>trophy(host.querySelector("iframe")?.dataset.message||host.querySelector("h2").textContent,lang+" · Sunrise Bay",host.querySelector("canvas"));
+    host.append(download);
   }
   document.getElementById("modal").addEventListener("close",()=>cancel?.(),{once:true});
   buttons.forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
@@ -91,6 +97,7 @@ h1 {
       if(!/^(H[1-6]|DIV|P|SPAN|B|STRONG|EM|I|BR|SMALL|STYLE|MARK|U|SECTION|ARTICLE|HEADER|FOOTER|MAIN)$/.test(el.tagName))el.remove();
       else for(const attr of [...el.attributes])if(!["class","id","style"].includes(attr.name))el.removeAttribute(attr.name);
     }
+    frame.dataset.message=[...template.content.children].filter(el=>el.tagName!=="STYLE").map(el=>el.textContent.trim()).join(" ").slice(0,56);
     frame.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{background:#0a1634;color:cyan;display:grid;place-items:center;min-height:90vh;margin:0;text-align:center;font:22px system-ui;overflow-wrap:anywhere}</style>`+template.innerHTML;
   };
   editor.oninput();

@@ -8,6 +8,13 @@
 4. The three-stage runner tracks a bit mask per lesson. The workshop runner handles variable-length plans, visual labs have their own controls and Arcade owns movement. All share a profile. `src/play/tools.js` supplies Snap Blocks, bug dares and, for Python and JavaScript, X-Ray in both code editors. `src/play/stage.js` mounts one harbour prop or boss and leaves visual labs to their own previews. `runner.js` executes submitted programs and `trace-worker.js` runs X-Ray in isolation.
 5. `src/adventure/rewards.js` connects first clears to the state rules, concept cards, chapter recap, sandbox and exports. `src/feedback/celebrate.js` compares successive totals for combos and HUD animation. Opening a save establishes the baseline. Session combos never multiply XP.
 
+## Release 13.4 entry points
+
+- `course-index.cjs` builds main, total and core counts, project keys and first-chapter summaries using the audit compiler. The game combines these with the stable course IDs, names, icons, colours and descriptions. `course-search.js` assigns the shelves and families. Accessing lesson data runs the course-specific parts of `depth.js` and `src/lessons/curriculum.js` once. Search, legacy migrations, the notebook and exports may request multiple courses.
+- `src/adventure/routes.js` parses first-visit hashes. `arrival.js` waits for the active explorer, then loads the standalone payload or hosted game script. `src/lessons/academy.js` resolves the route and `navigation.js` maintains the active tab and recent destinations.
+- `src/play/keyboard.js` obtains the current document through the CodeMirror controller in `editor.js`. `comments.js`, `split.js` and `trophy.js` own line edits, pane resizing and PNG rendering. `src/feedback/haptics.js` selects the WebView port or browser vibration.
+- `build-web.cjs` emits hosted assets. `lab-assets.js` joins ordered bytes before JSON decoding. `src/web/` contains the cache worker, restart prompt and sandbox frame bootstrap. Android uses `android/build.py` for APK staging and `android/gradle/prepare.py` for Play staging.
+
 ## Where changes belong
 
 | Folder | Responsibility |
@@ -38,6 +45,7 @@
 Keep `bytequest.save.v1`. The profile envelope contains Arcade progress, `academy` (stage marks and drafts) and `voyage` (activity wins, notes, deployed work, drafts, learning and rewards). Names such as `recent26_`, `story10` and `project11` are durable storage identifiers. Avoid changing them when renaming a module or label.
 
 - `src/state/profiles.js` takes a storage adapter. The browser directory `bytequest.explorers.v1` keeps names, colours and the active ID. The home explorer owns the original key unchanged. Other slots append a random ID. Switching flushes drafts and reloads the selected slot. Export, import and reset apply to the current explorer. The Unreal bridge continues to own its native save.
+- `src/state/storage.js` imports each opened explorer into the `profiles` store of the `ByteQuest` database. Saves up to 4,096 characters keep a synchronous mirror. Larger saves leave a marker after commit. Blur, hide and page exit checkpoint pending writes. When IndexedDB is unavailable a local JSON save still works. A marker without readable database content blocks writes to protect the original. Browser persistence is a best-effort request.
 - `profile.js` validates the envelope and protects unreadable data. `transfer.js` checks imported JSON and Unreal saves. `save-queue.js` coalesces draft writes and flushes on page exit.
 - `progress.js` validates the voyage. `migrations.js` converts earlier wallet balances, addresses, notebook entries and draft names on load. Fresh profiles and converted profiles skip the historical course conversion. The editor writes the same `lesson:revision:index` identity used by review. Use the authored task index even when a linked exercise is hidden. Change the revision when a task changes meaning. See `lesson-keys.js` and `tests/learning.test.cjs`.
 - `learning.js` records attempts and review dates separately from XP. `rewards.js` owns daily and weekly goals, XP rules and badges. `collection.js` owns Sparks purchases, ranks, equipment and chests. Only the first clear pays. Persist cosmetic IDs in a stable order.

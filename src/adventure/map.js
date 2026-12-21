@@ -1,3 +1,4 @@
+import {trophy} from "../play/trophy";
 import {projectKey,projectFor,gates} from '../../project-briefs'
 import {dayNumber} from '../state/rewards'
 import {trailPages,isBoss} from "./trail";
@@ -64,6 +65,12 @@ export function adventure({state,v,games,library,mount,show,home,open,xp,reviews
       });
     }
     open(`<h2>${projects?"🏆 My Creations":"📖 Field Notebook"}</h2>${list.length?"":projects?"Finish a mini-project to put a playable build here.":"Clear a lesson to collect its first card."}<div class="book">${list.reverse().map(({c,t},i)=>`<button data-card="${i}"><strong>${projects?"▶":"💡"} ${esc(t.title)}</strong><small>${esc(projects?"Play · "+c.name:concept(t,c))}</small></button>`).join("")}</div>`);
+    if(projects)document.querySelectorAll("[data-card]").forEach(b=>{
+      const {c,t}=list[b.dataset.card],download=document.createElement("button");
+      download.textContent="Save Trophy PNG";
+      download.onclick=()=>trophy(t.title,c.name+" · Sunrise Bay");
+      b.after(download);
+    });
     document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{
       const {c,t,n}=list[b.dataset.card];
       if(n!==undefined)return build(c.ci,n,true);

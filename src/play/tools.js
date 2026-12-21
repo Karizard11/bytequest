@@ -62,7 +62,7 @@ export function spotlight(ed,answer,fill=false){
 // Both editors use the same controls. Changes go through CodeMirror, including
 // undo, normal draft saving, and cancellation of a pending run.
 export function toys({ed,host,lang,answer,replace,play,early,reduce,spec}){
-  if(!early||!lang||lang==="Text"||!answer)return;
+  if(!early||!lang||lang==="Text"||typeof answer!=="string"||!answer.trim())return;
   const traced=["Python","JavaScript"].includes(lang);
   const tools=document.createElement("section");
   tools.className="toys";
@@ -70,6 +70,7 @@ export function toys({ed,host,lang,answer,replace,play,early,reduce,spec}){
   tools.innerHTML=`<div class="playRow"><button class="snap">Snap blocks</button>${traced?'<button class="xray">X-Ray Mode</button>':""}<button class="breakIt">Break it on purpose</button></div><div class="pieces"></div><div class="values" role="status"></div>`;
   const pieces=tools.querySelector(".pieces"),snap=tools.querySelector(".snap"),values=tools.querySelector(".values");
   let prior=null,run=0;
+  snap.hidden=fragments(answer).length>32;
   snap.onclick=()=>{
     if(prior!==null){
       if(!ed.state.doc.length)replace(prior);

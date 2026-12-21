@@ -24,14 +24,14 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
     const cards=startHere.map((id,i)=>{
       const c=library.find(item=>item.id===id), n=counts.get(c);
       return `<button class="course coreStop" data-course="${c.ci}" style="--accent:${c.color}">
-        <span class="courseTier">Core · ${i+1}</span>
-        <span class="courseTitle">${esc(c.name)}${icon("arrow-right")}</span>
-        <span class="desc">${esc(c.units[0].title)}</span>
+        <span class="courseTier">Flagship · ${i+1}</span>
+        <span class="courseTitle">${esc(c.id==="cs0"?"Visual CS Foundations · "+c.name:c.name)}${icon("arrow-right")}</span>
+        <span class="desc">${esc(c.first?.title??c.units[0].title)}</span>
         <span class="courseFoot">${n} / ${c.mainCount} lessons <b>${n===c.mainCount?"Complete":n?"Continue":"Start"}</b></span>
         <span class="meter"><i style="width:${100*n/c.mainCount}%"></i></span></button>`;
     });
-    return `<section class="courseGroup starterShelf"><h3>Start here if you’re brand new</h3>
-      <p>Explore how computers work or start coding in Python. Allow about 30–60 minutes for a first chapter. You can stop after any lesson.</p>
+    return `<section class="courseGroup starterShelf"><h3>Flagship tracks · Zero to Hero</h3>
+      <p>New to code? Start with Python or explore Visual CS Foundations. Each track builds toward real projects.</p>
       <div class="shelf">${cards.join("")}</div></section>`;
   }
   function card(course, compact=false) {
@@ -61,9 +61,9 @@ export function courseBrowser({ school, prefs, counts, recent, icon, esc, show, 
     const shown = view.filter(([, list]) => list.length);
     // A beginner sees the core shelf and the language shelf first. The other
     // subjects stay one click away so the first visit is not a wall of cards.
-    const tucked = !filter && !q ? shown.slice(1) : [];
+    const tucked = !filter && !q ? shown.slice(2) : [];
     const hiddenCount = tucked.reduce((n, [, list]) => n + list.length, 0);
-    const groups = (tucked.length ? shown.slice(0, 1) : shown).map(shelfHtml).join("") +
+    const groups = (tucked.length ? shown.slice(0, 2) : shown).map(shelfHtml).join("") +
       (tucked.length
         ? `<details class="moreCourses" ${prefs.moreCourses ? "open" : ""}><summary>${icon("chevron-down")}<span>Show ${hiddenCount} more subjects<small>Data, web, computer science, AI, hardware, DevOps and more</small></span></summary>${tucked.map(shelfHtml).join("")}</details>`
         : "");

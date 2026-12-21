@@ -4,8 +4,13 @@ export function melody(name,combo=0) {
 }
 export function synth(enabled){
   let audio, timer, step=0;
+  let paused=false;
+  const pause=()=>{paused=true;audio?.suspend().catch(()=>{})};
+  const resume=()=>{paused=false;if(enabled())audio?.resume().catch(()=>{})};
+  globalThis.addEventListener?.("questPause",pause);
+  globalThis.addEventListener?.("questResume",resume);
   function tone(freq,duration=.12,delay=0,type="sine",volume=.04){
-    if(!enabled()||document.hidden)return;
+    if(paused||!enabled()||document.hidden)return;
     try {
       audio??=new AudioContext();
       if(audio.state==="suspended")audio.resume().catch(()=>{});
@@ -30,5 +35,5 @@ export function synth(enabled){
     clearInterval(timer);
     if(on&&enabled()&&!document.hidden)timer=setInterval(()=>tone([330,494,587,659,494,440,392,294][step++%8],.54,0,"sine",.018),670);
   }
-  return {tone,effect,ambient,dispose(){ambient(false);audio?.close()}};
+  return {tone,effect,ambient,dispose(){globalThis.removeEventListener?.("questPause",pause);globalThis.removeEventListener?.("questResume",resume);ambient(false);audio?.close()}};
 }

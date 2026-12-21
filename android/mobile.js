@@ -18,6 +18,7 @@
   };
 
   let port, sending = false;
+  window.questHaptic=kind=>port?.postMessage("haptic:"+kind);
   window.addEventListener("message", event => {
     if (event.data === "bytequest-export" && event.ports.length === 1 && !port && !event.source) {
       port = event.ports[0];

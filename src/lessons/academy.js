@@ -1,3 +1,4 @@
+import {haptic} from "../feedback/haptics";
 import {logEvent} from "../../playtest-log"
 import {showPrize} from '../feedback/prize'
 import {activeCourse,isBoss} from '../adventure/trail'
@@ -30,6 +31,9 @@ import {programText,extension} from '../../island-languages'
 import {visualResult} from '../../visual-result'
 import {lessonCoach,feedbackCoach,lessonFocus} from './coach'
 import {choices as createChoices} from '../../choices'
+import {split} from '../play/split'
+import {route} from '../adventure/routes'
+import {sandbox} from '../play/sandbox'
 import {navigation} from '../adventure/navigation'
 import {energyIndex} from '../../energy'
 import {createVoyage} from '../../world'
@@ -202,10 +206,12 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,icon,fmt
   $('courses').classList.add('on')
   $('bubble').hidden=true
   school.innerHTML=html
+  split(school)
   redraw()
  }
  function classic(which){
   clear();active=false;state.page='arcade'
+  split($('arcade'))
   $('arcade').hidden=false;school.hidden=true
   $('courses').classList.remove('on')
   $('map').innerHTML=icon('gamepad-2')+'Arcade';$('map').ariaLabel='Arcade'
@@ -541,7 +547,7 @@ function decision(course,n=0){
   ed=editor(l.lang,original,onEdit,()=>run(),code,location,lessonFocus)
   const row=library[c.ci].lessons[pos]
   play=stage(school.querySelector('.studyLeft'),v,row,[{l},{l,spec:l.practice,answer:l.trial},{l,spec:l.test,answer:l.answer}],step,isBoss(library[c.ci],row),tone)
-  toys({ed,host:code,lang:l.lang,answer:step===1?l.trial:step===2?l.answer:l.example,play,replace,early:pos<30,reduce:save.reduce,spec:step?spec:null})
+  toys({ed,host:code,lang:l.lang,answer:step===1?l.trial:step===2?l.answer:l.example,play,replace,early:pos<80,reduce:save.reduce,spec:step?spec:null})
   if(!step)teacher=lessonCoach({course:c,index,ed,fmt,icon,gridHTML,play})
   $('restore').onclick=()=>{replace(initial());focusCode(initial());if(!step)$('predict').hidden=false}
   $('execute').onclick=()=>run()
@@ -666,6 +672,7 @@ function explainExample(stop=0){
   return (step===1?l.practice:l.test).hint||l.read.split(/(?<!\|)\|(?!\|)/)[1].replaceAll('~','')
  }
  async function run(guess){
+    haptic("run");
   if(busy||$('modal').open)return
   logEvent('run',stages[step])
   job?.cancel()
@@ -773,11 +780,28 @@ function explainExample(stop=0){
   $('courses').onclick=home
   $('courses').ariaLabel='Library · All '+library.length+' courses'
   document.addEventListener('keydown',e=>{if(active&&ed&&!$('modal').open&&!e.defaultPrevented&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}})
+  function follow(){
+   const target=route(window.location.hash)
+   if(!target)return false
+   const {mode,id,position}=target,c=library.find(x=>x.id===id)
+   if($('modal').open)$('modal').close()
+   if(mode==='play'&&c&&position<(c.total??c.lessons.length))showLesson(c.ci,position)
+   else if(mode==='trail'&&c)trail(c)
+   else if(mode==='blitz'){trail();games.menu();history.replaceState(history.state,'','#blitz')}
+   else if(mode==='arcade')classic()
+   else if(mode==='library')home()
+   else if(mode==='projects'||mode==='island')voyage.show(mode==='projects'?'studio':'bay')
+   else trail()
+   return true
+  }
+  window.addEventListener('hashchange',follow)
+  $('scratch134').onclick=()=>sandbox(open,library[v.notes.active26-1]||library[0])
+  if(follow())return
   if(starter)activeCourse(v,library,starter)
   if(destination==='courses')return home()
   if(!state.page||state.page==='adventure'){
    trail()
-   if(destination && !['brand11','adventure'].includes(destination))$(destination)?.click()
+   if(destination && !['brand11','adventure','adventure134'].includes(destination))$(destination)?.click()
   }
   else if(state.page==='world')voyage.show(v.view)
   else if(state.page==='project11')buildRoom(v.notes.projectCourse,v.notes.projectStage)

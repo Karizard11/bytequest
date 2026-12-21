@@ -34,3 +34,9 @@ Thumbs.db
 
 # Local Python browser checks
 .venv/
+
+android/gradle/.gradle/
+android/gradle/local.properties
+android/gradle/**/build/
+android/gradle/app/generated/
+android/gradle/*/src/main/assets/

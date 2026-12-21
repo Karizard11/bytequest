@@ -1,3 +1,4 @@
+import {framePage} from "./src/web/frame.cjs";
 import {cssLab} from "./css-lab";
 import { scriptsJob } from "./script-runner";
 import { scienceJob } from "./science/controller";
@@ -77,12 +78,12 @@ export function executeLesson(host, lesson, code, spec) {
       }
       frame.sandbox = "allow-scripts";
       window.addEventListener("message", receive);
-      frame.srcdoc =
+      frame.srcdoc = framePage(
         "<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"+(spec?.browserLab?.module?" blob:":"")+"; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'\"><style>body{font:16px/1.45 system-ui;margin:16px;color:#15213a;background:#fff}h1,h2,h3,p{margin:0 0 10px}button,input{font:inherit;padding:5px 10px;margin:3px;border:1px solid #a4abc8;border-radius:5px}button{background:#e9edff;cursor:pointer}button:hover{background:#ccd5ff}td,th{padding:5px;border:1px solid #ddd}span{background:#e6edff} .box{background:#eff3fb}</style><body><script>window.PAYLOAD=" +
         data +
         ";\n" +
         ((lang === "React" ? PACK.jsx + ";" : "") + (spec?.studioFrame?.engine==="plotly"?PACK.plotly+";\n":"") + (spec?.studioFrame?PACK.studioFrame+";":"") + PACK.frame).replace(/<\/script/gi, "<\\/script") +
-        "<\/script>";
+        "<\/script>");
       host.append(frame);
       void frame.offsetWidth;
     } else {

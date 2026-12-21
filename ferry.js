@@ -337,7 +337,7 @@ function start(i) {
   });
   ready();
   if (!firstGuess) predict();
-  if (innerWidth > 820) ed.focus();
+  if (innerWidth > 820 && window === window.top) ed.focus();
   window.scrollTo(0, 0);
 }
 function trace() {

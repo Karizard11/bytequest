@@ -3,6 +3,13 @@ const fields='.cm-content[contenteditable="true"], #line, #pattern, #own11, #sou
 const helpers={Python:"print()",Lua:"print()",JavaScript:"console.log()","Node.js":"console.log()",TypeScript:"console.log()",React:"console.log()",
   "C#":"Console.WriteLine()",Java:"System.out.println()","C++":"std::cout << ",Go:"fmt.Println()",Rust:"println!()",
   Ruby:"puts ",PHP:"echo ",SQL:"SELECT ",HTML:"<p></p>",CSS:"color: ",Shell:"echo ",Git:"git "}
+export function identifiers(source){
+  const names=new Set()
+  const code=source.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|(?:#|\/\/).*$/gm," ")
+  const pattern=/(?:^|[;{(]\s*)\s*(?:(?:async\s+)?(?:def|function)\s+([a-zA-Z_$][\w$]*)\s*\(|(?:(?:let|const|var|int|float|double|long|string|String|bool|boolean|auto)\s+)?([a-zA-Z_$][\w$]*)\s*=(?!=|>))/gm
+  for(const hit of code.matchAll(pattern))names.add(hit[1]||hit[2])
+  return [...names].slice(-4)
+}
 export function typingAttributes(on){
   return {autocapitalize:on?"off":"sentences",autocorrect:on?"off":"on",autocomplete:"off",spellcheck:"false","data-gramm":"false","data-code-keyboard":on?"on":"off"}
 }
@@ -31,18 +38,32 @@ export function installKeyboard(enabled=true){
     enabled=e.detail
     document.querySelectorAll(fields).forEach(configure)
   })
+  function chips(){
+    const names=identifiers(controller(field)?.text()??field.value??"")
+    if(keys.dataset.names===names.join(" "))return
+    keys.dataset.names=names.join(" ")
+    keys.querySelectorAll(".nameKey").forEach(b=>b.remove())
+    for(const name of names.reverse()){
+      const b=document.createElement("button")
+      b.type="button";b.className="nameKey";b.textContent=name
+      b.onmousedown=e=>e.preventDefault()
+      b.onclick=()=>edit(name,true)
+      keys.prepend(b)
+    }
+  }
   function reveal(){
     if(!field)return
     cancelAnimationFrame(frame)
     frame=requestAnimationFrame(()=>{
       if(!field)return
       if(!field.isConnected)return hide()
+      chips()
       const top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight)
       keys.style.bottom=Math.max(0,innerHeight-bottom)+"px"
       const rect=controller(field)?.cursor()||field.getBoundingClientRect()
       const dialog=field.closest("dialog")
       const upper=dialog?dialog.getBoundingClientRect().top+12:
-        Math.max(top,document.querySelector(".reactive.dock")?.getBoundingClientRect().bottom||0)+12
+        Math.max(top,document.querySelector('.reactive.dock')?.getBoundingClientRect().bottom||0,innerHeight>innerWidth?document.querySelector('#arcade:not([hidden])[data-panel="1"] #scene')?.getBoundingClientRect().bottom||0:0)+12
       const lower=bottom-keys.offsetHeight-16
       const scroller=dialog||window
       if(rect.bottom>lower)scroller.scrollBy(0,rect.bottom-lower)
@@ -62,8 +83,14 @@ export function installKeyboard(enabled=true){
     }
     return null
   }
-  function edit(symbol){
+  function edit(symbol,identifier=false){
     if(!field?.isConnected)return hide()
+    if(identifier){
+      const cm=controller(field)
+      if(cm)cm.insertText(symbol)
+      else {field.setRangeText(symbol,field.selectionStart,field.selectionEnd,"end");field.dispatchEvent(new Event("input",{bubbles:true}))}
+      return reveal()
+    }
     if(symbol==="Done"){field.blur();hide();return}
     if(symbol==="▶ Run"){
       const target=runTarget()
@@ -103,6 +130,7 @@ export function installKeyboard(enabled=true){
     if(dialog)dialog.append(keys)
     const helper=helpers[controller(node)?.lang||node.dataset.language]
     const runnable=runTarget()?"▶ Run":""
+    delete keys.dataset.names
     keys.replaceChildren()
     for(const symbol of ["Indent",helper,"(",")",":","=",'"',"'", "[","]","{","}",";","<",">","+","-","/","_","Undo",runnable,"Done"].filter(Boolean)){
       const button=document.createElement("button")

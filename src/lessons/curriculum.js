@@ -104,9 +104,9 @@ function objective(c,r,u,plan){
 // Compile one index for search, saves, the phone chapter chooser and the audit.
 // The initial 100 positions stay stable. Only the optional material and the
 // sign-off move. Positions are transport addresses, progress lives on keys.
-export function organise(library,plan){
+export function organise(library,plan,targets=library){
  const byId=new Map(library.map(c=>[c.id,c]))
- for(const c of library){
+ for(const c of targets){
   if(c.kit){c.mainCount=c.lessons.length;installSeries(c);continue}
   const design=plans.get(c.id)
   c.design=design
@@ -157,7 +157,7 @@ export function organise(library,plan){
  }
  // Share one context per course. Only build the prerequisite graph and
  // teaching copy when a player, search or an audit requests them.
- for(const c of library){
+ for(const c of targets){
   const context={library,plan,c,starts:[]}
   for(const r of c.lessons){
    if(/^[a-z]/.test(r.title)&&!/^[\w.]+\(|^(?:git|npm|cd|ls|echo|grep|cat|pwd|mkdir|cp|rm|for|if|while|const|let|def)\b/.test(r.title))

@@ -57,9 +57,9 @@ function shared(source,r,plan){
 }
 // Existing lesson positions never move. Shared placements have unique route
 // identifiers and point back to the original progress or practicum record.
-export function addDepth(library,plan){
+export function addDepth(library,plan,targets=library,core=c=>c.lessons.slice(0,c.coreCount)){
  const byId=new Map(library.map(c=>[c.id,c]))
- for(const c of library){
+ for(const c of targets){
   c.originalCount=c.lessons.length
   if(c.kit)continue
   function append(title,items,kind,from){
@@ -90,7 +90,7 @@ export function addDepth(library,plan){
   for(const spec of route.filter(s=>!packs[s])){
    const source=byId.get(spec.startsWith('#')?'studio'+spec.slice(1):spec.slice(1))
    if(!source||source===c)throw Error('Invalid course link '+spec+' in '+c.id)
-   const chosen=source.lessons.slice(0,source.coreCount).filter(r=>select(source,r))
+   const chosen=core(source).filter(r=>select(source,r))
    for(let j=0;j<10;j+=source.kit?10:5){
     const block=chosen.filter(r=>r.j>=j&&r.j<j+(source.kit?10:5))
     const label=source.kit?' · Case study':j?' · Integration':' · Foundations'

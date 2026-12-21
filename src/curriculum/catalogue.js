@@ -19,21 +19,20 @@ import {improveReview} from '../../workshop-review'
 import {opening} from '../../opening-workshops'
 import {beginnerPlan,syntaxCheck,conceptGuide} from '../../teaching'
 import {application,crewPlan} from '../../application'
-import {aiCourses,aiPlan} from './ai-courses'
+import {aiCourses,aiPlan,aiRows} from './ai-courses'
 import {cases} from './chapter-cases'
 import raw from '../../courses26.json'
 import kits from '../../kits.json'
 import {courses} from '../../catalog'
 
 // Stable anchor indices keep all existing drafts, missions, links and island rewards intact.
+// The builder supplies counts and mini-project keys from the same compiler
+// used by the audits. Node tools without an index compile the full catalogue.
+const index=typeof QUEST_INDEX==="undefined"?null:QUEST_INDEX
+export const projectKeys=new Set(index?.projects)
 export const library=raw.map(({i,id,name,goal,prior,units})=>{
  const base=courses[i],kit=kits[i-55]
- const lessons=units.flatMap((unit,j)=>unit.items.map(([title,kind,old,info],k)=>({
-  foundation:id==='py'?foundation(j*10+k+1):id==='js'?javascriptFoundation(j*10+k+1):id==='html'?htmlFoundation(j*10+k+1):id==='css'?cssFoundation(j*10+k+1):id==='sql'?sqlFoundation(j*10+k+1):undefined,
-  title:(id==='cs'&&beaconTitle(j*10+k+1))||title,kind,old,info,group:unit.title,j,k,p:j*10+k,
-  key:kind==='Existing'?base.lessons[old].key:kind==='Studio anchor'?'r'+(i-55)+'_'+j:'learn26_'+i+'_'+(j*10+k)
- })))
- return {...(base||{ci:i,id,name,prior,desc:kit?goal:'Offline operations lab · '+goal,project:units[9].title,icon:kit?'hammer':'terminal',color:kit?'#ffbd80':'#63e6db'}),lessons,units,kit,base}
+ return {...(base||{ci:i,id,name,prior,desc:kit?goal:'Offline operations lab · '+goal,project:units[9].title,icon:kit?'hammer':'terminal',color:kit?'#ffbd80':'#63e6db'}),units:units.slice(),kit,base}
 })
 // These projects use a function from their first coding exercise.
 for (const course of library) {
@@ -46,7 +45,18 @@ for (const course of library) {
 library.push(...aiCourses)
 // Preserve original positional routes. Optional branches use independent keys
 // so completed work never moves when a language gets another studio.
-for(const c of library){
+function core(c,full){
+ const {id,ci:i,base}=c
+ if(c.ai)return aiRows(c)
+ const lessons=raw[i].units.flatMap((unit,j)=>unit.items.map(([title,kind,old,info],k)=>({
+  foundation:!full?undefined:id==='py'?foundation(j*10+k+1):id==='js'?javascriptFoundation(j*10+k+1):id==='html'?htmlFoundation(j*10+k+1):id==='css'?cssFoundation(j*10+k+1):id==='sql'?sqlFoundation(j*10+k+1):undefined,
+  title:(id==='cs'&&beaconTitle(j*10+k+1))||title,kind,old,info,group:unit.title,j,k,p:j*10+k,
+  key:kind==='Existing'?base.lessons[old].key:kind==='Studio anchor'?'r'+(i-55)+'_'+j:'learn26_'+i+'_'+(j*10+k)
+ })))
+ return lessons
+}
+function hydrate(c){
+ c.lessons=core(c,true)
  if(!c.ai&&!c.kit){
   for(const row of c.lessons){
    if(!row.foundation && row.kind==='Recall' && row.j===2 && !(c.id==='cs'&&row.p===26))row.title='Carry forward · '+c.units[1].title+' to '+c.units[2].title
@@ -64,8 +74,31 @@ for(const c of library){
  extend(c.name+' in practice',[...studioFor(c.id),...gaugeFor(c.id)],'Specialist')
  const tests=benchUnits(c)
  for(let i=0;i<tests.length;i+=8)extend('Find the failing test · '+(i/8+1),tests.slice(i,i+8),'Test lab')
+
+ addDepth(library,plan,[c],source=>core(source,false))
+ organise(library,plan,[c])
+ for(const r of c.lessons){
+  if(!r.foundation)continue
+  if(r.foundation.mode==="Mini-project")projectKeys.add(r.creditKey||r.key)
+  for(const t of [r.foundation.forecast,r.foundation.recall]){
+   if(t?.file==="Prediction.txt")t.source=readablePrediction(c.id,t.source)
+  }
+ }
 }
-addDepth(library,plan)
+for(const c of library){
+ if(!index){hydrate(c);continue}
+ const {mainCount,total,coreCount,first}=index.courses[c.ci]
+ Object.assign(c,{mainCount,total,coreCount,first})
+ // Keep the original object identity for saved positions and cross-links.
+ const fields=['lessons','design','extensionStart','originalCount','units']
+ const units=c.units
+ function load(){
+  for(const key of fields)delete c[key]
+  c.units=units
+  hydrate(c)
+ }
+ for(const key of fields)Object.defineProperty(c,key,{enumerable:true,configurable:true,get(){load();return c[key]}})
+}
 export const academyPaths=library.filter(c=>!c.kit)
 export const originalPos=(ci,old)=>library[ci].lessons.findIndex(r=>(r.kind==='Existing'||r.browserAnchor)&&r.old===old)
 export const cleared=(s,v,r)=>{
@@ -80,6 +113,7 @@ export const cleared=(s,v,r)=>{
  return !!v.wins[r.key]
 }
 export function earned(s,v,c){
+ if(!Object.keys(v.wins).length&&!Object.keys(s.marks).length)return 0
  let count=0
  for(let p=0;p<c.mainCount;p++)if(cleared(s,v,c.lessons[p]))count++
  return count
@@ -414,17 +448,6 @@ function lessonPlan(ci,p){
  return {lead,example,meaning,focus,mode,tasks,revision:kind==='Recall'&&c.base?'recall11':''}
 }
 
-organise(library,plan)
 // Keep the relay and capstone generators scoped to long-form courses.
 export const catalogue=[...library,...visualCourses]
 export const learnPaths=catalogue.filter(c=>!c.kit)
-export const projectKeys=new Set()
-// Prepare the stored forecasts once, including the prior chapter questions.
-// Keep the same task object for the lesson, mixed review and resumption.
-for (const c of library) for (const r of c.lessons) {
- if (!r.foundation) continue
- if(r.foundation.mode==="Mini-project")projectKeys.add(r.creditKey||r.key)
- for (const t of [r.foundation.forecast,r.foundation.recall]) {
-  if (t?.file==="Prediction.txt") t.source=readablePrediction(c.id,t.source)
- }
-}

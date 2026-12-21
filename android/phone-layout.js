@@ -29,7 +29,7 @@
     return menu;
   }
   // No listener on every card. The game can still filter, rebuild and activate them.
-  let openShelf = "";
+  let openShelf = "Flagship tracks · Zero to Hero";
   function courses(library) {
     const groups = all(".courseGroup", library);
     const filtered = one('#searchLessons').value.trim() ||
@@ -289,7 +289,7 @@
       const target=[task,code,output()][index]||code;
       if (document.activeElement?.matches(".cm-content"))document.activeElement.blur();
       if(index===0 && container)scrollTo({top:0,behavior:"instant"});
-      else if (lesson && index===1) scrollTo({top:0,behavior:"instant"});
+      else if ((lesson||arcade) && index===1) scrollTo({top:0,behavior:"instant"});
       else jump(target);
       if(index===2 && target) {
         target.classList.add("pFlash");

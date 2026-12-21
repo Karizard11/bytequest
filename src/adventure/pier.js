@@ -1,3 +1,4 @@
+import {route} from "./routes";
 import {logEvent} from "../../playtest-log"
 import {ferry} from "./props";
 import {portrait} from "./byte";
@@ -59,14 +60,19 @@ export function landing(launch,enabled=true){
   });
   pier.querySelectorAll("[data-starter]").forEach((b,i)=>b.onclick=()=>choose(starters[i]));
   choose(starters[0]);
+  function onRoute(){
+    if(route(window.location.hash))leave()
+  }
+  window.addEventListener("hashchange",onRoute);
   function leave(id){
-    $("global11").removeEventListener("click",header,true);
+    window.removeEventListener("hashchange",onRoute);
+    document.removeEventListener("click",header,true);
     note.textContent="Dropping anchor…";
     sound.dispose();
     launch(id,track.id);
   }
-  function header(e){const b=e.target.closest("button");if(b){e.stopPropagation();leave(b.id)}}
-  $("global11").addEventListener("click",header,true);
+  function header(e){const b=e.target.closest("#global11 button,.pDock button");if(b){e.stopPropagation();leave(b.id)}}
+  document.addEventListener("click",header,true);
   $("skip").onclick=()=>leave("courses");
   $("depart").onclick=()=>leave("adventure");
 }

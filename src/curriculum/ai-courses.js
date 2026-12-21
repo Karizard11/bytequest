@@ -9,7 +9,11 @@ const verb=['Write a verified notice','Draft a prompt','Design a kiosk','Impleme
 const fileLab=['Review a public update','Test the brief','Check the prototype','','','','','','Check a skill package']
 const labs=topics.map((c,id)=>({
  ...c,prior:programs[id]?c.prior.replace(/[.]$/,"")+". The code exercises use Python functions. See Python lesson 45 for return values.":c.prior,ci:100+id,ai:true,icon:icons[id],color:['#79edcf','#98baff','#ffbe86','#c4a0ff','#77dfff'][id%5],
- lessons:c.units.flatMap(({title,facts},j)=>{
+ units:c.units.slice()
+}))
+export function aiRows(course){
+ const id=course.ci-100,c=topics[id]
+ return c.units.flatMap(({title,facts},j)=>{
   const code=programs[id]?.[j]
   return [...facts.map(f=>f[0]+' · '+title),'Make the call · '+title,labNames[id]+' · '+title,
    'Match the evidence · '+title,'Recall · '+(j?c.units[j-1].title:'Your first decision')+' → '+title,
@@ -18,7 +22,7 @@ const labs=topics.map((c,id)=>({
    title:name,kind:['Explore','Predict','Apply','Case','Lab','Compare','Recall',code?'Debug':'Review',code?'Python':'Create',j===9?'Capstone':'Checkpoint'][k],group:title,j,k,p:j*10+k,key:'ai27_'+id+'_'+(j*10+k)
   }))
  })
-}))
+}
 export const aiCourses=labs
 export function aiPlan(c,p,question){
  const id=c.ci-100,{j,k}=c.lessons[p],unit=c.units[j],{facts,good,bad,why}=unit,prev=c.units[j?j-1:0]

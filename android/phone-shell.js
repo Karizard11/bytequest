@@ -19,7 +19,7 @@
   const jumps = one("#jumps11");
   const dock = make("nav", "pDock");
   dock.setAttribute("aria-label", "Game areas");
-  dock.append(one("#town"),one("#courses"),one("#studio"),one("#map"));
+  dock.append(one("#adventure134"),one("#town"),one("#map"),one("#courses"),one("#studio"));
   one("#global11 nav").setAttribute("aria-label", "Game controls");
   const sheet = make("dialog","pSheet");
   const title = make("h2","");
@@ -52,7 +52,7 @@
   sheet.addEventListener("click",event=>{
     if(event.target===sheet && event.clientY<sheet.getBoundingClientRect().top) sheet.close();
   });
-  const menu = action("Menu",()=>showSheet("Go to", [...dock.children]),"pNavMenu");
+  const menu = action("Menu",()=>showSheet("Go to", [...dock.children,one("#scratch134")]),"pNavMenu");
   menu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Menu';
   menu.setAttribute("aria-haspopup","dialog");
   jumps.after(menu);

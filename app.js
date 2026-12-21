@@ -3,6 +3,7 @@ import {visibleFrames} from "./src/feedback/frames";
 import {schoolXP} from "./src/state/progress";
 import {synth} from './src/feedback/audio'
 import {installSources} from './lab-assets'
+import {configureHaptics,haptic} from './src/feedback/haptics'
 import {saveQueue} from './src/state/save-queue'
 import {addTransfer,saveNotice} from './src/state/transfer'
 import {installKeyboard} from "./src/play/keyboard";
@@ -73,11 +74,12 @@ let save = {
 let store;
 if(!native)try{
   store=explorers(localStorage);
+  if(window.questStore?.key!==store.key)store=null;
   document.documentElement.style.setProperty("--avatar",colours[store.current.colour]);
   $("settings").title="Settings · "+store.current.name;
 }catch{/* Keep the directory and all saves intact when storage is unreadable. */}
 const key=store?.key||profileKey;
-const loaded = native ? {} : store ? loadProfile(key, levels.length) :
+const loaded = native ? {} : store ? loadProfile(key, levels.length,window.questStore) :
   {blocked:true,message:"Cannot open explorer profiles. Saving is paused to protect your progress."};
 if (loaded.progress) save = {...save, ...loaded.progress};
 if (loaded.message) saveNotice(save, loaded);
@@ -87,12 +89,16 @@ const writes=saveQueue(writeProfile,() => {
   $("saved").textContent="Saving…";
 });
 const {persist, draft:saveDraft}=writes;
-window.addEventListener("pagehide", writes.flush);
-window.addEventListener("blur", writes.flush);
+function checkpoint(){
+  writes.flush();
+  window.questStore?.checkpoint?.();
+}
+window.addEventListener("pagehide",checkpoint);
+window.addEventListener("blur",checkpoint);
 document.addEventListener("visibilitychange", () => {
-  if(document.hidden) writes.flush();
+  if(document.hidden)checkpoint();
 });
-function writeProfile() {
+async function writeProfile() {
   if(resetPending)return;
   if(loaded.blocked)return window.saved(false);
   try {
@@ -100,7 +106,7 @@ function writeProfile() {
       $("saved").textContent = "Saving…";
       send("save", { state: JSON.stringify(save) });
     } else {
-      localStorage.setItem(key, JSON.stringify(save));
+      await window.questStore.write(JSON.stringify(save));
       warning?.remove();
       window.saved(true);
     }
@@ -451,8 +457,9 @@ function settings() {
       '<label class="setting">Playback speed<select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>' +
       '<label class="setting">Editor font size<select id="size"><option value="">Default</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option></select></label>' +
       '<label class="setting">Code keyboard (disable autocorrect &amp; auto-caps)<input type="checkbox" id="codeKeyboard"></label>' +
+      '<label class="setting">Haptic feedback<input type="checkbox" id="haptics"></label>' +
       '<label class="setting">Reduce motion<input type="checkbox" id="reduce"></label>' +
-      '<h3>Keyboard shortcuts</h3><p>Ctrl or ⌘ + K opens Find. Alt + Left goes back. Ctrl or ⌘ + Enter runs your code. F10 steps through a path. Tab indents. Press Escape then Tab to leave the editor.</p><br><p>Progress and drafts save automatically on this device.</p><details><summary>About ByteQuest</summary><p>PHP and Ruby run locally in temporary WebAssembly workers. Python runs with Skulpt. JavaScript runs in a browser worker. React uses Sucrase and interactive components in Courses, or server rendering in Arcade. Node.js modules and backend requests are simulated. Arcade levels 13–15 use a limited interpreter.</p><details><summary>Artwork · built-in image generator</summary><pre id="artinfo"></pre></details><details><summary>Open-source licenses</summary><pre id="licenses"></pre></details></details>',
+      '<h3>Keyboard shortcuts</h3><p>Ctrl or ⌘ + K opens Find. Alt + Left goes back. Ctrl or ⌘ + Enter runs your code. Ctrl or ⌘ + / toggles comments. F10 steps through a path. Tab indents. Press Escape then Tab to leave the editor.</p><br><p>Progress and drafts save automatically on this device.</p><details><summary>About ByteQuest</summary><p>PHP and Ruby run locally in temporary WebAssembly workers. Python runs with Skulpt. JavaScript runs in a browser worker. React uses Sucrase and interactive components in Courses, or server rendering in Arcade. Node.js modules and backend requests are simulated. Arcade levels 13–15 use a limited interpreter.</p><details><summary>Artwork · built-in image generator</summary><pre id="artinfo"></pre></details><details><summary>Open-source licenses</summary><pre id="licenses"></pre></details></details>',
   );
   if (native) {
     const quit = document.createElement("button");
@@ -465,7 +472,7 @@ function settings() {
     };
     $("content").append(quit);
   }
-  if(store) profilePanel(store,()=>{writes.flush();if(warning?.isConnected||loaded.blocked)throw Error('Back up your save first.')});
+  if(store) profilePanel(store,async()=>{await writes.flush();if(warning?.isConnected||loaded.blocked)throw Error('Back up your save first.')});
   if (store) addTransfer({save,key,levelCount:levels.length,discard:writes.discard});
   addPlaytestPanel($("content"));
   const restart = document.createElement("button");
@@ -481,8 +488,8 @@ function settings() {
       <div class="row"><button id="keep23" class="primary">Cancel</button><button id="confirm23" class="subtle">${native?'Reset and exit':'Reset and restart'}</button></div><p id="resetNote23" role="status"></p>`);
     $("keep23").focus();
     $("keep23").onclick=settings;
-    $("confirm23").onclick=()=>{
-      const state=JSON.stringify({version:profileVersion,fresh:true,idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,codeKeyboard:save.codeKeyboard,size:save.size});
+    $("confirm23").onclick=async()=>{
+      const state=JSON.stringify({version:profileVersion,fresh:true,idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,haptics:save.haptics,codeKeyboard:save.codeKeyboard,size:save.size});
       writes.flush();
       resetPending=true;
       $("keep23").disabled=$("confirm23").disabled=true;
@@ -491,7 +498,7 @@ function settings() {
         send("save",{state});
       }else{
         try{
-          localStorage.setItem(key,state);
+          await window.questStore.write(state);
           writes.discard();
           location.reload();
         }catch{
@@ -505,10 +512,13 @@ function settings() {
   $("content").append(restart);
   $("artinfo").textContent = PACK.art;
   $("licenses").textContent = PACK.credits;
+  $("haptics").checked=save.haptics!==false;
+  $("haptics").onchange=()=>{save.haptics=$("haptics").checked;persist()};
   $("codeKeyboard").checked=save.codeKeyboard !== false;
   $("codeKeyboard").onchange=()=>{
     save.codeKeyboard=$("codeKeyboard").checked;
-    installKeyboard(save.codeKeyboard);
+    configureHaptics(save);
+  installKeyboard(save.codeKeyboard);
     persist();
   };
   for (let k of ["speed", "size", "reduce"]) {
@@ -712,6 +722,7 @@ function nextStep() {
   } else if (!running) run(true);
 }
 async function run(manual = false) {
+  haptic("run");
   if (running) return cancel();
   if (modal.open) return;
   logEvent("run","Arcade");
@@ -929,6 +940,7 @@ window.startQuest = (data, test = false) => {
       console.error("Invalid save " + e);
     }
   }
+  configureHaptics(save);
   installKeyboard(save.codeKeyboard !== false);
   initArt(() => stageFrames?.wake());
   updateSound();
@@ -963,6 +975,8 @@ window.startQuest = (data, test = false) => {
     window.addEventListener("resize", panel);
     new ResizeObserver(panel).observe(scene);
   } else observeStage();
+  const header=$("global11");
+  new ResizeObserver(()=>$("arcade").style.setProperty("--arcadeTop",header.offsetHeight+"px")).observe(header);
   console.log("Quest ready, level " + (idx() + 1) + ", XP " + xp());
   academy=createAcademy({sound,levels,save,persist,saveDraft,send,icon,fmt,files,xp,open,tone,
   leaveArcade(){stop();ed?.destroy();ed=null;if($("scene").classList.contains("big"))expand()},

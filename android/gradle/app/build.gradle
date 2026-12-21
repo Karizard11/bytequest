@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'games.bytequest.academy'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'games.bytequest.academy'
+        minSdk 28
+        targetSdk 36
+        versionCode 130400
+        versionName '13.4.0'
+    }
+    sourceSets.main {
+        manifest.srcFile 'generated/AndroidManifest.xml'
+        java.srcDir 'generated/java'
+        res.srcDir 'generated/res'
+        assets.srcDir 'generated/assets'
+    }
+    assetPacks = [':core', ':science', ':solar', ':ml', ':studio', ':PHP', ':Ruby']
+}
+dependencies { implementation 'com.google.android.play:asset-delivery:2.3.0' }

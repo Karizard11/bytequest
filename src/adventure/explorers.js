@@ -12,14 +12,14 @@ export function profilePanel(store,flush){
     ${list.map(({id,name,colour},i)=>`<div class="playRow" data-index="${i}">${portrait("proud",{paint:colours[colour]})}<strong>${esc(name)}</strong>${id===current.id?"Playing":'<button data-action="switch">Switch</button><button data-action="delete">Delete</button>'}</div>`).join("")}<p role="status"></p>`;
   const select=panel.querySelector("select");
   select.onchange=()=>panel.querySelector('[data-index="'+list.indexOf(current)+'"] .buddy').style.setProperty("--shell",colours[select.value]);
-  panel.onclick=e=>{
+  panel.onclick=async e=>{
     const action=e.target.dataset.action;
     if(!action)return;
     const item=list[e.target.parentElement.dataset.index]||current;
     if(action==="delete"&&!confirm("Permanently delete "+item.name+" and their progress?"))return;
     try{
-      flush();
-      store.change(action,item.id,panel.querySelector("input").value,+select.value);
+      await flush();
+      await store.change(action,item.id,panel.querySelector("input").value,+select.value);
       location.reload();
     }catch(error){panel.querySelector("p").textContent="Couldn’t update explorers. "+error.message}
   };
