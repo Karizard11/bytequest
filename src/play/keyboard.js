@@ -54,9 +54,23 @@ export function installKeyboard(enabled=true){
     if(keys.parentElement!==document.body)document.body.append(keys)
     field=null
   }
+  function runTarget(){
+    const root=field?.closest("dialog[open]")||document
+    for(const id of ["#execute","#run26","#run","#ignite","#fire"]){
+      const b=root.querySelector(id)
+      if(b&&!b.hidden&&!b.disabled&&b.offsetParent!==null)return b
+    }
+    return null
+  }
   function edit(symbol){
     if(!field?.isConnected)return hide()
     if(symbol==="Done"){field.blur();hide();return}
+    if(symbol==="▶ Run"){
+      const target=runTarget()
+      field.blur();hide()
+      target?.click()
+      return
+    }
     const cm=controller(field),text=symbol==="Indent"?"    ":symbol
     if(cm){
       if(symbol==="Undo")cm.undo()
@@ -88,11 +102,13 @@ export function installKeyboard(enabled=true){
     const dialog=node.closest("dialog")
     if(dialog)dialog.append(keys)
     const helper=helpers[controller(node)?.lang||node.dataset.language]
+    const runnable=runTarget()?"▶ Run":""
     keys.replaceChildren()
-    for(const symbol of ["Indent",helper,"(",")",":","=",'"',"'", "[","]","{","}",";","<",">","+","-","/","_","Undo","Done"].filter(Boolean)){
+    for(const symbol of ["Indent",helper,"(",")",":","=",'"',"'", "[","]","{","}",";","<",">","+","-","/","_","Undo",runnable,"Done"].filter(Boolean)){
       const button=document.createElement("button")
       button.type="button"
       button.textContent=symbol
+      if(symbol==="▶ Run")button.className="runKey"
       button.onmousedown=e=>e.preventDefault()
       button.onclick=()=>edit(symbol)
       keys.append(button)

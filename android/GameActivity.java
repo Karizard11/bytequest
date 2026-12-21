@@ -93,14 +93,14 @@ public final class GameActivity extends Activity {
         game.loadUrl(HOME);
     }
 
-    // Only these seven APK assets can be requested. No file:// access or remote fallback.
+    // Only these eight APK assets can be requested. No file:// access or remote fallback.
     private final class LocalContent extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             String url = req.getUrl().toString();
             if (url.startsWith(ORIGIN + "/assets/") && "GET".equals(req.getMethod())) {
                 String path = url.substring((ORIGIN + "/assets/").length());
                 boolean page = path.equals("index.html");
-                if (page || path.matches("labs/(core|science|ml|solar|PHP|Ruby)\\.js")) {
+                if (page || path.matches("labs/(core|science|ml|solar|PHP|Ruby|studio)\\.js")) {
                     try {
                         return new WebResourceResponse(page ? "text/html" : "text/javascript",
                             "UTF-8", getAssets().open(path, android.content.res.AssetManager.ACCESS_STREAMING));

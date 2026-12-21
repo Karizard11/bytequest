@@ -489,3 +489,112 @@ body .pDock :is(#courses,#map,#town,#studio) {font:700 13px/1 Body;min-width:0}
   html:has(#jumps11:not([hidden])):has(.reactive){scroll-padding-top:calc(var(--bar) + 124px)}
 }
 body:has(#phoneKeys:not([hidden]))>#jumps11:not([hidden])+.pNavMenu {display:none!important}
+#phoneKeys .runKey {
+  background:var(--mint);color:#092543;border-color:var(--mint);font-weight:800;
+  position:sticky;right:70px;z-index:2;box-shadow:-6px 0 12px #10172b
+}
+
+/* 19.5:9 tall portrait phones (e.g. 393x852, 412x892): balanced vertical rhythm
+   so Pier, Adventure Trail and Code editor use tall screens cleanly. */
+@media(orientation:portrait) and (min-height:760px) and (max-width:520px){
+  #school .pier {
+    min-height:calc(100dvh - var(--bar) - var(--dock) - 24px);
+    display:flex;flex-direction:column;justify-content:center;
+    margin:0 auto;padding:6px 0 12px
+  }
+  #school .pier .harbour {height:clamp(165px,24dvh,225px)}
+  #school .adventure {margin:8px auto 12px}
+  #school .adventure>.playRow {margin:6px 0;gap:6px}
+  #school .adventure>.playRow:first-child .overline {width:100%;font-size:11px;margin-bottom:2px}
+  #school .adventure>.playRow:first-child .stretch {display:none}
+  #school .adventure>.playRow:first-child button {flex:1;padding:6px 8px;font-size:12px;min-height:38px;justify-content:center}
+  #school .adventure h1 {font-size:28px;margin:0}
+  #school .adventure .switchTrail {flex-direction:row;align-items:center;gap:6px;font-size:12px}
+  #school .adventure .switchTrail select {width:auto;min-width:118px;max-width:170px;padding:6px 10px;min-height:36px}
+  #school .adventure #begin {width:100%;min-height:44px;justify-content:center}
+  #school .adventure .chart {padding:6px 10px 8px}
+  #school .adventure .trail {gap:8px 10px;padding:10px 0}
+  #school .adventure .trail button>b {width:48px;height:48px;font-size:19px}
+  #school .adventure .trail button>span {font-size:12px;padding:3px 6px}
+  #school .workbench #code .cm-scroller,
+  #school .studyGrid .workbench .cm-scroller {
+    min-height:clamp(160px,24dvh,235px);max-height:max(210px,38dvh)
+  }
+}
+
+/* Portrait keyboard-open typing mode on 19.5:9 phones: tuck header chrome so
+   4-6 lines of code stay visible above the keyboard, then pop the stage back
+   the moment the player taps ▶ Run or Done. */
+@media(max-width:600px) and (max-height:560px){
+  body:has(#phoneKeys:not([hidden])) #global11,
+  body:has(#phoneKeys:not([hidden])) #school .lesson .rail,
+  body:has(#phoneKeys:not([hidden])) #school .lab26 .rail,
+  body:has(#phoneKeys:not([hidden])) #school .reactive.dock,
+  body:has(#phoneKeys:not([hidden])) #school .goalPeek,
+  body:has(#phoneKeys:not([hidden])) #school .toys {display:none!important}
+  body:has(#phoneKeys:not([hidden])) #school .workbench #code .cm-scroller,
+  body:has(#phoneKeys:not([hidden])) #school .studyGrid .workbench .cm-scroller {
+    min-height:150px;max-height:calc(100dvh - 135px)
+  }
+}
+
+/* 19.5:9 landscape phones (e.g. 852x393, 892x412): switch from a squished
+   1-column portrait stack into a clean 2-column side-by-side cockpit. */
+@media(min-width:720px) and (orientation:landscape) and (max-height:500px){
+  :root{--dock:46px;--bar:44px}
+  #school .pier {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    column-gap:16px;align-items:center;text-align:left;max-width:none;margin:6px auto
+  }
+  #school .pier .overline,#school .pier h1,#school .pier .harbour {grid-column:1}
+  #school .pier h1 {font-size:26px;margin:2px 0 8px}
+  #school .pier .harbour {height:170px}
+  #school .pier :is(.starters,p,.playRow,#depart,#skip) {grid-column:2;margin:4px 0;justify-content:flex-start}
+  #school .pier .starters {padding:0}
+  #school .pier .starters legend {margin:0 0 4px}
+  #school .pier .starters button {padding:4px 9px;font-size:12px;min-height:30px}
+
+  #school .adventure {margin:4px auto}
+  #school .adventure>.playRow {margin:4px 0;gap:6px;flex-wrap:nowrap}
+  #school .adventure>.playRow:first-child .overline {font-size:11px;white-space:nowrap}
+  #school .adventure>.playRow:first-child button {padding:4px 9px;font-size:12px;min-height:32px;white-space:nowrap}
+  #school .adventure h1 {font-size:24px;margin:0;white-space:nowrap}
+  #school .adventure .switchTrail {display:flex;align-items:center;gap:6px}
+  #school .adventure .switchTrail select {width:auto;min-height:34px;padding:4px 10px}
+  #school .adventure .chart {padding:4px 12px}
+  #school .adventure .trail {grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 0}
+  #school .adventure .trail button>b {width:42px;height:42px;font-size:16px}
+  #school .adventure .trail button>span {font-size:11px;padding:2px 5px}
+  #school .adventure .ports {margin:6px 0;gap:6px}
+  #school .adventure .ports button {min-height:34px;padding:4px 10px;font-size:12px}
+
+  #school .lesson .rail {
+    display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:4px 0
+  }
+  #school .lesson .rail #steps {flex:0 0 auto;grid-column:auto;grid-row:auto;display:flex;gap:3px}
+  #school .lesson .rail #steps button {padding:4px 8px;font-size:12px;min-height:34px}
+  #school .lesson .rail #outline {min-height:34px;padding:4px 8px;font-size:13px}
+  #school .lesson .rail .pager11 button {min-height:34px;min-width:34px}
+  #school .lesson .rail #guidebook {min-height:34px;width:36px}
+
+  #school .studyGrid,#school .grid26 {
+    display:grid!important;grid-template-columns:minmax(250px,42%) minmax(0,1fr)!important;
+    gap:10px!important;align-items:start
+  }
+  #school .studyLeft,#school .grid26>div:first-child {display:flex!important;flex-direction:column;gap:8px}
+  #school .studyLeft.pAway,#school .studyRight.pAway,#school .grid26>.pAway {display:flex!important;flex-direction:column}
+  #school .sceneOnly>:not(.reactive) {display:block!important}
+  #school .studyLeft .reader.pAway,#school .studyRight .results.pAway {display:block!important}
+  #school .reactive.dock {position:relative;top:auto}
+  #school .reactive .waterfront {height:88px}
+  #school .reactive .speech {display:block;padding:5px 9px;font-size:12px}
+  #school .goalPeek {display:none}
+  #school .workbench #code .cm-scroller,
+  #school .studyGrid .workbench .cm-scroller {
+    min-height:132px;max-height:calc(100dvh - 185px)
+  }
+  body:has(#phoneKeys:not([hidden])) #global11,
+  body:has(#phoneKeys:not([hidden])) #school .lesson .rail,
+  body:has(#phoneKeys:not([hidden])) #school .lab26 .rail,
+  body:has(#phoneKeys:not([hidden])) #school .toys {display:none!important}
+}
