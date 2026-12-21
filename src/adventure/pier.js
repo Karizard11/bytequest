@@ -1,3 +1,4 @@
+import {logEvent} from "../../playtest-log"
 import {ferry} from "./props";
 import {portrait} from "./byte";
 import {synth} from "../feedback/audio";
@@ -6,6 +7,7 @@ const $=id=>document.getElementById(id);
 
 export function landing(launch,enabled=true){
   const pier=$("school"),sound=synth(()=>enabled);
+  logEvent("view","Sunrise Bay · Pier");
   let track;
   pier.innerHTML=`<section class="pier">
     <div class="overline">Sunrise Bay　 /　 First landing</div>
@@ -29,6 +31,8 @@ export function landing(launch,enabled=true){
   }
   function run(){
     const result=harbourSign(track,line.value);
+    logEvent("run",track.name);
+    logEvent(result?"complete":"error","Harbour sign");
     paint(result);
     note.textContent=result?(result.colour?"You styled the sign! Try another colour or hop ashore.":"We’re glowing! Try another message or hop ashore."):
       `I lost the signal! Try ${track.line}`;
@@ -37,6 +41,7 @@ export function landing(launch,enabled=true){
   function choose(next){
     track=next;
     for(const b of pier.querySelectorAll("[data-starter]"))b.setAttribute("aria-pressed",b.dataset.starter===track.id);
+    line.dataset.language=track.name;
     line.value=track.line;
     line.oninput();
   }

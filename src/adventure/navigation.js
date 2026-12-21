@@ -1,3 +1,4 @@
+import {logEvent} from "../../playtest-log"
 import {mountRewards} from './rewards'
 import {gates,stageNames,projectFor} from '../../project-briefs'
 import {phases as seas,lights} from '../../tides'
@@ -242,6 +243,7 @@ export function navigation({save,v,state,xp,refresh,tools14,game15,practice16,la
   document.title=(id.startsWith('town/')?'Island':ref.title)+' · ByteQuest'
   homeBar();jumps(parts[0])
   $('announce11').textContent=ref.title+' · '+ref.where
+  logEvent('view',$('announce11').textContent)
   if(old?.y)requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(number!==revision)return
    window.scrollTo({top:old.y,behavior:'instant'})

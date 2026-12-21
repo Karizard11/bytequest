@@ -1,5 +1,13 @@
 # ByteQuest release history
 
+## 13.3.0 · Phone playtest fixes
+
+- Corrected two Python walkthroughs and added a fallback for stale line notes. A regression test checks every authored walkthrough and workshop guide.
+- Removed nearly complete starters from writing tasks. Debugging exercises keep their faulty drafts.
+- Kept live stages in view on phones and added a goal summary, CodeMirror shortcuts, a blinking caret and a keyboard setting.
+- Added milestone celebrations, capstone requirements and reusable saved code.
+- Fixed playtest recording across the Pier and main app, added CSV preview and copy, and enabled Android CSV export.
+
 ## Clearer lesson text, a simpler first visit and a playtest log
 
 - Rewrote the generators behind about 9,500 lesson objectives. Labels such as "Repair the draft · Response body" are now sentences such as "Find and fix the mistake in a draft that works out the response body in “New booking endpoint”." Lesson text no longer opens with a label.

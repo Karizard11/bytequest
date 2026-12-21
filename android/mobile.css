@@ -1,0 +1,491 @@
+html { -webkit-text-size-adjust:100%; overscroll-behavior-y: none; }
+button,summary,select { touch-action:manipulation; }
+/* Keep the last button stationary between pointer down, editor blur and click. */
+body {padding-bottom:56px;}
+html {scroll-padding-bottom:60px;}
+@media(max-height:490px) {
+  body #global11 {position:relative;}
+}
+@media(max-width:600px) {
+  #global11 button.icon {min-height:36px; min-width:32px;}
+  .cm-editor .cm-scroller {font-size:max(15px,var(--code-size,16px));}
+}
+
+/* Touch targets and anchored content clear the navigation and keyboard rows. */
+#school .pAway, #modal .pAway, #arcade .pAway, .pAway {display:none!important}
+html {scroll-padding-top:104px;scroll-padding-bottom:66px}
+@media(max-height:500px){html{scroll-padding-top:8px}}
+#global11 #findAll,#global11 #navBack,#global11 .top button.icon,#global11 #progress11,
+#global11 .top #town,#global11 .top #studio,#global11 .top #courses,#global11 .top #map {
+  min-height:40px;min-width:38px;
+}
+#global11 .top {height:auto;row-gap:2px;padding:4px 0}
+#global11 #brand11{min-height:40px}
+#global11 .top #navBack:disabled{visibility:hidden}
+#v8 :is(.wTools,.wMenu,.skip23,.under10,.pair24) button,.helper13 button,
+#v8 summary,.guideNav13 button,#modal #close,#jumps11 button,.catalogTools button {
+  min-height:40px
+}
+#v8 .pair24 button,#modal #close{min-width:40px}
+#v8 summary {cursor:pointer;align-content:center}
+button:active:not(:disabled),summary:active{filter:brightness(1.18)}
+#school button:disabled,#arcade button:disabled,.pButton:disabled {
+  background:#1a2034!important;color:#a4adc1!important;box-shadow:none!important;
+  border-color:transparent!important;opacity:.75;text-decoration:none
+}
+#v8 .tab:not(button), #school span.tab:not(button) {background:none;box-shadow:none;border:0;color:#b6c3dd}
+#jumps11 button[aria-pressed=true] {color:#83ffe0;background:#123938;border:1px solid #357e70}
+#school .pButton {
+  color:#d3e3fc;min-height:40px;padding:6px 11px;border:1px solid #3b5173;
+  border-radius:10px;background:#1c2b47;font:700 14px Body;justify-content:center
+}
+.pContinue {width:100%;margin-top:9px;min-height:44px}
+#school .pSwitch {
+ display:flex;gap:4px;margin:6px 0 10px;background:#111a30;border:1px solid #2f3c5d;padding:3px;border-radius:14px;
+}
+#school .pSwitch .pButton{flex:1;min-width:0;background:transparent;border-color:transparent;padding:6px 3px}
+#school .pSwitch [aria-pressed=true]{color:#78f4d6;background:#123938;border-color:#286656}
+#school select.pPicker, #modal select.pPicker {
+  display:block;max-width:100%;min-width:0;width:100%;height:44px;padding:6px 12px;
+  border-radius:10px;border:1px solid #466183;background:#1c2b47;color:#f4f7ff;font:700 15px Body;
+}
+#school select.pPicker option,#modal select.pPicker option {color:#eef4ff;background:#192440}
+#school .pPage {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin:6px 0 10px}
+#school .pPage .pPicker {padding:4px;font-size:14px;text-align:center}
+#school .pPage .pButton {padding:4px 10px}
+#v8 #bay10 .head10 {display:contents}
+#bay10 .head10>div:first-child {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#v8 #bay10 .head10 h1 {font-size:22px!important;line-height:1.15;margin:0;order:-1;white-space:nowrap}
+#bay10 .head10 .overline {font-size:11px;letter-spacing:.5px;white-space:nowrap}
+#bay10 {display:flex;flex-direction:column}
+#bay10 .head10>.wTools {order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#bay10 #phoneSite {grid-column:1/-1}
+#bay10 .head10>.wTools button {min-height:44px;justify-content:center}
+#bay10 .header23 {margin:0 0 8px;padding:0 8px}
+#bay10 .header23>span {display:none}
+#bay10 .header23>div {width:100%;justify-content:center;gap:7px}
+#bay10 .header23 .link{min-height:40px}
+#bay10>.under10 {order:3;gap:6px;justify-content:center}
+#bay10>.under10>.overline,#bay10>.under10>.stretch {display:none}
+#bay10:not([data-view=more])>.under10,#bay10:not([data-view=more]) .head10>.wTools,
+#bay10[data-view=more]>.grid10,#bay10[data-view=mission]>.grid10>div:first-child,
+#bay10[data-view=map]>.grid10>.guide23{display:none!important}
+#bay10>.grid10 {display:block;min-width:0;margin:0}
+#v8 #bay10 .guide23 {padding:12px 13px}
+#bay10 .guide23 h2 {font-size:21px;margin:4px 0}
+#bay10 .path23 {gap:4px;margin:8px 0}
+#bay10 .path23 .pStep {
+ display:flex;flex:1;justify-content:center;align-items:center;gap:3px;border:1px solid #374667;
+ min-width:0;padding:0 2px;min-height:42px;border-radius:9px;color:#d3e4fc;
+ font:700 13px Body;background:#222f4b
+}
+#bay10 .path23 .pStep b {margin:0 4px 0 0}
+#bay10 .path23 .active23 {background:#3a3020;color:#ffe497;border-color:#b5944b}
+#bay10 .path23 .done23 {color:#69ebcf;background:#123637;border-color:#337366}
+#bay10 .pExplain {border-left:3px solid #ffdd89;padding:6px 9px;margin:8px 0;line-height:1.45;color:#ffe8b2}
+#bay10 .mentor23 {font-size:15px;line-height:1.35;margin:6px 0}
+#bay10 .chain23 {margin:7px 0}
+#bay10 .chain23 > svg {height:78px}
+#bay10 .steps10{margin-top:7px}
+#bay10 .guide23 .skip23{margin:5px 0}
+#bay10 .guide23 .courses10 {margin:0;padding:0}
+#land10 .pin10 {min-width:36px;min-height:36px;padding:0 5px;justify-content:center}
+#land10 .pin10 span {display:none}
+#land10 .glass10,#land10 .earned24,#sea20 .seaLabel {pointer-events:none}
+#land10 #camera10 button {min-width:36px;min-height:36px}
+#land10 #camera10 {max-width:96%}
+#v8 .grid10:has(#phoneGame){display:block}
+#v8 #phoneGame {margin:0 0 10px}
+#v8 .wMenu button{font-size:13px}
+#v8 .head10 {margin:8px 0}
+#v8 .head10 h1 {font-size:24px}
+#v8 .stages24 span {box-shadow:none;border:0;background:none;text-align:left;border-radius:0}
+#v8 .stages24 span:not(:last-child)::after {content:" ›";color:#758cb4}
+#v8 .stages24 {gap:4px}
+#v8 #lab10:has(.goal24) {display:block}
+#v8 #lab10 .goal24 {padding:10px 12px;margin-bottom:8px}
+#v8 #lab10 .goal24 span {font-size:15px;line-height:1.4}
+#v8 #lab10 .goal24 details {margin:2px 0 0}
+#v8 .deskFoot {padding:9px 12px}
+#v8 .wDesk .out8 {margin-top:8px}
+#v8 .wBrief:has(#phoneLanguage) {padding:12px}
+#v8 .wBrief:has(#phoneLanguage) h1 {font-size:23px;margin:4px 0 9px}
+#v8 .wBrief:has(#phoneLanguage) p {margin:9px 0;font-size:15px;line-height:1.4}
+#v8 .wBrief #phoneLanguage{margin-bottom:6px}
+#v8 .wBrief #snippet{min-height:42px}
+@media(max-width:360px) {
+  #bay10 .path23 .pStep {font-size:12px;gap:1px}
+  #bay10 .path23 .pStep b{display:none}
+  #bay10 .head10>div:first-child {flex-wrap:wrap}
+}
+
+/* Compact library and studio lists. Full descriptions remain in the course outlines. */
+#school:has(>#library){margin-top:10px}
+#school .camp:not(.pIntro) #scene, #school .camp:not(.pIntro) .welcome>:not(.campActions),
+#school .camp:not(.pIntro) :is(#newCourses,#how),
+#school .coursesHead:not(.pShowTools)>button:not(.pButton) {display:none!important}
+#school .camp:not(.pIntro) {display:block;padding:0;margin:0;min-height:0}
+#school .camp:not(.pIntro) .campActions {margin:0;display:flex;gap:6px;flex-wrap:wrap}
+#school .camp .campActions button {padding:6px 8px;min-height:42px;font-size:14px}
+#school .camp .campActions svg {display:none}
+#school .coursesHead {display:flex;align-items:center;flex-wrap:wrap;margin:12px 0 7px;gap:7px}
+#school .coursesHead h2 {margin:0}
+#school .coursesHead span {margin:0 0 0 auto;width:auto;flex:none}
+#school .catalogTools {margin:6px 0 12px;display:flex;flex-direction:column-reverse;gap:7px}
+#school .catalogTools .courseSearch {max-width:none;width:100%}
+#school .filters {gap:5px}
+#school .filters button {padding:4px 8px;font-size:13px}
+#school #library .courseGroup {margin:6px 0;padding:0}
+#school #library .courseGroup h3 {margin:0;padding:0;display:block}
+#school .pShelf {
+ display:flex;align-items:center;gap:9px;background:#17243e;
+ width:100%;text-align:left;padding:11px 13px;min-height:49px;
+ border:1px solid #354363;border-radius:12px;font:700 16px/1.25 Body;color:#eaf1ff
+}
+#school .pShelf[aria-expanded=true]{background:#143537;color:#8df5da;border-color:#2d806e}
+#school .pShelf span {margin-left:auto;color:#b4c4e6;font:600 13px Body}
+#school .pShelf::after {content:"";width:8px;height:8px;flex-shrink:0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 2px 0}
+#school .pShelf[aria-expanded=true]::after {transform:rotate(225deg);margin-top:4px}
+#library h3:has(.pShelf[aria-expanded=false])+.shelf {display:none!important}
+#school #library .shelf{gap:6px;margin:6px 0 12px}
+#school #library .course {padding:9px 12px;min-height:0;gap:4px;height:auto}
+#school #library .course .desc {display:none}
+#school #library .course .courseTitle {font-size:16px}
+#school #library .course .courseTitle i {width:31px;height:31px}
+#school #library .course .courseFoot {margin:0;font-size:12px}
+#school #library .course .meter {margin:1px 0;height:4px}
+#modal:has(#phoneChapter) .dialog {padding:16px}
+#modal:has(#phoneChapter) #close {margin:0;top:0;z-index:5;background:#1e2b49}
+#modal:has(#phoneChapter) .unitTitle {margin:13px 0 6px;font-size:16px}
+#modal:has(#phoneChapter) [data-pos26] {min-height:44px;padding:7px 9px;margin:4px 0;font-size:15px}
+#modal:has(#phoneChapter) #content>h3:not(.unitTitle) {margin:12px 0 6px}
+#modal:has(#phoneChapter) #content>.subtle {min-height:40px;padding:7px 9px;margin:3px 0}
+#modal:has(#phoneChapter) #content>p {font-size:15px;line-height:1.4;margin:9px 0}
+#v8:has(#filter8) .capBanner {padding:10px 12px;align-items:center;flex-direction:row;gap:7px;margin:7px 0}
+#v8:has(#filter8) .capBanner h3{font-size:16px;line-height:1.25;margin:0}
+#v8:has(#filter8) .capBanner small{display:none}
+#v8:has(#filter8) .capBanner button{min-width:0;width:auto;font-size:14px;min-height:42px;padding:6px 9px}
+#v8:has(#filter8) .cityHead {margin:8px 0}
+#v8:has(#filter8) .cityHead h1 {font-size:23px}
+#v8:has(#filter8) .studioCards{gap:7px}
+#v8:has(#filter8) .studioCard{padding:11px 13px;min-height:0;height:auto}
+#v8:has(#filter8) .studioCard h3 {margin:4px 0;font-size:17px}
+#v8:has(#filter8) .studioCard p {margin:4px 0;font-size:14px;line-height:1.3;min-height:0}
+#v8:has(#filter8) .studioCard .wSub {margin:5px 0}
+#v8:has(#filter8) .studioCard .meter {margin-top:4px}
+#v8:has(#filter8) #tiers8 button{min-height:40px}
+
+/* No dead zones at small heights or across the bottom of long lessons. */
+#school .lab26 summary, #v8 .seaUnder button, #expand, #school .pager11 button,
+#school #guidebook, #school #steps button, #school #tune27 button {
+  min-height:40px;min-width:40px
+}
+#v8 .port20 {min-width:36px;min-height:36px}
+#v8 .pLocked {display:block;margin:6px 0;color:#bfcae6;line-height:1.4;font-size:13px}
+#v8 #games10 .context23{padding:7px 10px;line-height:1.35;font-size:14px;margin:5px 0}
+#v8 #games10 .panel10 {padding:12px}
+#v8 #games10 h2 {margin:6px 0;font-size:21px}
+#v8 #games10 #play10{margin:6px 0;padding:9px;gap:6px}
+#v8 #games10 #play10 button {padding:7px 10px;min-height:40px}
+#v8 #games10 #answer10 {scroll-margin-bottom:70px}
+#v8 #games10 .quote10 {font-size:14px}
+#v8 .pLocked[hidden] {display:none}
+#v8:has(#filter8) .cityHead .overline {display:none}
+#v8:has(#filter8) .cityHead {gap:6px}
+#v8:has(#filter8) .capBanner>span {display:none}
+#v8:has(#filter8) .capBanner {padding:0;background:transparent;border:0;display:inline-flex;vertical-align:top;margin:0 4px 6px 0}
+#v8:has(#filter8) .capBanner button {font-size:13px;padding:6px 10px}
+#v8 .pStudioHelp {margin:0 0 5px;color:#aebfdd;line-height:1.45}
+#v8 .pStudioHelp summary {color:#9ccaff;font:700 14px Body}
+#v8:has(#filter8) .studioCard p {display:none}
+#v8:has(#filter8) .studioCard h3 {font-size:16px;line-height:1.25}
+#v8:has(#filter8) .studioCard {padding:9px 11px}
+#v8:has(#filter8) .studioCard .overline {font-size:10px}
+#v8:has(#filter8) .studioCard .wSub {font-size:12px}
+#v8:has(#filter8) .studioCards {margin:6px 0}
+#v8:has(#phoneLanguage) #workCode .cm-scroller {
+ min-height:clamp(135px,19vh,210px);max-height:max(135px,32vh);overflow:auto
+}
+#v8 .wBrief:has(#phoneLanguage) p:first-of-type,#v8 .wBrief:has(#phoneLanguage) .overline {display:none}
+#v8 .wBrief:has(#phoneLanguage) {display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+#v8 #phoneLanguage,#v8 .wBrief:has(#phoneLanguage) p {grid-column:1/-1}
+#v8 .wBrief #snippet {grid-row:1;grid-column:2}
+#v8 .wBrief:has(#phoneLanguage) h1 {margin:0}
+#v8 .wBrief:has(#phoneLanguage) p {margin:2px 0}
+#v8 .wMenu{margin-bottom:8px;padding-bottom:6px}
+#school .lab26 .brief26, #school .lesson .reader {padding:12px}
+#school .studyGrid,#school .grid26 {gap:0}
+#school .pContinue {justify-content:center}
+#school .lesson .helper13 {gap:3px}
+#school .lesson .helper13 button {font-size:13px}
+#arcade .mission:has(.pContinue) .pContinue {margin:6px auto;width:95%;display:flex}
+#v8 .pSwitch button:focus-visible {outline:2px solid var(--mint)}
+#v8 .pSwitch button.pButton[aria-pressed=true] {color:#78f4d6;background:#123938;border-color:#286656}
+#bay10 #pieces10{width:100%;min-height:44px;margin-bottom:8px}
+@media(max-height:480px) {
+ #jumps11:not([hidden]) {display:flex}
+ body:has(#scene.big) #jumps11 {display:none}
+}
+
+.pFlash {outline:2px solid #62f1ce!important;outline-offset:-2px}
+#v8 .seaUnder :is(#boss20,#sprint20,#light20),#v8 #boss20,#v8 #sprint20,#v8 #light20,#v8 .resume11 {min-height:40px}
+#v8 #bay10 .head10>div:first-child {padding-top:6px}
+#v8 #bay10 .header23 .link {min-height:41px}
+#v8 #land10 {touch-action:none}
+#modal .option, #modal .subtle, #modal .primary {min-height:42px}
+#school .studyGrid .workbench .cm-scroller {min-height:130px;max-height:max(140px,26vh);overflow:auto}
+@media(max-width:370px){
+ #global11 .top {gap:3px}
+ #global11 .brand {font-size:22px}
+ #global11 .brand #logo {display:none}
+ #global11 #progress11 {min-width:29px}
+ #v8 #bay10 .head10 h1 {font-size:20px!important}
+ #v8 #bay10 .head10 .overline {font-size:10px}
+}
+
+/* Editing shortcuts have their own row. Do not let them intercept navigation taps. */
+body:has(#jumps11:not([hidden])) {padding-bottom:106px}
+html:has(#jumps11:not([hidden])){scroll-padding-bottom:110px}
+#jumps11:not([hidden]) {height:52px;box-sizing:border-box}
+#jumps11:not([hidden]) button {min-width:0}
+#school .task26 #hintText26:not(:empty) {scroll-margin-bottom:105px}
+
+/* Let the content set the editor height. A separate empty minimum on #code
+   otherwise leaves an area that looks editable but never receives a tap. */
+#school .workbench #code:not([hidden]),#arcade #code:not([hidden]) {min-height:0;height:auto}
+#school .workbench #code .cm-scroller,#arcade #code .cm-scroller {
+  min-height:clamp(115px,17vh,164px);max-height:max(142px,32vh);overflow:auto
+}
+#modal .pCourseExtras {margin:6px 0}
+#modal .pCourseExtras summary {color:#9bc8ff;min-height:42px;align-content:center;font:700 15px Body;cursor:pointer}
+#modal .pCourseExtras button.subtle {width:100%;justify-content:flex-start;text-align:left;margin-bottom:6px}
+#modal:has(#phoneChapter) .unitTitle {font-size:14px;margin:7px 0}
+#modal:has(#phoneChapter) #content>h3:not(.unitTitle){margin-top:7px}
+#modal:has(#phoneChapter) #content>.syllabusStart {width:100%}
+#school .lesson .reader .helper13{margin-top:6px;padding-top:5px}
+#school .lesson .reader .guideNav13 {margin-top:9px}
+
+/* Android app shell. The two navigation modes share one thumb-height strip. */
+:root{--dock:64px;--edge:14px;--bar:52px}
+body, body:has(#jumps11:not([hidden])) {padding-bottom:calc(var(--dock) + 8px)}
+html,html:has(#jumps11:not([hidden])) {scroll-padding:calc(var(--bar) + 6px) 0 calc(var(--dock) + 10px)}
+#global11 .top {display:flex;flex-wrap:nowrap;align-items:center;gap:2px;height:var(--bar);padding:2px 0}
+#global11 #brand11 {margin:0 auto 0 0;min-width:0;justify-content:flex-start;padding:0 3px;flex:none;font-size:23px}
+#global11 #brand11 canvas {margin-right:5px}
+#global11 .top .stretch,#global11 #saved,#global11 .sep,#global11 #navBack:disabled,
+#global11 #findAll span,#global11 #findAll kbd,#global11 #progress11 canvas {display:none}
+#global11 #findAll,#global11 #navBack,#global11 .top button.icon,#global11 #progress11 {
+  order:0;width:auto;min-width:42px;min-height:44px;height:44px;padding:0 5px;
+  justify-content:center;border:none;background:transparent;box-shadow:none;margin:0
+}
+#global11 #progress11{font:700 13px Body;white-space:nowrap;max-width:24vw;overflow:hidden}
+#global11 #findAll svg,#global11 .icon svg{width:20px;height:20px}
+#global11 #brand11 {order:0}
+#global11 #navBack {order:-1}
+.pDock,#jumps11:not([hidden]),body>#jumps11:not([hidden])+.pNavMenu {
+  display:flex;align-items:center;justify-content:space-around;gap:3px;position:fixed;
+  bottom:0;left:0;right:0;padding:5px 8px;box-sizing:border-box;height:var(--dock);
+  background:#10172b;border:0;border-top:1px solid #30405d;z-index:890;
+  box-shadow:0 -6px 24px #06091c36
+}
+.pDock button,#jumps11:not([hidden]) button,body>#jumps11:not([hidden])+.pNavMenu {
+  display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;margin:0;min-width:0;padding:3px;height:100%;background:none;
+  color:#adbfdd;border:1px solid transparent;border-radius:13px;box-shadow:none;
+  font:700 13px/1 Body
+}
+body .pDock button svg,body #jumps11 button svg,.pNavMenu svg {
+  display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round
+}
+.pDock button.on,.pDock button[aria-current],#jumps11:not([hidden]) button[aria-pressed=true]{
+  background:#18383e;color:#70f4d6;border-color:#206259
+}
+body:has(#jumps11:not([hidden])) .pDock,.pNavMenu,body:has(#scene.big) :is(.pDock,.pNavMenu,#jumps11) {display:none!important}
+#jumps11:not([hidden]){padding-right:25%;width:100%;max-width:none;transform:none}
+body>#jumps11:not([hidden])+.pNavMenu {display:flex!important;left:auto;right:5px;width:calc(25% - 9px);height:calc(var(--dock) - 10px);bottom:5px;z-index:891}
+body:has(#scene.big)>#jumps11:not([hidden])+.pNavMenu {display:none!important}
+/* Keep the target still between editor blur and tap release. The workshop
+   replaces its dock with symbols. Only activities with two rows need space. */
+body:has(#jumps11:not([hidden])):has(.studyRight:not(.pAway),.grid26 .task26:not(.pAway),#v8 .wDesk,#arcade:not([hidden]) .right:not(.pAway)){
+  padding-bottom:calc(var(--dock) + 58px)
+}
+@media(max-width:374px){
+  #global11 #brand11 #logo {display:none}
+  #global11 #brand11 {font-size:21px}
+  #global11 #findAll,#global11 #navBack,#global11 .top button.icon,#global11 #progress11 {min-width:38px;padding:0 3px}
+}
+@media(max-width:345px){
+  #global11 .top{gap:0}
+  #global11 #brand11{font-size:19px}
+  #global11 #progress11{font-size:11px}
+}
+@media(max-height:540px){
+  :root{--dock:47px;--bar:46px}
+  html{scroll-padding-top:5px}
+  body #global11{position:relative}
+  #jumps11:not([hidden]) button,body>#jumps11:not([hidden])+.pNavMenu,.pDock button{flex-direction:row;gap:5px}
+  body #jumps11 button svg,.pNavMenu svg,.pDock button svg{width:17px;height:17px}
+  #jumps11:not([hidden]),.pDock{padding-block:2px}
+  body>#jumps11:not([hidden])+.pNavMenu{height:44px;bottom:1px}
+}
+@media(max-width:425px) and (max-height:540px){
+  body #jumps11 button svg,.pNavMenu svg,body .pDock button svg {display:none}
+}
+@media(min-width:670px) and (orientation:landscape) and (min-height:280px) {
+  body:not(:has(#jumps11:not([hidden]))) {padding-left:88px;padding-bottom:55px}
+  body .pDock {flex-direction:column;top:0;right:auto;bottom:0;width:86px;height:auto;padding:6px;border:0;border-right:1px solid #30405d}
+  body .pDock button {width:100%;flex-direction:column;max-height:92px}
+}
+
+dialog.pSheet[open]{position:fixed;inset:auto 0 0;width:min(100%,540px);max-width:100%;max-height:85dvh;
+  background:#131c34;color:#f0f6ff;padding:0 14px 20px;border:1px solid #384866;
+  margin:0 auto;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0}
+.pSheet::backdrop {background:#030612aa;backdrop-filter:blur(4px)}
+.pSheetHead {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;background:#131c34;z-index:1}
+.pSheetHead h2{font:700 21px Body;margin:0}
+.pSheetHead .pClose{width:44px;height:44px;background:#243351;color:#b5c5e1;justify-content:center;border-radius:50%;font:24px Body}
+.pActions {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pActions .pMenuItem {display:flex;min-height:74px;align-items:center;justify-content:center;flex-direction:column;gap:8px;
+  border:1px solid #364867;background:#1e2b46;color:#f4f7ff;white-space:normal;border-radius:15px;padding:10px;font:700 15px/1.25 Body}
+.pActions .pMenuItem svg {width:22px;height:22px;color:#79edda}
+#school .pTool,#school .camp .pButton.pTool {border:1px solid #3a536e;background:#192942;min-height:44px;min-width:68px;font:700 15px Body;padding:6px 12px;color:#cce1fc;border-radius:12px}
+#school .pTool::after {content:"⋯";margin-left:4px}
+#school .lesson .rail,#school .lab26 .rail {padding:7px 0;margin:0;row-gap:5px}
+#school .lesson .pResources{min-height:44px;justify-content:center;background:none;color:#96d7ff;font:700 15px Body;border:none;box-shadow:none;padding:0 4px}
+#school .lesson .pResources::after{content:" +"}
+#school .lesson .reader{padding-bottom:3px}
+#school .lesson .reader #coach13 p {line-height:1.45}
+#school .lesson #outline,#school .lab26 #outline,#school .pContinue,#school .lesson #next13,#school #steps button,#v8 .steps10 button.primary {min-height:44px}
+#school .lesson .pContinue {display:none}
+#school .lesson .reader .guideNav13 {gap:6px}
+#school .lesson .reader .guideNav13 #next13 {flex:1;justify-content:center}
+#school .lesson #steps {padding:3px}
+#school .lesson .studyLeft #scene {margin-bottom:10px}
+#school .lesson .studyLeft #scene:not(.big) {max-height:18vh}
+#school .studyGrid .studyRight .results {margin-top:8px}
+#school .lesson .studyGrid .studyRight {gap:0}
+
+#school .camp.pCatalog:not(.pIntro) .campActions>:not(#begin,.pTool),
+#school .camp.pCatalog.pIntro .campActions>:not(#begin,.pTool,.pButton),
+#school .coursesHead>button{display:none!important}
+#school .pCatalog .campActions #begin {flex:1;justify-content:center;min-height:46px;font-size:16px}
+#school .pCatalog .campActions #begin svg:last-child {display:block}
+#school .coursesHead {margin:15px 0 9px}
+#school .coursesHead h2 {margin:0;font-size:20px}
+#school .coursesHead span {font-size:11px}
+#school .catalogTools {display:grid;grid-template-columns:1fr 38%;gap:7px;margin-bottom:10px}
+#school .catalogTools .courseSearch {min-width:0;height:46px;padding:0 9px}
+#school .catalogTools .courseSearch input {min-width:0;font-size:15px}
+#school #phoneFilter {grid-column:2;grid-row:1;height:46px;padding:6px;font-size:14px}
+#school #library.pTopics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#school #library.pTopics .courseGroup{margin:0;min-width:0}
+#library.pTopics .courseGroup h3 {height:100%}
+#library.pTopics .pShelf {height:100%;display:block;position:relative;padding:10px 11px;min-height:92px;line-height:1.18;background:linear-gradient(128deg,#1a2946,#131d36);font-size:15px}
+#library.pTopics .pShelf span {position:absolute;top:11px;right:12px;color:#bbc9e1;font-size:12px}
+#library.pTopics .pShelf span::after{content:" courses"}
+#library .pShelf svg {display:none}
+#library.pTopics .pShelf svg {display:block;width:23px;height:23px;stroke:var(--tint);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:9px}
+#library.pTopics .pShelf::after,#library.pSubject .courseGroup:has(.pShelf[aria-expanded=false]){display:none}
+#library.pSubject .pShelf::before {content:"‹";font-size:23px}
+#library.pSubject .pShelf::after{display:none}
+#library.pTopics .courseGroup:last-child:nth-child(odd) {grid-column:1/-1}
+@media(min-width:580px){#school #library.pTopics {grid-template-columns:repeat(3,minmax(0,1fr))}}
+#v8.pStudio .wMenu,#v8.pStudio .capBanner,#v8.pStudio #tiers8 button {display:none!important}
+#v8.pStudio .cityHead>div:first-child {display:flex;width:100%;align-items:center;justify-content:space-between}
+#v8.pStudio #tiers8 {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
+#v8.pStudio #tiers8 select {min-width:0;width:100%;min-height:44px;padding:6px 8px;font:700 15px Body}
+#v8.pStudio .studioCards .studioCard {text-align:left;gap:2px}
+#v8.pStudio .studioCards .studioCard h3 {font-size:17px}
+#v8.pStudio .pPage {margin:8px 0}
+#v8.pStudio .pPage button {min-height:44px}
+#v8.pStudio .pStudioHelp{margin:10px 0}
+
+body .pDock :is(#courses,#map,#town,#studio) {font:700 13px/1 Body;min-width:0}
+#v8.pStudio #filter8 {flex:1;min-width:0;max-width:none;width:100%;min-height:44px;flex-basis:100%}
+.pMenuNote {grid-column:1/-1;color:#cad8ee;margin:0 0 8px;font:15px/1.45 Body}
+#v8 #bay10.pIsland .head10>div:first-child {padding:3px 0;gap:4px;flex-wrap:nowrap}
+#v8 #bay10.pIsland .head10>div:first-child>.overline {display:none}
+#v8 #bay10.pIsland .head10 h1{font-size:19px!important}
+#v8 #bay10.pIsland .head10 .header23 {display:block;padding:0;background:none;border:none;margin:0;min-width:0}
+#v8 #bay10.pIsland .header23>div {display:flex;flex-wrap:nowrap;font:700 13px Body;gap:6px;align-items:center}
+#v8 #bay10.pIsland .header23>div span {white-space:nowrap;font-size:13px}
+#v8 #bay10.pIsland .header23 .link{font:700 13px Body;padding:0 4px;min-height:44px;white-space:nowrap}
+#v8 #bay10.pIsland .pSwitch {margin:0 0 8px}
+#v8 #bay10.pIsland .pOptions {display:flex;gap:7px}
+#v8 #bay10.pIsland .pOptions button {flex:auto;justify-content:center;min-height:44px;background:#202d46;color:#bbd6ff;font:700 14px Body;padding:4px 6px}
+#v8 #bay10.pIsland .pOptions button::after{content:"+"}
+#v8 #bay10.pIsland .pOptions button[aria-expanded=true]::after{content:"−"}
+#v8 #bay10.pIsland .courses10:not([open]){display:none}
+#v8 #bay10.pIsland .guide23 .chain23>svg {height:auto;max-height:112px;width:100%}
+#v8 #bay10.pIsland .guide23 {padding:10px 12px}
+#v8 #bay10.pIsland .guide23 .skip23 {margin:1px 0 5px}
+#v8 #bay10.pIsland .guide23 .skip23 button {min-height:44px}
+#v8 #bay10.pIsland .guide23 .path23 button {min-height:44px}
+@media(max-width:385px){
+ #v8 #bay10.pIsland .header23 .link{font-size:0;min-width:40px}
+ #v8 #bay10.pIsland .header23 .link svg{width:21px;height:21px}
+ #v8 #bay10.pIsland .head10 h1{font-size:18px!important}
+}
+@media(max-width:345px){
+ #v8 #bay10.pIsland .header23>div span {font-size:12px}
+ #v8 #bay10.pIsland .header23>div {gap:3px}
+ #v8 #bay10.pIsland .head10 h1{font-size:16px!important}
+}
+@media(max-height:735px) {
+ #v8 #bay10.pIsland .guide23 .chain23>svg{max-height:78px}
+}
+
+#v8 #bay10.pIsland .header23>div {white-space:nowrap}
+#v8 #bay10.pIsland .header23 .link {padding:0 2px 0 5px}
+#school:has(>#v8:is(.pStudio,:has(.pIsland))),#school:has(>#library) {padding-bottom:0}
+#v8:has(.pIsland),#v8.pStudio {padding-bottom:0}
+#school #library.pTopics .pShelf {min-height:83px;padding-block:8px}
+#school #library.pTopics .pShelf svg {margin-bottom:6px}
+#school #library.pTopics .courseGroup:last-child:nth-child(odd) .pShelf {min-height:62px;display:flex;align-items:center;padding-right:79px}
+#school #library.pTopics .courseGroup:last-child:nth-child(odd) .pShelf svg {margin:0;flex-shrink:0}
+#school #library.pTopics .courseGroup:last-child:nth-child(odd) .pShelf span {top:50%;transform:translateY(-50%)}
+#school .coursesHead {padding-top:0;border-top:0;margin-top:12px}
+#v8.pStudio #filter8 {width:100%;max-width:100%;align-self:stretch}
+#school .lesson .rail {display:grid;grid-template-columns:minmax(0,1fr) auto 44px;column-gap:5px}
+#school .lesson .rail>:is(.stretch,#lessonXP){display:none}
+#school .lesson .rail #steps {grid-column:1/-1;grid-row:2}
+#school .lesson .rail #outline {justify-self:start;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#school .lesson .rail #guidebook {grid-column:3;grid-row:1;margin:0;font-size:0;gap:0;width:44px;padding:0;min-height:44px;justify-content:center}
+#school .lesson .rail .pager11 {grid-row:1;grid-column:2}
+#school .lesson .rail .pager11 button {min-width:42px}
+#school .lesson [data-guess]{min-height:44px}
+#school .lesson .studyLeft #scene:not(.big) {margin-bottom:0}
+@media(max-width:360px) {
+ #v8 #bay10.pIsland .steps10 button.primary {font-size:14px;padding:6px}
+ #school .lesson .rail .pager11 {gap:0;padding:0}
+ #school .lesson .rail .pager11 button {min-width:37px}
+ #school .lesson .rail .pager11 span {font-size:11px}
+ #school .lesson .rail #outline {padding-inline:5px}
+ #school .lesson #predict {padding:10px}
+ #school .lesson [data-guess]{padding:5px 8px;min-width:0;font-size:14px}
+ #school .lesson .actions {padding-inline:5px;gap:4px}
+ #school .lesson #execute {padding:5px 8px;font-size:14px}
+ #school .coursesHead span {font-size:10px}
+}
+@media(min-width:670px) and (orientation:landscape){
+ #v8 #bay10.pIsland[data-view=mission] .guide23:has(.chain23) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:center}
+ #v8 #bay10.pIsland .guide23>* {grid-column:1}
+ #v8 #bay10.pIsland .guide23 .chain23 {display:block;grid-column:2;grid-row:1/6;margin:0}
+ #v8 #bay10.pIsland {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}
+ #v8 #bay10.pIsland>.grid10,#v8 #bay10.pIsland .head10>.wTools,#v8 #bay10.pIsland>.under10{grid-column:1/-1}
+ #v8 #bay10.pIsland .pSwitch{margin:4px 0}
+ #v8 #bay10.pIsland .header23 .link{font-size:0;min-width:36px}
+ #v8 #bay10.pIsland .header23>div{gap:4px}
+ #v8 #bay10.pIsland .head10>div:first-child {flex-wrap:wrap}
+ #v8 #bay10.pIsland .head10 h1 {font-size:16px!important}
+ #v8 #bay10.pIsland .guide23 .chain23>svg {max-height:102px}
+ #v8 #bay10.pIsland .guide23 .steps10,#v8 #bay10.pIsland .guide23 .pOptions,#v8 #bay10.pIsland .guide23 .courses10 {grid-column:1/-1}
+ #v8 #bay10.pIsland .guide23 .skip23 {grid-column:1/-1}
+ #v8.pStudio .studioCards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  #school .sceneOnly.pAway:has(>.reactive){display:contents!important}
+  #school .sceneOnly>:not(.reactive){display:none!important}
+  html:has(#jumps11:not([hidden])):has(.reactive){scroll-padding-top:calc(var(--bar) + 124px)}
+}
+body:has(#phoneKeys:not([hidden]))>#jumps11:not([hidden])+.pNavMenu {display:none!important}

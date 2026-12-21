@@ -5,7 +5,8 @@ import {synth} from './src/feedback/audio'
 import {installSources} from './lab-assets'
 import {saveQueue} from './src/state/save-queue'
 import {addTransfer,saveNotice} from './src/state/transfer'
-import {startPlaytestLog,addPlaytestPanel} from './playtest-log'
+import {installKeyboard} from "./src/play/keyboard";
+import {logEvent,startPlaytestLog,addPlaytestPanel} from './playtest-log'
 if (document.body) startPlaytestLog(); else addEventListener('DOMContentLoaded', startPlaytestLog, {once: true});
 import {checkProfile,loadProfile,profileVersion,profileKey} from './src/state/profile'
 import {createAcademy} from "./src/lessons/academy";
@@ -127,6 +128,7 @@ const idx = () => save.idx,
   xp = () => schoolXP(save) + save.done.reduce((sum, i) => sum + reward(i), 0);
 const modal = $("modal");
 function log(s, kind = "") {
+  if(kind==="error")logEvent("error","Arcade");
   let el = document.createElement("div");
   el.textContent = s;
   el.className = kind;
@@ -448,6 +450,7 @@ function settings() {
       " Preferences</div><h2>Settings</h2>" +
       '<label class="setting">Playback speed<select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>' +
       '<label class="setting">Editor font size<select id="size"><option value="">Default</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option></select></label>' +
+      '<label class="setting">Code keyboard (disable autocorrect &amp; auto-caps)<input type="checkbox" id="codeKeyboard"></label>' +
       '<label class="setting">Reduce motion<input type="checkbox" id="reduce"></label>' +
       '<h3>Keyboard shortcuts</h3><p>Ctrl or ⌘ + K opens Find. Alt + Left goes back. Ctrl or ⌘ + Enter runs your code. F10 steps through a path. Tab indents. Press Escape then Tab to leave the editor.</p><br><p>Progress and drafts save automatically on this device.</p><details><summary>About ByteQuest</summary><p>PHP and Ruby run locally in temporary WebAssembly workers. Python runs with Skulpt. JavaScript runs in a browser worker. React uses Sucrase and interactive components in Courses, or server rendering in Arcade. Node.js modules and backend requests are simulated. Arcade levels 13–15 use a limited interpreter.</p><details><summary>Artwork · built-in image generator</summary><pre id="artinfo"></pre></details><details><summary>Open-source licenses</summary><pre id="licenses"></pre></details></details>',
   );
@@ -479,7 +482,7 @@ function settings() {
     $("keep23").focus();
     $("keep23").onclick=settings;
     $("confirm23").onclick=()=>{
-      const state=JSON.stringify({version:profileVersion,fresh:true,idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,size:save.size});
+      const state=JSON.stringify({version:profileVersion,fresh:true,idx:0,language:"Python",done:[],drafts:{},sound:save.sound,speed:save.speed,reduce:save.reduce,codeKeyboard:save.codeKeyboard,size:save.size});
       writes.flush();
       resetPending=true;
       $("keep23").disabled=$("confirm23").disabled=true;
@@ -502,6 +505,12 @@ function settings() {
   $("content").append(restart);
   $("artinfo").textContent = PACK.art;
   $("licenses").textContent = PACK.credits;
+  $("codeKeyboard").checked=save.codeKeyboard !== false;
+  $("codeKeyboard").onchange=()=>{
+    save.codeKeyboard=$("codeKeyboard").checked;
+    installKeyboard(save.codeKeyboard);
+    persist();
+  };
   for (let k of ["speed", "size", "reduce"]) {
     let prop = k === "reduce" ? "checked" : "value";
     $(k)[prop] = save[k];
@@ -518,6 +527,7 @@ function settings() {
   }
 }
 function success() {
+  logEvent("complete","Arcade");
   let i = idx(),
     first = !save.done.includes(i);
   if (first) {
@@ -704,6 +714,7 @@ function nextStep() {
 async function run(manual = false) {
   if (running) return cancel();
   if (modal.open) return;
+  logEvent("run","Arcade");
   let code = ed.state.doc.toString();
   clear();
   resetWorld();
@@ -918,6 +929,7 @@ window.startQuest = (data, test = false) => {
       console.error("Invalid save " + e);
     }
   }
+  installKeyboard(save.codeKeyboard !== false);
   initArt(() => stageFrames?.wake());
   updateSound();
   applyEditorSize();

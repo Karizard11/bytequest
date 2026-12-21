@@ -1,3 +1,4 @@
+import {logEvent} from "../../playtest-log"
 import {stageKey} from "../state/lesson-keys"
 import {explore} from "../state/collection"
 import {showWarmup} from "../../studio-warmups"
@@ -42,7 +43,7 @@ import { crewArrival } from "../../application";
 import { archive, audit, langFile } from "../../voyage";
 import { library, cleared, earned, plan, studyTasks } from "../curriculum/catalogue";
 const $ = (id) => document.getElementById(id);
-import {stage as mountStage} from "../play/stage"
+import {stage as mountStage,goalPeek} from "../play/stage"
 import {toys,spotlight} from '../play/tools'
 import {showPrize} from '../feedback/prize'
 import {esc} from '../play/text'
@@ -267,6 +268,7 @@ export function workshop({
     $("progress26").textContent = (r.optional?c.lessons.slice(begin).filter(item=>cleared(state,v,item)).length:earned(state,v,c)) + " / " + (endPos-begin) + (r.optional?" practice":" complete") + (won() ? "  ·  ✓ Cleared" : "");
   };
   function feedback(text, good = false) {
+    if(good)logEvent("feedback","Passed");
     $("feedback26").textContent = text;
     $("feedback26").className = good ? "good26" : "";
   }
@@ -398,6 +400,7 @@ export function workshop({
 
     busy = false;
     const t = tasks[i];
+    logEvent("stage",model.mode+" · "+(i+1));
     const encounter=edge?tasks.map((part,k)=>k===tasks.length-1?{...part,spec:projectSpec(part.spec,edge)}:part):tasks;
     const boss=!!review||model.mode==="Debug"||!!edge||isBoss(c,r);
     play=mountStage(document.querySelector(".grid26>div"),v,r,encounter,i,boss,tone);
@@ -452,6 +455,7 @@ export function workshop({
               host.querySelectorAll(".wrong26").forEach(option=>option.classList.remove("wrong26"));
               b.classList.add("wrong26");
               const chosen = t.choices[+b.dataset.choice26];
+              logEvent("error","Choice");
               play.error("choice");
               const attempt=logAttempt("wrong");
               feedback(clean(choiceHint(t,chosen))+(!review && attempt.misses>=2?"\nSaved for practice in Repair Dock.":""));
@@ -594,6 +598,7 @@ export function workshop({
         setup.innerHTML="<small>Given by the lab · "+t.spec.inputs.length+" test cases</small>"+esc(t.spec.inputs[0][0]);
         host.querySelector(".bar26").before(setup);
       }
+      host.querySelector(".bar26").insertAdjacentHTML("beforebegin",goalPeek(t.caption||r.title,esc(t.topic||t.prompt||model.lead)));
       const lang=t.l?.lang || (t.repair ? langFile(t.file) : "Text");
       ed = editor(
         lang,
@@ -684,6 +689,7 @@ export function workshop({
   }
   async function run(trial = false) {
     if (closed || busy || !ed || $("modal").open) return;
+    logEvent("run",model.mode+" · "+(i+1));
     const t = tasks[i],
       src = ed.state.doc.toString();
     if(t.file==="Prediction.txt"&&!src.trim())return feedback("Enter your guess before checking it.");
@@ -707,6 +713,7 @@ export function workshop({
       return feedback("Shorten the draft to 16,000 characters or fewer before checking it.");
     let error = "", binding, result;
     if (src.includes("___") && t.start.includes("___") && src === t.start) {
+      logEvent("error","Unfilled placeholder");
       feedback("The blank is a placeholder. Replace ___ with your idea, then try again.");
       return;
     }
@@ -796,7 +803,7 @@ export function workshop({
     }
     error ||= play.fault(src);
     if (preview) {
-      if(error)play.error(error,result,src);
+      if(error){logEvent("error","Trial");play.error(error,result,src);}
       else play.win($("result26").textContent,result,src,true);
       const remix=!review&&!error&&t.start?.trim()&&src.trim()&&src.trim()!==t.start.trim()
         && !edge && explore(v.rewards,r.creditKey||key);
@@ -814,6 +821,7 @@ export function workshop({
       return;
     }
     if (error) {
+      logEvent("error","Workshop check");
       play.error(error,result,src);
       if(t.reproduce&&src===t.start){
         feedback("Aha! We caught the bug. Now let’s patch it.\n"+error);
@@ -850,6 +858,7 @@ export function workshop({
     pass(t,result);
   }
   function pass(t,result) {
+    logEvent("complete",model.mode+" · "+(i+1));
     busy = true;
     play.win($("result26")?.textContent,result,ed?.state.doc.toString());
     tone(705, 0.12);

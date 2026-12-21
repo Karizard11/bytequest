@@ -284,3 +284,7 @@
 .fieldChart>div>div{position:relative;width:55%;height:14px;background:linear-gradient(90deg,transparent 49.5%,#768797 49.5% 50.5%,transparent 50.5%)}
 .fieldChart i{position:absolute;top:3px;height:8px;left:50%;background:var(--mint);border-radius:4px}
 .fieldChart i.negative{left:auto;right:50%;background:#ffd495}
+@media(max-width:900px){
+  #challenge26 .goalPeek{margin:10px 0 0;border-radius:10px 10px 0 0}
+  .grid26 .task26 .cm-scroller{max-height:35vh}
+}

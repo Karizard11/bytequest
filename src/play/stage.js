@@ -22,9 +22,15 @@ function checks(t){
   const s=t.spec;
   return s?.rows?.length||s?.stdin?.length||s?.probes?.length||s?.tests?.length||s?.inputs?.length||s?.loader?.cases?.length||s?.logCases?.rows?.length||s?.inputPrint?.[1]?.length||(s?.flags?4:s?.crewInput||s?.scoreChange?3:1);
 }
+export function goalPeek(title,body){
+  return '<details class="goalPeek"><summary>Goal · '+esc(title)+'</summary><div>'+body+'</div></details>';
+}
 export function stage(host,v,row,tasks,index,boss,tone){
   host.querySelector(".reactive")?.remove();
-  const task=tasks[index],kind=stageType(row,task,boss);
+  const task=tasks[index],type=stageType(row,task,boss);
+  // Preview labs still get a visible reaction on phones. Their full rendered
+  // page or model stays in Output.
+  const kind=type==="creation"&&matchMedia("(max-width:900px)").matches?"sign":type;
   // Browsers recover malformed markup, and some runners allow missing punctuation.
   // A deliberately broken draft still needs a repair before it earns credit.
   let dare;

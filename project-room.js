@@ -1,3 +1,4 @@
+import {logEvent} from "./playtest-log"
 import {hasInputs,inputPanel} from './workshop-view'
 import {fieldPanel,fieldResult} from './field-view'
 import {operationsPanel,operationsResult} from './ops-view'
@@ -64,6 +65,30 @@ function exportProject(c,v,until,send,open){
  }
  archive(files,send,(title,body)=>open('<h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'))
 }
+function exampleFor(task){
+ const spec=task.spec||{}
+ if(spec.stdin?.length){
+  const [lines,value]=spec.stdin[0]
+  return 'Sample input\n'+lines.join('\n')+'\nExpected output\n'+value
+ }
+ if(spec.rows?.length&&spec.expr){
+  const [args,value]=spec.rows[0]
+  return 'Sample input\n'+spec.expr+'('+args.map(x=>JSON.stringify(x)).join(', ')+')\nExpected output\n'+JSON.stringify(value)
+ }
+ if(spec.output!=null)return 'Expected output\n'+spec.output
+ return task.source||task.topic||task.l?.fixture||''
+}
+export function projectRequirements(n,brief,trial,tasks,verified,previous){
+ const checks=tasks.map((t,i)=>{
+  const sample=exampleFor(t)
+  return '<li><details '+(tasks.length===1?'open':'')+'><summary>'+(verified(i)?'✓ ':'')+esc(t.title)+'</summary><p>'+words(t.caption)+'</p>'+
+   (sample&&sample!==t.caption?'<pre>'+esc(sample)+'</pre>':'')+'</details></li>'
+ }).join('')
+ return '<h3>Stage '+(n+1)+' requirements</h3><p>'+(n?'Extend your project and retest the earlier features.':'Start your project from scratch.')+'</p>'+
+  '<ol class="requirements11"><li>'+esc(brief)+'</li>'+checks+
+  '<li class="trial11"><b>Test your version</b><p>'+esc(trial)+'</p></li><li>Record what you expected, what happened and any changes you made. Confirm your self-review.</li></ol>'+
+  (previous?'<details class="previous11" open><summary>Previous stage code</summary><pre>'+esc(previous)+'</pre><button class="subtle" id="carry11">Load previous code</button></details>':'')
+}
 export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,saveDraft,tone,send,open}){
  const p=projectFor(c),[brief,trial]=p.sprints[n],id=projectKey(c,n)
  const tasks=projectChecks(c,n)
@@ -74,6 +99,8 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
  const verified=i=>v.deployed[field('pass'+i)]===src(i)
  const todo=()=>tasks.findIndex((_,i)=>!verified(i))
  const next=()=>todo()<0?tasks.length:todo()
+ const previous=n?v.deployed[projectKey(c,n-1)+'_work']||v.drafts[projectKey(c,n-1)+'_work']:''
+ const requirements=()=>projectRequirements(n,brief,trial,tasks,verified,previous)
  const earlier=gates.slice(0,n).map((_,i)=>snapshot(c,i,v))
  const won=()=>!!v.wins[id]
  let edit,job,practice,token=0,busy=false
@@ -95,7 +122,14 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
   el('projectCount').textContent=projectScore(c,v)+' / 5 delivered'
   const buttons=host.querySelectorAll('[data-back11]')
   buttons.forEach(b=>b.onclick=home)
+  if(el('carry11'))el('carry11').onclick=()=>loadCode(previous)
   window.scrollTo(0,0)
+ }
+ function loadCode(value){
+  if(!el('own11'))deliver()
+  const own=el('own11')
+  if(own.value.trim()&&own.value!==value&&!confirm('Replace your current draft with this code?'))return
+  own.value=value;own.oninput();own.focus()
  }
  function past(){
   return earlier.map((s,i)=>s?'<details><summary>Build '+(i+1)+' · '+stageNames[i]+'</summary><pre>'+esc(s)+'</pre></details>':'').join('')
@@ -104,7 +138,7 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
  const incomplete=()=>gates.slice(0,n).findIndex((_,i)=>!v.wins[projectKey(c,i)])
  function home(){
   const step=next()
-  page('<div class="projectSplit"><section><h2>'+stageNames[n]+'</h2><p>'+esc(brief)+'</p><div class="trial11"><b>How to test it</b><p style="white-space:pre-wrap">'+esc(trial)+'</p></div>'+
+  page('<div class="projectSplit"><section><h2>'+stageNames[n]+'</h2>'+requirements()+
    '<p>'+support[n]+'</p><details><summary>What is a capstone?</summary><p>A project where you decide how to use what you learned. First prove a few skills with short practical checks. Then make your own version of the project. You review the open-ended work yourself and keep it in your portfolio.</p></details>'+
    past()+'</section><section><h2>👾 Bug Boss · clear the glitches</h2><p class="muted11">Skills from '+esc(c.units[n*2].title)+' and '+esc(c.units[n*2+1].title)+'</p>'+
    tasks.map((t,i)=>'<button class="task11" data-task11="'+i+'"><b>'+(verified(i)?'✓':i+1)+'</b> '+esc(t.title)+' <span>›</span></button>').join('')+
@@ -114,7 +148,7 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
    '<div class="commands11"><button class="primary" id="startBuild11">'+(won()?'Continue course':step===tasks.length?'Finish project':step||get(0)?'Resume checks':'Start checks')+' →</button>'+
    (won()?'<button class="subtle" id="zip11">Export portfolio</button>':'<button class="subtle" id="skip11">Continue course</button>')+'</div></section></div>')
   const primary=el('startBuild11').parentElement
-  if(matchMedia('(max-width:820px)').matches)host.querySelector('.trial11').after(primary)
+  if(matchMedia('(max-width:820px)').matches)host.querySelector('.requirements11').after(primary)
   host.querySelectorAll('[data-task11]').forEach(b=>b.onclick=()=>check(+b.dataset.task11))
   el('write11').onclick=deliver
   el('startBuild11').onclick=won()?resume:()=>check(step)
@@ -186,6 +220,7 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
   }
   async function run(){
    if(busy)return
+   logEvent('run','Capstone check '+(i+1))
    const value=edit?.state.doc.toString()??src(i)
    if(value.length>16000)return
    const my=++token
@@ -216,6 +251,7 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
     v.deployed[field('pass'+i)]=value
     refresh();tone(705,0.1)
    }else{ delete v.deployed[field('pass'+i)];saveDraft() }
+   logEvent(err?'error':'complete','Capstone check '+(i+1))
    el('pass11').hidden=!!err
    output.className=err?'failed11':'passed11'
    output.textContent=(err||'✓ '+(isPatch?'Patch set verified':isPlan?'Plan meets all '+t.rows.length+' conditions':code?'Glitch squashed!':'File checklist passed'))+(result?'\n'+String(result).slice(0,550):'')
@@ -229,13 +265,11 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
   const language=tasks.at(-1).l
   const ownProgram=language&&c.base&&!language.model&&!language.science&&!language.poly&&c.ci<16
   const all=evidence.slice(0,n+1)
-  const previous=n?v.deployed[projectKey(c,n-1)+'_work']:''
   page('<button class="link" data-back11>‹ Project brief</button>'+
-   '<div class="projectSplit"><section><h2>Make it your own</h2><p>'+esc(brief)+'</p><div class="trial11"><b>Try this case</b><p>'+esc(trial)+'</p></div>'+
-   '<p>Build on your last version. Keep working features intact. The game checks the skills separately. You review your own project and evidence here.</p>'+
+   '<div class="projectSplit"><section><h2>Make it your own</h2>'+requirements()+
    (n===0?'<details><summary>How to record a test</summary><p>Write down what you expect before you try it, then compare. For a ticket counter you might write “I expected 0 seats after selling the last ticket. It showed −1. I changed the stopping rule and tried again. Now it shows 0.”</p></details>':'')+
+   tasks.map((t,i)=>t.l&&verified(i)?'<details class="previous11"><summary>Your passed check · '+esc(t.title)+'</summary><pre>'+esc(src(i))+'</pre><button class="subtle" data-load-check="'+i+'">Use this code</button></details>':'').join('')+
    past()+'</section><section><h2>Your deliverable</h2>'+
-   (previous&&!get('work')?'<button class="link" id="carry11">Start from my previous version</button>':'')+
    '<label for="own11">Your solution, code or detailed design</label>'+
    '<textarea class="projectText" id="own11" maxlength="16000" rows="8" spellcheck="false" placeholder="Build your solution here. For work done outside the game, describe the steps and include the relevant excerpt."></textarea>'+
    (ownProgram?'<button class="subtle" id="runOwn11">Try in '+words(language.lang)+' lab</button><div id="outputOwn11" aria-live="polite"></div><div id="ownPreview11"></div>':'')+
@@ -258,12 +292,10 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
    }
   }
   bind(own,'work')
+  own.dataset.language=language?.lang||''
+  host.querySelectorAll('[data-load-check]').forEach(button=>button.onclick=()=>loadCode(src(+button.dataset.loadCheck)))
   all.forEach((_,j)=>bind(el('proof'+j),'proof'+j))
   if(el('remaining11'))el('remaining11').onclick=()=>check(next())
-  if(el('carry11'))el('carry11').onclick=()=>{
-   if(own.value.trim())return notice.textContent='Your draft already contains work. Use the previous build above to copy only what you need.'
-   own.value=previous;own.oninput();el('carry11').hidden=true;own.focus()
-  }
   if(ownProgram)el('runOwn11').onclick=async()=>{
    const my=++token,btn=el('runOwn11'),out=el('outputOwn11')
    btn.disabled=true;out.textContent='Running in the course sandbox…'
@@ -289,6 +321,7 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
    tasks.forEach((_,j)=>v.deployed[field(j)]=src(j))
    if(n===0||v.notes[field('used')])v.notes[field('guided')]=1
    if(first){v.rewards.sparks+=5;v.rewards.badges.boss=true}
+   logEvent('complete','Capstone stage '+(n+1))
    v.wins[id]=true
    refresh();tone(855,0.2)
    document.querySelector('[data-stage11="'+n+'"] b').textContent='✓'

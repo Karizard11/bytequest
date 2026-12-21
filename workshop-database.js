@@ -47,7 +47,7 @@ export function databaseExercise(j,k,relay=false){
  const cap=k===7
  const required=cap?min+1:min
  const high=cap?max-1:max
- const initial="CREATE TABLE "+table+" (id INTEGER PRIMARY KEY, "+tag+" TEXT NOT NULL, "+n+" INTEGER NOT NULL, base_id INTEGER NOT NULL);"
+ const initial="CREATE TABLE "+table+" (\n  \n);"
  function create([u,r,f]){
   const check=relay&&j!==3?" CHECK (length(trim("+tag+")) > 0)":""
   return "CREATE TABLE "+table+" (\n  id INTEGER PRIMARY KEY,\n  "+tag+" TEXT NOT NULL"+check+",\n  "+n+" INTEGER NOT NULL"+(r?" CHECK ("+n+" BETWEEN "+required+" AND "+high+")":"")+",\n  base_id INTEGER NOT NULL"+(f?" REFERENCES bases(id)":"")+(u?",\n  UNIQUE ("+key+")":"")+"\n);"
@@ -81,7 +81,7 @@ export function databaseExercise(j,k,relay=false){
  const topic="Create "+table+" with id INTEGER PRIMARY KEY, "+tag+" TEXT, "+n+" INTEGER and base_id INTEGER. Require all three non-key fields. " +instructions+(relay?" Reject empty "+tag+" values and those containing only ordinary spaces. Allow spaces within a valid label.":"")
  const answer=create(flags)
  const debug=k===1||k===3
- const start=k===0?initial.replace("PRIMARY KEY",""):debug?answer.replace(",\n  UNIQUE ("+key+")",""):""
+ const start=k===0?initial:debug?answer.replace(",\n  UNIQUE ("+key+")",""):""
  const sample=k>=6?"CREATE TABLE tags (id INTEGER PRIMARY KEY, label TEXT NOT NULL UNIQUE, amount INTEGER NOT NULL);":create([1,1,1]).replaceAll(table,"practice_"+table)
  const prediction=k<6?registryTrace(table,tag,n,min,max,pair,sample,k):null
  const title=["Record identity","Label uniqueness","Range check","Combine constraints","Foreign key","Validate references","Complete register","Tighten the range","Uniqueness within a base"][k]

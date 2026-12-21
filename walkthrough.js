@@ -6,10 +6,10 @@ py:[
 '1:"Pip"|Read the right side first. It gives us the text Pip. / 1:name|The equals sign stores that value under the name on the left. A descriptive name such as pilot is easier to understand than x. / 2:name|Without quotes, name asks Python to look up the stored value. Try printing "name" with quotes to see the difference.',
 '1:3 * 4|Multiplication takes priority. This part becomes 12. / 1:2 + 3 * 4|Add 2 to 12. The answer is 14. Try (2 + 3) * 4 to make the addition happen first.',
 '1:"4"|The quotes make this text, just like data typed into a form. / 1:int("4")|The inner call produces the whole number 4. Now adding 2 gives 6. / 1|Remove int and its parentheses, leaving "4" + 2. Python explains why it cannot mix those two types.',
-'1|Notice the spaces inside the quotes. They are part of the stored value. / 2:signal.strip()|This makes a new string without the outer spaces. The original signal still has them. / 2:.upper()|Now the cleaned value becomes GO. Try .lower() for the opposite effect.',
+'1|Notice the spaces inside the quotes. They are part of the stored value. / 2:signal.strip()|This makes a new string without the outer spaces. The original signal still has them. / 3:.upper()|Now the cleaned value becomes GO. Try .lower() for the opposite effect.',
 '1|A single equals sign assigns 3. / 2:fuel >= 3|The question is whether 3 is at least 3. Equality counts, so the answer is True. Try > to exclude the boundary.',
 '1|There is one unit of energy. / 2|Is 1 greater than 0? Yes. The colon introduces the indented instructions for that case. / 3|This line runs because the test succeeded. / 5|Python skips this alternative. Change the starting energy to 0 to make this line run instead.',
-'1|Read the three positions as 0, 1 and 2. Each holds one string. / 2:gear[1]|Position 1 holds map. To read the last entry you could use gear[2] or gear[-1].',
+'1|Read the three positions as 0, 1 and 2. Each holds one string. / 3:gear[1]|Position 1 holds map. To read the last entry you could use gear[2] or gear[-1].',
 '1|An empty list contains zero items. / 2|append changes the existing list. It now contains key. / 3|The list is now key followed by gem. / 4|Counting backwards, -1 means the last item. You get gem.',
 '1|Start the running total at zero, outside the loop. / 2|Take the first number. The name n now means 2. / 3|The new total is 0 + 2, which gives 2. / 2|Take the next number. Now n means 3. / 3|The total becomes 2 + 3, which gives 5. / 4|This line is back at the left edge. It runs once after the loop. Indent it to see both totals.',
 '1:range(1, 3)|Start at 1 and stop before 3. The values are 1 and 2. / 2|First n is 1, so print displays 1. / 2|Now n is 2, so print displays 2. The loop ends before n can become 3.',
@@ -122,7 +122,7 @@ export function walkthrough(course,index){
  const [at,note]=part.split('|')
  const [line,...rest]=at.split(':')
  const fragment=rest.join(':')||example[+line-1]
- if(!fragment||!example[+line-1].includes(fragment)||!note)throw Error('Check walkthrough '+course.id+index+' '+part)
+ if(!fragment||!example[+line-1]?.includes(fragment)||!note)throw Error('Check walkthrough '+course.id+index+' '+part)
  return {line:+line,fragment,note}
  })
 }

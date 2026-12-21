@@ -1,3 +1,6 @@
+import { Compartment } from "@codemirror/state";
+import { undo, isolateHistory } from "@codemirror/commands";
+import { typingAttributes } from "./src/play/keyboard";
 import {
   EditorView,
   keymap,
@@ -52,6 +55,12 @@ const styles = HighlightStyle.define([
   },
   { tag: [t.operator, t.punctuation], color: "#f6f4ff" },
 ]);
+export function insertText(view,text) {
+  const change = view.state.replaceSelection(text);
+  view.dispatch({...change, scrollIntoView:true, userEvent:"input",
+    annotations:isolateHistory.of("full")});
+}
+
 export function editor(lang, doc, onEdit, onRun, parent=document.getElementById("code"), loc=document.getElementById("location"),extra=[]) {
   const mode =
     {
@@ -87,6 +96,8 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
     const line = state.doc.lineAt(head);
     loc.textContent = "Ln " + line.number + "   Col " + (head - line.from + 1);
   }
+  const keyboard = new Compartment();
+  const attributes = on => EditorView.contentAttributes.of(typingAttributes(on));
   const view = new EditorView({
     parent,
     doc,
@@ -100,7 +111,7 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
     },
     extensions: [
       extra,lineNumbers(),
-      drawSelection({ cursorBlinkRate: 0 }),
+      drawSelection({ cursorBlinkRate: 1000 }),
       highlightActiveLine(),
       highlightActiveLineGutter(),
       EditorView.lineWrapping,
@@ -117,13 +128,13 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
       EditorView.contentAttributes.of({
         "aria-label": lang + " code",
         "aria-description": "Tab indents. Press Escape then Tab to leave the editor.",
-        autocapitalize: "off",
-        spellcheck: "false",
       }),
+      keyboard.of(attributes(true)),
       keymap.of([
         {
           key: "Mod-Enter",
           run: () => {
+            view.contentDOM.blur();
             onRun();
             return true;
           },
@@ -139,6 +150,16 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
       }),
     ],
   });
+  view.dom.codeController = {
+    lang,
+    configure(on) {
+      if (view.contentDOM.dataset.codeKeyboard !== (on ? "on" : "off"))
+        view.dispatch({effects:keyboard.reconfigure(attributes(on))});
+    },
+    cursor: () => view.coordsAtPos(view.state.selection.main.head),
+    undo: () => undo(view),
+    insertText: text => insertText(view,text),
+  };
   showPosition(view.state);
   keyboardHint(view);
   return view;

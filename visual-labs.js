@@ -1,3 +1,6 @@
+import {logEvent} from "./playtest-log"
+import {stage,goalPeek} from "./src/play/stage"
+import {isBoss} from "./src/adventure/trail"
 import {openGuide,reviewExamples} from "./visual-review"
 import {finishLesson,chapterCard} from "./src/adventure/rewards"
 import {safetyTools} from "./safety-labs"
@@ -200,7 +203,8 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   <div id="labReview"></div><div id="labTool"></div></section>
   <section><div class="overline">Your turn · ${t.l?"Program":"Experiment"}</div>
   <h2 id="labPrompt">${esc(t.topic)}</h2>
-  ${t.l?'<textarea id="visualAnswer" rows="8" maxlength="500" spellcheck="false" aria-labelledby="labPrompt"></textarea>':'<input id="visualAnswer" aria-labelledby="labPrompt" autocomplete="off" spellcheck="false" maxlength="120">'}
+  ${t.l?goalPeek(r.title,esc(t.topic)):""}
+  ${t.l?'<textarea data-code-field id="visualAnswer" rows="8" maxlength="500" spellcheck="false" aria-labelledby="labPrompt"></textarea>':'<input id="visualAnswer" aria-labelledby="labPrompt" autocomplete="off" spellcheck="false" maxlength="120">'}
   <p><button id="checkLab" class="primary">Check ${t.l?"program":"answer"}</button>
   <button id="hintLab">Free hint</button>
   <button id="revealLab" hidden>Show solution · full XP</button></p>
@@ -210,6 +214,8 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   <button class="primary" id="continueLab" hidden>${last?"Course outline":"Next lesson →"}</button>
   <div id="labChapter"></div></section></div></div>`)
  const input=el("visualAnswer"),feedback=el("labFeedback")
+ const play=stage(document.querySelector(".visualLab"),v,r,[t],0,isBoss(c,r))
+ input.dataset.language=t.l?.lang||""
  input.value=v.drafts[r.key]||""
  const score=()=>display("labScore",v.wins[r.key]?"✓ "+v.lessonXP[r.key]+" XP":(10)+" XP available")
  score()
@@ -236,7 +242,11 @@ export function visualLesson({c,r,v,state,send,mount,refresh,show,outline,saveDr
   el("revealLab").hidden=true
  }
  el("checkLab").onclick=()=>{
+  logEvent("run",r.title)
   const result=t.evaluate(input.value)
+  logEvent(result.ok?"complete":"error",r.title)
+  if(result.ok)play.win("Correct")
+  else play.error("Try again")
   if(!result.ok){
    feedback.textContent=!el("labHint").hidden&&result.error.endsWith(t.hint)?"Try again. Check each step in the hint.":result.error
    if(input.value.trim()&&el("labSolution").hidden){

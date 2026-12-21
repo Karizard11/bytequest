@@ -1,3 +1,5 @@
+import {installKeyboard} from "../play/keyboard";
+import {startPlaytestLog} from "../../playtest-log";
 import {chrome} from './chrome'
 import {landing} from "./pier";
 import {gunzipSync} from "fflate";
@@ -36,4 +38,6 @@ function arrive(){
   landing(launch);
 }
 chrome();
+startPlaytestLog();
+installKeyboard();
 arrive();

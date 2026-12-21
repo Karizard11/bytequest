@@ -120,9 +120,16 @@ function relatedLab(l,[code,,name]){
 // directly into a checkpoint or restoring a lesson in the middle of a course.
 const questionKey=t=>JSON.stringify([t.prompt,t.answer])
 import {readablePrediction} from '../../prediction-inputs'
+import {writingStarter} from './starters'
 export function plan(ci,p){
  if(!library[ci])return visualCourses.find(c=>c.ci===ci).lessons[p].model
  const model=lessonPlan(ci,p)
+ if(model.mode?.endsWith("Adapt the example")){
+  model.tasks=model.tasks.map(t=>{
+   const start=writingStarter(t,model.mode)
+   return start===t.start?t:{...t,start}
+  })
+ }
  const r=library[ci].lessons[p]
  if(!r.foundation && model.tasks)for(const t of model.tasks){
   if(t.file==="Prediction.txt") t.source=readablePrediction(library[ci].id,t.source)

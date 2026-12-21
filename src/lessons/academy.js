@@ -1,11 +1,12 @@
+import {logEvent} from "../../playtest-log"
 import {showPrize} from '../feedback/prize'
 import {activeCourse,isBoss} from '../adventure/trail'
 import {adventure} from '../adventure/map'
 import {feedbackSession} from '../feedback/celebrate'
 import {harbourGames} from '../play/blitz'
-import {stage} from '../play/stage'
+import {stage,goalPeek} from '../play/stage'
 import {toys,spotlight} from '../play/tools'
-import {explore} from '../state/collection'
+import {explore,shop} from '../state/collection'
 import {levelNotice} from '../state/rewards'
 import {applyTheme,mountRewards,finishLesson,chapterCard,starLabel} from '../adventure/rewards'
 import {relayButton,relayItem,relayRound,finishRelay} from '../../project-relay'
@@ -39,7 +40,7 @@ import {explorer} from '../../explorer'
 import {decisions} from '../../decisions'
 import {gridHTML,sqlResult} from '../../sql-grid'
 import {dataset,seed} from '../../sqlcourse'
-import {walkthrough} from '../../walkthrough'
+import {coachStops} from './coach'
 import {signalLab} from '../../signal'
 import {deviceGuide} from '../../devices'
 import {practiceRoom} from '../../practice-room'
@@ -108,7 +109,17 @@ export function createAcademy({sound,levels,save,persist,saveDraft,send,icon,fmt
  let c,l,index,step,ed,job,serial=0,active=true,busy=false
  const done=course=>earned(state,v,library[course.ci])
  let play
- const feedback=feedbackSession(save,sound)
+ const feedback=feedbackSession(save,sound,({outfit,theme,item})=>{
+  const {collection}=v.rewards
+  if(outfit===3)item=8
+  else if(outfit){v.gear=outfit;delete collection.equipped.paint}
+  if(theme!=null){v.rewards.theme=theme;applyTheme(v.rewards,xp())}
+  if(item!=null){
+   if(!collection.owned.includes(item))collection.owned.push(item)
+   collection.equipped[shop[item].slot]=item
+  }
+  refresh()
+ })
  const browserPrefs={filter:0,query:""}
  const refresh=()=>{
   const total=xp()
@@ -472,6 +483,7 @@ function decision(course,n=0){
     </section></div>
     <div class="studyRight">
     <section class="card workbench">
+     ${goalPeek(l.title,step?prompt:fmt(l.why))}
      <div class="bar"><div class="tab">${icon(c.icon,c.color)} ${l.poly&&l.lang==='Java'?l.poly.name+'.java':({node:'app.js',react:'App.jsx',back:'service.js',sql:'query.sql',db:'schema.sql',arch:'booking.js',qa:'tests.js',cpp:'main.cpp',java:'Main.java',cs:'Program.cs',ts:'ledger.ts',rust:'main.rs',go:'main.go',lua:'game.lua',ruby:'team.rb',php:'event.php'})[c.id]||files[l.lang][0]}</div><div class="stretch"></div><span id="cursorHere"></span>${l.poly?'<button id="switchObject" class="subtle">Compare languages</button>':''}${l.lang==='SQL'?'<button id="dataset" class="subtle">'+icon('table-properties')+' Data</button>':''}${(isLab(l.lang)||['Rust','Go'].includes(l.lang))&&!l.poly?'<button id="program" class="subtle">Full program</button>':''}${c.id==='algo'&&index<10?'<button id="algoLab" class="subtle">Algorithm lab</button>':''}${l.fixture?'<button id="markup" class="subtle">View HTML</button>':''}</div>
      <div id="editHere"></div>
      <div class="actions"><button id="restore" title="Restore this stage’s starting code">${icon('rotate-ccw')} Reset</button><button id="walkthrough">${icon("list-ordered")} Walkthrough</button><button id="execute" class="${step?'primary':'subtle'}">${icon("play")} Run ${step===0?'example':'code'} <kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'} ↵</kbd></button></div>
@@ -566,7 +578,8 @@ function decision(course,n=0){
   $('feedback').textContent=value===l.example&&!step?'':'Run again to see your changes.'
  }
 function explainExample(stop=0){
- const steps=walkthrough(c,index)
+ const steps=coachStops(c,index)
+ if(!steps.length)return open('<h2>'+esc(l.title)+'</h2><pre>'+esc(l.example)+'</pre><p>'+fmt(l.read)+'</p>')
  const current=steps[stop]
  const lines=l.example.split('\n').map((line,i)=>{
    const matched=i+1===current.line
@@ -654,6 +667,7 @@ function explainExample(stop=0){
  }
  async function run(guess){
   if(busy||$('modal').open)return
+  logEvent('run',stages[step])
   job?.cancel()
   const token=++serial
   busy=true
@@ -682,11 +696,13 @@ function explainExample(stop=0){
    $('statusText').textContent='Try again'
    msg.className='feedback problem'
    feedbackCoach({l,step,ed,res,code:value,spec,fallback:coach(res.error)})
+   logEvent('error',stages[step])
    play.error(res.error,res,value);sound.effect('bonk')
    after.innerHTML='<button class="link" id="helpStudy">'+icon('lightbulb')+' '+(step?'See hint':'Review the example')+'</button>'
    $('helpStudy').onclick=step?hint:guide
   }else{
    const bonus=custom?explore(v.rewards,l.key):0
+   logEvent('complete',stages[step])
    play.win(res.output,res,value)
    teacher?.completed()
    if(step===2&&!v.notes[l.key])delete v.miss[l.key]

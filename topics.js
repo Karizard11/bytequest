@@ -13,7 +13,7 @@ export function typescript(add){
  'A colon after a variable name introduces its type. ~number~ accepts numeric values.|The compiler removes these annotations before JavaScript runs. Text inside quotes has the type string.',
  'const coins: number = @4@7@;\nconsole.log(coins + 1);',['5','41','4'],'Four is a number. The plus operator adds one.',8,
  '1:number|Check the value on the right against the annotation. / 2|Only after checking does JavaScript compute the sum.',
- 'Use an explicit string annotation for a constant named zone. Store Harbor and log zone.','const zone: number = "Harbor";\nconsole.log(zone);','const zone: string = "Harbor";\nconsole.log(zone);',{output:'Harbor',need:'zone\\s*:\\s*string'},'The string annotation belongs after the variable name.')
+ 'Use an explicit string annotation for a constant named zone. Store Harbor and log zone.','','const zone: string = "Harbor";\nconsole.log(zone);',{output:'Harbor',need:'zone\\s*:\\s*string'},'The string annotation belongs after the variable name.')
  a('Inference and reassignment','A type can come from the first assigned value. Inference keeps obvious declarations brief while still catching incompatible updates.',
  'A let variable can change. The initial number tells TypeScript what future values should look like.|A string can be converted explicitly with ~Number~ before assigning it.',
  'let speed = 2;\nspeed = Number("@9@4@");\nconsole.log(speed + 1);',['10','91','3'],'Number converts the text to 9 before the assignment.',5,

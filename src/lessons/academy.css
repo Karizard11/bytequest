@@ -392,3 +392,8 @@ dialog:has(#backCode){max-width:min(96vw,690px)}
 .graphMap {grid-template-columns:repeat(3,minmax(0,1fr))}
 .visualLab .graphMap button {min-width:0;padding:9px 3px}
 .visualLab #bars meter {display:block;width:100%;height:18px}
+.visualLab .reactive output:not(:empty){margin:0;padding:5px;line-height:1.2}
+@media(max-width:900px){
+  .labColumns{grid-template-columns:1fr}
+  .visualLab .labNav{margin-top:10px}
+}

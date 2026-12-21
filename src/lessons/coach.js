@@ -35,11 +35,19 @@ function snippet(src,from,text){
  const end=src.indexOf('\n',from+text.length)
  return marked(src.slice(start,end<0?src.length:end),from-start,text)
 }
+export function coachStops(course,index){
+ try{return walkthrough(course,index)}
+ catch(error){
+  console.warn("Skipped invalid walkthrough",course.lessons[index].key,error)
+  return []
+ }
+}
 export function lessonCoach({course,index,ed,fmt,icon,gridHTML,play}){
  const l=course.lessons[index],root=el('coach13')
  const first=index===0?firstStep(course.id):null
  const basics=l.read.split(/(?<!\|)\|(?!\|)/)
- const stops=walkthrough(course,index)
+ // A stale annotation must never prevent the example or controls from mounting.
+ const stops=coachStops(course,index)
  const labels=[first?'First steps':'The idea','Read the code',...stops.map(t=>'Line '+t.line),'See the change']
  let page=0,live=[],runID=0
  const cancel=()=>{runID++;for(const job of live)job.cancel();live=[]}
@@ -62,6 +70,7 @@ export function lessonCoach({course,index,ed,fmt,icon,gridHTML,play}){
   if(n)el('back13').onclick=()=>go(n-1,'back13')
   el('next13').onclick=()=>{
    if(!edit)return go(n+1,'next13')
+   if(el('predict').closest('.pAway'))document.querySelector('[data-jump11="1"]')?.click()
    const target=el('predict').hidden?el('execute'):el('predict').querySelector('button')
    target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
    if(target===el('execute'))target.click()

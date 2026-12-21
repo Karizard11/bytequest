@@ -38,7 +38,7 @@ export function readProgress(bytes,levelCount){
    drafts:dict(raw.drafts,(k,v)=>/^\d{1,2}[a-zA-Z+#.]{1,16}$/.test(k)&&string(v)),
    speed:[.5,1,2].includes(raw.speed)?raw.speed:1,
    size:['14px','16px','18px','20px'].includes(raw.size)?raw.size:'',
-   sound:raw.sound!==false,reduce:raw.reduce===true}
+   codeKeyboard:raw.codeKeyboard!==false,sound:raw.sound!==false,reduce:raw.reduce===true}
  if(raw.voyage)result.voyage=restoreVoyage(raw.voyage)
  const a=raw.academy
  if(a){

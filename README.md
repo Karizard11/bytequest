@@ -1,4 +1,4 @@
-# ByteQuest 13.2
+# ByteQuest 13.3
 
 **A free game that teaches coding from scratch.** Pick a language, type your first line of code and watch Sunrise Bay light up. From there, Byte and the harbour crew take you from your first `print` to real projects across 117 courses.
 
@@ -18,7 +18,15 @@
 
 Installation steps and checksums are on the [latest release page](https://github.com/Karizard11/bytequest/releases/latest).
 
-## What's new in 13.2
+## What's new in 13.3
+
+- Watch Byte and the Bug Boss while you run code on a phone. Expand Goal above the editor to check your task.
+- Tap a code shortcut to type a symbol, insert a common call or undo an edit. Settings lets you switch autocorrect and automatic capitals back on.
+- See levels, ranks, badges and milestone chests as you earn them. Equip new gear from the celebration card.
+- Follow the requirements for each capstone and bring your previous code into the next stage.
+- View, copy or export the optional playtest log from Settings.
+
+## Highlights from 13.2
 
 - **Choose your first course** on the pier: Python, JavaScript, HTML, CSS, SQL, C#, Java, C++, Rust, Go, Lua, or browse all 117.
 - **Any course on the Adventure Trail**, with the Sunrise Bay crew, Bug Boss stops, the Field Notebook and My Creations.
@@ -75,6 +83,8 @@ npm run build
 Open `../outputs/ByteQuest.html` in a desktop browser. It includes the offline runtimes and needs no server. Set `BYTEQUEST_OUTPUT` to change the standalone output directory.
 
 The build also writes `ports/ByteQuest.html` and `UE/Content/UI/index.html`. These templates load local files from `UE/Content/UI/labs/` on demand. Keep that directory in place. Run `npm run build:ferry` for the independent Last Ferry game.
+
+For the Android build, follow [the Android instructions](android/README.md). After building both versions, run `.venv/bin/python tests/playtest-phone.py` with Playwright and Chrome to check desktop, mobile and the signed APK assets.
 
 Run `python3 zip.py` to package tracked source and data. Stage new files first. The ZIP includes a manifest for rebuilding without Git. Generated pages, dependencies, caches and unrelated files from the output directory stay out. Extract, run `npm ci` and `npm run build` to regenerate all three pages.
 

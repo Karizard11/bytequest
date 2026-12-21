@@ -1,113 +1,133 @@
-// Optional playtest log. Off by default. When a facilitator turns it on in
-// Settings, the game records which screen is open, which buttons are pressed
-// and the feedback the game shows. It never records typed code or text, never
-// leaves the device and can be exported as CSV or cleared at any time.
-
-const KEY = "bytequest-playtest-log"
-const ON = "bytequest-playtest-on"
-const LIMIT = 3000
-let rows = [], enabled = false, started = false, lastView = "", lastFeedback = ""
-
-function load() {
+// The Pier and main app are separate bundles in one document. Share a session
+// so loading the app cannot discard queued Pier events or add a second observer.
+const KEY="bytequest-playtest-log", ON="bytequest-playtest-on", LIMIT=3000
+const short=value=>String(value??"").replace(/\s+/g," ").trim().slice(0,140)
+const session=()=>document[Symbol.for("bytequest.playtest")]
+export function logEvent(type,detail=""){
+  const s=session()
+  if(!s)return
+  if(type==="view")s.view=short(detail)
+  if(!s.enabled)return
+  s.rows.push({t:new Date().toISOString(),type,view:s.view,detail:short(detail)})
+  if(s.rows.length>LIMIT)s.rows.shift()
+  s.update?.()
+  s.dirty=true
+  s.timer??=setTimeout(s.flush,250)
+}
+export function startPlaytestLog(){
+  if(session())return
+  const s=document[Symbol.for("bytequest.playtest")]={rows:[],enabled:false,view:document.title}
   try {
-    enabled = localStorage.getItem(ON) === "1"
-    rows = JSON.parse(localStorage.getItem(KEY) || "[]")
-    if (!Array.isArray(rows)) rows = []
-  } catch { rows = [] }
-}
-function store() {
-  try { localStorage.setItem(KEY, JSON.stringify(rows.slice(-LIMIT))) } catch {}
-}
-const short = text => String(text || "").replace(/\s+/g, " ").trim().slice(0, 140)
-
-export function logEvent(type, detail = "") {
-  if (!enabled) return
-  rows.push({ t: new Date().toISOString(), type, view: lastView, detail: short(detail) })
-  if (rows.length > LIMIT) rows = rows.slice(-LIMIT)
-  store()
-}
-
-function watch() {
-  if (started) return
-  started = true
-  // Screen changes: the document title names the course, lesson and stage.
-  const titleCheck = () => {
-    if (document.title !== lastView) {
-      lastView = document.title
-      logEvent("view", lastView)
-    }
+    s.enabled=localStorage.getItem(ON)==="1"
+    const rows=JSON.parse(localStorage.getItem(KEY)||"[]")
+    if(Array.isArray(rows))s.rows=rows.filter(r=>r&&typeof r.t==="string").slice(-LIMIT)
+  }catch{s.warning="Could not read the saved log. New events may only last until this page closes."}
+  s.flush=()=>{
+    clearTimeout(s.timer)
+    s.timer=null
+    if(!s.dirty)return
+    try{
+      localStorage.setItem(ON,s.enabled?"1":"0")
+      localStorage.setItem(KEY,JSON.stringify(s.rows))
+      s.dirty=false
+      s.warning=""
+    }catch{s.warning="Storage unavailable. Copy or export this log before you leave."}
+    s.update?.()
   }
-  new MutationObserver(titleCheck).observe(document.querySelector("title") || document.head, { childList: true, subtree: true, characterData: true })
-  titleCheck()
-  // Button presses, by visible label only. Editor keystrokes are never read.
-  document.addEventListener("click", event => {
-    const el = event.target.closest?.("button, a, summary, [role=button]")
-    if (!el || el.closest(".cm-editor")) return
-    logEvent("press", el.getAttribute("aria-label") || el.innerText || el.title)
-  }, true)
-  // Feedback the game announces, such as "Try again" or "Prediction missed".
-  new MutationObserver(records => {
-    for (const r of records) {
-      const host = (r.target.nodeType === 1 ? r.target : r.target.parentElement)?.closest?.("[role=status], [aria-live], .runState, .verdict")
-      if (!host || host.closest(".cm-editor")) continue
-      const text = short(host.innerText)
-      if (text && text !== lastFeedback) {
-        lastFeedback = text
-        // The screen announcer names the course, lesson and stage.
-        if (/ · (Lesson|Practice|Level) \d+/.test(text)) {
-          lastView = text
-          logEvent("view", text)
-        } else logEvent("feedback", text)
-      }
+  window.addEventListener("pagehide",s.flush)
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)s.flush()})
+  window.addEventListener("error",()=>logEvent("error","Page error"))
+  window.addEventListener("unhandledrejection",()=>logEvent("error","Unhandled operation"))
+  document.addEventListener("click",event=>{
+    const el=event.target.closest?.("button, summary, [role=button]")
+    if(!el||el.closest(".cm-editor,#phoneKeys,.playtestPanel"))return
+    logEvent("press",el.getAttribute("aria-label")||el.innerText||el.textContent||el.title)
+  },true)
+  // Only watch known game status labels. Console output, previews and error
+  // traces can include learner input and are deliberately excluded.
+  new MutationObserver(records=>{
+    if(!s.enabled)return
+    const changed=new Set()
+    for(const r of records){
+      const node=r.target.nodeType===1?r.target:r.target.parentElement
+      const host=node?.closest("#statusText,.runState,.verdict,.pier p[role=status]")
+      if(host)changed.add(host)
     }
-  }).observe(document.body, { childList: true, subtree: true, characterData: true })
+    for(const host of changed){
+      const text=short(host.innerText||host.textContent)
+      if(text)logEvent("feedback",text)
+    }
+  }).observe(document.body,{childList:true,subtree:true,characterData:true})
+  logEvent("session","Page opened")
 }
-
-export function startPlaytestLog() {
-  load()
-  if (enabled) watch()
+export function playtestCSV(rows){
+  const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"'
+  return ["time,event,screen,detail",...rows.map(r=>[r.t,r.type,r.view,r.detail].map(cell).join(","))].join("\r\n")
 }
-
-function csv() {
-  const cell = v => '"' + String(v).replace(/"/g, '""') + '"'
-  return ["time,event,screen,detail", ...rows.map(r => [r.t, r.type, r.view, r.detail].map(cell).join(","))].join("\r\n")
-}
-
-export function addPlaytestPanel(host) {
-  load()
-  const panel = document.createElement("section")
-  panel.className = "moveProgress playtestPanel"
-  const render = () => {
-    panel.innerHTML = `<h3>Playtest log</h3>
-      <p>For a teacher or parent watching someone learn. When it’s on, ByteQuest notes each screen, button press and feedback message so you can see where a learner got stuck. It never records typed code, stays on this device and is only shared if you export it.</p>
-      <div class="moveActions">
-        <button class="subtle" data-play="toggle" aria-pressed="${enabled}">${enabled ? "Turn off" : "Turn on"}</button>
-        <button class="subtle" data-play="export" ${rows.length ? "" : "disabled"}>Export CSV (${rows.length} events)</button>
-        <button class="subtle" data-play="clear" ${rows.length ? "" : "disabled"}>Clear log</button>
-      </div>`
-  }
-  panel.onclick = event => {
-    const action = event.target.closest("[data-play]")?.dataset.play
-    if (!action) return
-    if (action === "toggle") {
-      enabled = !enabled
-      try { localStorage.setItem(ON, enabled ? "1" : "0") } catch {}
-      if (enabled) { watch(); logEvent("session", "Playtest log turned on") }
-    }
-    if (action === "export") {
-      const link = document.createElement("a")
-      link.download = "ByteQuest-playtest-" + new Date().toISOString().slice(0, 16).replace(":", "") + ".csv"
-      link.href = URL.createObjectURL(new Blob([csv()], { type: "text/csv" }))
-      panel.append(link); link.click(); link.remove()
-      setTimeout(() => URL.revokeObjectURL(link.href), 60000)
-    }
-    if (action === "clear") {
-      rows = []
-      store()
-    }
-    render()
-  }
-  render()
+export function addPlaytestPanel(host){
+  startPlaytestLog()
+  const s=session(),panel=document.createElement("section")
+  panel.className="moveProgress playtestPanel"
+  panel.innerHTML=`<h3>Playtest log</h3>
+    <p>Record screens, buttons and results on this device across profiles. Code and keystrokes stay out of the log. Only the latest 3,000 events are kept.</p>
+    <div class="moveActions">
+      <button class="subtle" data-play="toggle"></button>
+      <button class="subtle" data-play="export">Export CSV</button>
+      <button class="subtle" data-play="view" aria-expanded="false">View / Copy log</button>
+      <button class="subtle" data-play="clear">Clear log</button>
+    </div><p class="logCount" role="status"></p>
+    <div hidden><textarea readonly aria-label="Playtest CSV" rows="8" wrap="off" style="width:100%;max-height:30vh;overflow:auto"></textarea>
+    <button class="subtle" data-play="copy">Copy CSV</button><span role="status"></span></div>`
+  const button=name=>panel.querySelector('[data-play="'+name+'"]')
+  const preview=panel.querySelector("textarea")
   host.append(panel)
+  s.update=()=>{
+    if(!panel.isConnected){s.update=null;return}
+    button("toggle").setAttribute("aria-pressed",s.enabled)
+    button("toggle").textContent=s.enabled?"Turn off":"Turn on"
+    for(const name of ["view","export","clear"])button(name).disabled=!s.rows.length
+    panel.querySelector(".logCount").textContent=[s.enabled?"Recording":"Off",s.rows.length+" events",s.warning].filter(Boolean).join(" · ")
+    if(!preview.parentElement.hidden)preview.value=playtestCSV(s.rows)
+  }
+  button("toggle").onclick=()=>{
+    s.enabled=!s.enabled
+    logEvent("session","Playtest log turned on")
+    s.dirty=true
+    s.flush()
+  }
+  button("view").onclick=()=>{
+    preview.parentElement.hidden=!preview.parentElement.hidden
+    button("view").setAttribute("aria-expanded",!preview.parentElement.hidden)
+    s.update()
+  }
+  button("copy").onclick=async()=>{
+    const status=panel.querySelector("span")
+    try{await navigator.clipboard.writeText(preview.value);status.textContent=" Copied"}
+    catch{
+      preview.focus()
+      preview.select()
+      status.textContent=" Selected. Use Copy on your device."
+    }
+  }
+  button("export").onclick=()=>{
+    s.flush()
+    const link=document.createElement("a")
+    link.download="ByteQuest-playtest-"+new Date().toISOString().slice(0,16).replace(":","")+".csv"
+    const url=URL.createObjectURL(new Blob([playtestCSV(s.rows)],{type:"text/csv;charset=utf-8"}))
+    link.href=url
+    panel.append(link)
+    link.click()
+    link.remove()
+    setTimeout(()=>URL.revokeObjectURL(url),60000)
+  }
+  button("clear").onclick=()=>{
+    s.rows=[]
+    preview.value=""
+    preview.parentElement.hidden=true
+    button("view").setAttribute("aria-expanded",false)
+    s.dirty=true
+    s.flush()
+  }
+  s.update()
   return panel
 }

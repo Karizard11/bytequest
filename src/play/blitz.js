@@ -1,3 +1,4 @@
+import {logEvent} from "../../playtest-log";
 import {dayNumber} from "../state/rewards";
 import {cargo,settle,supply} from "../state/harbour";
 import {esc} from "./text";
@@ -162,6 +163,7 @@ export function harbourGames(v,library,open,refresh,sound,active,completed){
     const host=$("blitz"),modal=$("modal");
     function stop(){done=true;clearInterval(timer);modal.removeEventListener("close",stop)}
     function finish(){
+      logEvent("complete","Bug Blitz · "+mode);
       if(done)return;
       stop();
       const bonus=settle(r,mode,day,score,hits);
@@ -189,6 +191,7 @@ export function harbourGames(v,library,open,refresh,sound,active,completed){
         if(done||!b.isConnected)return;
         if(timed&&performance.now()>=end)return finish();
         const ok=q.choices[b.dataset.zap]===q.answer;
+        logEvent(ok?"pass":"error","Bug Blitz");
         combo=ok?Math.min(5,combo+1):0;
         if(ok){hits++;score+=100*combo}
         sound.effect(ok?"win":"bonk",combo);

@@ -73,7 +73,7 @@ export function sandbox(open,course){
 
 function banner(host,draft){
   host.innerHTML=`<h2>Harbour Neon Banner Studio</h2><p>Edit the HTML message and CSS. Watch the sign change as you type.</p>
-    <textarea id="pattern" spellcheck="false" rows="7" aria-label="Banner HTML and CSS"></textarea>
+    <textarea id="pattern" data-language="HTML" spellcheck="false" rows="7" aria-label="Banner HTML and CSS"></textarea>
     <iframe id="banner" sandbox="" title="Live harbour sign"></iframe>`;
   const editor=host.querySelector("textarea"),frame=host.querySelector("iframe");
   editor.value=draft??`<h1>Ahoy!</h1>
@@ -100,7 +100,7 @@ function fireworks(host,lang,draft){
 
   host.innerHTML=`<h2>Sky painter</h2><p>Write ${lang} to launch up to 32 rockets. Pick a colour, a ring, star or fan, and a position from 0 to 100.</p>
     <div class="playRow remix">${["Gold rush","Star parade","Twin fans"].map((x,i)=>`<button data-mix="${i}">${x}</button>`).join("")}</div>
-    <textarea id="pattern" spellcheck="false" rows="6" aria-label="Fireworks ${lang}"></textarea>
+    <textarea id="pattern" data-language="${lang}" spellcheck="false" rows="6" aria-label="Fireworks ${lang}"></textarea>
     <button id="fire" class="primary">Run fireworks</button><p id="launchNote" role="status"></p><canvas id="sky" width="480" height="210"></canvas>`;
   const $=id=>document.getElementById(id),editor=$("pattern"),note=$("launchNote");
   let job;

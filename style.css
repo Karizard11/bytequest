@@ -1169,3 +1169,19 @@ body:has(#scene.big) .card,body:has(#scene.big) header{visibility:hidden}
   pointer-events: none;
 }
 .cm-editor .cm-keyHint[hidden] { display: none; }
+
+@keyframes codeBlink {50% {opacity:0}}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.still) .cm-focused .cm-cursor {animation:codeBlink 1s steps(1) infinite}
+}
+#phoneKeys:not([hidden]) {
+  display:flex;gap:5px;position:fixed;left:0;right:0;bottom:0;z-index:5501;overflow:auto;
+  background:#0d162c;border-top:1px solid #426284;padding:5px 7px max(5px,env(safe-area-inset-bottom));
+  scroll-padding-right:68px;overscroll-behavior-x:contain;
+}
+#phoneKeys button {flex:none;min-width:42px;height:42px;padding:6px 10px;border-radius:8px;background:#263d60;color:white;font:600 16px Mono}
+#phoneKeys button:active {background:#346598}
+#phoneKeys button:last-child {position:sticky;right:0;background:#19534c;color:#abffe4;box-shadow:6px 0 #0d162c,-4px 0 #0d162c}
+body:has(#phoneKeys:not([hidden])) {padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+body:has(#phoneKeys:not([hidden])) :is(#jumps11,.pNavMenu,.pDock) {display:none!important}
+html:has(#phoneKeys:not([hidden])) {scroll-padding-bottom:80px}

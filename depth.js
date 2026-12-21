@@ -45,7 +45,7 @@ function shared(source,r,plan){
      const g=t.guide
      t.guide={...g,trace:g.trace||unit.title+'\n'+entries.filter(x=>x[0]!==g.sample).slice(0,2).map(x=>x.join('  ')).join('\n')}
     }
-    return {...m,mode:'Operational decision',tasks}
+    return {...m,mode:m.mode==='Debug'?'Debug':'Operational decision',tasks}
    }
    let guide
    for(const task of m.tasks){

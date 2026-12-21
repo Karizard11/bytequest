@@ -76,3 +76,8 @@
 .projectTop button{min-height:44px}
 @media(max-width:820px){.projectSplit .commands11{margin-bottom:16px}}
 
+.requirements11{padding-left:1.5em;line-height:1.5}
+.requirements11 li{padding:6px 0 6px 4px;overflow-wrap:anywhere}
+.requirements11 li::marker{color:var(--mint);font-weight:700}
+.requirements11 pre,.previous11 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto}
+.previous11{border:1px solid #426284;padding:12px;border-radius:12px}

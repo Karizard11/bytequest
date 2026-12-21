@@ -34,7 +34,7 @@ a('Comparisons','A yes or no value is a boolean. Python spells the two possibili
 a('Choose a branch','A condition is a yes or no question. An if statement lets your program choose an action based on the answer.',
 'The colon ends the question. A branch is one possible path through the code. Indent the action by four spaces to show it belongs to that branch.|~else~ lines up with ~if~. Only the branch that matches the result runs.',
 'energy = @1@0@\nif energy > 0:\n    print("Go")\nelse:\n    print("Rest")',['Go','Rest','Both'],'One is above zero, so Python runs the first print and skips the other one.','Rest',
-'Print ~Open~ when there are at least 3 keys and ~Locked~ otherwise. Try changing keys to 2 after your first run.','keys = 3\nif keys > 3:\n    print("Open")\nelse:\n    print("Locked")','keys = 3\nif keys >= 3:\n    print("Open")\nelse:\n    print("Locked")',out('Open','\\bif\\b[\\s\\S]*(?:>=|<=|>|<)','At least includes the boundary. Compare with >=.'))
+'Print ~Open~ when there are at least 3 keys and ~Locked~ otherwise. Try changing keys to 2 after your first run.','keys = 3\n','keys = 3\nif keys >= 3:\n    print("Open")\nelse:\n    print("Locked")',out('Open','\\bif\\b[\\s\\S]*(?:>=|<=|>|<)','At least includes the boundary. Compare with >=.'))
 a('Lists and positions','A list stores several values in order. Use one name for the whole collection and a position to retrieve one item.',
 'Commas separate items inside square brackets. The first position, or index, is 0.|~gear[1]~ reads the second item. ~len(gear)~ counts the items, which is one more than the last index.',
 'gear = ["rope", "map", "tent"]\ncount = len(gear)\nprint(gear[@1@0@])',['map','rope','tent'],'Counting from zero gives rope at 0, map at 1 and tent at 2. count holds 3. Only the item is printed. Index 3 would be past the end.','rope',
@@ -74,7 +74,7 @@ a('Handle bad input','Converting text can fail. An exception is how Python signa
 a('Create an object','A class describes a kind of thing. Calling it makes an individual object, also called an instance. Each instance can remember its own data.',
 'Python calls ~__init__~ on a new instance. The first parameter ~self~ refers to that instance.|~self.name = name~ copies the incoming name onto the object. A dot retrieves it later.',
 'class Bot:\n    def __init__(self, name):\n        self.name = name\n\nbot = Bot("@Pip@Ada@")\nprint(bot.name)',['Pip','name','Bot'],'The object remembers the actual text passed to its constructor.','Ada',
-'Create a ~Lamp~ class. Each new lamp stores its own color in ~self.color~.','class Lamp:\n    def __init__(self, color):\n        self.color = ""','class Lamp:\n    def __init__(self, color):\n        self.color = color',{probes:[['Lamp("blue").color','blue'],['Lamp("gold").color','gold']],need:'class Lamp'})
+'Create a ~Lamp~ class. Each new lamp stores its own color in ~self.color~.','class Lamp:\n    ','class Lamp:\n    def __init__(self, color):\n        self.color = color',{probes:[['Lamp("blue").color','blue'],['Lamp("gold").color','gold']],need:'class Lamp'})
 a('Methods and state','A method is a function inside a class. It can change the data on a particular object. That data is called its state.',
 '~add~ receives the current object automatically. You only pass the amount.|Calling it twice updates the same total. A new counter starts with its own zero.',
 'class Counter:\n    def __init__(self):\n        self.n = 0\n    def add(self, amount):\n        self.n += amount\nc = Counter()\nc.add(2)\nc.add(@3@5@)\nprint(c.n)',['5','3','0'],'Each call adds to the previous value. A plain assignment would keep only the latest amount.',7,
@@ -129,7 +129,7 @@ a('Repeat with for…of','A loop lets the same instructions handle each item in 
 a('Functions and return','A function is a named block you can call with different inputs. The parameter is a local name for the input.',
 '~function~ defines the operation. The body runs when you call it using parentheses.|~return~ hands a result back to the caller. Logging a value displays it but does not return it.',
 'function triple(n) {\n  return n * 3;\n}\nconsole.log(triple(@2@4@));',['6','2','undefined'],'The call supplies 2. The function sends 6 to the outer log.',12,
-'Define ~fare(stops)~. Return a base fare of 2 plus 3 per stop.','function fare(stops) {\n  return 0;\n}','function fare(stops) {\n  return 2 + stops * 3;\n}',cases('fare',[[[0],2],[[1],5],[[4],14]]))
+'Define ~fare(stops)~. Return a base fare of 2 plus 3 per stop.','function fare(stops) {\n  \n}','function fare(stops) {\n  return 2 + stops * 3;\n}',cases('fare',[[[0],2],[[1],5],[[4],14]]))
 a('Arrow functions and map','An arrow function is a short way to write a function. Passing a function to map lets the array call it for each item.',
 '~n => n * 2~ takes n and returns twice its value. With one expression the return is implicit.|~map~ makes a new array with one result per input. ~join~ combines items into a string.',
 'const values = [1, 3];\nconst next = values.map(n => n * @2@3@);\nconsole.log(next.join(", "));',['2, 6','1, 3','8'],'Map transforms both elements independently and preserves their order.','3, 9',
