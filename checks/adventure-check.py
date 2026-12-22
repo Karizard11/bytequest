@@ -1,4 +1,5 @@
 """Walk the standalone adventure with fresh offline profiles in both engines."""
+from game_controls import choose_picker, editor_text
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
@@ -36,9 +37,9 @@ def walk(p):
     click('#east')
     assert p.is_visible('[data-stop="19"]')
     click('#west')
-    p.select_option('#swapTrail','js')
+    choose_picker(p, '#swapTrail','js')
     assert 'JavaScript' in p.inner_text('.adventure h1')
-    p.select_option('#swapTrail','py')
+    choose_picker(p, '#swapTrail','py')
     click('#begin')
     click('.breakIt')
     click('#execute')
@@ -48,7 +49,7 @@ def walk(p):
     click('.pieces button:text("Undo")')
     for i in range(3):
         click('.pieces [data-piece="%d"]'%i)
-    assert p.inner_text('#code .cm-content').strip()=='print("Hello")'
+    assert editor_text(p, '#code .cm-content').strip()=='print("Hello")'
     click('.snap')
     code('name = "Mira"\nif name:\n    print(name)')
     click('.xray')
@@ -64,7 +65,7 @@ def walk(p):
     click('#spotlight summary')
     wait('#lineHint:not(:empty)')
     click('#coop')
-    assert '___' in p.inner_text('#code .cm-content')
+    assert '___' in editor_text(p, '#code .cm-content')
     code('print("Ready")')
     click('#execute')
     wait('#proceed')
@@ -125,7 +126,7 @@ def walk(p):
     click('#shelf')
     click('[data-card="0"]')
     if p.is_visible('#try26'):click('#try26')
-    assert 'person, place' in p.inner_text('#editor26 .cm-content')
+    assert 'person, place' in editor_text(p, '#editor26 .cm-content')
     click('#check26')
     wait('#continue26')
     click('#town')

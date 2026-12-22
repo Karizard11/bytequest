@@ -1,0 +1,38 @@
+bq-picker {display:inline-flex;gap:5px;flex-wrap:wrap;min-width:0;max-width:100%;vertical-align:middle}
+bq-picker>option {display:none!important}
+.setting:has(bq-picker) {flex-wrap:wrap;gap:8px}
+body bq-picker>button,dialog.questSheet button {
+  min-width:0;max-width:100%;min-height:42px;margin:0;padding:8px 12px;
+  font:650 14px/1.25 Body,sans-serif;color:#c8d9f6;background:#182c47;
+  border:1px solid #385575;border-radius:18px;box-shadow:none;white-space:normal;overflow-wrap:anywhere
+}
+body bq-picker>button[aria-pressed=true],dialog.questSheet button.primary {
+  color:#0a2532;background:#79f2d5;border-color:#9affea
+}
+body bq-picker>button[aria-haspopup]{border-radius:11px;color:#99f3e4;text-align:left}
+bq-picker[aria-label="Byte colour"] button:before {
+  content:"";display:inline-block;background:var(--paint);width:14px;height:14px;margin-right:6px;
+  border-radius:50%;border:2px solid #173448;vertical-align:middle
+}
+dialog.questSheet {
+  box-sizing:border-box;width:min(94vw,510px);max-height:86dvh;padding:18px;border-radius:22px;
+  color:#f3f7ff;border:1px solid #436888;background:#101b33;box-shadow:0 20px 80px #030817cc
+}
+dialog.questSheet[open]:has(.questChoices){display:flex;flex-direction:column;gap:12px}
+dialog.questSheet::backdrop {background:#040819bf}
+dialog.questSheet h2 {display:flex;align-items:center;justify-content:space-between;margin:0;font-size:22px;color:#f5faff}
+dialog.questSheet h2 button {font-size:22px;width:42px;padding:0}
+dialog.questSheet input {width:100%;box-sizing:border-box;border-radius:12px;color:white;background:#091428;border:1px solid #456484;padding:12px;font-size:16px}
+.questChoices {overflow:auto;overscroll-behavior:contain;scrollbar-color:#456484 transparent}
+dialog.questSheet .questChoices button:not([hidden]) {display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:12px;margin-bottom:5px}
+.questChoices button span {flex:1;font-size:16px}
+.questChoices button b {display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#0c182d;font:700 15px Mono}
+.questChoices button small {display:block;font-size:12px;color:#aac1dc;margin-top:3px}
+dialog.questSheet .questChoices button:is([aria-current],:hover,:focus-visible){color:#95ffe3;background:#173f48;border-color:#60dcc3}
+.questNotice {position:fixed;bottom:18px;left:5%;width:90%;box-sizing:border-box;padding:16px;border-radius:12px;background:#14394a;color:#fff;z-index:9999}
+.questChoices button b svg{width:23px;height:23px}
+@media(max-width:540px){
+  .explorers bq-picker,#size{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  #size{grid-template-columns:1.25fr repeat(4,minmax(0,1fr))}
+  .explorers bq-picker>button,#size>button{padding:6px 2px;font-size:13px}
+}

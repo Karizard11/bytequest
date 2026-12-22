@@ -1,4 +1,5 @@
 
+from game_controls import choose_picker
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys,json,zipfile
@@ -26,15 +27,15 @@ with sync_playwright() as pw:
  assert t.locator('[data-client19]').count()==147
  shot('All')
  for i in range(49):
-  t.select_option('#filter19',str(i))
+  choose_picker(t, '#filter19',str(i))
   assert t.locator('[data-client19]').count()==3
- t.select_option('#filter19','32')
+ choose_picker(t, '#filter19','32')
  shot('Course')
  sequence=[96,0,10,17,26,74,86,89,108,132] if engine=='chrome' else [0,10,14,96,109]
  for n,i in enumerate(sequence):
   p=clients[i]
   print(i,p['title'],flush=True)
-  t.select_option('#filter19',str(i//3));click('[data-client19="'+str(i)+'"]');check('#work19')
+  choose_picker(t, '#filter19',str(i//3));click('[data-client19="'+str(i)+'"]');check('#work19')
   if n==0:shot('Brief')
   click('#workCode .cm-content')
   t.keyboard.press('Meta+a' if engine=='webkit' else 'Control+a')
@@ -58,7 +59,7 @@ with sync_playwright() as pw:
    click('#again8')
    click('[data-act="clients"]')
   else:click('#done19')
- click('#sent19');t.select_option('#filter19','49')
+ click('#sent19');choose_picker(t, '#filter19','49')
  assert t.locator('[data-client19]').count()==len(sequence)
  click('[data-act="bag"]')
  with t.expect_download() as d:click('#export8')

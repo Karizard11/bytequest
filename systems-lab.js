@@ -250,6 +250,16 @@ export function systemsLab(code,lang,exercise){
     }
    }
   }
+  // Go's comma-ok form distinguishes a missing key from a stored zero.
+  if(!rust&&peek(1)===','&&peek(3)===':='){
+   const key=name();need(',');const ok=name();need(':=')
+   const table=name();need('[');const index=expr();need(']');end()
+   return ()=>{
+    const map=lookup(table).x,i=index()
+    if(!(map instanceof Map)||typeof i!=='string')fail('Use a string key with a map for a two-value lookup.')
+    bind(n,key,map.get(i)??0,true);bind(n,ok,map.has(i),true)
+   }
+  }
   const short=!rust&&peek(1)===':=',constant=eat('const')
   if(short||constant||eat(rust?'let':'var')){
    const mut=!constant&&(!rust||eat('mut')),k=name(),t=rust?(eat(':')?type():null):!short&&peek()!=='='?type():null

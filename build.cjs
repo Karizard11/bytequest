@@ -99,6 +99,7 @@ for (const meta of Object.keys(JSON.parse(read("package-lock.json")).packages)) 
 files.credits = licenses.join("\n\n");
 const styles = [
   "style.css",
+  "src/play/picker.css",
   "src/lessons/academy.css",
   "v8.css",
   "cargo.css",

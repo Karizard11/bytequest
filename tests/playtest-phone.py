@@ -106,12 +106,12 @@ def exercise(browser, mode):
         lesson(0)
         visible(".first11 button")
         press(".first11 button:nth-child(2)")
-        assert "Ready" in p.inner_text(".reactive output")
+        assert "Welcome" in p.inner_text(".reactive output")
         screen("toy")
         lesson(7,2,marks={"py0":7,"py1":7,"py7":3})
         code()
         visible(".reactive")
-        assert p.inner_text(".cm-content:visible").strip()=="keys = 3"
+        assert p.locator(".cm-content:visible").first.evaluate("e=>e.value ?? e.innerText").strip()=="keys = 3"
         if mobile:
             press(".goalPeek summary")
             assert "Locked" in p.inner_text(".goalPeek")
@@ -119,13 +119,16 @@ def exercise(browser, mode):
         press(".cm-content:visible")
         assert p.locator(".cm-content:visible").get_attribute("autocorrect")=="off"
         assert p.locator(".cm-content:visible").get_attribute("autocapitalize")=="off"
-        assert p.locator(".cm-focused .cm-cursor").first.evaluate("n=>getComputedStyle(n).animationName")=="codeBlink"
-        if mobile:
+        if not mobile:
+            assert p.locator(".cm-focused .cm-cursor").first.evaluate("n=>getComputedStyle(n).animationName")=="codeBlink"
+        else:
+            field = p.locator("textarea.cm-content:focus")
+            assert field.input_value().strip() == "keys = 3"
             assert p.locator("#phoneKeys").count()==1
             press('#phoneKeys button:text-is("print()")')
-            assert "print()" in p.inner_text(".cm-content:visible")
+            assert "print()" in p.locator(".cm-content:visible").first.evaluate("e=>e.value ?? e.innerText")
             press('#phoneKeys button:text-is("Undo")')
-            assert "print()" not in p.inner_text(".cm-content:visible")
+            assert "print()" not in p.locator(".cm-content:visible").first.evaluate("e=>e.value ?? e.innerText")
             press('#phoneKeys button:text-is("Done")')
             assert p.is_hidden("#phoneKeys")
         press("#execute")
@@ -236,6 +239,26 @@ def exercise(browser, mode):
         assert "Storage unavailable" in p.inner_text(".logCount")
         screen("storage")
         press("#close")
+        if mobile:
+            p.set_viewport_size(dict(width=915, height=412))
+            p.goto("about:blank")
+            p.goto(url+"#play/js/4", timeout=60000)
+            p.wait_for_selector(".grid26")
+            if p.is_visible("#try26"):
+                press("#try26")
+            if p.is_visible('[data-jump11="1"]'):
+                press('[data-jump11="1"]')
+            field = p.locator("textarea.cm-content:visible").first
+            field.tap()
+            p.wait_for_timeout(350)
+            field.evaluate("e=>e.setSelectionRange(1,1)")
+            original, top = field.input_value(), field.bounding_box()["y"]
+            p.keyboard.type("signal")
+            p.wait_for_timeout(320)
+            assert field.input_value() == original[:1]+"signal"+original[1:]
+            assert field.evaluate("e=>e===document.activeElement && e.selectionStart===7 && e.selectionEnd===7")
+            assert field.bounding_box()["y"] == top
+            screen("landscape typing")
         p.goto("about:blank")
     except Exception:
         print(errors,p.evaluate("document.body.innerText.slice(0,800)"),flush=True)

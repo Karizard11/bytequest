@@ -86,41 +86,45 @@ a('Project · Supply tracker','Combine a loop, a dictionary and a function to tu
 }
 
 export function javascript(a){
-a('Your first message','JavaScript gives a page behavior. A program is a sequence of instructions. Begin with a message so you can see that the program ran.',
-'~console~ is a place to inspect results. The dot selects its ~log~ action. Parentheses hold the value you send.|Quotes mark text, called a string. The semicolon ends this instruction. A new log call puts its message on the next line of Output.',
-'console.log("@Hello@Ready@");',['Hello','console','"Hello"'],'The browser displays the text inside the quotes. The punctuation belongs to the code.','Ready',
-'Write a statement that displays ~Hello Byte~ in the console.','','console.log("Hello Byte");',out('Hello Byte','console\\.log','Put the message in quotes inside console.log().'))
-a('Remember a value','A variable gives a value a name. Use const when the name should keep pointing to that value.',
-'~const~ declares the name. ~=~ assigns the value on the right.|Use the unquoted name to retrieve the stored text. A quoted name is ordinary text.',
-'const player = "@Mia@Sam@";\nconsole.log(player);',['Mia','player','const'],'JavaScript reads the value stored under player. Quoting the variable name would display the letters player.','Sam',
-'Store ~Forest~ in a constant called ~zone~. Display its value.','const zone = "";\n','const zone = "Forest";\nconsole.log(zone);',out('Forest','\\bconst\\s+zone\\s*=[\\s\\S]*?\\blog\\s*\\(\\s*zone\\b','Use the name zone in the log call.'))
-a('Change a score','Some values change during play. Use let when a variable will receive a replacement value.',
-'Numbers have no quotes. ~score += 2~ adds 2 and stores the result back in score.|The update ~score -= 1~ takes away one point. Write ~let~ only when declaring the name. Later updates reuse it.',
-'let score = 5;\nscore += @2@4@;\nconsole.log(score);',['7','52','2'],'Both operands are numbers, so the plus sign adds them.',9,
-'Start with 12 lives. Subtract 3 using ~-=~ and log the new value.','let lives = 12;\n','let lives = 12;\nlives -= 3;\nconsole.log(lives);',out(9,'lives\\s*-=','Use the update operator on the existing lives variable.'))
+const fixture='<main style="background:#102542;color:white;padding:20px;border-radius:16px"><small style="letter-spacing:2px;color:#72efcd">BYTE RADIO · STUDIO 01</small><h2>Night waves</h2><button style="background:#77f3d3;color:#12334a;border:none;border-radius:22px;padding:10px 22px">Tune in</button> <output id="badge" aria-live="polite" style="font-weight:bold">Offline</output></main>'
+const badge=label=>({check:'text("#badge")==="Offline" && click("button") && text("#badge")==='+JSON.stringify(label),hint:'Find the badge, then assign the message to its textContent inside the click handler.'})
+a('Light up a live badge','Give a radio player a working Tune in button. Run the code and tap the button inside the preview.',
+'~document\n  .querySelector~ finds an element on the page. The # means find it by its ID. ~const~ keeps a name for that element.|~onclick~ holds an action. The arrow introduces the code that runs on a click. Setting ~textContent~ replaces the words inside the badge.',
+'const badge = document\n  .querySelector("#badge");\nconst play = document\n  .querySelector("button");\nplay.onclick = () => {\n  badge.textContent = "@On air@Live@";\n};',['On air','Offline','Tune in'],'The page starts offline. Clicking Tune in runs the action and replaces the badge text with On air.',badge('Live'),
+'Make Tune in change the badge from Offline to ~Streaming~. Keep the change inside the click handler.',
+'const badge = document\n  .querySelector("#badge");\nconst play = document\n  .querySelector("button");\nplay.onclick = () => {\n  \n};',
+'const badge = document\n  .querySelector("#badge");\nconst play = document\n  .querySelector("button");\nplay.onclick = () => {\n  badge.textContent = "Streaming";\n};',badge('Streaming'),{view:true,fixture})
+a('Inspect a playlist title','Use the browser console to inspect the text behind a playlist card.',
+'~const~ names a value that will stay fixed. Strings hold text between quotes.|~console.log~ sends a value to the developer console. Pass the name without quotes to see its contents.',
+'const title = "@Night waves@City pop@";\nconsole.log(title);',['Night waves','title','const'],'The log reads the title stored by the first line.','City pop',
+'Store ~Deep beats~ in a constant called ~title~. Display its value.','const title = "";\n','const title = "Deep beats";\nconsole.log(title);',out('Deep beats','\\bconst\\s+title\\s*=[\\s\\S]*?\\blog\\s*\\(\\s*title\\b','Use the name title in the log call.'))
+a('Update a listener counter','Your app needs to remember how many people are tuned in. Use let for a count that changes.',
+'Numbers have no quotes. ~listeners += 2~ adds two to the previous count.|The update ~listeners -= 1~ removes one listener. Declare the name once and reuse it.',
+'let listeners = 12;\nlisteners += @3@6@;\nconsole.log(listeners);',['15','123','3'],'Three new listeners join the original twelve.',18,
+'Start with 20 listeners. Subtract 4 using ~-=~ and log the new count.','let listeners = 20;\n','let listeners = 20;\nlisteners -= 4;\nconsole.log(listeners);',out(16,'listeners\\s*-=','Update the existing listener count before logging it.'))
 a('Text and numbers','A form often provides text, even when someone types digits. JavaScript can join text or add numbers using the same plus sign.',
 '~"2" + 3~ joins characters to give 23. Convert numeric text before adding.|~Number(text)~ returns a number when the text describes one. The inner call runs first.',
 'const text = "@2@7@";\nconsole.log(Number(text) + 3);',['5','23','2'],'Number converts the text to 2 before addition.',10,
-'Convert ~price~ to a number and add a delivery fee of 5. Log the total.','const price = "10";\n','const price = "10";\nconsole.log(Number(price) + 5);',out(15,'\\bNumber\\s*\\(\\s*price\\s*\\)','Convert the variable, then add 5 outside the Number call.'))
+'Convert ~volume~ to a number and add a boost of 5. Log the new level.','const volume = "10";\n','const volume = "10";\nconsole.log(Number(volume) + 5);',out(15,'\\bNumber\\s*\\(\\s*volume\\s*\\)','Convert the variable, then add 5 outside the Number call.'))
 a('Build a sentence','A template literal builds text from ordinary words and values. Use it to keep the message readable.',
 'Backticks surround the whole template. A dollar sign followed by braces marks a calculation or variable.|JavaScript replaces each placeholder with its value. Normal quotation marks do not perform this substitution.',
-'const n = @3@6@;\nconsole.log(`Keys: ${n}`);',['Keys: 3','Keys: n','3'],'The label stays unchanged. The placeholder is replaced by the current count.','Keys: 6',
-'Use a template literal to display ~Hello, Kai!~ using the player name.','const player = "Kai";\n','const player = "Kai";\nconsole.log(`Hello, ${player}!`);',out('Hello, Kai!','\\$\\{\\s*player\\s*\\}','Place the variable inside a template placeholder.'))
+'const n = @3@6@;\nconsole.log(`Likes: ${n}`);',['Likes: 3','Likes: n','3'],'The label stays unchanged. The placeholder is replaced by the current count.','Likes: 6',
+'Use a template literal to display ~Playing, Kai!~ using the player name.','const player = "Kai";\n','const player = "Kai";\nconsole.log(`Playing, ${player}!`);',out('Playing, Kai!','\\$\\{\\s*player\\s*\\}','Place the variable inside a template placeholder.'))
 a('Compare without surprises','A boolean is either true or false. Strict equality checks both the value and its type.',
 '~===~ compares two values. A single ~=~ assigns a value instead.|The number 3 and the string "3" have different types. Strict equality keeps them distinct.',
 'console.log(@"3"@3@ === 3);',['false','true','3'],'One side is text and the other is a number, even though both look like 3.','true',
-'Log whether ~status~ is exactly the string ~ready~. Use strict equality.','const status = "ready";\n','const status = "ready";\nconsole.log(status === "ready");',out('true','status\\s*===','Use three equals signs to compare.'))
+'Log whether ~status~ is exactly the string ~active~. Use strict equality.','const status = "active";\n','const status = "active";\nconsole.log(status === "active");',out('true','status\\s*===','Use three equals signs to compare.'))
 a('Choose what happens','An if statement runs a block only when its condition is true. Use else for the alternative.',
 'Parentheses surround the condition. Braces enclose each block.|~>=~ includes equality. ~>~ means strictly above the threshold.',
-'const fuel = @2@3@;\nif (fuel >= 3) {\n  console.log("Fly");\n} else {\n  console.log("Wait");\n}',['Wait','Fly','Both'],'Two is below three, so execution enters the else block.','Fly',
+'const listeners = @2@3@;\nif (listeners >= 3) {\n  console.log("Live");\n} else {\n  console.log("Quiet");\n}',['Quiet','Live','Both'],'Two is below three, so execution enters the else block.','Live',
 'Use if and else to log ~Pass~ for scores of 5 or higher and ~Retry~ for lower scores.','const score = 5;\n','const score = 5;\nif (score >= 5) {\n  console.log("Pass");\n} else {\n  console.log("Retry");\n}',out('Pass','\\bif\\s*\\(\\s*(?:score\\s*>=\\s*5|5\\s*<=\\s*score|score\\s*<\\s*5|5\\s*>\\s*score)\\s*\\)[\\s\\S]*?\\belse\\b','Test the exact boundary and keep both outcomes in separate blocks.'))
-a('Arrays','An array stores several values in order. You can find an item by its index or count all items with length.',
+a('Build a tab bar','An array stores several values in order. You can find an item by its index or count all items with length.',
 'Brackets create an array. Index 0 refers to its first element.|~push~ appends an item. A const array can change its contents while the name keeps referring to that same array.',
-'const pack = ["map"];\npack.push("key");\nconsole.log(pack[@0@1@]);',['map','key','2'],'Appending key leaves map at index 0. The new item has index 1.','key',
-'Push ~gem~ onto the array. Log the new length.','const bag = ["rope", "torch"];\n','const bag = ["rope", "torch"];\nbag.push("gem");\nconsole.log(bag.length);',out(3,'\\bbag\\s*\\.\\s*push\\s*\\(\\s*([\\x27"\\x60])gem\\1\\s*\\)[\\s\\S]*?\\bbag\\s*\\.\\s*length\\b','Use .push to add an item and .length to read the size.'))
-a('Objects and properties','Use an object to keep related information together. Each property has a name and a value.',
+'const tabs = ["Home"];\ntabs.push("Mix");\nconsole.log(tabs[@0@1@]);',['Home','Mix','2'],'Appending Mix leaves Home at index 0. The new item has index 1.','Mix',
+'Push ~Radio~ onto the array. Log the new length.','const menu = ["Explore", "Search"];\n','const menu = ["Explore", "Search"];\nmenu.push("Radio");\nconsole.log(menu.length);',out(3,'\\bmenu\\s*\\.\\s*push\\s*\\(\\s*([\\x27"\\x60])Radio\\1\\s*\\)[\\s\\S]*?\\bmenu\\s*\\.\\s*length\\b','Use .push to add an item and .length to read the size.'))
+a('Read a stream card','Use an object to keep related information together. Each property has a name and a value.',
 'Inside braces, a colon pairs a property name with its value. Commas separate properties.|A dot reads a named property. An unknown property gives undefined.',
-'const bot = {name: "Pip", fuel: 8};\nconsole.log(bot.@name@fuel@);',['Pip','name','8'],'The property name is the lookup key and Pip is its stored value.',8,
+'const card = {name: "Pip", listeners: 8};\nconsole.log(card.@name@listeners@);',['Pip','name','8'],'The property name is the lookup key and Pip is its stored value.',8,
 'Add a numeric ~score~ property worth 7. Log it through the player object.','const player = {name: "Jo"};\n','const player = {name: "Jo", score: 7};\nconsole.log(player.score);',out(7,'player\\.score','Separate properties with a comma, then read the new field.'))
 a('Repeat with for…of','A loop lets the same instructions handle each item in an array. Keep any running total outside the loop.',
 'Each pass assigns the next item to ~n~. The braces define what repeats.|The final log is outside the braces. It runs once after all the values have been added.',
@@ -140,7 +144,7 @@ a('Filter an array','Filter creates a shorter list by testing each item. The tes
 'Return a filtered array of scores of 5 or more. Keep 5 itself.','function qualify(scores) {\n  return scores;\n}','function qualify(scores) {\n  return scores.filter(n => n >= 5);\n}',cases('qualify',[[[[4,5,8]],[5,8]],[[[1,4]],[]],[[[]],[]]],'\\.filter\\(','Use a boolean expression inside filter.'))
 a('JSON and data exchange','JSON is a text format that lets programs exchange data. A string of JSON must be parsed before you can use it as an object.',
 '~JSON.parse~ converts JSON text to a JavaScript value. JSON keys use double quotes.|~JSON.stringify~ goes the other direction. It converts supported values into text.',
-'const data = JSON.parse(\'{"coins":@8@9@}\');\nconsole.log(data.coins + 1);',['9','81','undefined'],'The value in the JSON is numeric. Parsing makes it available for addition.',10,
+'const data = JSON.parse(\'{"likes":@8@9@}\');\nconsole.log(data.likes + 1);',['9','81','undefined'],'The value in the JSON is numeric. Parsing makes it available for addition.',10,
 'Parse a JSON string containing a name property and return just the name.','function readName(text) {\n  return text;\n}','function readName(text) {\n  return JSON.parse(text).name;\n}',cases('readName',[[['{"name":"Jo"}'],'Jo'],[['{"name":"Mira","xp":1}'],'Mira']],'JSON\\.parse','Read the property on the parsed object.'))
 a('Waiting for a promise','Some operations finish later. A promise represents a result that may still be on its way. An async function can pause for it using await.',
 '~Promise.resolve~ creates an already successful promise for practice. ~await~ unwraps its value.|An async function also returns a promise. In this lab the outer script supports await so you can inspect it.',

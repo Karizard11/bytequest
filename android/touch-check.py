@@ -1,6 +1,9 @@
 """Tap visible Android controls, checking state changes rather than handler presence."""
-from playwright.sync_api import sync_playwright
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
+from game_controls import choose_picker
+from playwright.sync_api import sync_playwright
 from zipfile import ZipFile
 apk=Path(__file__).resolve().parents[2]/'outputs/ByteQuest-Android.apk'
 site='https://appassets.androidplatform.net/'
@@ -25,7 +28,7 @@ with ZipFile(apk) as archive,sync_playwright() as pw:
     def see(q):
         p.locator(q).first.wait_for()
     def pick(q,i):
-        p.select_option(q,str(i))
+        choose_picker(p, q,str(i))
         p.wait_for_timeout(150)
         assert not errors,errors
     def variant(index):
@@ -74,7 +77,7 @@ with ZipFile(apk) as archive,sync_playwright() as pw:
         tap('[data-bay="games"]')
         pick('#phoneGame',1)
         see('[data-pick]')
-        assert p.locator('#phoneGame').input_value()=='1'
+        assert p.locator('#phoneGame').evaluate('e=>e.value')=='1'
         print('Island, pins, workshop, shortcuts and challenge selector passed',flush=True)
         tap('#courses')
         see('#library.pTopics')
@@ -130,18 +133,18 @@ with ZipFile(apk) as archive,sync_playwright() as pw:
         print('Course groups, final chapter, Python prediction, AI lab and tab state passed',flush=True)
         tap('#studio')
         pick('#tiers8 .pPicker',1)
-        assert p.locator('#tiers8 .pPicker').input_value()=='1'
+        assert p.locator('#tiers8 .pPicker').evaluate('e=>e.value')=='1'
         pick('#place8',0)
         pick('#tiers8 .pPicker',2)
         see('#clearProject11')
         tap('#clearProject11')
-        assert p.locator('#tiers8 .pPicker').input_value()=='0'
+        assert p.locator('#tiers8 .pPicker').evaluate('e=>e.value')=='0'
         tap('.pTool')
         see('.pSheet[open] .pMenuNote')
         tap('.pClose')
         tap('.pPage button:last-child')
         see('[data-act="track26:4"]')
-        pick('.pPage select',11)
+        pick('.pPage bq-picker',11)
         tap('[data-act="track26:44"]')
         see('#phoneChapter')
         tap('#close')

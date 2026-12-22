@@ -1,4 +1,4 @@
-# ByteQuest 13.4
+# ByteQuest 13.5
 
 **A free game that teaches coding from scratch.** Pick a language, type your first line of code and watch Sunrise Bay light up. From there, Byte and the harbour crew take you from your first `print` to real projects across 117 courses.
 
@@ -18,7 +18,13 @@
 
 Installation steps and checksums are on the [latest release page](https://github.com/Karizard11/bytequest/releases/latest).
 
-## What's new in 13.4
+## What's new in 13.5
+
+- Phones use a native text editor with line numbers, undo and code shortcuts. Search courses in the in-game picker.
+- Build a live radio badge in JavaScript. Try rover telemetry in Rust, dispatch routing in Go, a Lua treasure game, a Ruby scoreboard or PHP registration forms.
+- Hosted play downloads optional labs on first use. Run a lab online once per release before using it offline.
+
+## Earlier changes in 13.4
 
 - Choose Adventure from the first tab or the ByteQuest logo. Start with one of nine flagship tracks in Library, or search all 117 paths.
 - Keep Byte in view as your Arcade code runs. Tap variable and function names above the phone keyboard, try Snap Blocks through lesson 80, and see Sunrise Bay grow on the Mission tab.
@@ -81,7 +87,7 @@ The game shell and domain content live at the root. Adventure, curriculum planni
 
 ## Host the PWA
 
-After installing dependencies, run `npm run build:web`. Deploy the contents of `../outputs/web/` over HTTPS with the included Cloudflare Pages `_headers` or Vercel configuration. Use the same origin for updates. The first service worker installation caches roughly 121 MiB, including the lab packs. Wait for installation to finish before going offline. A waiting update offers a restart on the Pier, Adventure or Library screen.
+After installing dependencies, run `npm run build:web`. Deploy the contents of `../outputs/web/` over HTTPS with the included Cloudflare Pages `_headers` or Vercel configuration. Use the same origin for updates. The first service worker installation caches roughly 14 MiB. Lab packs are cached when used. Wait for installation and the first lab run to finish before going offline. A waiting update offers a restart on the Pier, Adventure or Library screen.
 
 The hosted policy blocks inline scripts except for a fixed, hash-authorized bootstrap inside sandboxed lesson frames. It permits dynamic evaluation for the programming runtimes, blob workers and inline game styles. Keep student previews sandboxed. Run `python3 checks/release134.py` with Playwright and Chrome after building the standalone page, PWA and signed APK.
 

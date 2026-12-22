@@ -1,5 +1,8 @@
 """Test learning before assessment, including a return to an ungraded demo."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
+from game_controls import choose_picker
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 from sys import argv
@@ -30,7 +33,7 @@ with ZipFile(apk) as archive, sync_playwright() as pw:
         if not p.is_visible(course) and p.is_visible('#library.pSubject'):tap('.pShelf[aria-expanded=true]')
         if not p.is_visible(course):tap('.courseGroup:has('+course+') .pShelf')
         tap(course)
-        p.select_option('#phoneChapter',str(pos//10))
+        choose_picker(p, '#phoneChapter',str(pos//10))
         tap('[data-pos26="'+str(pos)+'"]')
         p.wait_for_selector('#teach26')
         assert not p.is_visible("[data-choice26]")

@@ -1,3 +1,4 @@
+from game_controls import editor_text
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys, json,zipfile
@@ -35,9 +36,9 @@ with sync_playwright() as p:
  assert 'accepted' in run()
  click('#yReview');click('#close')
  click('[data-track="1"]')
- assert 'return 0' in t.inner_text('.cm-content')
+ assert 'return 0' in editor_text(t, '.cm-content')
  click('[data-track="0"]')
- assert 'weight + 0' in t.inner_text('.cm-content')
+ assert 'weight + 0' in editor_text(t, '.cm-content')
  assert 'Already cleared' in run()
  click('#yIndex')
  assert t.locator('[data-station]').count()==20
@@ -61,7 +62,7 @@ with sync_playwright() as p:
  assert '1,000' in t.inner_text('#xp') or '1000' in t.inner_text('#xp')
  t.reload(timeout=90000);t.wait_for_selector('.yGrid')
  assert '20 / 20' in t.inner_text('#yIndex')
- assert 'capacity' in t.inner_text('.cm-content')
+ assert 'capacity' in editor_text(t, '.cm-content')
  click('#yardExit');act('bag')
  with t.expect_download() as dl:click('#export8')
  assert len([f for f in zipfile.ZipFile(dl.value.path()).namelist() if f.startswith('Cargo/')])==80

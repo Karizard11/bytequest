@@ -132,9 +132,10 @@ export function fieldPanel(t,source,busy){
   add(helpers,"pre",lab.support)
  }
  const controls=add(box,"div","","opsControls")
- const menu=add(controls,"select")
+ const menu=add(controls,"bq-picker")
  menu.setAttribute("aria-label","Practice input")
  lab.cases.slice(0,lab.blind?1:count).forEach((_,i)=>add(menu,"option","Input "+(i+1)))
+ if(menu.isConnected)menu.render()
  const run=add(controls,"button","Try draft","subtle")
  const example=t.workedRun?add(controls,"button","Run worked example","subtle"):null
  const input=add(box,"pre")

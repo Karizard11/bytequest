@@ -1,5 +1,8 @@
 """Real touch flows for application checks using the delivered APK assets."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
+from game_controls import choose_picker
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
@@ -26,7 +29,7 @@ with ZipFile(apk) as archive, sync_playwright() as pw:
         else:tap("#courses")
         if not p.is_visible('[data-course="0"]'):tap('.courseGroup:has([data-course="0"]) .pShelf')
         tap('[data-course="0"]')
-        p.select_option('#phoneChapter',str(pos//10))
+        choose_picker(p, '#phoneChapter',str(pos//10))
         tap('[data-pos26="'+str(pos)+'"]')
         tap(".pContinue")
     def submit(code,good=True):

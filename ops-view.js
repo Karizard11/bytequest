@@ -69,9 +69,10 @@ export function operationsPanel(t,source,busy){
   const help=details(box,"Lab guide")
   el(help,"p",guides[ops.mode])
   const bar=el(box,"div","","opsControls")
-  const menu=el(bar,"select","")
+  const menu=el(bar,"bq-picker","")
   menu.setAttribute("aria-label","Practice scenario")
   ops.fixtures.slice(0,ops.blind?1:3).forEach((_,i)=>el(menu,"option","Scenario "+(i+1)))
+  if(menu.isConnected)menu.render()
   const run=el(bar,"button","Try draft","subtle")
   const inputs=details(box,"Scenario inputs")
   inputs.open=ops.numeric||ops.mode==="infrastructure"||ops.mode==="reliability"

@@ -1,4 +1,5 @@
 """Exercise the changed predictions through the built offline UI at phone width."""
+from game_controls import editor_text
 from journey import start_python
 import json
 import subprocess
@@ -93,7 +94,7 @@ def play(page):
             elif "choice" in step:
                 page.click(f'[data-choice26="{step["choice"]}"]')
             else:
-                assert page.inner_text("#editor26 .cm-content").strip()==""
+                assert editor_text(page, "#editor26 .cm-content").strip()==""
                 assert page.inner_text("#challenge26 p").strip()
                 write("incorrect result")
                 page.click("#check26")

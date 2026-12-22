@@ -1,4 +1,5 @@
 """Verify the new library, traces and language lab interactions with a clean browser profile."""
+from game_controls import editor_text
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 with sync_playwright() as p:
@@ -74,7 +75,7 @@ with sync_playwright() as p:
  replace('static int Brightness(int level) { return level; }')
  assert 'should return' in run()
  t.reload()
- assert 'Brightness' in t.inner_text('.cm-content')
+ assert 'Brightness' in editor_text(t, '.cm-content')
  click('#courses')
  click('[data-filter="4"]')
  assert t.locator('[data-course="12"]').count()==1

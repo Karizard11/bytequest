@@ -5,6 +5,14 @@ import {equipment} from "../state/collection";
 import {capture} from "../lessons/replay";
 import {esc} from "./text";
 import {ferry,glitch} from "../adventure/props";
+const openings={
+  js0:["Byte Radio","Run the page, then tap Tune in."],
+  rust0:["Mission control","Run the rover’s startup check."],
+  go0:["Dispatch desk","Send a status code to the dispatch log."],
+  lua0:["Treasure chest","Open the chest to see the loot."],
+  ruby0:["Scoreboard","Lead the team chant!"],
+  php0:["Registration","Send an event heading to the page."]
+};
 const props={
   sign:'<path fill="#674155" d="M62 19h6v36h-6zM165 19h6v36h-6z"/>',
   ticket:'<path fill="#e26b64" d="M68 4h91l6 10H62z"/><path fill="#ffe2a2" d="M70 14h86v5H70z"/>',
@@ -49,16 +57,18 @@ export function stage(host,v,row,tasks,index,boss,tone){
   dock.dataset.stage=kind;
   host.prepend(dock);
   const total=tasks.reduce((n,t)=>n+checks(t),0),before=tasks.slice(0,index).reduce((n,t)=>n+checks(t),0);
-  let editing=false,hit=false;
+  const [label,prompt]=openings[task.l?.key]||[];
+  const sign=label||{sign:"Harbour neon",ticket:"Ferry tickets",gate:"Drawbridge"}[kind];
+  let hit=false;
   function say(mood,text){
     dock.querySelector(".buddy").outerHTML=portrait(mood,equipment(v.rewards,v.gear));
     dock.querySelector(".speech").textContent=text;
   }
   function render(mood,text,result={},source="",preview=false){
-    editing=false;
     const success=mood==="cheering",failed=mood==="puzzled";
     const rows=result.observations||[], first=rows.find(x=>!x.ok)||rows[0];
     const shown=String(first?.value??result.output??"");
+    const fallback=failed?"Signal lost":success?(task.l?.view?"Live preview":"No output"):sign;
     const damage=preview?0:success?checks(task):Math.min(checks(task)-1,rows.filter(x=>x.ok).length);
     const hp=total-before-damage;
     dock.dataset.state=success?"good":failed?"bad":"ready";
@@ -69,7 +79,7 @@ export function stage(host,v,row,tasks,index,boss,tone){
       ${props[kind]}${battle?'<path class="zap" d="M31 38l25-8 18 10 30-8 16 10 26-6" fill="none" stroke="#78ffff" stroke-width="3"/>':ferry}</svg>
       ${portrait(mood,equipment(v.rewards,v.gear))}
       ${battle?`<div class="health">Glitch Gremlin <b></b><progress max="${total}" aria-label="Glitch HP"></progress></div>`:
-        `<output>${esc(shown.trim().slice(0,65)|| (failed?"Signal lost":success?"No output":{sign:"Harbour neon",ticket:"Ferry tickets",gate:"Drawbridge"}[kind]))}</output>`}
+        `<output>${esc(shown.trim().slice(0,65)||fallback)}</output>`}
       </div><div class="speech" role="status">${esc(text)}</div>`;
     if(battle){
       const meter=dock.querySelector("progress"),water=dock.firstChild;
@@ -111,9 +121,15 @@ export function stage(host,v,row,tasks,index,boss,tone){
       });
     }
   }
-  render("curious",battle?"Aim for the glitch! Each rescue takes a hit point.":kind==="ticket"?"Let’s print a ticket for Pip.":kind==="gate"?"Which way will the ferry go?":"Run your code to light the sign.");
+  const intro={
+    boss:"Aim for the glitch! Each rescue takes a hit point.",
+    ticket:"Let’s print a ticket for Pip.",
+    gate:"Which way will the ferry go?",
+    sign:"Run your code to light the sign."
+  };
+  render("curious",prompt||intro[kind]);
   return {
-    edited(){if(!editing&&dock.isConnected){say("curious","Ready for another run?");editing=true}},
+    edited(){dock.dataset.state="editing"},
     fault,
     dare(d){dare=d;hit=false;say("aha",d.prompt)},
     error(message,result,source){

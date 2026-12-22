@@ -243,7 +243,7 @@ export function workshop({
   if(!review && r.objectStep!=null){
     const label=document.createElement("label")
     label.textContent="Practise this step in "
-    const selector=document.createElement("select")
+    const selector=document.createElement("bq-picker")
     selector.setAttribute("aria-label","Object design language")
     for(const track of library.filter(x=>["oop","objpy","objjava","objjs","objcs","objcpp"].includes(x.id))){
       const row=track.lessons.find(x=>x.j===r.j&&x.objectStep===r.objectStep)
@@ -270,6 +270,7 @@ export function workshop({
   };
   function feedback(text, good = false) {
     if(good)logEvent("feedback","Passed");
+    $("challenge26")?.classList.remove("draftResult");
     $("feedback26").textContent = text;
     $("feedback26").className = good ? "good26" : "";
   }
@@ -615,17 +616,10 @@ export function workshop({
             );
             return;
           }
-          if (review) {
-            feedback("");$("result26").hidden=$("replay26").hidden=true;
-            return;
-          }
+          if(!busy)$("challenge26").classList.add("draftResult");
+          if(review)return;
           if (s === t.start) delete v.drafts[ids[i]];
           else v.drafts[ids[i]] = s;
-          if (!busy) {
-            feedback("");
-            $("result26").hidden = true;
-            $("replay26").hidden=true;
-          }
           saveDraft();
         },
         run,
@@ -691,6 +685,7 @@ export function workshop({
   async function run(trial = false) {
     haptic("run");
     if (closed || busy || !ed || $("modal").open) return;
+    $("challenge26").classList.remove("draftResult");
     logEvent("run",model.mode+" · "+(i+1));
     const t = tasks[i],
       src = ed.state.doc.toString();
@@ -870,7 +865,8 @@ export function workshop({
         .forEach((b) => (b.disabled = true));
       if(t.spec?.stdin)$("trial26").disabled=$("replies26").disabled=true;
       $("hint26").disabled = $("nudge26").disabled = true;
-      ed.contentDOM.setAttribute("contenteditable", "false");
+      if(ed.contentDOM.tagName==="TEXTAREA")ed.contentDOM.readOnly=true;
+      else ed.contentDOM.setAttribute("contenteditable", "false");
       $("check26").disabled = true;
       $("reset26").disabled = true;
       $("challenge26").querySelectorAll(".toys button").forEach(b=>b.disabled=true);

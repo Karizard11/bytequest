@@ -41,7 +41,9 @@ function buildWeb({dir,read,app,arrival,pack,packs,css,sources}){
   fs.writeFileSync(join(dir,"vercel.json"),JSON.stringify({headers:[{source:"/(.*)",headers:Object.entries(headers).map(([key,value])=>({key,value}))}]}));
   const worker=read("src/web/sw.js");
   const version=hash.copy().update(worker).digest("hex").slice(0,16);
-  emit("sw.js","const CACHE='"+version+"',FILES="+JSON.stringify(files)+";\n"+worker);
+  const labs=files.filter(x=>x.startsWith("labs/"));
+  const core=files.filter(x=>!x.startsWith("labs/"));
+  emit("sw.js","const CACHE='"+version+"',CORE_FILES="+JSON.stringify(core)+",LAB_FILES="+JSON.stringify(labs)+";\n"+worker);
   console.log("Web PWA",version,files.length,"assets",dir);
 }
 module.exports={buildWeb,verifySize};

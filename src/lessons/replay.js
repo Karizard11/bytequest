@@ -59,7 +59,7 @@ export function offerReplay(button,open,l,source,spec,res){
    paint()
   }
   if(usable&&target){
-   switcher.innerHTML='<select aria-label="Choose a test input">'+inputs.map((args,i)=>'<option value="'+i+'">'+esc(target+'('+args.map(x=>JSON.stringify(x)).join(', ')+')')+'</option>').join('')+'</select>'
+   switcher.innerHTML='<bq-picker aria-label="Choose a test input">'+inputs.map((args,i)=>'<option value="'+i+'">'+esc(target+'('+args.map(x=>JSON.stringify(x)).join(', ')+')')+'</option>').join('')+'</bq-picker>'
    switcher.firstChild.onchange=e=>view(Number(e.target.value))
   }
   view(0)

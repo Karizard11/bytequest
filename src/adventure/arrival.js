@@ -1,3 +1,4 @@
+import "../play/picker";
 import {prepareStorage} from "../state/storage";
 import {route} from "./routes";
 import {installKeyboard} from "../play/keyboard";

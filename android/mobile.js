@@ -2,7 +2,7 @@
   "use strict";
   // The game opens as a single page. Back closes overlays before changing areas.
   window.questBack = () => {
-    const dialog = document.querySelector('.celebration[open]') || document.querySelector('dialog[open]');
+    const dialog = document.querySelector('.questSheet[open]') || document.querySelector('.celebration[open]') || document.querySelector('dialog[open]');
     if (dialog) {
       const close = dialog.querySelector('#close');
       if (close) close.click(); else dialog.close();
@@ -43,13 +43,24 @@
       }
       port.postMessage("end");
     } catch {
-      alert("Could not prepare the file. Reopen this page and try exporting again.");
+      const notice = document.createElement("p");
+      notice.className = "questNotice";
+      notice.setAttribute("role", "alert");
+      notice.textContent = "Could not prepare the file. Reopen this page and try exporting again.";
+      (document.querySelector("dialog[open]") || document.body).append(notice);
+      setTimeout(() => notice.remove(), 6500);
     } finally { sending = false; }
   }, true);
 
+  let code = true;
   function syncKeyboard() {
-    port?.postMessage(document.activeElement?.matches('[data-code-keyboard="on"]') ? "keyboard:on" : "keyboard:off");
+    const field = document.activeElement;
+    if (!port || !field?.matches('textarea,input:not([type]),input[type=text],input[type=search],[contenteditable=true]')) return;
+    const next = field.dataset.codeKeyboard === "on";
+    if (next === code) return;
+    code = next;
+    port.postMessage(code ? "keyboard:on" : "keyboard:off");
   }
   document.addEventListener("focusin", syncKeyboard);
-  document.addEventListener("focusout", () => queueMicrotask(syncKeyboard));
+  document.addEventListener("keyboardPreference", () => queueMicrotask(syncKeyboard));
 })();

@@ -1,4 +1,5 @@
 """Exercise every foundation lesson in the built, offline game."""
+from game_controls import choose_picker
 from journey import start_python
 from pathlib import Path
 import json,sys,subprocess
@@ -66,7 +67,7 @@ def verify(page,width):
                     click("#more")
                     assert "Total 0" in text("#reading")
                 if n==30:
-                    page.select_option("#low","XOR")
+                    choose_picker(page, "#low","XOR")
                     assert "4 / 4" in text("#pair")
                 if n==40:
                     click("#stepCPU")
@@ -120,10 +121,10 @@ def verify(page,width):
                     click("#sim-visit")
                     assert "Browser cache" in text("#labResult")
                 if n==20:
-                    page.select_option("#sim-method","POST")
+                    choose_picker(page, "#sim-method","POST")
                     assert "201" in text("#labResult")
                 if n==40:
-                    page.select_option("#sim-kind","Signed JWT")
+                    choose_picker(page, "#sim-kind","Signed JWT")
                     fill("#sim-time","12")
                     assert "Expired" in text("#labResult")
             if ci==113:
@@ -134,7 +135,7 @@ def verify(page,width):
                     fill("#sim-comment","<b>Hi</b>")
                     assert "<b>Hi</b>" in text("#labResult")
                 if n==40:
-                    page.select_option("#sim-user","Bo")
+                    choose_picker(page, "#sim-user","Bo")
                     assert "Denied" in text("#labResult")
             if ci==114:
                 if n==0:

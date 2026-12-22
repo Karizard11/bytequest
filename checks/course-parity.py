@@ -1,4 +1,5 @@
 """Exercise starter trails and game tools on the standalone offline release."""
+from game_controls import choose_picker, editor_text
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -10,13 +11,8 @@ projects = {
 <h2>Bay</h2><p>08:00</p>
 <h2>Hill</h2><p>09:30</p>
 </body></html>''',
-    'js': '''const name = prompt("Player");
-let score = Number(prompt("Start"));
-const bonus = Number(prompt("Bonus"));
-console.log("Player", name);
-console.log("Start", score);
-score += bonus;
-console.log("Total", score);'''
+    'js': '''console.log("Station", station);
+console.log("Online", Number(current) + Number(joined));'''
 }
 
 def walk(p,starter):
@@ -29,8 +25,8 @@ def walk(p,starter):
     def fit():
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
     def switch(track):
-        p.select_option('#swapTrail',track)
-        assert p.input_value('#swapTrail')==track
+        choose_picker(p, '#swapTrail',track)
+        assert p.locator('#swapTrail').evaluate('e=>e.value')==track
         fit()
     p.goto(url,timeout=90000)
     assert p.locator('[data-starter]').count()==11
@@ -49,7 +45,7 @@ def walk(p,starter):
         fit()
     click('#depart')
     wait('#swapTrail')
-    assert p.input_value('#swapTrail')==starter
+    assert p.locator('#swapTrail').evaluate('e=>e.value')==starter
     assert p.locator('#swapTrail option').count()==117
     click('#crate')
     cards=p.locator('.supply>div')
@@ -64,7 +60,7 @@ def walk(p,starter):
     assert p.is_disabled('#east') and 'Bug Boss' in p.inner_text('[data-stop="39"]')
     p.reload(timeout=90000)
     wait('#swapTrail')
-    assert p.input_value('#swapTrail')=='langbuild'
+    assert p.locator('#swapTrail').evaluate('e=>e.value')=='langbuild'
     click('#begin')
     wait('.visualLab')
     click('#brand11')
@@ -81,8 +77,8 @@ def walk(p,starter):
         click('#close')
         click('[data-stop="0"]')
         wait('.snap')
-        assert p.locator('.xray').count()==int(track=='js')
-        def code():return p.inner_text('#code .cm-content').strip()
+        assert p.locator('.xray').count()==0
+        def code():return editor_text(p, '#code .cm-content').strip()
         original=code()
         click('.breakIt')
         assert original!=code()
@@ -98,7 +94,7 @@ def walk(p,starter):
         wait('#proceed')
         fit()
         click('#brand11')
-        assert p.input_value('#swapTrail')==track
+        assert p.locator('#swapTrail').evaluate('e=>e.value')==track
     for track,program in projects.items():
         switch(track)
         # Returning explorer with the first nine tasks already complete.

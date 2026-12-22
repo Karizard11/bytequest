@@ -1,3 +1,4 @@
+from game_controls import choose_picker
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys,json
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
   p.wait_for_timeout(180)
   p.screenshot(path=engine+'22'+s+'.png',animations='disabled',timeout=60000)
  def fit():assert p.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+2')
- def select(k,x):p.select_option('#'+k+'22',str(x))
+ def select(k,x):choose_picker(p, '#'+k+'22',str(x))
  click('#courses');click('[data-course="47"]')
  assert p.locator('[data-index]').count()==50
  click('#microgrid22');shot('Start');fit()

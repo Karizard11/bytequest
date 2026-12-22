@@ -4,7 +4,7 @@ export function panel(host,fields,run,actions={}){
  for(const [name,label,start] of fields){
   const row=document.createElement("label")
   row.textContent=label
-  const input=document.createElement(Array.isArray(start)?"select":typeof start==="string"&&start.includes("\n")?"textarea":"input")
+  const input=document.createElement(Array.isArray(start)?"bq-picker":typeof start==="string"&&start.includes("\n")?"textarea":"input")
   if(Array.isArray(start))for(const x of start)input.add(new Option(x,x))
   else if(typeof start==="number"){input.type="number";input.value=start}
   else if(typeof start==="boolean"){input.type="checkbox";input.checked=start}

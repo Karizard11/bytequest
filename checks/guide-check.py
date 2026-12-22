@@ -1,3 +1,4 @@
+from game_controls import editor_text
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys
@@ -39,7 +40,7 @@ with sync_playwright() as pw:
  t.fill('#custom13','Comet');click('#input13 button')
  t.wait_for_selector('#demoOut13 .letters13')
  assert 'Comet' in t.inner_text('#demoOut13')
- assert 'Hello' in t.inner_text('.cm-content:visible')
+ assert 'Hello' in editor_text(t, '.cm-content:visible')
  assert '0 XP' in t.inner_text('#xp')
  click('[data-guess="1"]')
  t.wait_for_selector('#execute:enabled')
@@ -75,7 +76,7 @@ with sync_playwright() as pw:
  shot('Number')
  replace('let cells = 21;')
  changed()
- assert '21' in t.inner_text('.cm-content:visible')
+ assert '21' in editor_text(t, '.cm-content:visible')
  click('#navBack')
  goto(2,0);demo();changed()
  assert t.locator('#demoView13 iframe').count()==1

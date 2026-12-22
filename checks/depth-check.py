@@ -1,4 +1,5 @@
 """Exercise the packaged content in a separate, disposable Chrome profile."""
+from game_controls import choose_picker
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
@@ -80,7 +81,7 @@ with sync_playwright() as pw:
    if n in [2,5]:click('#swap13')
    if mobile:
     unit=p.locator('[data-unit]').evaluate_all('(els,p)=>els.filter(b=>+b.dataset.unit<=p).length-1',item['p'])
-    p.select_option('#phoneChapter',str(unit))
+    choose_picker(p, '#phoneChapter',str(unit))
    click('[data-pos26="%d"]'%item['p'])
    p.wait_for_selector('#teach26')
    print(item['p']+1,p.inner_text('#teach26 h1'),flush=True)

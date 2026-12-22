@@ -63,7 +63,7 @@ export function spotlight(ed,answer,fill=false){
 // undo, normal draft saving, and cancellation of a pending run.
 export function toys({ed,host,lang,answer,replace,play,early,reduce,spec}){
   if(!early||!lang||lang==="Text"||typeof answer!=="string"||!answer.trim())return;
-  const traced=["Python","JavaScript"].includes(lang);
+  const traced=["Python","JavaScript"].includes(lang)&&!answer.includes(".querySelector");
   const tools=document.createElement("section");
   tools.className="toys";
   host.before(tools);

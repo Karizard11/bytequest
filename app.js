@@ -1,3 +1,4 @@
+import "./src/play/picker";
 import {landing} from "./src/adventure/pier";
 import {visibleFrames} from "./src/feedback/frames";
 import {schoolXP} from "./src/state/progress";
@@ -454,8 +455,8 @@ function settings() {
     '<div class="eyebrow">' +
       icon("settings") +
       " Preferences</div><h2>Settings</h2>" +
-      '<label class="setting">Playback speed<select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>' +
-      '<label class="setting">Editor font size<select id="size"><option value="">Default</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option></select></label>' +
+      '<label class="setting">Playback speed<bq-picker id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></bq-picker></label>' +
+      '<label class="setting">Editor font size<bq-picker id="size"><option value="">Default</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option></bq-picker></label>' +
       '<label class="setting">Code keyboard (disable autocorrect &amp; auto-caps)<input type="checkbox" id="codeKeyboard"></label>' +
       '<label class="setting">Haptic feedback<input type="checkbox" id="haptics"></label>' +
       '<label class="setting">Reduce motion<input type="checkbox" id="reduce"></label>' +

@@ -1,7 +1,10 @@
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
+from game_controls import choose_picker
 from playwright.sync_api import sync_playwright
 from zipfile import ZipFile
-import json,sys
+import json
 here=Path(__file__).resolve().parent
 src=here.parent
 origin="https://appassets.androidplatform.net/"
@@ -95,7 +98,7 @@ with ZipFile(src.parent/'outputs/ByteQuest-Android.apk') as archive, sync_playwr
  report('python-code')
  tap('#courses')
  if p.locator('#phoneFilter').count():
-    p.select_option('#phoneFilter','8')
+    choose_picker(p, '#phoneFilter','8')
     p.wait_for_timeout(150)
  else:tap('[data-filter="8"]')
  tap('[data-jump="104-4"]')

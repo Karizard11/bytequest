@@ -27,7 +27,7 @@ test("Newcomers can try each starter and get a free pointer before opening a hin
 })
 test("JavaScript practice accepts spacing, quotes and an equivalent comparison",()=>{
  const js=api.library.find(c=>c.id==="js").base.lessons
- for(const [n,src] of [[2,'const zone="Forest";console.log ( zone )'],[4,"Number ( price )"],[7,"if ( 5 <= score ) {} else {}"],[8,'bag.push( "gem" ); console.log( bag.length )']]){
+ for(const [n,src] of [[2,'const title="Deep beats";console.log ( title )'],[4,"Number ( volume )"],[7,"if ( 5 <= score ) {} else {}"],[8,'menu.push( "Radio" ); console.log( menu.length )']]){
   const re=new RegExp(js[n-1].test.need)
   assert.match(src,re)
   assert.doesNotMatch("console.log(3)",re)

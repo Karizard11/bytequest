@@ -1,3 +1,4 @@
+from game_controls import editor_text
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys
@@ -58,7 +59,7 @@ with sync_playwright() as p:
   assert 'Stopped' in t.inner_text('#tNote')
   click('#close')
   click('#standard10')
-  assert 'total' in t.inner_text('.cm-content')
+  assert 'total' in editor_text(t, '.cm-content')
   print('Language',l,'finished',t.inner_text('#xp'),flush=True)
  assert '70 XP' in t.inner_text('#xp')
  t.set_viewport_size(dict(width=390,height=844))

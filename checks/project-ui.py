@@ -1,4 +1,5 @@
 """Exercise the packaged content in a separate, disposable Chrome profile."""
+from game_controls import choose_picker
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
@@ -87,7 +88,7 @@ with sync_playwright() as pw:
   if mobile:click('.courseGroup:has([data-course="0"]) .pShelf')
   click('[data-course="0"]')
   assert p.locator('.road11 [data-build11]').count()==5
-  if mobile:p.select_option('#phoneChapter','1')
+  if mobile:choose_picker(p, '#phoneChapter','1')
   click('[data-pos26="19"]')
   click('.projectWhy11 summary')
   click('.projectWhy11 button:last-child')
@@ -166,7 +167,7 @@ with sync_playwright() as pw:
   for course in [47,51,70,100]:
    search(course,0)
    click('#outline')
-   if mobile:p.select_option('#phoneChapter','1')
+   if mobile:choose_picker(p, '#phoneChapter','1')
    click('[data-pos26="13"]')
    click('.projectWhy11 summary')
    click('.projectWhy11 button:last-child')

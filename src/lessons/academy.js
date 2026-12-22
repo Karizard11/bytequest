@@ -395,7 +395,7 @@ function decision(course,n=0){
   <button class="primary syllabusStart">${start>lo||countDone?'Continue':optional?'Start practice':'Start course'} ${icon('arrow-right')}</button>
   ${optional?'':'<button id="courseTrail" class="subtle">Adventure map</button>'}
   ${optional?'':relayButton(course,v)}
-  ${family?.courses.length>1?`<label class="familySelect">${esc(family.name)}<select id="relatedCourse">${family.courses.map(x=>`<option value="${x.ci}" ${x===course?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`:""}
+  ${family?.courses.length>1?`<label class="familySelect">${esc(family.name)}<bq-picker id="relatedCourse">${family.courses.map(x=>`<option value="${x.ci}" ${x===course?"selected":""}>${esc(x.name)}</option>`).join("")}</bq-picker></label>`:""}
   ${related.length?`<details class="linkedProjects"><summary>${course.kit?"Parent course":"Related project tracks · "+related.length}</summary>
   ${related.map(x=>`<button class="subtle" data-linked-path="${x.ci}">${esc(x.name)} · ${esc(courseTier(x))}</button>`).join("")}</details>`:""}
   <details class="extras" ${optional?'open':''}><summary>Extras</summary>
@@ -495,7 +495,7 @@ function decision(course,n=0){
      <div class="actions"><button id="restore" title="Restore this stage’s starting code">${icon('rotate-ccw')} Reset</button><button id="walkthrough">${icon("list-ordered")} Walkthrough</button><button id="execute" class="${step?'primary':'subtle'}">${icon("play")} Run ${step===0?'example':'code'} <kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'} ↵</kbd></button></div>
     </section>
     <section class="card results"><div class="resultHead">${icon(l.view?'panel-top':'terminal')} ${l.model?'3D preview · drag to orbit':l.view?'Live preview':l.lang==='SQL'?'Query results':c.id==='qa'&&step===2?'Test results':'Output'}<div class="stretch"></div><span id="statusText"></span></div>
-     <div id="predict" ${step?'hidden':''}><h3>What will ${l.key==='py0'?'<code>'+esc(l.example)+'</code>':'the original example'} ${l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}"><code>${esc(l.options[k])}</code></button>`).join('')}</div><p>${l.key==='py0'?'Start with the guide, then pick an answer here to run the code.':'Pick an answer to run it.'} It’s fine to guess.</p></div>
+     <div id="predict" ${step?'hidden':''}><h3>What will ${l.key==='js0'?'the badge':l.key==='py0'?'<code>'+esc(l.example)+'</code>':'the original example'} ${l.key==='js0'?'show after you tap Tune in':l.view?'show or do':'display'}?</h3><div>${choices.map(k=>`<button class="subtle" data-guess="${k}"><code>${esc(l.options[k])}</code></button>`).join('')}</div><p>${l.key==='py0'?'Start with the guide, then pick an answer here to run the code.':'Pick an answer to run it.'} It’s fine to guess.</p></div>
      <div id="previewPane"></div><div id="sqlOutput"></div><pre id="printed"></pre><div id="actual13"></div><button id="traceLab" hidden class="link">${icon("step-forward")} Follow the values</button>
      <div class="feedback" role="status" id="feedback">${step===1?'Edit the selected text, then choose Run code.':step===2?'Write your code, then run it to check your work.':''}</div>
      <div id="continuation"></div>
@@ -549,7 +549,7 @@ function decision(course,n=0){
   play=stage(school.querySelector('.studyLeft'),v,row,[{l},{l,spec:l.practice,answer:l.trial},{l,spec:l.test,answer:l.answer}],step,isBoss(library[c.ci],row),tone)
   toys({ed,host:code,lang:l.lang,answer:step===1?l.trial:step===2?l.answer:l.example,play,replace,early:pos<80,reduce:save.reduce,spec:step?spec:null})
   if(!step)teacher=lessonCoach({course:c,index,ed,fmt,icon,gridHTML,play})
-  $('restore').onclick=()=>{replace(initial());focusCode(initial());if(!step)$('predict').hidden=false}
+  $('restore').onclick=()=>{replace(initial());focusCode(initial());if(!step){$('predict').hidden=false;school.querySelector('.results').classList.remove('draftResult')}}
   $('execute').onclick=()=>run()
   school.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>{if(!busy){if(ed.state.doc.toString()!==l.example)replace(l.example);run(+b.dataset.guess)}})
   nav.commit('lesson/'+c.ci+'/'+index+'/'+step)
@@ -577,11 +577,10 @@ function decision(course,n=0){
   else if(value.length<=16000)state.drafts[slot()]=value
   if(value.length<=16000)saveDraft()
   else $('saved').textContent='Draft too long'
-  $('predict').hidden=!!step||value!==l.example
-  $('actual13').replaceChildren();$('traceLab').hidden=true;$('sqlOutput').replaceChildren();$('printed').textContent='';$('statusText').textContent=''
-  $('continuation').replaceChildren()
-  $('feedback').className='feedback'
-  $('feedback').textContent=value===l.example&&!step?'':'Run again to see your changes.'
+  // Keep the previous result's footprint while typing, including at the
+  // bottom of the document where a shorter page would clamp scrollY.
+  const results=school.querySelector('.results')
+  results.classList.toggle('draftResult',!!step||value!==l.example||!!$('statusText').textContent)
  }
 function explainExample(stop=0){
  const steps=coachStops(c,index)
@@ -604,9 +603,9 @@ function explainExample(stop=0){
  }
  function compareLanguages(){
   const peers=courses.filter(k=>extension[k.name])
-  open('<div class="overline">Language comparison · Lesson '+num(index)+'</div><h2>'+esc(l.title)+'</h2><p>Compare the instructions and the value each program displays. Each course saves your work separately.</p>'+peers.map(k=>{
+  open('<div class="overline">Language comparison · Lesson '+num(index)+'</div><h2>'+esc(l.title)+'</h2><p>Explore how each language tackles its own project. Each course saves your work separately.</p>'+peers.map(k=>{
    const t=k.lessons[index]
-   return '<section class="languageSample"><button class="subtle" data-peer="'+k.ci+'" '+(k===c?'disabled':'')+'>'+icon(k.icon,k.color)+k.name+(k===c?' · Current':icon('arrow-right'))+'</button><pre>'+esc(t.example)+'</pre><p>Output <code>'+esc(t.options[0])+'</code></p></section>'
+   return '<section class="languageSample"><button class="subtle" data-peer="'+k.ci+'" '+(k===c?'disabled':'')+'>'+icon(k.icon,k.color)+k.name+(k===c?' · Current':icon('arrow-right'))+'</button><h3>'+esc(t.title)+'</h3><pre>'+esc(t.example)+'</pre><p>Output <code>'+esc(t.options[0])+'</code></p></section>'
   }).join(''))
   document.querySelectorAll('[data-peer]').forEach(b=>b.onclick=()=>lesson(courses[+b.dataset.peer],index,step))
  }
@@ -681,6 +680,7 @@ function explainExample(stop=0){
   $('execute').disabled=true
   const value=ed.state.doc.toString()
   const spec=step===0?undefined:step===1?l.practice:l.test
+  school.querySelector('.results').classList.remove('draftResult')
   $('predict').hidden=true
   $('statusText').textContent=l.science?'Running Python · first load can take a moment…':'Running…'
   $('continuation').replaceChildren()

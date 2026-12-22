@@ -1,4 +1,5 @@
 """Exercise the catalogue, family switcher, project links and Arcade offline."""
+from game_controls import choose_picker
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
@@ -29,12 +30,12 @@ def verify(page):
     click(".courseFamily:has([data-course='16']) summary")
     fits()
     click("[data-course='16']")
-    page.select_option("#relatedCourse","33")
+    choose_picker(page, "#relatedCourse","33")
     assert "JavaScript" in page.inner_text("#content h2")
     click("#close")
     click(".courseFamily:has([data-course='104']) summary")
     click("[data-course='104']")
-    page.select_option("#relatedCourse","105")
+    choose_picker(page, "#relatedCourse","105")
     assert "Language models" in page.inner_text("#content h2")
     click("#close")
     page.fill("#searchLessons","Debugging for beginners")

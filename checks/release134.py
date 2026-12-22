@@ -1,4 +1,5 @@
 """Exercise local builds, offline PWA and the signed APK shell in Chrome."""
+from game_controls import editor_text
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
@@ -84,8 +85,8 @@ with sync_playwright() as pw:
    p.keyboard.press('ControlOrMeta+a')
    p.keyboard.insert_text('tickets = 123')
    p.keyboard.press('ControlOrMeta+/')
-   assert p.locator("#code .cm-content").inner_text().startswith("# tickets")
-   print('comment' ,p.locator('#code .cm-content').inner_text(),flush=True)
+   assert editor_text(p, "#code .cm-content").startswith("# tickets")
+   print('comment' ,editor_text(p, '#code .cm-content'),flush=True)
    p.keyboard.press('ControlOrMeta+/')
    old=rect('#scene')['width']
    divider=rect('#arcade .split134')
@@ -129,8 +130,8 @@ with sync_playwright() as pw:
    print('journal',p.evaluate('localStorage.getItem("bytequest.save.v1").slice(0,40)'),flush=True)
    p.reload()
    p.wait_for_selector('#code .cm-content')
-   print('restore',p.evaluate('window.questStore.initial.length'),p.locator('#code .cm-content').inner_text()[:16])
-   assert 'archive = 1' in p.locator('#code .cm-content').inner_text()
+   print('restore',p.evaluate('window.questStore.initial.length'),editor_text(p, '#code .cm-content')[:16])
+   assert 'archive = 1' in editor_text(p, '#code .cm-content')
   p.evaluate('document.activeElement.blur()');size(412,892)
   print('jump',rect('[data-jump11="1"]'),flush=True)
   p.click('[data-jump11="1"]')
@@ -147,8 +148,8 @@ with sync_playwright() as pw:
   assert p.locator('#phoneKeys button:last-child').inner_text()=='Done'
   assert p.locator('#phoneKeys button:nth-last-child(2)').inner_text()=='▶ Run'
   p.click('#phoneKeys .nameKey')
-  assert p.locator('#code .cm-content').inner_text().count('tickets')==2
-  print('inserted',p.locator('#code .cm-content').inner_text()[:70],flush=True)
+  assert editor_text(p, '#code .cm-content').count('tickets')==2
+  print('inserted',editor_text(p, '#code .cm-content')[:70],flush=True)
   p.click('#phoneKeys button:last-child')
   size(892,412)
   snap('landscape')

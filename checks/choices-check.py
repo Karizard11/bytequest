@@ -1,3 +1,4 @@
+from game_controls import choose_picker
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys
@@ -28,7 +29,7 @@ with sync_playwright() as pw:
  shot('Rust')
  click('#compare14')
  assert t.locator('.fitProfile').count()==2
- t.select_option('#pick141','cpp')
+ choose_picker(t, '#pick141','cpp')
  shot('Compare');fit()
  click('#compare14');click('.fitTask summary');click('[data-code14="rust"]')
  assert 'Borrow without taking' in text('.reader h1')

@@ -45,11 +45,11 @@ button:active:not(:disabled),summary:active{filter:brightness(1.18)}
 }
 #school .pSwitch .pButton{flex:1;min-width:0;background:transparent;border-color:transparent;padding:6px 3px}
 #school .pSwitch [aria-pressed=true]{color:#78f4d6;background:#123938;border-color:#286656}
-#school select.pPicker, #modal select.pPicker {
+#school bq-picker.pPicker, #modal bq-picker.pPicker {
   display:block;max-width:100%;min-width:0;width:100%;height:44px;padding:6px 12px;
   border-radius:10px;border:1px solid #466183;background:#1c2b47;color:#f4f7ff;font:700 15px Body;
 }
-#school select.pPicker option,#modal select.pPicker option {color:#eef4ff;background:#192440}
+#school bq-picker.pPicker option,#modal bq-picker.pPicker option {color:#eef4ff;background:#192440}
 #school .pPage {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin:6px 0 10px}
 #school .pPage .pPicker {padding:4px;font-size:14px;text-align:center}
 #school .pPage .pButton {padding:4px 10px}
@@ -393,7 +393,7 @@ dialog.pSheet[open]{position:fixed;inset:auto 0 0;width:min(100%,540px);max-widt
 #v8.pStudio .wMenu,#v8.pStudio .capBanner,#v8.pStudio #tiers8 button {display:none!important}
 #v8.pStudio .cityHead>div:first-child {display:flex;width:100%;align-items:center;justify-content:space-between}
 #v8.pStudio #tiers8 {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
-#v8.pStudio #tiers8 select {min-width:0;width:100%;min-height:44px;padding:6px 8px;font:700 15px Body}
+#v8.pStudio #tiers8 bq-picker {min-width:0;width:100%;min-height:44px;padding:6px 8px;font:700 15px Body}
 #v8.pStudio .studioCards .studioCard {text-align:left;gap:2px}
 #v8.pStudio .studioCards .studioCard h3 {font-size:17px}
 #v8.pStudio .pPage {margin:8px 0}
@@ -509,7 +509,7 @@ body:has(#phoneKeys:not([hidden]))>#jumps11:not([hidden])+.pNavMenu {display:non
   #school .adventure>.playRow:first-child button {flex:1;padding:6px 8px;font-size:12px;min-height:38px;justify-content:center}
   #school .adventure h1 {font-size:28px;margin:0}
   #school .adventure .switchTrail {flex-direction:row;align-items:center;gap:6px;font-size:12px}
-  #school .adventure .switchTrail select {width:auto;min-width:118px;max-width:170px;padding:6px 10px;min-height:36px}
+  #school .adventure .switchTrail bq-picker {width:auto;min-width:118px;max-width:170px;padding:6px 10px;min-height:36px}
   #school .adventure #begin {width:100%;min-height:44px;justify-content:center}
   #school .adventure .chart {padding:6px 10px 8px}
   #school .adventure .trail {gap:8px 10px;padding:10px 0}
@@ -559,7 +559,7 @@ body:has(#phoneKeys:not([hidden]))>#jumps11:not([hidden])+.pNavMenu {display:non
   #school .adventure>.playRow:first-child button {padding:4px 9px;font-size:12px;min-height:32px;white-space:nowrap}
   #school .adventure h1 {font-size:24px;margin:0;white-space:nowrap}
   #school .adventure .switchTrail {display:flex;align-items:center;gap:6px}
-  #school .adventure .switchTrail select {width:auto;min-height:34px;padding:4px 10px}
+  #school .adventure .switchTrail bq-picker {width:auto;min-height:34px;padding:4px 10px}
   #school .adventure .chart {padding:4px 12px}
   #school .adventure .trail {grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 0}
   #school .adventure .trail button>b {width:42px;height:42px;font-size:16px}
@@ -605,3 +605,11 @@ body .pDock :is(#adventure134,#courses,#map,#town,#studio){min-width:0;font:700 
 #v8 #bay10[data-view=mission] #land10>:not(canvas){display:none!important}
 #v8 #bay10[data-view=mission] #land10{height:clamp(110px,19dvh,190px);min-height:0;overflow:hidden;touch-action:pan-y}
 #v8 #bay10[data-view=mission] #land10 canvas{pointer-events:none}
+#school .workbench #code .nativeEditor,#arcade #code .nativeEditor {position:relative}
+#school .workbench #code .nativeEditor .cm-scroller,#arcade #code .nativeEditor .cm-scroller {height:clamp(132px,26svh,315px)}
+
+/* With the header tucked away, Chrome must not reserve its old height when
+   revealing the native caret on the first keypress. */
+@media(max-width:600px) and (max-height:560px),(min-width:720px) and (orientation:landscape) and (max-height:500px){
+  html:has(#phoneKeys:not([hidden])){scroll-padding-top:0!important}
+}

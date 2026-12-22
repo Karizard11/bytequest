@@ -1,4 +1,5 @@
 """Run every available island project and follow a real learner's deployment."""
+from game_controls import choose_picker
 from pathlib import Path
 import json,subprocess,sys
 from playwright.sync_api import sync_playwright
@@ -70,9 +71,9 @@ def check(b,width):
         assert page.locator(".mast3").count()==10
         total=0
         for i in range(10):
-            page.select_option("#landmark",str(i))
+            choose_picker(page, "#landmark",str(i))
             for n in range(page.locator("#chapterProgram option").count()):
-                page.select_option("#chapterProgram",index=n)
+                choose_picker(page, "#chapterProgram",index=n)
                 click("#bayRun")
                 page.wait_for_selector("#bayRun:enabled",timeout=45000)
                 state=page.inner_text("#bayStatus")

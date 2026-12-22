@@ -63,7 +63,7 @@ export function choices({courses,v,icon,open,study,refresh,tone}){
  }
  function selection(id,which){
   return `<label class="fitPick" style="--tint:${course[id].color}">${logo(id)}
-   <select aria-label="${which?'Compare with':'Technology'}" id="pick14${which}">${keys.map(k=>'<option value="'+k+'" '+(k===id?'selected':'')+'>'+name(k)+'</option>').join('')}</select></label>`
+   <bq-picker aria-label="${which?'Compare with':'Technology'}" id="pick14${which}">${keys.map(k=>'<option value="'+k+'" '+(k===id?'selected':'')+'>'+name(k)+'</option>').join('')}</bq-picker></label>`
  }
  function panel(id,which){
   const [kind,role,good,limit,story,practice,i,question]=profiles[id],c=course[practice]

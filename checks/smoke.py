@@ -1,4 +1,5 @@
 """Test the generated offline game in a clean desktop browser profile."""
+from game_controls import choose_picker
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -9,7 +10,7 @@ def play(page):
     page.click("#map")
     page.wait_for_selector("#run")
     page.click("#settings")
-    page.select_option("#speed", "2")
+    choose_picker(page, "#speed", "2")
     page.click("#close")
     page.click("#run")
     page.wait_for_selector("#log .error")

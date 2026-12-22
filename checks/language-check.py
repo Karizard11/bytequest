@@ -1,3 +1,4 @@
+from game_controls import editor_text
 from pathlib import Path
 import sys
 from zipfile import ZipFile
@@ -52,7 +53,7 @@ with sync_playwright() as pw:
  click('#traceLab');click('#close')
  t.reload(timeout=120000)
  t.wait_for_selector('.cm-content:visible')
- assert 'let badge' in t.inner_text('.cm-content:visible')
+ assert 'let badge' in editor_text(t, '.cm-content:visible')
  t.set_viewport_size(dict(width=390,height=844))
  click('#prev11');click('#across12');screenshot('Mobile')
  assert t.evaluate('document.documentElement.scrollWidth')<=390

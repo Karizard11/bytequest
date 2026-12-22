@@ -1,4 +1,5 @@
 """Test the built offline application. Requires Playwright and local Chrome."""
+from game_controls import choose_picker, editor_text
 from journey import start_python
 from pathlib import Path
 import subprocess
@@ -293,7 +294,7 @@ def play_relay(p):
         p.click("#outline")
     def check_blank():
         p.wait_for_selector("#editor26 .cm-content")
-        assert p.inner_text("#editor26 .cm-content").strip()==""
+        assert editor_text(p, "#editor26 .cm-content").strip()==""
         assert not p.locator("#demo26").is_visible()
         assert not p.locator("#teach26").is_visible()
         assert not p.locator("#export26").count()
@@ -456,11 +457,11 @@ def series_recall(p,enter,write):
             if p.locator("#try26").is_visible():
                 p.click("#try26")
         if flag=="scaffold":
-            assert p.inner_text("#editor26 .cm-content").strip()==""
+            assert editor_text(p, "#editor26 .cm-content").strip()==""
             write("preserved")
             p.click("#hint26")
             assert p.text_content("#hintText26 pre")==t["scaffold"]
-            assert p.inner_text("#editor26 .cm-content").strip()=="preserved"
+            assert editor_text(p, "#editor26 .cm-content").strip()=="preserved"
         else:
             before=p.evaluate("JSON.parse(localStorage.getItem('bytequest.save.v1')).voyage.learning")
             p.click("#check26")
@@ -529,7 +530,7 @@ def play(p):
             print("Earlier code",t["id"],flush=True)
             enter(t)
             assert p.inner_text("#challenge26 h2")==t["caption"],t["id"]
-            assert not p.inner_text("#editor26 .cm-content").strip()
+            assert not editor_text(p, "#editor26 .cm-content").strip()
             write(t["start"])
             p.click("#check26")
             p.wait_for_function("!document.querySelector('#check26').disabled")
@@ -545,10 +546,10 @@ def play(p):
                     p.click(f'[data-choice26="{forecast["choice"]}"]')
                     continue
                 if forecast is None:
-                    assert bool(p.inner_text("#editor26 .cm-content").strip())==bool(t["current"]["start"])
+                    assert bool(editor_text(p, "#editor26 .cm-content").strip())==bool(t["current"]["start"])
                     write(t["current"]["answer"])
                 else:
-                    assert not p.inner_text("#editor26 .cm-content").strip()
+                    assert not editor_text(p, "#editor26 .cm-content").strip()
                     write(forecast)
                 p.click("#check26")
             p.wait_for_selector("#continue26")
@@ -587,11 +588,11 @@ def play(p):
             before=p.inner_text("#xp")
             example=p.get_by_role("button",name="Run worked example",exact=True)
             if t["spec"].get("webTest",{}).get("entry") or t["spec"].get("rule"):
-                draft=p.inner_text("#editor26 .cm-content")
+                draft=editor_text(p, "#editor26 .cm-content")
                 example.click()
                 p.wait_for_selector('.opsPractice:has-text("Worked example ·")')
                 assert not p.locator(".opsPractice .opsWarn").count(),t["id"]
-                assert p.inner_text("#editor26 .cm-content")==draft
+                assert editor_text(p, "#editor26 .cm-content")==draft
                 assert p.inner_text("#xp")==before
             p.get_by_role("button",name="Try draft",exact=True).click()
             p.wait_for_selector('.opsPractice:has-text("Draft ·")')
@@ -650,8 +651,8 @@ def play(p):
                 assert archive.testzip() is None
                 assert any(n.endswith({"blender":".py","vibeai":"kiosk.html","skillai":"SKILL.md"}[t["id"]]) for n in archive.namelist())
         if design and t["id"]=="objpy":
-            p.select_option('select[aria-label="Object design language"]',label="Java")
-            assert p.locator('select[aria-label="Object design language"]').input_value()=="32-9"
+            choose_picker(p, 'bq-picker[aria-label="Object design language"]',label="Java")
+            assert p.locator('bq-picker[aria-label="Object design language"]').evaluate('e=>e.value')=="32-9"
         cap=next(row for row in cases if row["ci"]==ci and row["p"]>=100)
         p.click("#findAll")
         p.fill("#query11",cap["brief"])

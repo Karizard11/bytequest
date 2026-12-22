@@ -1,3 +1,4 @@
+from game_controls import choose_picker
 from pathlib import Path
 import sys,json,zipfile
 from playwright.sync_api import sync_playwright
@@ -118,7 +119,7 @@ with sync_playwright() as pw:
  act('deploy');act('site:1');act('turn');act('next')
  on('#land10');click('#light10');shot('Night')
  act('mode')
- p.select_option('#pieces10','2')
+ choose_picker(p, '#pieces10','2')
  p.locator('#land10 canvas').click(position=dict(x=282,y=355))
  print('creative',read('#placement10'),flush=True)
  assert '1/36' in read('#placement10')

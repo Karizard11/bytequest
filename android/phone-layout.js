@@ -21,7 +21,7 @@
     node.scrollIntoView({block:"start",behavior:"instant"});
   }
   function chooser(label, choices, active, select) {
-    const menu = element("select", "pPicker");
+    const menu = element("bq-picker", "pPicker");
     menu.setAttribute("aria-label", label);
     choices.forEach((name, i) => menu.add(new Option(name, String(i))));
     menu.selectedIndex = active;
@@ -230,6 +230,7 @@
       if(selected){
         const earned=all("button svg",rounds).length;
         selected.textContent=names[choice.selectedIndex].replace(/\d\s*\/\s*3$/,earned+"/3");
+        choice.render();
       }
     };
     lock();

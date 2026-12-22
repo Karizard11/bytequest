@@ -9,7 +9,7 @@ export function clientDesk({v,enter,esc,icon,menu,show,actions,edit,desk,runJob,
  if(v.view==='clients'){
   enter(menu('Project studio','studio')+`<section class="capHead"><div class="overline">${total()} / ${clients.length} delivered · ${courses.length} courses</div>
   <h1>Course capstones</h1><p>Three client projects per course. Choose any brief, test your implementation, then submit a handover for your portfolio.</p>
-  <div class="leaf8 browse19"><select aria-label="Choose a course" id="filter19"><option value="49">All courses</option>${courses.map(c=>`<option value="${c.ci}">${esc(c.name)}</option>`).join('')}</select>
+  <div class="leaf8 browse19"><bq-picker aria-label="Choose a course" id="filter19"><option value="49">All courses</option>${courses.map(c=>`<option value="${c.ci}">${esc(c.name)}</option>`).join('')}</bq-picker>
   <input type="search" id="query19" aria-label="Search client projects" placeholder="Find a project or technology">
   <button class="subtle" id="resume19" aria-pressed="false">In progress</button><button class="subtle" id="sent19" aria-pressed="false">Delivered</button></div>
   <div id="count19" role="status"></div><div id="tiles19"></div>

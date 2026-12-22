@@ -1,3 +1,4 @@
+from game_controls import choose_picker
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json,sys
@@ -49,7 +50,7 @@ with sync_playwright() as pw:
  prior=read('#xp')
  assert prior!='0 XP' and saved()['voyage']['drafts']
  click('#settings')
- p.select_option('#size','18px')
+ choose_picker(p, '#size','18px')
  click('#newGame23')
  assert 'clears' in read('#content')
  click('#keep23');click('#close')

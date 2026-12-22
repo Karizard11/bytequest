@@ -42,9 +42,9 @@ async function test(task,code,pass){
  for(const src of ["3",'people = "3"',"print(3)","x = 4","x == 3","x = True","x = 3.0","# crew_count = 3","not valid!"])await test(task,src,false);
  const textError=await test(task,"crew = '3'",false);
  assert.match(textError.error,/stores text/);
- await test(application(1,5),"score = score+2;",true);
- await test(application(1,5),"score = 6",false);
+ await test(application(1,5),"console.log(2 + hearts);",true);
+ await test(application(1,5),"console.log(6);",false);
  await test(application(0,45),"def unload(left,right):\n    return right+left",true);
  await test(application(0,45),"def unload(a,b):\n    return 5",false);
- console.log(count,"starter/solution pairs and crew, output, score and function variants passed");
+ console.log(count,"starter/solution pairs and crew, output, reaction and function variants passed");
 })().catch(err=>{console.error(err);process.exitCode=1});

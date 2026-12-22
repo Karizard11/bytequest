@@ -1,4 +1,5 @@
 """Offline scoring, reload and isolated review checks against a fresh profile."""
+from game_controls import editor_text
 from journey import start_python
 from pathlib import Path
 import json
@@ -70,7 +71,7 @@ def check(page):
         page.locator(".options26").get_by_text(answer, exact=True).click()
         click('#continue26')
     wait('#editor26 .cm-content')
-    assert page.inner_text('#editor26 .cm-content') == 'print(Hi)'
+    assert editor_text(page, '#editor26 .cm-content') == 'print(Hi)'
     replace('print("Hi")')
     click('#check26')
     wait('#continue26')

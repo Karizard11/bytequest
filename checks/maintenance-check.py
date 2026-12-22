@@ -1,4 +1,5 @@
 """Regression checks for library search, editor preferences and the embedded ferry."""
+from game_controls import choose_picker, editor_text
 from journey import start_python
 from pathlib import Path
 import json
@@ -14,7 +15,7 @@ def check(p):
     p.set_default_timeout(30000)
     p.goto(url, timeout=120000)
     start_python(p)
-    assert p.inner_text('.first11 output') == 'Welcome'
+    assert p.inner_text('.first11 output') == 'Ahoy'
     assert not p.is_visible('#walkthrough')
     p.click('#lessonExtras > summary')
     assert p.is_visible('#walkthrough')
@@ -89,25 +90,25 @@ def check(p):
     p.click('#continue26')
     p.wait_for_selector('#tune27')
     p.click('#settings')
-    p.select_option('#size', '20px')
+    choose_picker(p, '#size', '20px')
     p.click('#close')
     def size(editor):
         return editor.evaluate('e=>getComputedStyle(e).fontSize')
     assert size(p.locator('#editor26 .cm-content')) == '20px'
     p.click('#tune27 button:nth-child(2)')
-    draft = p.inner_text('#editor26 .cm-content')
+    draft = editor_text(p, '#editor26 .cm-content')
     assert 'Weight: 1' in draft
     for width, selector in [(390, '#challenge26 #live27'), (1280, '.brief26 #live27')]:
         p.set_viewport_size(dict(width=width, height=850))
         p.wait_for_selector(selector)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        assert p.inner_text('#editor26 .cm-content') == draft
+        assert editor_text(p, '#editor26 .cm-content') == draft
     p.reload(timeout=120000)
     p.wait_for_selector('#try26:visible, #editor26 .cm-content:visible')
     if p.is_visible('#try26'):
         p.click('#try26')
     p.wait_for_selector('#editor26 .cm-content')
-    assert p.inner_text('#editor26 .cm-content') == draft
+    assert editor_text(p, '#editor26 .cm-content') == draft
     assert size(p.locator('#editor26 .cm-content')) == '20px'
     print('Search, resizing and resume passed', flush=True)
     p.click('#findAll')
@@ -118,7 +119,7 @@ def check(p):
     editor.wait_for()
     assert size(editor)=='20px'
     p.click('#settings')
-    p.select_option('#size','18px')
+    choose_picker(p, '#size','18px')
     p.click('#close')
     assert size(editor)=='18px'
     outputs=['print(seats - aboard)', 'print(aboard + party)', 'print(aboard + party <= seats)',
@@ -194,7 +195,7 @@ def check_projects(p):
         p.click(f'[data-pos26="{number - 1}"]')
         p.click('#try26')
         p.click('#editor26 .cm-content')
-        assert p.inner_text('#editor26 .cm-content').strip() == ''
+        assert editor_text(p, '#editor26 .cm-content').strip() == ''
         p.keyboard.insert_text(program)
         before = p.inner_text('#xp')
         p.click('.trial26 summary')
@@ -268,16 +269,14 @@ def check_projects(p):
     p.click('[data-pos26="9"]')
     p.click('#try26')
     p.click('#editor26 .cm-content')
-    program = ('const who = prompt(), start = +prompt();\n'
-               'console.log("Player", who);\nconsole.log("Start", start);\n'
-               'console.log("Total", start + Number(prompt()));')
+    program = 'console.log("Station", station);\nconsole.log("Online", +current + +joined);'
     p.keyboard.insert_text(program)
     before = p.inner_text('#xp')
     p.click('.trial26 summary')
-    p.fill('#replies26', 'Ana Lee\n012\n4')
+    p.fill('#replies26', '"Beat FM"\n"012"\n"4"')
     p.click('#trial26')
     p.wait_for_selector('#feedback26:has-text("Practice run only")')
-    assert p.inner_text('#result26') == 'Player Ana Lee\nStart 12\nTotal 16'
+    assert p.inner_text('#result26') == 'Station Beat FM\nOnline 16'
     assert not p.is_visible('#continue26')
     assert p.inner_text('#xp') == before
     p.click('#check26')
@@ -286,16 +285,16 @@ def check_projects(p):
     with p.expect_download() as export:
         p.click('#export26')
     with zipfile.ZipFile(export.value.path()) as archive:
-        assert archive.read('Sample-input.txt') == b'Jo\n8\n3\n'
-        assert archive.read('Part-1-Solution.js').decode().strip() == program
-    print('JavaScript score log, custom input, six checks and ZIP passed', flush=True)
+        source = archive.read('Part-1-Solution.js').decode()
+        assert 'const station = "FM";' in source and source.strip().endswith(program)
+    print('JavaScript station card, custom input, six checks and ZIP passed', flush=True)
 
     def javascript_project(number, program, lines, expected, checks):
         p.click('#outline')
         p.click(f'[data-pos26="{number - 1}"]')
         p.click('#try26')
         p.click('#editor26 .cm-content')
-        assert p.inner_text('#editor26 .cm-content').strip() == ''
+        assert editor_text(p, '#editor26 .cm-content').strip() == ''
         p.keyboard.insert_text(program)
         before = p.inner_text('#xp')
         p.click('.trial26 summary')
@@ -314,17 +313,17 @@ def check_projects(p):
             source = archive.read('Part-1-Solution.js').decode()
             assert program in source
             if number == 20:
-                assert archive.read('Sample-input.txt') == b'Night Cup\n2\n3\n4\n'
+                assert 'const title = "Late show";' in source and 'const minutes = 4;' in source
             if number == 30:
                 assert 'const team =' in source and 'const index =' in source
             if number == 50:
                 assert 'results(async () =>' in source
         print(f'JavaScript {number} custom input, alternate solution and export passed', flush=True)
 
-    javascript_project(20, 'const eventName = prompt(), count = +prompt() + +prompt(), price = +prompt();\n'
-                       'console.log("Event",eventName);\nconsole.log("Tickets",count);\n'
-                       'console.log("Cost",price*count);\nconsole.log("Empty",!count);',
-                       '007\n4\n2\n0', 'Event 007\nTickets 6\nCost 0\nEmpty false', 5)
+    javascript_project(20, 'const count = +saved + +added;\n'
+                       'console.log("Mix",title);\nconsole.log("Tracks",count);\n'
+                       'console.log("Minutes",minutes*count);\nconsole.log("Empty",!count);',
+                       '"007"\n"4"\n"2"\n0', 'Mix 007\nTracks 6\nMinutes 0\nEmpty false', 5)
     javascript_project(30, 'console.log("Size",team.length);\nconst row = team[index];\n'
                        'if(row){ console.log("Player",row.name); console.log("Score",row.score ?? "Pending"); }\n'
                        'else console.log("Unknown player");',
@@ -348,7 +347,7 @@ def check_projects(p):
     assert p.inner_text('#xp') == before
     p.click('#try26')
     p.click('#editor26 .cm-content')
-    assert p.inner_text('#editor26 .cm-content').strip() == ''
+    assert editor_text(p, '#editor26 .cm-content').strip() == ''
     exhibit = ('<main><h1>Gems</h1>\n<figure><img alt="Blue stone" src="gem.svg">'
                '<figcaption>Sapphire</figcaption></figure>\n<details><summary>Terms</summary>'
                '<dl><dt>Facet</dt><dd>Flat face</dd></dl></details></main>')
@@ -399,7 +398,7 @@ def check_projects(p):
     p.click('#try26')
     lab = p.locator('#previewPane .cssLab')
     lab.locator('.cssStatus:has-text("Match this example")').wait_for()
-    assert p.inner_text('#editor26 .cm-content').strip() == ''
+    assert editor_text(p, '#editor26 .cm-content').strip() == ''
     assert lab.locator('button:has-text("Your CSS")').is_disabled()
     lab.locator('button:has-text("Tablet")').click()
     assert lab.locator('iframe:visible').get_attribute('title') == 'Tablet CSS preview'

@@ -1,3 +1,4 @@
+import {askQuest} from "./src/play/picker";
 import {logEvent} from "./playtest-log"
 import {hasInputs,inputPanel} from './workshop-view'
 import {fieldPanel,fieldResult} from './field-view'
@@ -125,10 +126,10 @@ export function projectRoom({c,n,v,replay=false,mount,go,outline,show,refresh,sa
   if(el('carry11'))el('carry11').onclick=()=>loadCode(previous)
   window.scrollTo(0,0)
  }
- function loadCode(value){
+ async function loadCode(value){
   if(!el('own11'))deliver()
   const own=el('own11')
-  if(own.value.trim()&&own.value!==value&&!confirm('Replace your current draft with this code?'))return
+  if(own.value.trim()&&own.value!==value&&!await askQuest('Replace your current draft with this code?','Replace draft'))return
   own.value=value;own.oninput();own.focus()
  }
  function past(){

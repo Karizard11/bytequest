@@ -34,7 +34,7 @@ export function connectRoutes(c,library,open,outline,esc,show){
  if(!get('compare11'))return
  get('compare11').onclick=()=>{
    const select=(id)=>Object.entries(styles).map(([k,[label]])=>'<option value="'+k+'" '+(id===k?'selected':'')+'>'+label+'</option>').join('')
-   open('<div class="overline">Language comparison · Battery display</div><h2>Keep the gauge between 0 and 100</h2><p>A function is a named set of instructions. Here it takes one reading called x and returns a safe display value. Clamping limits the display. Keep the original reading for diagnostics.</p><button class="link" id="back11">← Course outline</button><section id="lab11"><div class="meter11"><label>Sensor input <output></output><input aria-label="Sensor input" type="range" min="-20" max="120" value="112"></label><progress max="100"></progress><strong aria-live="polite"></strong></div><div class="pairs11">'+[c.id,c.id==='py'?'cs':'py'].map((id,i)=>'<article><select aria-label="Language '+(i+1)+'">'+select(id)+'</select><pre></pre><p></p><small></small></article>').join('')+'</div><p>Visual model · These examples show equivalent logic. No compiler runs in this view.</p><button id="meterStart" class="primary">Build a gauge in '+esc(c.name)+'</button></section>')
+   open('<div class="overline">Language comparison · Battery display</div><h2>Keep the gauge between 0 and 100</h2><p>A function is a named set of instructions. Here it takes one reading called x and returns a safe display value. Clamping limits the display. Keep the original reading for diagnostics.</p><button class="link" id="back11">← Course outline</button><section id="lab11"><div class="meter11"><label>Sensor input <output></output><input aria-label="Sensor input" type="range" min="-20" max="120" value="112"></label><progress max="100"></progress><strong aria-live="polite"></strong></div><div class="pairs11">'+[c.id,c.id==='py'?'cs':'py'].map((id,i)=>'<article><bq-picker aria-label="Language '+(i+1)+'">'+select(id)+'</bq-picker><pre></pre><p></p><small></small></article>').join('')+'</div><p>Visual model · These examples show equivalent logic. No compiler runs in this view.</p><button id="meterStart" class="primary">Build a gauge in '+esc(c.name)+'</button></section>')
    back()
    const root=get('lab11'),input=root.querySelector('input')
    get('meterStart').onclick=()=>show(c.ci,c.lessons.find(r=>r.studio?.id==='meter').p)
@@ -46,7 +46,7 @@ export function connectRoutes(c,library,open,outline,esc,show){
    }
    input.oninput()
    root.querySelectorAll('article').forEach(el=>{
-    const select=el.querySelector('select')
+    const select=el.querySelector('bq-picker')
     select.onchange=()=>{
      const [,code,explain,use]=styles[select.value]
      el.querySelector('pre').textContent=code

@@ -1,8 +1,11 @@
 """Chrome touch regression tests using only the files in the signed APK."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
+from game_controls import choose_picker
 from playwright.sync_api import sync_playwright
 from zipfile import ZipFile
-import sys, json, base64
+import json, base64
 
 apk=Path(__file__).resolve().parents[2]/'outputs/ByteQuest-Android.apk'
 origin="https://appassets.androidplatform.net/"
@@ -45,8 +48,8 @@ with ZipFile(apk) as archive,sync_playwright() as pw:
     p.wait_for_selector('#phoneKeys button')
     p.locator('#phoneKeys button').nth(3).tap()
     p.wait_for_timeout(250)
-    print('shortcut inserted',editor.inner_text(),flush=True)
-    assert editor.inner_text().strip().endswith(':'), editor.inner_text()
+    print('shortcut inserted',editor.input_value(),flush=True)
+    assert editor.input_value().strip().endswith(':'), editor.input_value()
     p.keyboard.insert_text('\n    return bow + stern')
     p.wait_for_timeout(220)
     screen('phone-typing')
@@ -83,7 +86,7 @@ with ZipFile(apk) as archive,sync_playwright() as pw:
     for i in range(14):
         selector=f'[data-act="laboratory:{i}"]'
         if p.locator('#phoneLanguage').count():
-            p.select_option('#phoneLanguage',str(i))
+            choose_picker(p, '#phoneLanguage',str(i))
             p.wait_for_timeout(160)
         else:tap(selector)
         tap('#exec8')

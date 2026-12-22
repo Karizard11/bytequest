@@ -6,7 +6,7 @@ const helpers={Python:"print()",Lua:"print()",JavaScript:"console.log()","Node.j
 export function identifiers(source){
   const names=new Set()
   const code=source.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|(?:#|\/\/).*$/gm," ")
-  const pattern=/(?:^|[;{(]\s*)\s*(?:(?:async\s+)?(?:def|function)\s+([a-zA-Z_$][\w$]*)\s*\(|(?:(?:let|const|var|int|float|double|long|string|String|bool|boolean|auto)\s+)?([a-zA-Z_$][\w$]*)\s*=(?!=|>))/gm
+  const pattern=/(?:^|[;{(]\s*)\s*(?:(?:async\s+)?(?:def|function)\s+([a-zA-Z_$][\w$]*)\s*\(|(?:(?:let(?:\s+mut)?|local|const|var|int|float|double|long|string|String|bool|boolean|auto)\s+)?([a-zA-Z_$][\w$]*)\s*(?::\s*\w+\s*)?:?=(?!=|>))/gm
   for(const hit of code.matchAll(pattern))names.add(hit[1]||hit[2])
   return [...names].slice(-4)
 }
@@ -38,18 +38,22 @@ export function installKeyboard(enabled=true){
     enabled=e.detail
     document.querySelectorAll(fields).forEach(configure)
   })
+  let timer;
+  function scheduleChips(){
+    clearTimeout(timer)
+    timer=setTimeout(chips,250)
+  }
   function chips(){
+    if(!field?.isConnected)return
     const names=identifiers(controller(field)?.text()??field.value??"")
     if(keys.dataset.names===names.join(" "))return
     keys.dataset.names=names.join(" ")
-    keys.querySelectorAll(".nameKey").forEach(b=>b.remove())
-    for(const name of names.reverse()){
-      const b=document.createElement("button")
-      b.type="button";b.className="nameKey";b.textContent=name
-      b.onmousedown=e=>e.preventDefault()
-      b.onclick=()=>edit(name,true)
-      keys.prepend(b)
-    }
+    const pos=keys.scrollLeft
+    keys.querySelectorAll(".nameKey").forEach((button,i)=>{
+      button.hidden=!names[i]
+      button.textContent=names[i]||""
+    })
+    keys.scrollLeft=pos
   }
   function reveal(){
     if(!field)return
@@ -57,7 +61,6 @@ export function installKeyboard(enabled=true){
     frame=requestAnimationFrame(()=>{
       if(!field)return
       if(!field.isConnected)return hide()
-      chips()
       const top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight)
       keys.style.bottom=Math.max(0,innerHeight-bottom)+"px"
       const rect=controller(field)?.cursor()||field.getBoundingClientRect()
@@ -71,13 +74,14 @@ export function installKeyboard(enabled=true){
     })
   }
   function hide(){
+    clearTimeout(timer)
     keys.hidden=true
     if(keys.parentElement!==document.body)document.body.append(keys)
     field=null
   }
   function runTarget(){
     const root=field?.closest("dialog[open]")||document
-    for(const id of ["#execute","#run26","#run","#ignite","#fire"]){
+    for(const id of ["#execute","#check26","#run26","#run","#ignite","#fire"]){
       const b=root.querySelector(id)
       if(b&&!b.hidden&&!b.disabled&&b.offsetParent!==null)return b
     }
@@ -89,7 +93,7 @@ export function installKeyboard(enabled=true){
       const cm=controller(field)
       if(cm)cm.insertText(symbol)
       else {field.setRangeText(symbol,field.selectionStart,field.selectionEnd,"end");field.dispatchEvent(new Event("input",{bubbles:true}))}
-      return reveal()
+      return scheduleChips()
     }
     if(symbol==="Done"){field.blur();hide();return}
     if(symbol==="▶ Run"){
@@ -118,10 +122,11 @@ export function installKeyboard(enabled=true){
       }
       field.dispatchEvent(new Event("input",{bubbles:true}))
     }
-    reveal()
+    scheduleChips()
   }
   function show(node){
     if(!node?.matches(fields)||node.readOnly||node.disabled)return hide()
+    if(node===field&&narrow.matches)return
     configure(node)
     if(!narrow.matches)return hide()
     field=node
@@ -132,6 +137,13 @@ export function installKeyboard(enabled=true){
     const runnable=runTarget()?"▶ Run":""
     delete keys.dataset.names
     keys.replaceChildren()
+    for(let i=0;i<4;i++){
+      const b=document.createElement("button")
+      b.type="button";b.className="nameKey"
+      b.onclick=()=>edit(b.textContent,true)
+      keys.append(b)
+    }
+    chips()
     for(const symbol of ["Indent",helper,"(",")",":","=",'"',"'", "[","]","{","}",";","<",">","+","-","/","_","Undo",runnable,"Done"].filter(Boolean)){
       const button=document.createElement("button")
       button.type="button"
@@ -147,12 +159,13 @@ export function installKeyboard(enabled=true){
   }
   document.addEventListener("focusin",e=>show(e.target),true)
   document.addEventListener("focusout",hide,true)
-  document.addEventListener("selectionchange",reveal)
-  document.addEventListener("input",reveal)
+  keys.onmousedown=e=>e.preventDefault()
+  keys.onpointerdown=e=>{if(e.target.closest("button"))e.preventDefault()}
+  document.addEventListener("input",e=>{if(e.target===field)scheduleChips()})
   document.addEventListener("click",e=>{
     if(field&&!keys.contains(e.target)&&e.target.closest("button,summary,a"))field.blur()
   },true)
   narrow.addEventListener("change",()=>show(document.activeElement))
   viewport?.addEventListener("resize",reveal)
-  window.addEventListener("resize",reveal)
+  if(!viewport)window.addEventListener("resize",reveal)
 }

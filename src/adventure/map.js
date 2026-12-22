@@ -1,3 +1,4 @@
+import {shelves} from "../../course-search";
 import {trophy} from "../play/trophy";
 import {projectKey,projectFor,gates} from '../../project-briefs'
 import {dayNumber} from '../state/rewards'
@@ -24,8 +25,8 @@ export function adventure({state,v,games,library,mount,show,home,open,xp,reviews
   mount(`<section class="adventure">
   <div class="playRow"><div class="overline">Sunrise Bay · ${rank(xp())} · ✦ <span id="mapSparks">${r.sparks}</span> Sparks</div><div class="stretch"></div><button id="crate"><svg viewBox="0 0 36 28" aria-hidden="true"><path fill="#fc9b51" d="M7 2h20v17H7z"/><path stroke="#864626" stroke-width="3" d="M7 2l20 17M27 2L7 19"/><path fill="#57eac8" d="M0 18h36l-6 8H6z"/><path fill="#fff" d="M13 8h8v6h-8z"/></svg><span>${r.supplyDay>=dayNumber()?"Supply calendar":"Daily Supply Crate"}</span></button>
   <button id="bounty">${r.bountyDay>=dayNumber()?"Bounty stamped":"Glitch Bounty · 60s"}</button><button id="libraryDoor">Library · All ${library.length} courses</button></div>
-  <div class="playRow"><h1>${esc(course.name)} trail</h1><label class="switchTrail">Switch trail
-  <select id="swapTrail">${library.map(c=>`<option value="${c.id}" ${c===course?"selected":""}>${esc(c.name)}${c.kit?" · Workshop":""}</option>`).join("")}</select></label>
+  <div class="playRow"><h1>${esc(course.name)} trail</h1><label class="switchTrail">Switch course
+  <bq-picker aria-label="Switch course" id="swapTrail">${library.map(c=>`<option data-icon="${c.icon}" data-color="${c.color}" data-group="${esc(c.kit?"Workshop":shelves.find(([,courses])=>courses.includes(c))?.[0]||c.units?.[0]?.title||"Course")}" value="${c.id}" ${c===course?"selected":""}>${esc(c.name)}${c.kit?" · Workshop":""}</option>`).join("")}</bq-picker></label>
   <div class="stretch"></div><button class="primary" id="begin">${gate>=0?"Island emergency!":esc(next.title)} →</button></div>
   <div class="chart"><div class="playRow"><button id="west" aria-label="Previous chapter" ${start?"":"disabled"}>←</button>
   <strong>${trail[0].j+1} · ${esc(trail[0].group||course.units[trail[0].j]?.title||course.name)}</strong>

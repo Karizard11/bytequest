@@ -114,7 +114,6 @@ export function lessonCoach({course,index,ed,fmt,icon,gridHTML,play}){
  }
  paint(0)
  return {cancel,edited(){
-  if(page>0&&page<labels.length-1)paint(0)
   if(page===labels.length-1)el('next13').textContent=ed.state.doc.toString()===l.example?'Make a prediction':'Run your version'
  },review(){go(1,'next13')},completed(){if(page===labels.length-1)el('next13').textContent='Run your version'}}
 }

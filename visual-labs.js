@@ -82,8 +82,8 @@ function gates(host){
  <thead><tr>${["A","B","NOT A","AND","OR","XOR"].map(s=>"<th>"+s+"</th>").join("")}</tr></thead>
  <tbody>${[0,1].flatMap(x=>[0,1].map(y=>"<tr>"+[x,y,1-x,x&y,x|y,x^y].map(v=>"<td>"+v+"</td>").join("")+"</tr>")).join("")}</tbody></table></div>
  <p>Build a half-adder. Choose gates that add the two inputs correctly for all four rows.</p>
- <label>Carry <select id="carry">${choices}</select></label>
- <label>Low bit <select id="low">${choices}</select></label>
+ <label>Carry <bq-picker id="carry">${choices}</bq-picker></label>
+ <label>Low bit <bq-picker id="low">${choices}</bq-picker></label>
  <output id="pair"></output>`
  function draw(){
   display("a","A = "+a);display("b","B = "+b)

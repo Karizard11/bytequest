@@ -1,4 +1,5 @@
 """Run all six operations lab formats and four project rooms in the standalone app."""
+from game_controls import choose_picker
 from journey import start_python
 from pathlib import Path
 import json
@@ -29,7 +30,7 @@ def check(p):
     def practice(source,expected):
         write(source)
         if p.locator('.opsControls option').count()>1:
-            p.select_option('.opsControls select',index=1)
+            choose_picker(p, '.opsControls bq-picker',index=1)
         click('.opsControls button')
         wait('.opsPractice .opsEvents')
         assert expected in read('.opsPractice'),read('.opsPractice')

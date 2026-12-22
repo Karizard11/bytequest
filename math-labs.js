@@ -81,7 +81,7 @@ function graph(host){
  const labels=["A","B","C","D"]
  const options=labels.map(s=>"<option>"+s+"</option>").join("")
  const edges=new Set(["AB","BC","CD"])
- host.innerHTML=`<div class="ram"><label>Start<select id="startNode">${options}</select></label><label>Goal<select id="endNode">${options}</select></label></div>
+ host.innerHTML=`<div class="ram"><label>Start<bq-picker id="startNode">${options}</bq-picker></label><label>Goal<bq-picker id="endNode">${options}</bq-picker></label></div>
  <p>Toggle arrows to change the map. Each button is one possible move.</p>
  <div class="graphMap">${labels.map(a=>labels.filter(b=>b!==a).map(b=>`<button data-edge="${a+b}">${a} → ${b}</button>`).join("")).join("")}</div>
  <output id="routeLab"></output>`

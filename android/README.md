@@ -1,12 +1,12 @@
-# ByteQuest 13.4.0 for Android
+# ByteQuest 13.5.0 for Android
 
-## Updating from 10.0.1 through 13.3.1
+## Updating from 10.0.1 through 13.4.0
 
 Install the new APK over the previous ByteQuest app. Keep your current app installed. The package name and release signing key are unchanged. You can also export a backup from Settings before updating.
 
 ## Learning before a question
 
-Guided questions open on Learn. Read the explanation, inspect the example and tap Try it when ready. Python lesson 4 lets you swap two instructions and compare output. Lesson 9 introduces syntax repair after you have written working programs. Early Python and JavaScript exercises use output until functions arrive in Python lesson 45 and JavaScript lesson 33. Completed review labs are available from the original lesson. In Rust lesson 6 you can change the passenger count and inspect the fixed limit. Return to Learn to revisit these demonstrations while keeping your work in Activity. Exploring examples is ungraded. Requesting a full answer marks the attempt as guided.
+Guided questions open on Learn. Read the explanation, inspect the example and tap Try it when ready. Python lesson 4 lets you swap two instructions and compare output. Lesson 9 introduces syntax repair after you have written working programs. JavaScript starts with a clickable page. Python introduces functions in lesson 45 and JavaScript covers named functions in lesson 33. Completed review labs are available from the original lesson. In Rust lesson 6 you can change the passenger count and inspect the fixed limit. Return to Learn to revisit these demonstrations while keeping your work in Activity. Exploring examples is ungraded. Requesting a full answer marks the attempt as guided.
 
 The Rust lab supports a learning subset. Its rover exercise supplies loaded, checks different loads and also changes the capacity to see whether your calculation uses the constant. Some examples later in the course demonstrate full Rust features outside that subset.
 

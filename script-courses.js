@@ -1,14 +1,12 @@
+import {rubyOpening} from "./src/curriculum/ruby-opening"
+import {phpOpening} from "./src/curriculum/php-opening"
 export const scriptCourses=[
  ['ruby','Ruby','Build a game scoreboard. Use blocks, symbols, hashes, classes and methods in offline Ruby.','ruby','#ff8d96',add=>write(add,false),'No experience needed','Team scoreboard'],
  ['php','PHP','Process event registrations. Work with arrays, forms, validation, functions and JSON in offline PHP.','php','#b6baff',add=>write(add,true),'No experience needed','Event registration']
 ]
 function write(add,php){
  const lang=php?'PHP':'Ruby'
- const chapters=['Speak to the player','Calculate a result','Make decisions',...(php?['Arrays and fields','Validate a form','Build a response']:['Lists and blocks','Names and scores','Design a team'])]
- const name=k=>php?'$'+k:k
- const assign=(k,val)=>name(k)+' = '+val+(php?';':'')
- const print=x=>php?'echo '+x+';':'puts '+x
- const branch=(condition,a,b)=>php?'if ('+condition+') {\n  '+print(a)+'\n} else {\n  '+print(b)+'\n}':'if '+condition+'\n  '+print(a)+'\nelse\n  '+print(b)+'\nend'
+ const chapters=[...(php?['Registration page','Check form fields','Web responses']:['Team introductions','Scoreboard blocks','Match reports']),...(php?['Arrays and fields','Validate a form','Build a response']:['Lists and blocks','Names and scores','Design a team'])]
  let i=0
  function L(title,why,read,trace,marked,out,trial,because,goal,task,answerValue,need,variants=[],hint=trace){
   const source=marked.replaceAll('¤',php?'$':''),full=task.replaceAll('¤',php?'$':'').replaceAll('＠','@')
@@ -22,77 +20,8 @@ function write(add,php){
   if(gap<0||!line||out===trial)throw Error(title)
   add(title,why,read+'|'+trace,source,opts,because,{output:String(trial),hint:trace},goal,start,answer,{output:String(answerValue),need:need.replaceAll('＠','@'),swaps,hint},{lang,tour,gap,group:chapters[Math.floor(i++/5)],changed:'Now the program displays '+trial+'. '+clean(trace),contrast:clean(hint)})
  }
- const action=php?'echo':'puts'
- const start=php?'Tickets open':'Match ready'
- L('Your first '+lang+' message','A program is a set of instructions. Tell the '+(php?'ticket desk':'scoreboard')+' to display a message. Look for the result under Output.',
- php?'~echo~ sends text to the output. The game supplies the opening PHP tag. End the instruction with a semicolon.':'~puts~ displays a value and moves to a new line. Write it in lower case and leave a space before the message.',
- 'Quotes mark the start and end of a piece of text called a string. Change only the letters inside.',
- print('"@Hello@Ready@"'),'Hello','Ready','The word appears without its quotes. The quotes help the language read your instruction.',
- 'Write one instruction using ~'+action+'~ to display ~'+start+'~.','«'+print('"'+start+'"')+'»',start,action)
- L('Give a value a name','A variable stores information that another instruction can use. Choose a name that describes its purpose.',
- php?'A variable starts with a dollar sign. Put its name on the left of = and the starting value on the right.':'A local variable name starts with a lowercase letter or underscore. The equals sign stores the right side under that name.',
- 'Read the variable by writing its name without quotes. The computer looks up the text stored there.',
- assign('team','"@Bay@Reef@"')+'\n'+print(name('team')),'Bay','Reef','The name team leads to Bay. Change the stored text to update the display.',
- 'Use the supplied team variable to display its value.',assign('team','"Nova"')+'\n«'+print(name('team'))+'»','Nova','team',[['"Vale"','Vale']])
- function formula(title,why,read,trace,example,out,trial,because,goal,input,solution,want,need,variants){
-  L(title,why,read,trace,assign('n',example[0])+'\n'+print(example[1]),out,trial,because,goal,assign('n',input)+'\n«'+print(solution)+'»',want,need,variants)
- }
- formula('Count with integers','Numbers without a fractional part are integers. Use them to count whole tickets or game points.',
- 'Write the number without quotes so the program can use it in a calculation.','The plus sign adds two numbers. The calculation leaves the original count unchanged.',
- ['@3@5@','¤n + 2'],5,7,'Three starting points plus two more give five.',
- 'Add four to the stored number and display the result.',6,'¤n + 4',10,'\\+',[['0',4],['11',15]])
- formula('Subtract a cost','The order of a subtraction matters. Start with the amount you have and take away the cost.',
- 'The first number is the starting balance.','Read the minus sign as take away. Swapping the two values would change the sign.',
- [9,'¤n - @2@7@'],7,2,'Nine credits minus two leaves seven.',
- 'Spend five credits. Use subtraction to display the balance.',12,'¤n - 5',7,'-',[['5',0],['20',15]])
- formula('Price a batch','Multiplication calculates a total when each item costs the same amount.',
- 'The variable counts items.','Each item costs four. A star tells the program to multiply.',
- [3,'¤n * @4@2@'],12,6,'Adding four three times gives twelve.',
- 'Multiply the quantity by six to display its total price.',5,'¤n * 6',30,'\\*',[['0',0],['2',12]])
- formula('Pack complete groups','Whole groups matter when seats come in rows. Work out the number of completely filled rows first.',
- 'Eleven people are waiting. The divisor is the number of seats per row.',php?'~intdiv~ takes two integers and returns the whole part of their quotient. Separate the inputs with a comma.':'Dividing one integer by another rounds down in Ruby. Here we only need complete groups.',
- [11,php?'intdiv(¤n, @3@4@)':'¤n / @3@4@'],3,2,'Three full rows of three use nine seats. Two people are left for the next row.',
- 'Count complete groups of four using integer division.',19,php?'intdiv(¤n, 4)':'¤n / 4',4,php?'intdiv':'/',[['3',0],['20',5]])
- formula('Find the leftovers','After making full groups, the remainder tells you how many people are still waiting.',
- 'Start with eleven people.','The percent sign finds the remainder after division. A remainder of zero means every group is full.',
- [11,'¤n % @3@5@'],2,1,'Eleven minus three full groups of three leaves two.',
- 'Use the remainder operator to count leftovers for groups of six.',20,'¤n % 6',2,'%',[['18',0],['5',5]])
- formula('Choose the order of operations','Parentheses show which part of a calculation should happen first.',
- 'Multiplication normally happens before addition.','Here parentheses group the original points and a bonus before doubling the subtotal.',
- [4,'(¤n + @1@3@) * 2'],10,14,'Add one to four to get five. Double that to get ten.',
- 'Add two to the number, then triple the entire amount. Display the result.',5,'(¤n + 2) * 3',21,'\\+',[['0',6],['8',30]])
- const truth=x=>php?'('+x+') ? "true" : "false"':x
- formula('Ask a yes or no question','A comparison produces a Boolean value, either true or false. Test whether the group reaches a minimum.',
- 'Read ~>=~ as greater than or equal to. A count exactly on the boundary qualifies.',php?'The question mark selects the first string when the condition is true. The colon introduces the alternative.':'The comparison itself produces the answer. Pass that value straight to puts.',
- ['@4@3@',truth('¤n >= 4')],'true','false','Four meets the minimum of four.',
- 'Display the word true when the count is at least seven and false otherwise.',8,truth('¤n >= 7'),'true','[<>]',[['7','true'],['6','false']])
- formula('Combine two conditions','Check both ends of an allowed interval. A group can be too small or too large.',
- 'First check that the count is positive.','The operator ~&&~ means both conditions must hold. Check one boundary at a time.',
- ['@3@0@',truth('¤n > 0 && ¤n <= 4')],'true','false','Three is positive and fits the limit of four.',
- 'Use && to check that the count is between two and six inclusive. Display true or false.',6,truth('¤n >= 2 && ¤n <= 6'),'true','&&',[['1','false'],['2','true'],['7','false']])
- L('Choose one action','An if statement selects the instructions that fit the current situation.',
- 'Start with a count. A comparison asks whether it is zero.',php?'The three equals signs compare both type and value. Braces group the instructions for each outcome.':'Two equals signs compare values. The else branch runs when the comparison is false. Use end to close the choice.',
- assign('count','@0@2@')+'\n'+branch(php?'¤count === 0':'¤count == 0','"Empty"','"Ready"'),'Empty','Ready','Zero matches the condition, so only the first message is displayed.',
- 'Use if and else to display Full when the count reaches ten or more and Open otherwise.',assign('count',9)+'\n«'+branch('¤count >= 10','"Full"','"Open"')+'»','Open','\\bif\\b',[['10','Full'],['12','Full']])
- const end=php?';':''
- L('Change a stored value','State is information your program keeps between instructions. Update it when later steps should see the new value.',
- 'Start score at five.','The operator += adds to the current score and saves the result under the same name.',
- assign('score',5)+'\n¤score += @3@1@'+end+'\n'+print('¤score'),8,6,'Five becomes eight before the display reads it.',
- 'Reduce score by two before the final instruction.',assign('score',10)+'\n«¤score -= 2'+end+'»\n'+print('¤score'),8,'-',[['2',0],['4',2]])
- const loop=(test,body)=>php?'while ('+test+') {\n  '+body+'\n}':'while '+test+'\n  '+body+'\nend'
- L('Stop a loop','A while loop repeats its body for as long as a condition holds. Each pass should bring the loop closer to stopping.',
- 'Read the initial value before testing the condition.','Add one per pass. When the count reaches the limit, the test is false.',
- assign('steps',1)+'\n'+loop('¤steps < @4@6@','¤steps += 1'+end)+'\n'+print('¤steps'),4,6,'The counter visits two, three and four. At four the loop stops.',
- 'Use a while loop to increase steps by one until it reaches five. Leave higher inputs alone.',assign('steps',2)+'\n«'+loop('¤steps < 5','¤steps += 1'+end)+'»\n'+print('¤steps'),5,'while',[['0',5],['8',8]])
- const sum=(n,blank)=>assign('left',n)+'\n'+assign('total',0)+'\n'+loop('¤left > 0',(blank?'«':'')+'¤total += ¤left'+end+(blank?'»':'')+'\n  ¤left -= 1'+end)+'\n'+print('¤total')
- L('Remember a running total','An accumulator keeps the result as it grows. Create it outside the loop so it survives each pass.',
- 'Start with a count and a total of zero.','Add the current count to total before decreasing it. The order matters.',
- sum('@3@4@',false),6,10,'The program adds three, two and one in order. The final total is six.',
- 'Fill the missing line to collect each count from left down to one.',sum(5,true),15,'\\+',[['0',0],['2',3]])
- L('Milestone · Count full loads','The amount left and the number of completed groups change together. Track them in separate variables.',
- 'Start with a stock of items and zero completed loads.','Only enter the loop when a full load fits. Subtract its size and increase loads once.',
- assign('stock','@8@9@')+'\n'+assign('loads',0)+'\n'+loop('¤stock >= 3','¤stock -= 3'+end+'\n  ¤loads += 1'+end)+'\n'+print('¤loads'),2,3,'Eight drops to five, then two. The last two items cannot fill a third load.',
- 'Use a while loop to count complete groups of four. Reduce stock and increase loads together.',assign('stock',13)+'\n'+assign('loads',0)+'\n«'+loop('¤stock >= 4','¤stock -= 4'+end+'\n  ¤loads += 1'+end)+'»\n'+print('¤loads'),3,'while',[['3',0],['4',1],['20',5]])
+ if(php)phpOpening(L)
+ else rubyOpening(L)
  if(php)desk(L)
  else team(L)
  if(i!==30)throw Error(lang+' '+i)

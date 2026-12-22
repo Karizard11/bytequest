@@ -1,3 +1,6 @@
+import {rustOpening} from "./src/curriculum/rust-opening"
+import {goOpening} from "./src/curriculum/go-opening"
+import {luaOpening} from "./src/curriculum/lua-opening"
 // Each exercise has a worked edit (@old@new@), a mission gap («…») and optional
 // alternate starting values. The game reruns the student's code for each case.
 export const newLanguages=[
@@ -13,13 +16,8 @@ export function programText(lang,src){
 }
 function make(add,lang){
  const rust=lang==='Rust',go=lang==='Go',lua=lang==='Lua'
- const chapters=['First instructions','Numbers and choices','State and repetition',...(rust?['Ownership and text','Collections and records','Reliable rover code']:go?['Slices and range','Maps and lookups','Dispatch functions']:['Tables and inventory','Functions and events','Game rules'])]
+ const chapters=[...(rust?['Rover telemetry','Safety limits','Mission control']:go?['Dispatch logs','Queue control','Service routing']:['Treasure events','Hero state','Dungeon rules']),...(rust?['Ownership and text','Collections and records','Reliable rover code']:go?['Slices and range','Maps and lookups','Dispatch functions']:['Tables and inventory','Functions and events','Game rules'])]
  const show=x=>rust?'println!("{}", '+x+');':(go?'fmt.Println':'print')+'('+x+')'
- const decl=(k,v,mut=false)=>rust?'let '+(mut?'mut ':'')+k+' = '+v+';':go?k+' := '+v:'local '+k+' = '+v
- const change=(k,op,x)=>lua?k+' = '+k+' '+op+' '+x:k+' '+op+'= '+x+(rust?';':'')
- const branch=(t,a,b)=>lua?'if '+t+' then\n  '+a+'\nelse\n  '+b+'\nend':'if '+t+' {\n  '+a+'\n} else {\n  '+b+'\n}'
- const loop=(t,body)=>lua?'while '+t+' do\n  '+body+'\nend':(rust?'while ':'for ')+t+' {\n  '+body+'\n}'
- const assign=rust?'let':go?':=':'local'
  let i=0
  function lesson(title,why,first,next,source,original,practice,because,goal,task,want,need,variants=[],hint=next){
   const expand=s=>s.replace(/¤([^¤]+)¤/g,(_,x)=>show(x))
@@ -33,79 +31,7 @@ function make(add,lang){
   const options=[...new Set([original,practice,typeof original==='number'?original+1:'No output','No output','Error'].map(String))].slice(0,3)
   add(title,why,first+'|'+next,src,options,because,{output:String(practice),hint:next},goal,start,answer,{output:String(want),need,swaps,hint},{lang,tour,gap:expand(task).indexOf('«'),group:chapters[Math.floor(i++/5)],changed:'The edit changes the output to '+practice+'. '+clean(next),contrast:clean(hint)})
  }
- const print=rust?'println!':go?'fmt.Println':'print'
- const subject=rust?'rover':go?'ferry':'treasure chest'
- const greeting=rust?'Rover online':go?'Fleet ready':'Chest open'
- lesson('Your first '+lang+' message','The '+subject+' needs a status display. A program is a list of instructions. Run this one and look below the editor for its output.',
-  rust?'~println!~ is a macro that writes a line. Keep the exclamation mark, parentheses and final semicolon.':go?'~fmt~ is a package of formatting tools. The dot selects ~Println~, which writes one line. The game includes the import for you.':'~print~ writes a line to the output. Put the value you want to display between its parentheses.',
-  'Text inside quotes is called a string. The quotes mark where the message starts and ends.',
-  print+'("@Hello@Ready@")'+(rust?';':''),'Hello','Ready','Only the letters inside the quotes appear. The program adds a line break.',
-  'Write one instruction to display ~'+greeting+'~. Match the capitals and the space.','«'+print+'("'+greeting+'")'+(rust?';':'')+'»',greeting,print.replace('.','\\.'))
- const label=rust?'station':go?'port':'player'
- lesson('Give a value a name','A variable lets you reuse a value by name. Choose a name that tells the next reader what the information means.',
-  rust?'~let~ introduces a name. The equals sign binds the text on the right to that name.':go?'~:=~ declares a local variable and gives it a starting value. Go infers its type from that value.':'~local~ keeps a name in the current section of code. The equals sign gives it a starting value.',
-  rust?'Each ~{}~ in the format string is a slot. The next argument fills it.':'Print the name without quotes to read its value. Quoting the name would display its spelling.',
-  decl(label,'"@Bay@Reef@"')+'\n'+show(label),'Bay','Reef','The second line looks up '+label+' and displays the stored text.',
-  'Display the supplied ~'+label+'~ by referring to its name.',decl(label,'"Nova"')+'\n«'+show(label)+'»','Nova',assign,[['"Vale"','Vale']])
- const units=rust?'cells':go?'tickets':'coins'
- lesson('Count with integers','An integer represents a whole number. Use numbers for quantities you intend to add. Text such as ~"3"~ has different rules.',
-  'Store the starting count in ~'+units+'~. A number is written without quotes.','The plus sign combines numbers. This expression calculates a new value and leaves the stored count alone.',
-  decl(units,'@3@5@')+'\n¤'+units+' + 2¤',5,7,'Begin with three and add two. The displayed total is five.',
-  'Display the count after collecting four more '+units+'. Use addition.',decl(units,6)+'\n«¤'+units+' + 4¤»',10,'\\+',[['0',4],['11',15]])
- lesson('Subtract a cost','A subtraction has a direction. Name the starting amount and take the cost away from it.',
-  'The left side of a subtraction is the amount you start with.','A cost of two takes two units away. Reversing the operands would change the sign.',
-  decl('stock',9)+'\n¤stock - @2@7@¤',7,2,'Nine available minus two used leaves seven.',
-  'Use subtraction to display how much stock remains after spending five.',decl('stock',12)+'\n«¤stock - 5¤»',7,'-',[['5',0],['20',15]])
- lesson('Price a batch','Multiplication counts equal groups without repeating the same addition. Keep the quantity separate from the price.',
-  'The variable counts groups. The number after the star tells you how much each group costs.','A star multiplies the operands. Change the price and compare the new result.',
-  decl('boxes',3)+'\n¤boxes * @4@2@¤',12,6,'Three groups of four cost twelve.',
-  'Each box costs six. Multiply to display the total for the supplied number of boxes.',decl('boxes',5)+'\n«¤boxes * 6¤»',30,'\\*',[['0',0],['2',12]])
- const div=lua?'//':'/'
- lesson('Pack complete groups','When each crate holds the same number of items, integer division counts how many crates you can fill.',
-  'We have eleven items. One group needs three items.',lua?'~//~ rounds the quotient down. A single slash can return a fraction.':'Both operands are integers. Division drops the fractional part, so a partial crate does not count.',
-  decl('items',11)+'\n¤items '+div+' @3@4@¤',3,2,'Three full groups use nine items. The two extras cannot fill another crate.',
-  'Count full groups of four using integer division.',decl('items',19)+'\n«¤items '+div+' 4¤»',4,div,[['3',0],['20',5]])
- lesson('Find the leftovers','The remainder tells you what stays behind after making full groups. It is also useful for cycling through turns.',
-  'Start with eleven items again. The percent sign asks for a remainder.','Try removing groups of three until fewer than three remain.',
-  decl('items',11)+'\n¤items % @3@5@¤',2,1,'Three groups use nine. Eleven minus nine leaves two.',
-  'Use the remainder operator to display the leftovers after making groups of six.',decl('items',20)+'\n«¤items % 6¤»',2,'%',[['18',0],['5',5]])
- lesson('Choose the order of operations','A formula can give a plausible but wrong answer if the operations run in the wrong order. Use parentheses to group a subtotal.',
-  'Multiplication normally happens before addition.','Here the parentheses make the bonus part of each group before we multiply.',
-  decl('base',4)+'\n¤(base + @1@3@) * 2¤',10,14,'First add one to four. Then double five. Without parentheses the result would be six.',
-  'Add two to the base and then triple the entire amount. Group the addition.',decl('base',5)+'\n«¤(base + 2) * 3¤»',21,'\\+',[['0',6],['8',30]])
- lesson('Ask a yes or no question','A Boolean value is either true or false. A comparison produces one of these answers without changing the values.',
-  'Read ~>=~ as greater than or equal to. Equality matters at the exact boundary.','Move the count just below the minimum. The same question now has a different answer.',
-  decl('count','@4@3@')+'\n¤count >= 4¤','true','false','Four is exactly enough. The equals part of the operator includes it.',
-  'Display whether the count reaches at least seven.',decl('count',8)+'\n«¤count >= 7¤»','true','[<>]',[['7','true'],['6','false']])
- const and=lua?'and':'&&'
- lesson('Combine two conditions','A valid group must have at least one member and fit the available space. Both rules need to hold.',
-  'The first comparison rejects zero. The second puts a ceiling on the group size.','~'+and+'~ requires both sides to be true. Test a value at either edge.',
-  decl('size','@3@0@')+'\n¤size > 0 '+and+' size <= 4¤','true','false','Three is positive and no larger than four, so the group fits.',
-  'Use two comparisons together. Accept sizes from two through six, including both endpoints.',decl('size',6)+'\n«¤size >= 2 '+and+' size <= 6¤»','true',and,[['1','false'],['2','true'],['7','false']])
- lesson('Choose one action','An if statement lets the program decide which instructions to run. Keep the normal and fallback paths easy to spot.',
-  'The condition follows ~if~. Read it as a question about the current count.',lua?'~then~ starts the first path. A false condition jumps to ~else~. The word ~end~ closes the choice.':'Braces group the instructions for each path. When the condition is false, only the ~else~ block runs.',
-  decl('count','@0@2@')+'\n'+branch('count == 0','¤"Empty"¤','¤"Ready"¤'),'Empty','Ready','Two equals signs compare values. Zero equals zero, so the first block runs.',
-  'Use if and else. Display ~Full~ for counts of ten or more and ~Open~ otherwise.',decl('count',9)+'\n«'+branch('count >= 10','¤"Full"¤','¤"Open"¤')+'»','Open','\\bif\\b',[['10','Full'],['11','Full']])
- lesson(rust?'Change a stored value':go?'Declare once, update later':'Update a local score','State is information a program remembers between instructions. Use an update when the next instruction should see a new value.',
-  rust?'A Rust binding normally keeps its first value. Add ~mut~ to allow a later change.':go?'Use ~:=~ once to introduce the variable. Later updates use ~=~ or a compound assignment.':'Read the old value on the right before assigning the result to the name on the left.',
-  lua?'The next line adds points and stores the new total back in score.':'~+=~ adds the amount to the current value and stores the result back in the same variable.',
-  decl('score',5,true)+'\n'+change('score','+','@3@1@')+'\n¤score¤',8,6,'Score starts at five, becomes eight, and keeps that value until the print call.',
-  'Update score by subtracting two before the final line reads it.',decl('score',10,true)+'\n«'+change('score','-',2)+'»\n¤score¤',8,'-',[['2',0],['4',2]])
- const repeat=(v,b)=>decl('steps',v,true)+'\n'+loop('steps < '+b,change('steps','+',1))+'\n¤steps¤'
- lesson('Stop a loop','A loop repeats instructions while a condition holds. Decide what changes on each pass and what makes the loop stop.',
-  'Check the starting value before entering the loop. If the test is already false, the body runs zero times.',
-  'Each pass adds one. The condition is checked again before the next pass.',
-  repeat(1,'@4@6@'),4,6,'The counter visits two, three and four. Four is no longer below four.',
-  'As long as steps is below five, keep increasing it by one. Leave higher inputs alone.',decl('steps',2,true)+'\n«'+loop('steps < 5',change('steps','+',1))+'»\n¤steps¤',5,rust?'while':go?'for':'while',[['0',5],['8',8]])
- const sum=(v,gap)=>decl('left',v,true)+'\n'+decl('total',0,true)+'\n'+loop('left > 0',(gap?'«':'')+change('total','+','left')+(gap?'»':'')+'\n  '+change('left','-',1))+'\n¤total¤'
- lesson('Remember a running total','An accumulator holds a result as it grows. Keep it outside the loop so it survives every pass.',
-  'Start total at zero, the value for an empty sum. The variable left counts down.','Add the current count before subtracting one. Reversing those lines would miss the largest number.',
-  sum('@3@4@',false),6,10,'The additions are three, two and one. The accumulator finishes at six.',
-  'Fill the loop body so total collects each value from left down to one.',sum(5,true),15,'\\+',[['0',0],['2',3]])
- lesson('Milestone · Count full loads','A loop can take a whole batch at a time. The counter tracks completed batches while stock tracks unprocessed items.',
-  'Only enter the loop if enough items remain for one more batch.','Remove a batch and increase the counter together. Otherwise the answer or the stopping condition will be wrong.',
-  decl('stock','@8@9@',true)+'\n'+decl('loads',0,true)+'\n'+loop('stock >= 3',change('stock','-',3)+'\n  '+change('loads','+',1))+'\n¤loads¤',2,3,'Eight drops to five, then two. Two cannot fill the third load.',
-  'Count full loads of four with a loop. Reduce stock and increment loads on each pass.',decl('stock',13,true)+'\n'+decl('loads',0,true)+'\n«'+loop('stock >= 4',change('stock','-',4)+'\n  '+change('loads','+',1))+'»\n¤loads¤',3,rust?'while':go?'for':'while',[['3',0],['4',1],['20',5]])
+ ;({Rust:rustOpening,Go:goOpening,Lua:luaOpening})[lang](lesson)
  if(rust)rover(lesson)
  if(go)dispatch(lesson)
  if(lua)treasure(lesson)

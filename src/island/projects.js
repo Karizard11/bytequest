@@ -92,8 +92,8 @@ export function projectDesk(groups,initial,v,open,esc,study){
  <h2>Your island projects</h2>
  <p>Finish a chapter project to raise a signal mast. It gains a second light halfway through and a gold beacon when the set is complete. These lights cost no supplies.</p>
  <div id="bayDesk">
- <label>Landmark<select id="landmark">${sites.map(({name},j)=>`<option value="${j}">${name} · ${groups[j].count} / ${groups[j].rows.length}</option>`).join("")}</select></label>
- <label>Chapter project<select id="chapterProgram"></select></label>
+ <label>Landmark<bq-picker id="landmark">${sites.map(({name},j)=>`<option value="${j}">${name} · ${groups[j].count} / ${groups[j].rows.length}</option>`).join("")}</bq-picker></label>
+ <label>Chapter project<bq-picker id="chapterProgram"></bq-picker></label>
  <section id="bayProgram"></section></div>`)
  const find=id=>document.getElementById(id)
  const menu=find("landmark"),program=find("chapterProgram"),panel=find("bayProgram")

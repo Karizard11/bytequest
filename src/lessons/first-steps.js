@@ -1,17 +1,17 @@
 // First contact with the editor. Model the visible effect before showing a quiz.
 const intros={
- py:['print("§")','Give the sign a voice! Put your words between quotes. print shows them on the screen.'],
- js:['console.log("§");','Send a message to the dock! console.log shows the words inside the quotes. The semicolon ends the instruction.'],
- cs:['Console.WriteLine("§");','Console is the text screen. The dot selects WriteLine, which displays a message and moves to the next line. Put the message inside the parentheses. The semicolon ends the instruction.'],
- cpp:['std::cout << "§" << "\\n";','std::cout is the destination for text. Each << sends something there. The final \\n moves to a new line. A semicolon ends this instruction.'],
- java:['System.out.println("§");','System.out is where Java sends text. println displays the message in parentheses and moves to a new line. A full Java program starts inside a block called main. ByteQuest writes that part so you can focus on one line.'],
- rust:['println!("§");','println! tells Rust to display a line. The ! is part of this tool’s spelling. Put the message in parentheses. The semicolon finishes this instruction.'],
- go:['fmt.Println("§")','fmt is a group of tools that comes with Go. The dot selects Println, which displays the value inside parentheses and starts a new line.'],
- ruby:['puts "§"','puts is the action. Put a space and then the message in quotes. Ruby prints the message on its own line.'],
- php:['echo "§";','echo displays the message after it. The semicolon marks the end of this instruction. In a PHP file, <?php marks the start of your code. ByteQuest adds it for you.'],
- lua:['print("§")','print displays a value on the screen. Parentheses pass the message to that action. Lua starts the next message on a new line.'],
- ts:['console.log("§");','This is also valid JavaScript. TypeScript can check what kind of data you use before you run it. The dot selects the log action.'],
- html:['<h1>§</h1>','The opening tag <h1> begins a top-level heading. The slash in </h1> ends it. The browser shows the words between them.']
+ py:[['Ahoy','Welcome','Hello crew'],'Pick a greeting for the harbour sign.','print("§")','Python displays the text you put between the quotes.'],
+ js:[['On air','Live','Streaming'],'Choose the badge listeners see when they tune in.','badge.textContent = "§";','The badge is a page element. Assigning textContent changes the words people see.'],
+ cs:[['Shield up','Heal','Respawn'],'Pick a game event to record in a C# console.','Console.WriteLine("§");','WriteLine displays the event and moves to the next line.'],
+ cpp:[['North','South','West'],'Send a direction to the C++ output stream.','std::cout << "§" << "\\n";','Each << sends a value to the stream. The final newline ends the reading.'],
+ java:[['Queued','Printing','Complete'],'Trace a print job through a Java service.','System.out.println("§");','System.out is the standard output stream. The lab supplies the main method.'],
+ rust:[['Orbit','Landing','Survey'],'Pick a signal for the rover radio.','println!("Rover {}", "§");','The println! macro fills the braces with the next value.',x=>'Rover '+x],
+ go:[['200','404','503'],'Choose a response code for the request log.','fmt.Println("HTTP", §)','Println puts a space between the label and the number.',x=>'HTTP '+x],
+ ruby:[['Otters','Owls','Foxes'],'Choose a team and hear the home chant.','team = "§"\nputs "Go #{team}!"','Interpolation inserts the team name into a double-quoted string.',x=>'Go '+x+'!'],
+ php:[['Expo','Meetup','Code Jam'],'Pick an event and inspect the HTML the server sends.','echo "<h1>§</h1>";','echo sends markup as text. The PHP opening tag is supplied.',x=>'<h1>'+x+'</h1>'],
+ lua:[['Crystal','Key','Pearl'],'Open a chest and choose its drop.','print("Loot " .. "§")','Two dots join the reward label to the item name.',x=>'Loot '+x],
+ ts:[['Paid','Pending','Refunded'],'Choose an order label for a typed field.','const state: string = "§";\nconsole.log(state);','The string annotation tells TypeScript to expect text.'],
+ html:[['Gig guide','Tickets','Artists'],'Rename the main heading on a festival page.','<h1>§</h1>','The opening and closing h1 tags mark the page heading.']
 }
 const experiments={
  css:["Choose a colour. The selector picks the heading and color changes its letters.",["Navy","Teal","Purple"],x=>"h1 { color: "+x.toLowerCase()+"; }",()=>"Departure board"],
@@ -26,14 +26,14 @@ export function firstStep(id){
  }
  const entry=intros[id]
  if(!entry)return
- const html=id==='html'
- return {intro:id==='py'?'Pick a greeting for the crew. Watch the code change with your sign!':html?'HTML describes a page. Change the words between the tags to change the heading.':'Pick a message. Can you make the crew say something new?',explain:entry[1],make:text=>entry[0].replace('§',text),html}
+ const [names,intro,code,explain,show]=entry
+ return {id,names,intro,explain,show,make:text=>code.replace('§',text),html:id==='html'}
 }
 export function firstDemo(root,card,play){
  const demo=document.createElement('div')
  demo.className='first11'
  demo.innerHTML='<div><small>What you write</small><pre></pre><small>What appears</small><output aria-live="polite"></output></div><div class="variants26"></div>'
- const names=card.names||['Welcome','Ready','Go!']
+ const names=card.names
  const pick=n=>{
   demo.querySelector('pre').textContent=card.make(names[n])
   const out=demo.querySelector('output')

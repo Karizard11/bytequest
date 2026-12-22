@@ -1,3 +1,4 @@
+from game_controls import editor_text
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 with sync_playwright() as p:
@@ -87,7 +88,7 @@ with sync_playwright() as p:
  run()
  assert xp==t.inner_text('#xp')
  t.reload()
- assert 'Welcome Byte' in t.inner_text('.cm-content')
+ assert 'Welcome Byte' in editor_text(t, '.cm-content')
  assert t.inner_text('#xp')==xp
  jump(5,8)
  run()

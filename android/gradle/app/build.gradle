@@ -6,8 +6,8 @@ android {
         applicationId 'games.bytequest.academy'
         minSdk 28
         targetSdk 36
-        versionCode 130400
-        versionName '13.4.0'
+        versionCode 130500
+        versionName '13.5.0'
     }
     sourceSets.main {
         manifest.srcFile 'generated/AndroidManifest.xml'

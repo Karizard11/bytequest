@@ -1,4 +1,5 @@
 """Exercise the packaged content in a separate, disposable Chrome profile."""
+from game_controls import choose_picker
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
@@ -79,7 +80,7 @@ with sync_playwright() as pw:
    click('.courseGroup:has([data-course="%s"]) .pShelf'%ci)
   click('[data-course="%s"]'%ci)
  def visit(item):
-  if mobile:p.select_option('#phoneChapter',str(item['j']))
+  if mobile:choose_picker(p, '#phoneChapter',str(item['j']))
   click('[data-pos26="%d"]'%item['p'])
  def run(item,via=False,replay=False):
   print('run',item['id'],item['p']+1,flush=True)
@@ -106,8 +107,8 @@ with sync_playwright() as pw:
      assert int(p.get_attribute('#frames13 input','max'))>0,p.inner_text('#frames13')
      click('#next13r')
      shot('trace-'+item['id'])
-     if p.is_visible('#inputs13 select'):
-      p.select_option('#inputs13 select','1')
+     if p.is_visible('#inputs13 bq-picker'):
+      choose_picker(p, '#inputs13 bq-picker','1')
       p.wait_for_selector('#next13r')
      click('#close')
    assert p.is_visible('#continue26')

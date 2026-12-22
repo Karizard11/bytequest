@@ -8,87 +8,82 @@ function workshop(number, mode, title, requires, idea, sample, trace,
   workshops.set(number,{mode,requires,guide,task});
 }
 
-workshop(4,"Debug","Fix the scoreboard name",[1,2],
-  "Quotes keep text exactly as written. An unquoted variable name reads the value it holds.",
-  'const port = "Bay";\nconsole.log("port");\nconsole.log(port);',
-  "The first line of output says port. The next says Bay. Changing the stored value affects only the second message.",
-  "The scoreboard calls everyone player! Run it, then show the name stored in player once for each visitor.",
-  'console.log("player");','console.log(player);',
-  {logCases:{names:["player"],rows:[ [["Jo"],"Jo"], [["Ana Lee"],"Ana Lee"], [["Kai"],"Kai"] ]}},
-  "Which punctuation makes JavaScript treat a name as literal text?",
-  "Reading the variable lets one scoreboard display any player’s name.");
+// Each case supplies fresh app state, as a page would when a user taps a control.
+const given=(names,rows)=>({logCases:{names,rows}});
 
-workshop(5,"Write","Set a fixed round limit",[2,3],
-  "Choose const for a value that stays fixed. Use let for a value that you will replace.",
-  "const rounds = 3;\nlet played = 0;\nplayed += 1;\nconsole.log(played);",
-  "One round has been played. The number allowed stays at three. Trying to reassign rounds would produce an error.",
+workshop(4,"Debug","Repair a track label",[1,2],
+  "A quoted name displays literal letters. A bare name reads the current state.",
+  'const song = "Night waves";\nconsole.log("song");\nconsole.log(song);',
+  "The first log says song. The second shows Night waves from the playlist.",
+  "The lab supplies track. Fix the log so it shows the current track title, including spaces.",
+  'console.log("track");','console.log(track);',
+  given(["track"],[[["Afterglow"],"Afterglow"],[["Sea glass"],"Sea glass"],[["007"],"007"]]),
+  "Which punctuation turns a name into literal text?",
+  "Changing the selected track now updates the label.");
+
+workshop(5,"Write","Limit pinned stations",[2,3],
+  "Choose const for a fixed setting and let for a count that can change.",
+  "const slots = 3;\nlet pinned = 0;\npinned += 1;\nconsole.log(pinned);",
+  "One slot is occupied. The limit stays at three.",
   "Declare a constant called limit with the number 5. The checks read limit and try to replace it. No console output is needed.",
   "","const limit = 5;",
   {probes:[["limit",5],["(() => { try { limit = 8; return false } catch { return true } })()",true,null,"The limit resists reassignment"]]},
-  "Use the declaration that prevents reassignment. The limit is a number, so leave off the quotes.",
-  "A fixed limit can be shared safely with the rest of the game.");
+  "Which declaration prevents reassignment?",
+  "Every station card can use the same fixed limit.");
 
-workshop(6,"Write","Award two points",[3,5],
-  "An update reads the current value before storing the new one. A plain assignment can replace it entirely.",
-  "let coins = 4;\ncoins += 3;\nconsole.log(coins);",
-  "Adding three changes four coins to seven. With a starting value of zero the same update would leave three.",
-  "The lab supplies a changing number called score. Increase it by two. The checks read score directly, so there is no need to declare it or print it.",
-  "","score += 2;",{scoreChange:"add"},
-  "Which update keeps the points the player already earned?",
-  "You added the bonus to the current score. A fixed answer would fail on a different round.");
+workshop(6,"Write","Count double taps",[3,5],
+  "An update can use the previous value of a reaction counter.",
+  "let hearts = 4;\nhearts += 3;\nconsole.log(hearts);",
+  "Three new taps take four hearts to seven.",
+  "The page supplies hearts. Log its value after two more reactions.",
+  "","console.log(hearts + 2);",given(["hearts"],[[[4],6],[[0],2],[[11],13]]),
+  "Add the two taps to the supplied number.",
+  "The counter keeps reactions from earlier listeners.");
 
-workshop(7,"Mixed review","Read a player’s reply",[1,2,4],
-  "Each prompt() reads one reply as text. ByteQuest supplies the lines in order. The optional message inside prompt is for the person typing and stays out of the console.",
-  'const team = prompt("Team");\nconsole.log("Team", team);',
-  "If the reply is Blue Foxes, the console shows Team Blue Foxes. A comma between the two values adds a separating space.",
-  "Read a player name once with prompt(). Log Player and the name on one line, then Ready and the same name on a second line. Keep spaces inside names.",
-  'const player = prompt("Player");\n',
-  'const player = prompt("Player");\nconsole.log("Player", player);\nconsole.log("Ready", player);',
-  {stdin:[[["Jo"],"Player Jo\nReady Jo"],[["Mia Chen"],"Player Mia Chen\nReady Mia Chen"],[["A B C"],"Player A B C\nReady A B C"]]},
-  "Store the reply once. Use the stored name in both log calls.",
-  "Both messages use the same reply. Try changing the player without changing the code.");
+workshop(7,"Mixed review","Format a now-playing card",[2,4],
+  "Inside backticks, a placeholder inserts the current value into a label.",
+  'const dj = "Jo";\nconsole.log(`Host ${dj}`);',
+  "The placeholder becomes Jo. A single space separates the label from the name.",
+  "The page supplies song. Log Playing followed by a space and the full song title.",
+  "",'console.log(`Playing ${song}`);',
+  given(["song"],[[["Blue hour"],"Playing Blue hour"],[["Echo"],"Playing Echo"],[["003"],"Playing 003"]]),
+  "Use backticks and put song inside the placeholder.",
+  "The same label now works for titles of different lengths.");
 
-workshop(8,"Debug","Stop points joining as text",[3,6,7],
-  "Even a reply made entirely of digits is text. Number converts numeric text before addition.",
+workshop(8,"Debug","Read a volume slider",[3,6,7],
+  "A slider supplies its position as text. Number converts that text before addition.",
   'const text = "7";\nconsole.log(text + 1);\nconsole.log(Number(text) + 1);',
-  "The first line joins text and displays 71. The next adds two numbers and displays 8.",
-  "Read the starting points with prompt(). Fix the bonus so the console shows the numeric score after adding two points.",
-  'let points = prompt("Points");\npoints += 2;\nconsole.log(points);',
-  'let points = Number(prompt("Points"));\npoints += 2;\nconsole.log(points);',
-  {stdin:[[["7"],"9"],[["0"],"2"],[["012"],"14"],[[" 5 "],"7"]]},
-  "Check the type of points just before +=. Convert the reply before the addition.",
-  "The same bonus now works with zero, several digits and leading spaces.");
+  "The first log joins characters into 71. Converting first produces 8.",
+  "The slider supplies level as text. Fix the log to show its numeric value plus two.",
+  "console.log(level + 2);","console.log(Number(level) + 2);",
+  given(["level"],[[["7"],9],[["0"],2],[["012"],14],[[" 5 "],7]]),
+  "Convert the slider value before adding the boost.",
+  "The volume changes by two even when the slider sends leading zeros.");
 
-workshop(9,"Write","Reset a score between rounds",[3,6,7,8],
-  "A reset replaces a value. Print the old value before changing it if you need a record of both rounds.",
-  'let lives = 2;\nconsole.log(lives);\nlives = 5;\nconsole.log(lives);',
-  "The display shows 2 followed by 5. Assigning 5 replaces the old count. Adding 5 would produce 7.",
-  "Read the previous score with prompt() and convert it to a number. Log Final and the score. Reset the score to zero and log New and the new score on a second line.",
-  "",'let score = Number(prompt("Score"));\nconsole.log("Final", score);\nscore = 0;\nconsole.log("New", score);',
-  {stdin:[[["11"],"Final 11\nNew 0"],[["0"],"Final 0\nNew 0"],[["003"],"Final 3\nNew 0"]]},
-  "Use let if you plan to change score. Log it once before and once after the reset.",
-  "A new round starts at zero even if the previous score was already zero.");
+workshop(9,"Write","Reset a playhead",[3,6,7,8],
+  "A reset replaces the previous state. Log both values to verify the change.",
+  'let elapsed = 18;\nconsole.log(elapsed);\nelapsed = 0;\nconsole.log(elapsed);',
+  "The player moves from eighteen seconds back to the beginning.",
+  "Copy the supplied seconds into a variable. Log the current number, reset the variable to zero and log the new position on a second line.",
+  "",'let time = seconds;\nconsole.log(time);\ntime = 0;\nconsole.log(time);',
+  given(["seconds"],[[[11],"11\n0"],[[0],"0\n0"],[[245],"245\n0"]]),
+  "Use let for time so you can replace the position.",
+  "Restarting at zero also works when playback has just begun.");
 
-workshop(10,"Mini-project","Build a live score log",[4,6,7,8,9],
-  "Plan the log before writing code. Separate the player’s name from the numbers, then decide when to display each score.",
-  'let tickets = 3;\nconsole.log("Before", tickets);\ntickets += 4;\nconsole.log("After", tickets);',
-  "The two messages record the same counter at different times. The first shows 3 and the second shows 7.",
-  "Read three replies in order with prompt() — player name, starting points and bonus points. Log three lines labelled Player, Start and Total. Put one space after each label. Total includes the bonus. Both numbers are whole numbers.",
-  "",'const name = prompt("Player");\nlet score = Number(prompt("Start"));\nconst bonus = Number(prompt("Bonus"));\nconsole.log("Player", name);\nconsole.log("Start", score);\nscore += bonus;\nconsole.log("Total", score);',
-  {stdin:[
-    [["Jo","8","3"],"Player Jo\nStart 8\nTotal 11"],
-    [["Mia Chen","0","7"],"Player Mia Chen\nStart 0\nTotal 7"],
-    [["Zed","12","0"],"Player Zed\nStart 12\nTotal 12"],
-    [["Blue Fox","007","03"],"Player Blue Fox\nStart 7\nTotal 10"],
-    [["Kai"," 24 ","16"],"Player Kai\nStart 24\nTotal 40"]
-  ]},
-  "One reply stays text. Convert the other two with Number before adding them. Keep the starting score available for the second line.",
-  "Your log works for names with spaces, zero scores and different bonuses. The checks also tried numbers with leading zeros.");
+workshop(10,"Mini-project","Build a stream status card",[4,6,7,8,9],
+  "Build a card from three pieces of page state. Keep labels separate from the arithmetic.",
+  'const name = "Mix";\nconst fans = 8;\nconsole.log(`Show ${name}`);\nconsole.log(`Fans ${fans + 1}`);',
+  "The first line identifies the show. The second inserts the updated fan count.",
+  "The page supplies station, current and joined. Both counts are text. Log Station and the name, then Online and the numeric sum on a second line. Use one space after each label.",
+  "",'const online = Number(current) + Number(joined);\nconsole.log(`Station ${station}`);\nconsole.log(`Online ${online}`);',
+  given(["station","current","joined"],[
+    [["FM","8","3"],"Station FM\nOnline 11"],[["Blue Sky","0","7"],"Station Blue Sky\nOnline 7"],
+    [["Jazz","12","0"],"Station Jazz\nOnline 12"],[["007","007","03"],"Station 007\nOnline 10"],
+    [["Rock"," 24 ","16"],"Station Rock\nOnline 40"]]),
+  "Convert the two counts separately. Leave the station name unchanged.",
+  "The card supports multi-word names, leading zeros and a quiet stream.");
 
-// Supply fresh values on each run so an example alone cannot pass.
-const given=(names,rows)=>({logCases:{names,rows}});
-
-workshop(14,"Debug","Inspect the ticket count",[7,11,13],
+workshop(14,"Debug","Inspect a play count",[7,11,13],
   "Use typeof before a value to inspect its type. A string can look exactly like a number in the console.",
   'const seats = "8";\nconsole.log(typeof seats);\nconsole.log(typeof Number(seats));',
   "The first check prints string. The conversion returns a number, so the second prints number.",
@@ -98,15 +93,15 @@ workshop(14,"Debug","Inspect the ticket count",[7,11,13],
   "Which operation changes the value before you inspect it?",
   "Checking the raw value helps locate where a number turned into text.");
 
-workshop(15,"Debug","Put a name on the ticket",[7,12],
-  "A placeholder inside backticks inserts a value. Inside ordinary quotes the same characters are printed literally.",
-  'const seat = 8;\nconsole.log(`Seat ${seat}`);',
-  "The placeholder disappears and the label reads Seat 8. The space comes from the template.",
-  "Read the guest name with prompt(). Fix the ticket to show Guest followed by a space and the full name.",
-  'const guest = prompt();\nconsole.log("Guest ${guest}");','const guest = prompt();\nconsole.log(`Guest ${guest}`);',
-  {stdin:[[["Jo"],"Guest Jo"],[["Lee Yu"],"Guest Lee Yu"],[["O’Neil"],"Guest O’Neil"]]},
+workshop(15,"Debug","Put a host on the card",[7,12],
+  "A placeholder inside backticks inserts a value. Ordinary quotes keep the placeholder literal.",
+  'const song = "Moon";\nconsole.log(`Track ${song}`);',
+  "The label reads Track Moon. The space comes from the template.",
+  "The page supplies host. Fix the template to show DJ followed by a space and the full name.",
+  'console.log("DJ ${host}");','console.log(`DJ ${host}`);',
+  given(["host"],[[["Jo"],"DJ Jo"],[["Lee Yu"],"DJ Lee Yu"],[["O’Neil"],"DJ O’Neil"]]),
   "Look at the characters surrounding the message.",
-  "The same template can now print a ticket for any guest.");
+  "The same template now labels each host.");
 
 workshop(16,"Write","Recognise a numeric zero",[13,14],
   "A strict comparison never changes the types for you. A boolean result can go straight into the console.",
@@ -118,52 +113,50 @@ workshop(16,"Write","Recognise a numeric zero",[13,14],
   "Compare with a numeric value using the operator that checks types too.",
   "The check keeps false and the string zero separate from a numeric count.");
 
-workshop(17,"Mixed review","Combine two bookings",[8,10,11],
-  "Each reply arrives separately. Converting a joined string gives a different answer from adding two numbers.",
+workshop(17,"Mixed review","Combine two reaction counts",[8,10,11],
+  "Converting a joined string gives a different result from adding two numbers.",
   'const a = "2", b = "4";\nconsole.log(Number(a + b));\nconsole.log(Number(a) + Number(b));',
-  "Joining first produces 24. Converting each reply first produces 6.",
-  "Read two ticket counts with prompt(). Log their sum as one number, with no label.",
-  "","const morning = Number(prompt());\nconst evening = Number(prompt());\nconsole.log(morning + evening);",
-  {stdin:[[["4","3"],"7"],[["0","12"],"12"],[["09","0"],"9"],[["10","2"],"12"]]},
+  "Joining first produces 24. Converting each value first produces 6.",
+  "The page supplies likes and stars as text. Log their numeric sum without a label.",
+  "","console.log(Number(likes) + Number(stars));",
+  given(["likes","stars"],[[["4","3"],7],[["0","12"],12],[["09","0"],9],[["10","2"],12]]),
   "Check the type on each side of the plus sign.",
-  "Both replies are numbers before addition, including a count written with a leading zero.");
+  "Each reaction contributes once to the total.");
 
-workshop(18,"Build","Calculate a group price",[11,12,17],
-  "Multiplication uses *. Group a calculation in parentheses when you want it to happen before another operation.",
-  'const bags = 3;\nconst items = 4;\nconsole.log("Pieces", bags * items);',
-  "Three bags of four items contain twelve pieces. The console adds a space after Pieces.",
-  "Read the ticket count and then the price per ticket with prompt(). Log Cost followed by one space and their product.",
-  'const count = Number(prompt());\nconst price = Number(prompt());\n',
-  'const count = Number(prompt());\nconst price = Number(prompt());\nconsole.log("Cost", count * price);',
-  {stdin:[[["3","5"],"Cost 15"],[["0","4"],"Cost 0"],[["11","2"],"Cost 22"],[["4","0"],"Cost 0"]]},
-  "You know how much one ticket costs. Which operator repeats that cost for a whole group?",
-  "Multiplying by zero handles a free ticket or an empty order.");
+workshop(18,"Build","Size a card grid",[11,12,17],
+  "A grid reserves the same number of slots in each row. Use * for multiplication.",
+  'const rows = 3;\nconst cols = 4;\nconsole.log("Slots", rows * cols);',
+  "Three rows of four hold twelve cards. A comma inserts a space after Slots.",
+  "The lab supplies numeric rows and columns. Log Slots followed by one space and their product.",
+  'console.log("Slots");','console.log("Slots", rows * columns);',
+  given(["rows","columns"],[[[3,5],"Slots 15"],[[0,4],"Slots 0"],[[11,2],"Slots 22"],[[4,0],"Slots 0"]]),
+  "Multiply the number of rows by the number of columns.",
+  "No rows means no slots even if the grid has columns.");
 
-workshop(19,"Debug","Spot an empty order",[13,16,17],
-  "Choose the type you need for the question. Comparing the spelling of a number can miss another spelling of the same value.",
+workshop(19,"Debug","Detect a muted player",[13,16,17],
+  "A slider can send more than one spelling of zero.",
   'console.log("05" === "5");\nconsole.log(Number("05") === 5);',
-  "The strings differ. As a number, 05 is equal to 5.",
-  "Read a whole ticket count with prompt(). Log true for an empty order and false otherwise. A reply of 00 also means zero.",
-  'const tickets = prompt();\nconsole.log(tickets === 0);','const tickets = Number(prompt());\nconsole.log(tickets === 0);',
-  {stdin:[[["0"],"true"],[["2"],"false"],[["00"],"true"],[["10"],"false"]]},
+  "The strings differ. Converting the first string gives the number 5.",
+  "The page supplies volume as text. Log true for a numeric zero and false otherwise. The text 00 also means zero.",
+  'console.log(volume === 0);','console.log(Number(volume) === 0);',
+  given(["volume"],[[["0"],true],[["2"],false],[["00"],true],[["10"],false]]),
   "Which side of the comparison still holds text?",
-  "Converting at the input step lets strict equality handle every spelling of zero.");
+  "Normalising the slider value makes the mute indicator reliable.");
 
-workshop(20,"Mini-project","Print a ticket summary",[10,15,17,18,19],
-  "Plan a receipt by naming the values you read and the values you calculate. A label can be text even when it contains digits.",
-  'const code = "007";\nconst packs = 2;\nconsole.log("Code", code);\nconsole.log("Items", packs * 6);',
-  "The code keeps its leading zeros. The pack count determines the number of items.",
-  "Use prompt() for event name, adults, children and price per ticket, in order. Log four lines labelled Event, Tickets, Cost and Empty. Put one space before each value. Empty is true only for zero tickets.",
-  "",'const eventName = prompt();\nconst adults = Number(prompt());\nconst children = Number(prompt());\nconst price = Number(prompt());\nconst total = adults + children;\nconsole.log("Event", eventName);\nconsole.log("Tickets", total);\nconsole.log("Cost", total * price);\nconsole.log("Empty", total === 0);',
-  {stdin:[
-    [["Night Cup","2","3","4"],"Event Night Cup\nTickets 5\nCost 20\nEmpty false"],
-    [["Final","0","00","7"],"Event Final\nTickets 0\nCost 0\nEmpty true"],
-    [["007","03","0","0"],"Event 007\nTickets 3\nCost 0\nEmpty false"],
-    [["Kids Day","0","11","2"],"Event Kids Day\nTickets 11\nCost 22\nEmpty false"],
-    [["Dock","10","2","05"],"Event Dock\nTickets 12\nCost 60\nEmpty false"]
-  ]},
-  "Keep the event as text. Work out the count once and use it for each calculation. Can a free event have guests?",
-  "Your summary distinguishes free tickets from an empty order and preserves the event name.");
+workshop(20,"Mini-project","Summarise a playlist",[10,15,17,18,19],
+  "A playlist card combines labels, counts, duration and an empty state.",
+  'const name = "007";\nconst tracks = 2;\nconsole.log("Mix", name);\nconsole.log("Length", tracks * 6);',
+  "The mix name keeps its leading zeros. Two tracks of six minutes last twelve minutes.",
+  "Given title, saved and added counts as text, and minutes per track, log Mix, Tracks, Minutes and Empty on four lines. Add a space and the value after each label. Empty is true only for zero tracks.",
+  "",'const total = Number(saved) + Number(added);\nconsole.log("Mix", title);\nconsole.log("Tracks", total);\nconsole.log("Minutes", total * minutes);\nconsole.log("Empty", total === 0);',
+  given(["title","saved","added","minutes"],[
+    [["Late show","2","3",4],"Mix Late show\nTracks 5\nMinutes 20\nEmpty false"],
+    [["Jazz","0","00",7],"Mix Jazz\nTracks 0\nMinutes 0\nEmpty true"],
+    [["007","01","0",0],"Mix 007\nTracks 1\nMinutes 0\nEmpty false"],
+    [["Pop","12","8",3],"Mix Pop\nTracks 20\nMinutes 60\nEmpty false"],
+    [["FM","0","4",5],"Mix FM\nTracks 4\nMinutes 20\nEmpty false"]]),
+  "Work out the track count once and reuse it. Can a silent track have zero duration?",
+  "The empty state depends on the track count even if playback lasts zero minutes.");
 
 workshop(24,"Debug","Choose the admission fee",[18,21],
   "An if block runs when its condition is true. The else block handles the other case. An action after both blocks always runs.",

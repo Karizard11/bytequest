@@ -256,6 +256,22 @@ test("JavaScript 1–50 runs the examples and requires code in every lesson", as
     if(model.anchorIndex!=null){
       anchors++;
       const l=course.base.lessons[model.anchorIndex];
+      if(l.view){
+        const preview=(source,spec)=>{
+          const elements={"#badge":{textContent:"Offline"},button:{}};
+          new Function("document",source)({querySelector:key=>elements[key]});
+          const text=key=>elements[key].textContent;
+          const click=key=>{elements[key].onclick();return true};
+          if(spec)return new Function("text","click","return "+spec.check)(text,click);
+          click("button");
+          return text("#badge");
+        };
+        assert.equal(preview(l.example),l.options[0]);
+        assert.ok(preview(l.trial,l.practice));
+        assert.ok(!preview(l.start,l.test));
+        assert.ok(preview(l.answer,l.test));
+        continue;
+      }
       assert.equal((await js(l.example,{})).output,String(l.options[0]));
       assert.equal((await js(l.trial,l.practice)).error,"");
       assert.ok((await js(l.start,l.test)).error);
@@ -317,27 +333,27 @@ test("JavaScript 1–50 runs the examples and requires code in every lesson", as
   assert.ok((await js("let limit = 5;",plan(1,4).tasks[0].spec)).error);
 });
 
-test("JavaScript score log accepts alternate code and checks each reply in order",async()=>{
+test("JavaScript status cards accept alternate code and check all page states",async()=>{
   const {spec,answer}=paths.exports.plan(1,9).tasks[0];
-  const js=(code,inputs=spec)=>run(code,inputs,"JavaScript");
-  const alt='const who=prompt(), start=+prompt();\nconsole.log("Player "+who);\nconsole.log("Start "+start);\nconsole.log("Total "+(start + Number(prompt())));';
+  const js=code=>run(code,spec,"JavaScript");
+  const alt='console.log("Station",station);console.log("Online",+current + +joined);';
   const passed=await js(alt);
   assert.equal(passed.error,"");
   assert.equal(passed.output.match(/✓/g).length,5);
-  const preview=await js(answer,{previewInput:['<Team "A">',"012","5"]});
-  assert.equal(preview.output,'Player <Team "A">\nStart 12\nTotal 17');
-  assert.match((await js('console.log("Player Jo\\nStart 8\\nTotal 11")')).error,/unread lines.*prompt/);
-  const fixed=await js('prompt(); prompt(); prompt(); console.log("Player Jo\\nStart 8\\nTotal 11")');
-  assert.match(fixed.error,/Mia Chen/);
-  assert.match((await js(answer+"\nprompt();")).error,/no more input lines.*prompt/);
-  assert.match((await js(answer.replace('Number(prompt("Bonus"))','prompt("Bonus")'))).error,/Total 83/);
+  const trial=javascriptTrial(spec);
+  const preview=await run(trial.program(answer,['"<Team A>"','"012"','"5"']),{},"JavaScript");
+  assert.equal(preview.output,'Station <Team A>\nOnline 17');
+  assert.match((await js('console.log("Station FM");console.log("Online 11")')).error,/Blue Sky/);
+  assert.match((await js(answer.replace('Number(joined)','joined'))).error,/83/);
+  assert.ok((await js(answer+'\nconsole.log(1)')).error);
+  assert.ok((await js(alt.replace('station','"station"'))).error);
 });
 
 test("JavaScript projects reject sample-only answers and handle custom data",async()=>{
   const task=n=>paths.exports.plan(1,n-1).tasks[0];
   const js=(n,code)=>run(code,task(n).spec,"JavaScript");
   const wrong=[
-    [20,task(20).answer.replace("total === 0","total * price === 0")],
+    [20,task(20).answer.replace("total === 0","total * minutes === 0")],
     [30,task(30).answer.replace("??","||")],
     [40,"function transform(a,m,b){return a.map(n=>Math.max(0,(n+b)*m))}"],
     [50,task(50).answer.replace(">= minimum","> minimum")],

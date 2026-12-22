@@ -73,9 +73,9 @@ export function energyModel(j,crc16){
  let predicted=''
  const html=`<div id="energy22">
   <div class="switch17">${['Day','Night'].map((s,i)=>`<button data-time22="${i}">${s}</button>`).join('')}</div>
-  <label>Device and unit<select id="unit22">${tables.map((d,i)=>`<option value="${i}">${d.unit} · ${d.name}</option>`).join('')}</select></label>
-  <div class="inputs22"><label>Function<select id="fc22"><option value="3">03 · Holding</option><option value="4">04 · Input</option></select></label><label>Offset<input id="start22" type="number" min="0" max="65535" step="1"></label><label>Words<select id="words22"><option>1</option><option>2</option></select></label></div>
-  <label>Received frame<select id="link22"><option value="0">Intact · fresh</option><option value="1">Damaged CRC</option><option value="2">No reply</option><option value="3">Cached · 42 s old</option></select></label>
+  <label>Device and unit<bq-picker id="unit22">${tables.map((d,i)=>`<option value="${i}">${d.unit} · ${d.name}</option>`).join('')}</bq-picker></label>
+  <div class="inputs22"><label>Function<bq-picker id="fc22"><option value="3">03 · Holding</option><option value="4">04 · Input</option></bq-picker></label><label>Offset<input id="start22" type="number" min="0" max="65535" step="1"></label><label>Words<bq-picker id="words22"><option>1</option><option>2</option></bq-picker></label></div>
+  <label>Received frame<bq-picker id="link22"><option value="0">Intact · fresh</option><option value="1">Damaged CRC</option><option value="2">No reply</option><option value="3">Cached · 42 s old</option></bq-picker></label>
   ${final?'<label>Predicted site demand (W)<input id="load22" type="number" placeholder="Add the three signed powers"></label>':''}
  </div>`
  function connect(el,state,update){

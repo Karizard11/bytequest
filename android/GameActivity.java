@@ -27,7 +27,7 @@ public class GameActivity extends Activity {
     }
     private static final int IMPORT = 21, EXPORT = 22;
     private WebView game;
-    private boolean codeKeyboard;
+    private boolean codeKeyboard = true;
     private WebMessagePort exports;
     private ValueCallback<Uri[]> picker;
     private ByteArrayOutputStream chunks;
@@ -56,6 +56,8 @@ public class GameActivity extends Activity {
                             InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_CAP_WORDS |
                             InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
                     attrs.inputType |= InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+                    // Preserve WebView's multiline variation and Enter action.
+                    attrs.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
                     attrs.initialCapsMode = 0;
                 }
                 return connection;

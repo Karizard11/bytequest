@@ -104,10 +104,10 @@ export const cases = {
       [[["Bay,8","Hill,2","Bay,4"]],{Bay:[6,-4],Hill:[2,null]}]]
   ],
   js: [
-    ["Start is the text ‘07’ and bonus is ‘3’. What is the total?", "10","073","73","Number converts both replies before addition, so the leading zero disappears.",
-      [["Kit","07","3"],"Player Kit\nStart 7\nTotal 10"]],
-    ["Two children attend for free, with no adults. Is Empty true or false?", "false","true","undefined","Empty depends on the ticket count, even when the cost is zero.",
-      [["Day","0","2","0"],"Event Day\nTickets 2\nCost 0\nEmpty false"]],
+    ["Online is ‘07’ and ‘3’ more join. What is the total?", "10","073","73","Number converts both replies before addition, so the leading zero disappears.",
+      [["Kit","07","3"],"Station Kit\nOnline 10"]],
+    ["Two tracks have zero duration. Is Empty true or false?", "false","true","undefined","Empty depends on the track count, even when the duration is zero.",
+      [["Day","0","2",0],"Mix Day\nTracks 2\nMinutes 0\nEmpty false"]],
     ["Kai has no score. Sol has 0. At index 1, which score appears?", "0","Pending","Unknown player","Index 1 selects Sol. Zero is a recorded score, unlike null or undefined.",
       [[[{name:"Kai"},{name:"Sol",score:0}],1],"Size 2\nPlayer Sol\nScore 0"]],
     ["Transform [1, 3] with factor 2 and bonus −3. What comes back?", "[0, 3]","[−1, 3]","[0, 0]","Multiply before adding the bonus. Clamp only the negative result to zero.",

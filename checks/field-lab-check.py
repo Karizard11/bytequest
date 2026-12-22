@@ -1,4 +1,5 @@
 """Check the installed browser workers and play a project in each lab at phone width."""
+from game_controls import editor_text
 from journey import start_python
 import json
 from pathlib import Path
@@ -90,12 +91,12 @@ def play(p):
             assert "[125,0,1023,0]" in p.inner_text(".fieldLab pre")
         if kind!="regex":
             example=p.get_by_role("button",name="Run worked example")
-            draft=p.inner_text("#editor26 .cm-content")
+            draft=editor_text(p, "#editor26 .cm-content")
             example.click()
             p.wait_for_selector('.opsPractice:has-text("Worked example ·")')
             assert not p.locator(".opsPractice .opsWarn").count(),kind
             assert not p.locator(".opsPractice .fieldResults").count(),kind
-            assert p.inner_text("#editor26 .cm-content")==draft
+            assert editor_text(p, "#editor26 .cm-content")==draft
             assert p.inner_text("#xp")==before
             p.get_by_role("button",name="Try draft",exact=True).click()
         p.wait_for_selector('.opsPractice:has-text("Draft ·")')

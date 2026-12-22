@@ -1,4 +1,5 @@
 """Exercise the standalone file across input sizes and profile reloads."""
+from game_controls import choose_picker
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -81,7 +82,7 @@ def walk(p):
     wait('[data-stage=gate] output:text("if · Go")')
     click('#settings')
     p.fill('.explorers input','Blue')
-    p.select_option('.explorers select','2')
+    choose_picker(p, '.explorers bq-picker','2')
     click('[data-action=create]')
     wait('#ignite')
     click('#ignite')
@@ -93,8 +94,8 @@ def walk(p):
     wait('#predict')
     assert rewards()['relaxedBest']==4000 and rewards()['sparks']==6
     click('#settings')
-    p.once('dialog',lambda dialog:dialog.accept())
     click('[data-action=delete]')
+    click('.questSheet[open] button.primary')
     p.wait_for_function("JSON.parse(localStorage['bytequest.explorers.v1']).list.length===1")
     wait('#predict')
     click('#courses')
@@ -105,7 +106,7 @@ def walk(p):
     click('#execute')
     wait('#previewPane iframe')
     click('#brand11')
-    p.select_option('#swapTrail','py')
+    choose_picker(p, '#swapTrail','py')
     while not p.is_disabled('#west'):
         click('#west')
     click('[data-stop="9"]')

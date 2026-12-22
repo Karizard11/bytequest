@@ -21,9 +21,10 @@ export function inputPanel(t,read,busy){
  add(body,"small",blind?"Try the first example here. Submission also checks new inputs.":"Try a draft without earning XP. Submit to check every input.")
  if(webTest?.kind==="capacity")capacityPanel(body,webTest.inputs[0])
  const bar=add(body,"div","","opsControls")
- const list=add(bar,"select","")
+ const list=add(bar,"bq-picker","")
  list.setAttribute("aria-label","Practice input")
  samples.slice(0,blind?1:3).forEach((_,i)=>add(list,"option","Input "+(i+1)))
+ if(list.isConnected)list.render()
  const run=add(bar,"button","Try draft","subtle")
  const demo=t.workedRun?add(bar,"button","Run worked example","subtle"):null
  const data=add(body,"pre","")

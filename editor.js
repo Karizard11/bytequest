@@ -1,3 +1,4 @@
+import {nativeEditor} from "./src/play/native-editor";
 import {toggleLines} from "./src/play/comments";
 import { Compartment, EditorState } from "@codemirror/state";
 import { undo, isolateHistory } from "@codemirror/commands";
@@ -97,19 +98,18 @@ export function editor(lang, doc, onEdit, onRun, parent=document.getElementById(
     const line = state.doc.lineAt(head);
     loc.textContent = "Ln " + line.number + "   Col " + (head - line.from + 1);
   }
+  const anchor=Math.max(0,doc.includes("move(1)")?doc.indexOf("move(1)")+6:doc.indexOf("\n")+1);
+  if(matchMedia("(pointer:coarse), (max-width:600px)").matches || /Android/.test(navigator.userAgent)){
+    const view=nativeEditor({lang,doc,onEdit,onRun,parent,extra,showPosition,anchor});
+    keyboardHint(view);
+    return view;
+  }
   const keyboard = new Compartment();
   const attributes = on => EditorView.contentAttributes.of(typingAttributes(on));
   const view = new EditorView({
     parent,
     doc,
-    selection: {
-      anchor: Math.max(
-        0,
-        doc.includes("move(1)")
-          ? doc.indexOf("move(1)") + 6
-          : doc.indexOf("\n") + 1,
-      ),
-    },
+    selection:{anchor},
     extensions: [
       extra,lineNumbers(),
       drawSelection({ cursorBlinkRate: 1000 }),

@@ -130,7 +130,7 @@
     if (!head || !nav || !tiers)return;
     const more = action("More",()=>showSheet("Project tools",all(".wMenu button:not([data-act=town]),.capBanner button"),one("#projectHelp p")?.textContent));
     head.after(more);
-    const pick = make("select","pPicker");
+    const pick = make("bq-picker","pPicker");
     pick.setAttribute("aria-label","Project difficulty");
     all("[data-tier]",tiers).forEach((b,i)=>pick.add(new Option(b.textContent,i)));
     // The studio rebuilds its original controls every time a filter changes.
