@@ -490,7 +490,7 @@ dialog.pSheet[open]{position:fixed;inset:auto 0 0;width:min(100%,540px);max-widt
 body:has(#phoneKeys:not([hidden]))>#jumps11:not([hidden])+.pNavMenu {display:none!important}
 #phoneKeys .runKey {
   background:var(--mint);color:#092543;border-color:var(--mint);font-weight:800;
-  position:sticky;right:70px;z-index:2;box-shadow:-6px 0 12px #10172b
+  position:sticky;right:68px;z-index:2;box-shadow:-6px 0 10px #0d162c,10px 0 #0d162c
 }
 
 /* 19.5:9 tall portrait phones (e.g. 393x852, 412x892): balanced vertical rhythm
